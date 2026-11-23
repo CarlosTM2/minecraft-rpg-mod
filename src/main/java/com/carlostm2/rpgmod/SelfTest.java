@@ -50,7 +50,8 @@ public final class SelfTest {
 
 	private static void start(MinecraftServer server) {
 		ServerLevel level = server.overworld();
-		BlockPos base = level.getRespawnData().pos().above(2);
+		BlockPos spawn = level.getRespawnData().pos();
+		BlockPos base = new BlockPos(spawn.getX(), level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX(), spawn.getZ()), spawn.getZ());
 		level.setChunkForced(base.getX() >> 4, base.getZ() >> 4, true);
 		FakePlayer fp = FakePlayer.get(level);
 		fp.teleportTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5);
@@ -106,8 +107,11 @@ public final class SelfTest {
 			net.minecraft.world.entity.Mob z = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
 			if (z == null) continue;
 			double a = Math.toRadians(-45 + 30 * i);
-			z.setPos(base.getX() + 0.5 + Math.sin(a) * 3, base.getY(), base.getZ() + 0.5 + Math.cos(a) * 3);
+			double zx = base.getX() + 0.5 + Math.sin(a) * 3, zz = base.getZ() + 0.5 + Math.cos(a) * 3;
+			int zy = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(zx), (int) Math.floor(zz));
+			z.setPos(zx, zy, zz);
 			z.setNoAi(true);
+			((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) z).setAttached(MobLevels.LEVEL, 50);
 			z.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 400, 0));
 			level.addFreshEntity(z);
 			mobs.add(z);
