@@ -1,0 +1,24 @@
+package com.carlostm2.rpgmod.rpg;
+
+import com.carlostm2.rpgmod.item.Gear;
+import net.minecraft.world.entity.player.Player;
+
+/** Stats totales d'un joueur : points répartis + bonus de l'arme tenue. */
+public final class Stats {
+	private Stats() {
+	}
+
+	public static int total(Player p, Stat s) {
+		return RpgAttachments.get(p).stat(s) + Gear.bonus(p, s);
+	}
+
+	public static float maxMana(Player p) {
+		RpgData d = RpgAttachments.get(p);
+		int bonus = d.clazz().map(c -> c.bonusMana).orElse(0);
+		return 100f + 2f * total(p, Stat.INTELLIGENCE) + bonus;
+	}
+
+	public static float manaRegen(Player p) {
+		return 2f + 0.1f * total(p, Stat.SAGESSE);
+	}
+}

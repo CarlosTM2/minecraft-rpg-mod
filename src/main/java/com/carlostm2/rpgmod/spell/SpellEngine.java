@@ -52,6 +52,10 @@ public final class SpellEngine {
 			return;
 		}
 		if (!unlocked(d, s)) return;
+		if (com.carlostm2.rpgmod.item.Gear.classWeapon(p) == null) {
+			hint(p, "Il faut une arme de " + s.clazz().displayName + " en main pour lancer ses sorts.");
+			return;
+		}
 		if (Effects.has(p, Fx.STUN)) {
 			hint(p, "Étourdi !");
 			return;
@@ -64,8 +68,8 @@ public final class SpellEngine {
 			hint(p, s.name() + " : encore " + String.format("%.1f", (end - now) / 20.0) + " s");
 			return;
 		}
-		if (d.mana() < s.mana() && !releasing) {
-			hint(p, "Pas assez de mana (" + s.mana() + ").");
+		if (d.mana() < manaCost(p, s) && !releasing) {
+			hint(p, "Pas assez de mana (" + Math.round(manaCost(p, s)) + ").");
 			return;
 		}
 		Spell.Result r = s.action().cast(new Caster(p, s));
@@ -76,8 +80,21 @@ public final class SpellEngine {
 	public static void charge(ServerPlayer p, Spell s) {
 		long now = p.level().getGameTime();
 		RpgData after = RpgAttachments.get(p);
-		RpgAttachments.set(p, after.withMana(Math.max(0, after.mana() - s.mana())));
-		setSpells(p, spells(p).withCooldown(s.id(), now + s.cooldown(), now));
+		RpgAttachments.set(p, after.withMana(Math.max(0, after.mana() - manaCost(p, s))));
+		setSpells(p, spells(p).withCooldown(s.id(), now + cooldown(p, s), now));
+	}
+
+	/** Le grimoire réduit de 20 % le coût en mana et la recharge des sorts. */
+	private static boolean grimoire(ServerPlayer p) {
+		return com.carlostm2.rpgmod.item.Gear.holds(p, com.carlostm2.rpgmod.item.WeaponKind.GRIMOIRE);
+	}
+
+	public static float manaCost(ServerPlayer p, Spell s) {
+		return s.mana() * (grimoire(p) ? 0.8f : 1f);
+	}
+
+	public static int cooldown(ServerPlayer p, Spell s) {
+		return Math.round(s.cooldown() * (grimoire(p) ? 0.8f : 1f));
 	}
 
 	private static void hint(ServerPlayer p, String text) {

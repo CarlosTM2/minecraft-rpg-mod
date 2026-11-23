@@ -26,7 +26,12 @@ public final class RpgEvents {
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (source.getEntity() instanceof ServerPlayer killer && !(entity instanceof Player)) {
 				Passives.onKill(killer, entity);
-				Progression.addXp(killer, xpFor(entity));
+				int mobLevel = com.carlostm2.rpgmod.world.MobLevels.get(entity);
+				int xp = xpFor(entity);
+				// Peu d'XP sur les monstres bien plus faibles que soi.
+				if (mobLevel > 0 && mobLevel < RpgAttachments.get(killer).level() - 10) xp = Math.max(1, xp / 4);
+				Progression.addXp(killer, xp);
+				if (mobLevel > 0) com.carlostm2.rpgmod.item.Loot.onKill(killer, entity, mobLevel);
 			}
 			Effects.clear(entity);
 		});
@@ -61,9 +66,9 @@ public final class RpgEvents {
 			for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 				RpgData d = RpgAttachments.get(p);
 				if (!d.hasClass()) continue;
-				float max = d.maxMana();
+				float max = Stats.maxMana(p);
 				if (d.mana() < max) {
-					RpgAttachments.set(p, d.withMana(Math.min(max, d.mana() + d.manaRegen())));
+					RpgAttachments.set(p, d.withMana(Math.min(max, d.mana() + Stats.manaRegen(p))));
 				} else if (d.mana() > max) {
 					RpgAttachments.set(p, d.withMana(max));
 				}

@@ -1,0 +1,34 @@
+package com.carlostm2.rpgmod.client.hud;
+
+import com.carlostm2.rpgmod.rpg.RpgAttachments;
+import com.carlostm2.rpgmod.world.MobLevels;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+
+/** En haut au centre : nom, niveau et PV du monstre visé. */
+public final class TargetHud {
+	private TargetHud() {
+	}
+
+	public static void extract(GuiGraphicsExtractor g, DeltaTracker delta) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null) return;
+		Entity e = mc.crosshairPickEntity;
+		if (!(e instanceof LivingEntity le) || !le.isAlive()) return;
+		int level = MobLevels.get(le);
+		if (level <= 0) return;
+		int sw = mc.getWindow().getGuiScaledWidth();
+		int w = 120, x = sw / 2 - w / 2, y = 20;
+		int diff = level - RpgAttachments.get(mc.player).level();
+		int color = diff >= 10 ? 0xFFE74C3C : diff >= 4 ? 0xFFF39C12 : diff <= -10 ? 0xFF95A5A6 : 0xFFFFFFFF;
+		String name = le.getName().getString() + "  Niv. " + level;
+		g.fill(x - 2, y - 2, x + w + 2, y + 20, 0x88000000);
+		g.centeredText(mc.font, name, sw / 2, y, color);
+		float ratio = Math.max(0, Math.min(1, le.getHealth() / le.getMaxHealth()));
+		g.fill(x, y + 11, x + w, y + 17, 0xFF222222);
+		g.fill(x, y + 11, x + Math.round(w * ratio), y + 17, 0xFFC0392B);
+	}
+}

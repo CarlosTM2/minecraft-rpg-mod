@@ -181,9 +181,23 @@ public final class Caster {
 	/** Dégâts du sort, montant avec le niveau et la stat principale. */
 	public float power(float mult) {
 		RpgData d = data();
-		float stat = spell.magic() ? d.intelligence() : d.force();
+		float stat = com.carlostm2.rpgmod.rpg.Stats.total(p, spell.magic() ? com.carlostm2.rpgmod.rpg.Stat.INTELLIGENCE : com.carlostm2.rpgmod.rpg.Stat.FORCE);
 		float levelScale = 1f + 0.03f * (d.level() - 1);
-		return spell.baseDamage() * mult * levelScale * (1f + 0.01f * stat);
+		return spell.baseDamage() * mult * levelScale * (1f + 0.01f * stat) * weaponBonus();
+	}
+
+	/** Bonus de l'arme tenue sur certains sorts. */
+	private float weaponBonus() {
+		if (spell == null) return 1f;
+		com.carlostm2.rpgmod.item.WeaponKind k = com.carlostm2.rpgmod.item.Gear.classWeapon(p);
+		if (k == null) return 1f;
+		return switch (k) {
+			case BATON_MAGE -> spell.magic() ? 1.15f : 1f;
+			case MASSE -> spell.id().equals("gardien/coup_assommant") || spell.id().equals("gardien/seisme") ? 1.25f : 1f;
+			case CLE_MARTEAU -> spell.id().equals("mecanicien/cle_a_molette") ? 1.5f : 1f;
+			case PISTOLET -> spell.id().equals("mecanicien/tir") ? 1f : 1f;
+			default -> 1f;
+		};
 	}
 
 	public boolean damage(LivingEntity target, float mult) {
@@ -213,7 +227,8 @@ public final class Caster {
 	public boolean summonDamage(LivingEntity target, float mult) {
 		SUMMON_DAMAGE.set(true);
 		try {
-			float m = mult * (Effects.has(p, Fx.SPIRIT_LINK) ? 1.2f : 1f);
+			float m = mult * (Effects.has(p, Fx.SPIRIT_LINK) ? 1.2f : 1f)
+					* (com.carlostm2.rpgmod.item.Gear.holds(p, com.carlostm2.rpgmod.item.WeaponKind.ORBE) ? 1.2f : 1f);
 			return damage(target, m);
 		} finally {
 			SUMMON_DAMAGE.set(false);
@@ -274,7 +289,7 @@ public final class Caster {
 
 	public void restoreMana(float amount) {
 		RpgData d = data();
-		RpgAttachments.set(p, d.withMana(Math.min(d.maxMana(), d.mana() + amount)));
+		RpgAttachments.set(p, d.withMana(Math.min(com.carlostm2.rpgmod.rpg.Stats.maxMana(p), d.mana() + amount)));
 	}
 
 	// ---------- Ressource de classe (âmes, combos) ----------

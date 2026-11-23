@@ -51,7 +51,7 @@ public final class MoineSpells {
 							return false;
 						}
 						c.heal(c.p, c.p.getMaxHealth() * 0.05f);
-						c.restoreMana(c.data().maxMana() * 0.05f);
+						c.restoreMana(com.carlostm2.rpgmod.rpg.Stats.maxMana(c.p) * 0.05f);
 						c.ring(ParticleTypes.ENCHANT, c.feet().add(0, 0.2, 0), 1.2, 12);
 						return true;
 					});

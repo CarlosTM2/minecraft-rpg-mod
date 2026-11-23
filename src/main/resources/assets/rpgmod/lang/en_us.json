@@ -6,5 +6,21 @@
   "key.rpgmod.spell3": "Spell 3",
   "key.rpgmod.spell4": "Spell 4",
   "key.rpgmod.spell5": "Spell 5",
-  "key.rpgmod.ultimate": "Ultimate"
+  "key.rpgmod.ultimate": "Ultimate",
+  "item.rpgmod.epee": "Épée",
+  "item.rpgmod.katana": "Katana",
+  "item.rpgmod.hache_de_guerre": "Hache de guerre",
+  "item.rpgmod.masse": "Masse",
+  "item.rpgmod.dagues": "Dagues",
+  "item.rpgmod.gantelets": "Gantelets",
+  "item.rpgmod.baton_de_combat": "Bâton de combat",
+  "item.rpgmod.baton_de_mage": "Bâton de mage",
+  "item.rpgmod.grimoire": "Grimoire",
+  "item.rpgmod.lance": "Lance",
+  "item.rpgmod.hallebarde": "Hallebarde",
+  "item.rpgmod.faux": "Faux",
+  "item.rpgmod.orbe": "Orbe",
+  "item.rpgmod.totem_invocateur": "Totem",
+  "item.rpgmod.pistolet": "Pistolet à engrenages",
+  "item.rpgmod.cle_marteau": "Clé-marteau"
 }

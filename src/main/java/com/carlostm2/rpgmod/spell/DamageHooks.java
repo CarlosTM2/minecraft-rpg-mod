@@ -91,7 +91,9 @@ public final class DamageHooks {
 			Vec3 look = victim.getLookAngle();
 			Vec3 flatLook = new Vec3(look.x, 0, look.z);
 			if (flat.lengthSqr() > 1e-4 && flatLook.lengthSqr() > 1e-4 && flat.normalize().dot(flatLook.normalize()) > 0.2) {
-				out *= 0.5f;
+				boolean shieldVsProjectile = src.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile
+						&& victim instanceof ServerPlayer sp && com.carlostm2.rpgmod.item.Gear.holds(sp, com.carlostm2.rpgmod.item.WeaponBOUCLIERind.BOUCLIER);
+				out *= shieldVsProjectile ? 0f : 0.5f;
 			}
 		}
 

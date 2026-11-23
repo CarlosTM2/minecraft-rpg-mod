@@ -59,12 +59,13 @@ public class StatsScreen extends Screen {
 			Stat s = stats[i];
 			int y = top + i * ROW;
 			g.text(font, s.displayName, left, y + 2, 0xFFFFFFFF, true);
-			g.text(font, String.valueOf(d.stat(s)), left + 150, y + 2, 0xFFFFD700, true);
+			int gear = com.carlostm2.rpgmod.item.Gear.bonus(minecraft.player, s);
+			g.text(font, d.stat(s) + (gear > 0 ? " (+" + gear + ")" : ""), left + 140, y + 2, 0xFFFFD700, true);
 			g.text(font, s.description, left, y + 12, 0xFF999999, false);
 		}
 
 		int y = top + stats.length * ROW + 10;
-		g.text(font, String.format("Mana max : %.0f   Régén : %.1f/s", d.maxMana(), d.manaRegen()), left, y, 0xFF5DADE2, true);
+		g.text(font, String.format("Mana max : %.0f   Régén : %.1f/s", com.carlostm2.rpgmod.rpg.Stats.maxMana(minecraft.player), com.carlostm2.rpgmod.rpg.Stats.manaRegen(minecraft.player)), left, y, 0xFF5DADE2, true);
 		g.text(font, String.format("PV max : %.0f", minecraft.player.getMaxHealth()), left, y + 12, 0xFFE74C3C, true);
 	}
 

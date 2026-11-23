@@ -1,6 +1,8 @@
 package com.carlostm2.rpgmod;
 
 import com.carlostm2.rpgmod.command.RpgCommands;
+import com.carlostm2.rpgmod.item.RpgItems;
+import com.carlostm2.rpgmod.world.MobLevels;
 import com.carlostm2.rpgmod.net.RpgNetwork;
 import com.carlostm2.rpgmod.rpg.RpgAttachments;
 import com.carlostm2.rpgmod.rpg.RpgEvents;
@@ -16,7 +18,9 @@ public class RpgMod implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		RpgItems.init();
 		RpgAttachments.init();
+		MobLevels.init();
 		SpellEngine.init();
 		RpgNetwork.init();
 		RpgEvents.init();

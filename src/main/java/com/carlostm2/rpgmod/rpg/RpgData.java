@@ -105,13 +105,5 @@ public record RpgData(
 		return new RpgData(rpgClass, level, xp, points, force, agilite, intelligence, vitalite, sagesse, chance, newMana);
 	}
 
-	public float maxMana() {
-		int bonus = clazz().map(c -> c.bonusMana).orElse(0);
-		return 100f + 2f * intelligence + bonus;
-	}
 
-	/** Mana regagné par seconde. */
-	public float manaRegen() {
-		return 2f + 0.1f * sagesse;
-	}
 }

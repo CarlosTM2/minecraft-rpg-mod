@@ -26,11 +26,11 @@ public final class StatEffects {
 		double classHealth = d.clazz().map(c -> c.bonusHealth).orElse(0.0);
 		double classDamage = d.clazz().map(c -> c.bonusDamage).orElse(0.0);
 
-		set(player, Attributes.MAX_HEALTH, HEALTH, classHealth + 0.5 * d.vitalite(), AttributeModifier.Operation.ADD_VALUE);
-		set(player, Attributes.ATTACK_DAMAGE, DAMAGE, classDamage + 0.01 * d.force(), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-		set(player, Attributes.ATTACK_SPEED, ATTACK_SPEED, 0.005 * d.agilite(), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-		set(player, Attributes.MOVEMENT_SPEED, SPEED, 0.003 * d.agilite(), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-		set(player, Attributes.LUCK, LUCK, 0.05 * d.chance(), AttributeModifier.Operation.ADD_VALUE);
+		set(player, Attributes.MAX_HEALTH, HEALTH, classHealth + 0.5 * Stats.total(player, Stat.VITALITE), AttributeModifier.Operation.ADD_VALUE);
+		set(player, Attributes.ATTACK_DAMAGE, DAMAGE, classDamage + 0.01 * Stats.total(player, Stat.FORCE), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		set(player, Attributes.ATTACK_SPEED, ATTACK_SPEED, 0.005 * Stats.total(player, Stat.AGILITE), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		set(player, Attributes.MOVEMENT_SPEED, SPEED, 0.003 * Stats.total(player, Stat.AGILITE), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		set(player, Attributes.LUCK, LUCK, 0.05 * Stats.total(player, Stat.CHANCE), AttributeModifier.Operation.ADD_VALUE);
 		// Passif Allonge du Lancier : +1 bloc de portée.
 		set(player, Attributes.ENTITY_INTERACTION_RANGE, REACH, d.clazz().orElse(null) == RpgClass.LANCIER ? 1 : 0, AttributeModifier.Operation.ADD_VALUE);
 

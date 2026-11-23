@@ -94,7 +94,7 @@ public final class MageSpells {
 					LivingEntity t = c.lookTarget(15);
 					if (t == null) return Spell.Result.FAIL;
 					c.damage(t, 1f);
-					c.restoreMana(c.data().maxMana() * 0.15f);
+					c.restoreMana(com.carlostm2.rpgmod.rpg.Stats.maxMana(c.p) * 0.15f);
 					c.line(new DustParticleOptions(0x2E86DE, 1f), c.center(t), c.eye().subtract(0, 0.3, 0), 0.3);
 					c.sound(SoundEvents.EVOKER_PREPARE_WOLOLO, 0.6f, 1.6f);
 					return Spell.Result.CAST;

@@ -31,7 +31,7 @@ public final class RpgHud {
 		float hp = mc.player.getHealth(), maxHp = mc.player.getMaxHealth();
 		bar(g, font, x, y + 11, hp / maxHp, 0xFFC0392B, Math.round(hp) + " / " + Math.round(maxHp) + " PV");
 
-		float max = d.maxMana();
+		float max = com.carlostm2.rpgmod.rpg.Stats.maxMana(mc.player);
 		bar(g, font, x, y + 22, max > 0 ? d.mana() / max : 0, 0xFF2E86DE, Math.round(d.mana()) + " / " + Math.round(max) + " Mana");
 
 		boolean maxed = d.level() >= Progression.MAX_LEVEL;

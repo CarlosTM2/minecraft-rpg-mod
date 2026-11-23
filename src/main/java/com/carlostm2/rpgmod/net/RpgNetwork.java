@@ -37,6 +37,9 @@ public final class RpgNetwork {
 		StatEffects.apply(player);
 		SpellEngine.reset(player);
 		SpellEngine.autofill(player);
+		for (net.minecraft.world.item.ItemStack st : com.carlostm2.rpgmod.item.RpgItems.starter(c)) {
+			if (!player.getInventory().add(st)) player.drop(st, false);
+		}
 		player.setHealth(player.getMaxHealth());
 		player.sendSystemMessage(Component.literal("Tu es maintenant " + c.displayName + " !")
 				.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));

@@ -1,0 +1,137 @@
+package com.carlostm2.rpgmod.item;
+
+import com.carlostm2.rpgmod.RpgMod;
+import com.carlostm2.rpgmod.rpg.RpgClass;
+import com.carlostm2.rpgmod.rpg.Stat;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.util.RandomSource;
+
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.Map;
+
+/** Armes du mod, composant de rareté et onglet du mode créatif. */
+public final class RpgItems {
+	public static final DataComponentType<RpgItemData> DATA = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+			RpgMod.id("rpg_item"),
+			DataComponentType.<RpgItemData>builder().persistent(RpgItemData.CODEC).networkSynchronized(RpgItemData.STREAM_CODEC).build());
+
+	private static final Map<WeaponKind, Item> ITEMS = new EnumMap<>(WeaponKind.class);
+	private static final Map<Item, WeaponKind> KINDS = new HashMap<>();
+	private static final Identifier REACH_ID = RpgMod.id("weapon_reach");
+
+	private RpgItems() {
+	}
+
+	public static void init() {
+		for (WeaponKind k : WeaponKind.values()) {
+			Item item;
+			if (k.modItem) {
+				ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, RpgMod.id(k.id));
+				Item.Properties props = new Item.Properties().setId(key).stacksTo(1).durability(600)
+						.attributes(attributes(k, 1, ItemRarity.COMMUN));
+				item = k == WeaponKind.PISTOLET ? new PistolItem(props.useCooldown(0.6f)) : new Item(props);
+				Registry.register(BuiltInRegistries.ITEM, key, item);
+			} else {
+				item = switch (k) {
+					case ARC -> Items.BOW;
+					case ARBALETE -> Items.CROSSBOW;
+					default -> Items.SHIELD;
+				};
+			}
+			ITEMS.put(k, item);
+			KINDS.put(item, k);
+		}
+
+		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, RpgMod.id("armes"), FabricCreativeModeTab.builder()
+				.title(Component.literal("MMO RPG — Armes"))
+				.icon(() -> new ItemStack(item(WeaponKind.EPEE)))
+				.displayItems((params, out) -> {
+					for (WeaponKind k : WeaponKind.values()) if (k.modItem) out.accept(create(k, 1, ItemRarity.COMMUN, null));
+				})
+				.build());
+	}
+
+	public static Item item(WeaponKind k) {
+		return ITEMS.get(k);
+	}
+
+	/** Type d'arme d'un objet (les épées, haches, tridents et masses vanilla comptent aussi). */
+	public static WeaponKind kindOf(ItemStack stack) {
+		if (stack == null || stack.isEmpty()) return null;
+		WeaponKind k = KINDS.get(stack.getItem());
+		if (k != null) return k;
+		if (stack.is(ItemTags.SWORDS)) return WeaponKind.EPEE;
+		if (stack.is(ItemTags.AXES)) return WeaponKind.HACHE;
+		if (stack.is(Items.MACE)) return WeaponKind.MASSE;
+		if (stack.is(Items.TRIDENT)) return WeaponKind.LANCE;
+		return null;
+	}
+
+	/** Attributs d'une arme selon son niveau et sa rareté. */
+	public static ItemAttributeModifiers attributes(WeaponKind k, int level, ItemRarity rarity) {
+		ItemAttributeModifiers.Builder b = ItemAttributeModifiers.builder();
+		if (k.damage > 0) {
+			double dmg = (k.damage + level * 0.12) * rarity.power;
+			b.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, dmg, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
+			b.add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, k.speed, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
+		}
+		if (k.reach > 0) {
+			b.add(Attributes.ENTITY_INTERACTION_RANGE, new AttributeModifier(REACH_ID, k.reach, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
+		}
+		return b.build();
+	}
+
+	/** Crée une arme avec rareté, niveau et bonus de stats tirés au hasard. */
+	public static ItemStack create(WeaponKind k, int level, ItemRarity rarity, RandomSource random) {
+		ItemStack stack = new ItemStack(item(k));
+		Map<String, Integer> affixes = new HashMap<>();
+		if (random != null && rarity.affixes > 0) {
+			Stat[] stats = Stat.values();
+			for (int i = 0; i < rarity.affixes; i++) {
+				Stat s = stats[random.nextInt(stats.length)];
+				int value = Math.max(1, Math.round((1 + level / 4f) * rarity.power * (0.7f + random.nextFloat() * 0.6f)));
+				affixes.merge(s.name(), value, Integer::sum);
+			}
+		}
+		stack.set(DATA, new RpgItemData(rarity.name(), level, affixes));
+		if (k.damage > 0) stack.set(DataComponents.ATTRIBUTE_MODIFIERS, attributes(k, level, rarity));
+		stack.set(DataComponents.CUSTOM_NAME, Component.literal(k.displayName)
+				.withStyle(s -> s.withColor(rarity.color).withItalic(false)));
+		if (rarity.ordinal() >= ItemRarity.LEGENDAIRE.ordinal()) stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+		return stack;
+	}
+
+	/** Armes de départ données au choix de la classe. */
+	public static ItemStack[] starter(RpgClass c) {
+		return switch (c) {
+			case GUERRIER -> new ItemStack[]{create(WeaponKind.EPEE, 1, ItemRarity.COMMUN, null)};
+			case GARDIEN -> new ItemStack[]{create(WeaponKind.MASSE, 1, ItemRarity.COMMUN, null), create(WeaponKind.BOUCLIER, 1, ItemRarity.COMMUN, null)};
+			case VOLEUR -> new ItemStack[]{create(WeaponKind.DAGUES, 1, ItemRarity.COMMUN, null)};
+			case MOINE -> new ItemStack[]{create(WeaponKind.GANTELETS, 1, ItemRarity.COMMUN, null)};
+			case CHASSEUR -> new ItemStack[]{create(WeaponKind.ARC, 1, ItemRarity.COMMUN, null), new ItemStack(Items.ARROW, 64)};
+			case MAGE -> new ItemStack[]{create(WeaponKind.BATON_MAGE, 1, ItemRarity.COMMUN, null)};
+			case LANCIER -> new ItemStack[]{create(WeaponKind.LANCE, 1, ItemRarity.COMMUN, null)};
+			case FAUCHEUR -> new ItemStack[]{create(WeaponKind.FAUX, 1, ItemRarity.COMMUN, null)};
+			case INVOCATEUR -> new ItemStack[]{create(WeaponKind.ORBE, 1, ItemRarity.COMMUN, null)};
+			case MECANICIEN -> new ItemStack[]{create(WeaponKind.PISTOLET, 1, ItemRarity.COMMUN, null), create(WeaponKind.CLE_MARTEAU, 1, ItemRarity.COMMUN, null)};
+		};
+	}
+}

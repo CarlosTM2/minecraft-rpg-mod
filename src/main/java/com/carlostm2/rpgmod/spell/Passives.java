@@ -24,6 +24,7 @@ public final class Passives {
 	private static final Map<UUID, Long> LAST_COMBO_HIT = new HashMap<>();
 	private static final Map<UUID, UUID> PREY_TARGET = new HashMap<>();
 	private static final Map<UUID, Integer> PREY_COUNT = new HashMap<>();
+	private static final Map<UUID, Integer> GEAR = new HashMap<>();
 
 	private Passives() {
 	}
@@ -67,8 +68,29 @@ public final class Passives {
 		}
 
 		// Critiques : Chance, Œil du faucon, passif du Voleur, critique garanti.
-		double crit = 0.002 * d.chance() + Effects.value(p, Fx.CRIT_BUFF);
+		double crit = 0.002 * com.carlostm2.rpgmod.rpg.Stats.total(p, com.carlostm2.rpgmod.rpg.Stat.CHANCE) + Effects.value(p, Fx.CRIT_BUFF);
 		if (c == RpgClass.VOLEUR && Effects.isControlled(victim)) crit += 0.15;
+		com.carlostm2.rpgmod.item.WeaponKind weapon = com.carlostm2.rpgmod.item.Gear.mainKind(p);
+		if (weapon == com.carlostm2.rpgmod.item.WeaponKind.KATANA && melee) crit += 0.10;
+		// Hache : chaque coup réduit un peu l'armure (la cible prend 10 % de plus pendant 3 s).
+		if (weapon == com.carlostm2.rpgmod.item.WeaponKind.HACHE && melee) Effects.apply(victim, Fx.VULNERABLE, 60, 0.10, p);
+		// Hallebarde : frappe en zone (50 % des dégâts autour de la cible).
+		if (weapon == com.carlostm2.rpgmod.item.WeaponKind.HALLEBARDE && melee) {
+			float splash = amount * 0.5f;
+			Tasks.later(1, () -> {
+				for (LivingEntity e : new Caster(p, null).enemiesAround(victim.position().add(0, 0.5, 0), 1.8)) {
+					if (e != victim) {
+						e.setInvulnerableTime(0);
+						Caster.SPELL_DAMAGE.set(true); // pas de nouvelle éclaboussure
+						try {
+							e.hurtServer(p.level(), p.damageSources().playerAttack(p), splash);
+						} finally {
+							Caster.SPELL_DAMAGE.set(false);
+						}
+					}
+				}
+			});
+		}
 		boolean isCrit = Effects.has(p, Fx.NEXT_CRIT) || p.getRandom().nextDouble() < crit;
 		if (Effects.has(p, Fx.NEXT_CRIT)) Effects.remove(p, Fx.NEXT_CRIT);
 		if (isCrit) {
@@ -87,7 +109,7 @@ public final class Passives {
 
 	/** Passif du Mage : chaque sort qui touche rend 2 % du mana. */
 	public static void onSpellHit(Caster c, LivingEntity target) {
-		if (c.spell.clazz() == RpgClass.MAGE && c.spell.magic()) c.restoreMana(c.data().maxMana() * 0.02f);
+		if (c.spell.clazz() == RpgClass.MAGE && c.spell.magic()) c.restoreMana(com.carlostm2.rpgmod.rpg.Stats.maxMana(c.p) * 0.02f);
 	}
 
 	private static void addCombo(ServerPlayer p) {
@@ -125,9 +147,16 @@ public final class Passives {
 		boolean second = now % 20 == 0;
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 			RpgClass c = classOf(p);
+			// L'arme en main a changé : on recalcule les stats.
+			if (now % 10 == 0) {
+				int key = java.util.Objects.hash(p.getMainHandItem().getItem(), p.getMainHandItem().get(com.carlostm2.rpgmod.item.RpgItems.DATA),
+						p.getOffhandItem().getItem(), p.getOffhandItem().get(com.carlostm2.rpgmod.item.RpgItems.DATA));
+				Integer old = GEAR.put(p.getUUID(), key);
+				if (old == null || old != key) com.carlostm2.rpgmod.rpg.StatEffects.apply(p);
+			}
 			if (c == RpgClass.MOINE) {
 				Long last = LAST_COMBO_HIT.get(p.getUUID());
-				if (last != null && now - last > 60) {
+				if (last != null && now - last > (com.carlostm2.rpgmod.item.Gear.holds(p, com.carlostm2.rpgmod.item.WeaponGANTELETSind.GANTELETS) ? 100 : 60)) {
 					LAST_COMBO_HIT.remove(p.getUUID());
 					SpellEngine.setSpells(p, SpellEngine.spells(p).withResource(0));
 					setComboSpeed(p, 0);
@@ -147,5 +176,6 @@ public final class Passives {
 		LAST_COMBO_HIT.remove(p.getUUID());
 		PREY_TARGET.remove(p.getUUID());
 		PREY_COUNT.remove(p.getUUID());
+		GEAR.remove(p.getUUID());
 	}
 }

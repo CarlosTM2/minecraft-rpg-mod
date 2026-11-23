@@ -50,6 +50,11 @@ public final class InvocateurSpells {
 		return best;
 	}
 
+	/** Le totem d'Invocateur rend ses totems 50 % plus durables. */
+	static int totemLife(Caster c, int ticks) {
+		return com.carlostm2.rpgmod.item.Gear.holds(c.p, com.carlostm2.rpgmod.item.WeaponTOTEMind.TOTEM) ? ticks * 3 / 2 : ticks;
+	}
+
 	static void totem(Caster c, Constructs.Placed self, double height) {
 		if (self.age % 5 == 0) c.line(TOTEM, self.pos, self.pos.add(0, height, 0), 0.25);
 	}
@@ -83,7 +88,7 @@ public final class InvocateurSpells {
 		Spells.add(C, 10, "totem_de_soin", "Totem de soin", 20, 20, 1.5f, true,
 				"Pose un totem qui soigne les alliés à 3 blocs pendant 8 secondes.", (Spell.Simple) c -> {
 					Vec3 at = ChasseurSpells.groundInFront(c, 2);
-					Constructs.add(new Constructs.Placed(c, "totem", at, 160, (cc, self) -> {
+					Constructs.add(new Constructs.Placed(c, "totem", at, totemLife(c, 160), (cc, self) -> {
 						totem(cc, self, 1.6);
 						if (self.age % 20 == 0) {
 							for (ServerPlayer ally : cc.allies(self.pos, 3)) {
@@ -150,7 +155,7 @@ public final class InvocateurSpells {
 		Spells.add(C, 50, "totem_d_entrave", "Totem d'entrave", 15, 18, 0, true,
 				"Pose un totem qui ralentit les ennemis autour pendant 5 secondes.", (Spell.Simple) c -> {
 					Vec3 at = ChasseurSpells.groundInFront(c, 4);
-					Constructs.add(new Constructs.Placed(c, "totem_entrave", at, 100, (cc, self) -> {
+					Constructs.add(new Constructs.Placed(c, "totem_entrave", at, totemLife(c, 100), (cc, self) -> {
 						totem(cc, self, 1.4);
 						if (self.age % 10 == 0) {
 							for (LivingEntity e : cc.enemiesAround(self.pos.add(0, 0.5, 0), 5)) cc.slow(e, 20, 2);
@@ -164,7 +169,7 @@ public final class InvocateurSpells {
 				"Un totem géant pendant 12 secondes : alliés soignés, ennemis ralentis, et ses esprits attaquent 2 fois plus vite.",
 				(Spell.Simple) c -> {
 					Vec3 at = c.feet();
-					Constructs.add(new Constructs.Placed(c, "totem_ancestral", at, 240, (cc, self) -> {
+					Constructs.add(new Constructs.Placed(c, "totem_ancestral", at, totemLife(c, 240), (cc, self) -> {
 						totem(cc, self, 4);
 						if (self.age % 20 == 0) {
 							for (ServerPlayer ally : cc.allies(self.pos, 8)) cc.heal(ally, cc.power(1f));
