@@ -17,7 +17,7 @@ public final class RpgHud {
 
 	public static void extract(GuiGraphicsExtractor g, DeltaTracker delta) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || mc.options.hideGui) return;
+		if (mc.player == null) return;
 		RpgData d = RpgAttachments.get(mc.player);
 		Font font = mc.font;
 		int x = 4, y = 4;
