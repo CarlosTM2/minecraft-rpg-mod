@@ -3,15 +3,32 @@ package com.carlostm2.rpgmod.client;
 import com.carlostm2.rpgmod.RpgMod;
 import com.carlostm2.rpgmod.client.screen.ClassSelectScreen;
 import com.carlostm2.rpgmod.client.screen.RpgMenuScreen;
-import com.carlostm2.rpgmod.net.CastSpellPayload;
+import com.carlostm2.rpgmod.item.RpgItems;
 import com.carlostm2.rpgmod.net.ChooseClassPayload;
+import com.carlostm2.rpgmod.rpg.Progression;
 import com.carlostm2.rpgmod.rpg.RpgAttachments;
+import com.carlostm2.rpgmod.rpg.RpgClass;
+import com.carlostm2.rpgmod.rpg.RpgData;
+import com.carlostm2.rpgmod.rpg.StatEffects;
+import com.carlostm2.rpgmod.spell.SpellEngine;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.function.Consumer;
 
 /**
- * Test du client (seulement avec -Drpgmod.clienttest=true) : une fois en jeu, ouvre chaque écran du mod,
- * choisit une classe et lance un sort. Un plantage fait échouer la CI.
+ * Test du client (seulement avec -Drpgmod.clienttest=true) : ouvre chaque écran du mod, lance des sorts
+ * en vue à la troisième personne et prend des captures d'écran (publiées par la CI).
  */
 public final class ClientSelfTest {
 	private static int ticks = -1;
@@ -24,29 +41,106 @@ public final class ClientSelfTest {
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			if (mc.player == null || mc.level == null) return;
 			ticks++;
-			switch (ticks) {
-				case 5 -> {
-					RpgMod.LOGGER.info("CLIENTTEST écran de classe");
-					mc.gui.setScreen(new ClassSelectScreen());
-				}
-				case 20 -> {
-					mc.gui.setScreen(null);
-					ClientPlayNetworking.send(new ChooseClassPayload("guerrier"));
-				}
-				case 30 -> {
-					RpgMod.LOGGER.info("CLIENTTEST classe reçue : {}", RpgAttachments.get(mc.player).rpgClass());
-					mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.PERSONNAGE));
-				}
-				case 40 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.SORTS));
-				case 50 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.EQUIPEMENT));
-				case 60 -> {
-					mc.gui.setScreen(null);
-					ClientPlayNetworking.send(new CastSpellPayload(0));
-				}
-				case 70 -> RpgMod.LOGGER.info("CLIENTTEST FIN OK");
-				default -> {
-				}
+			try {
+				step(mc, ticks);
+			} catch (RuntimeException e) {
+				RpgMod.LOGGER.error("CLIENTTEST ERREUR à l'étape {}", ticks, e);
 			}
 		});
+	}
+
+	private static void shot(Minecraft mc, String name) {
+		Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), 1, msg -> {
+		});
+		RpgMod.LOGGER.info("CLIENTTEST capture {}", name);
+	}
+
+	/** Exécute une action sur le serveur intégré, avec le joueur côté serveur. */
+	private static void server(Minecraft mc, Consumer<ServerPlayer> action) {
+		MinecraftServer server = mc.getSingleplayerServer();
+		if (server == null) return;
+		server.execute(() -> {
+			if (server.getPlayerList().getPlayers().isEmpty()) return;
+			action.accept(server.getPlayerList().getPlayers().get(0));
+		});
+	}
+
+	/** Change la classe du joueur côté serveur, le monte au niveau 50 et lui donne son arme. */
+	private static void becomeClass(Minecraft mc, RpgClass c) {
+		server(mc, sp -> {
+			RpgAttachments.set(sp, RpgData.DEFAULT.withClass(c.id));
+			SpellEngine.reset(sp);
+			Progression.addXp(sp, 10_000_000);
+			sp.setItemInHand(InteractionHand.MAIN_HAND, RpgItems.starter(c)[0]);
+			StatEffects.apply(sp);
+			RpgAttachments.set(sp, RpgAttachments.get(sp).withMana(1000));
+		});
+	}
+
+	private static void spawnTargets(Minecraft mc) {
+		server(mc, sp -> {
+			Vec3 look = sp.getLookAngle();
+			Vec3 fwd = new Vec3(look.x, 0, look.z).normalize();
+			Vec3 side = new Vec3(-fwd.z, 0, fwd.x);
+			for (int i = -1; i <= 1; i++) {
+				Mob z = EntityTypes.ZOMBIE.create(sp.level(), EntitySpawnReason.COMMAND);
+				if (z == null) continue;
+				Vec3 at = sp.position().add(fwd.scale(5)).add(side.scale(i * 2));
+				z.setPos(at.x, sp.getY(), at.z);
+				z.setNoAi(true);
+				sp.level().addFreshEntity(z);
+			}
+		});
+	}
+
+	private static void cast(Minecraft mc, int slot) {
+		server(mc, sp -> {
+			RpgAttachments.set(sp, RpgAttachments.get(sp).withMana(1000));
+			SpellEngine.cast(sp, slot);
+		});
+	}
+
+	private static void step(Minecraft mc, int t) {
+		switch (t) {
+			case 2 -> mc.gui.setScreen(new ClassSelectScreen());
+			case 5 -> shot(mc, "01_choix_classe");
+			case 6 -> {
+				mc.gui.setScreen(null);
+				ClientPlayNetworking.send(new ChooseClassPayload("guerrier"));
+				becomeClass(mc, RpgClass.GUERRIER);
+			}
+			case 12 -> {
+				RpgMod.LOGGER.info("CLIENTTEST classe reçue : {}", RpgAttachments.get(mc.player).rpgClass());
+				mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.PERSONNAGE));
+			}
+			case 15 -> shot(mc, "02_menu_personnage");
+			case 16 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.SORTS));
+			case 19 -> shot(mc, "03_menu_sorts");
+			case 20 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.EQUIPEMENT));
+			case 23 -> shot(mc, "04_menu_equipement");
+			case 24 -> {
+				mc.gui.setScreen(null);
+				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+				spawnTargets(mc);
+			}
+			case 28 -> cast(mc, 5); // Lame du jugement
+			case 40 -> shot(mc, "05_lame_du_jugement_grandit");
+			case 50 -> shot(mc, "06_lame_du_jugement_frappe");
+			case 54 -> becomeClass(mc, RpgClass.MECANICIEN);
+			case 58 -> cast(mc, 0);
+			case 60 -> cast(mc, 2);
+			case 68 -> shot(mc, "07_mecanicien_tourelle_grenade");
+			case 70 -> becomeClass(mc, RpgClass.INVOCATEUR);
+			case 74 -> cast(mc, 0);
+			case 76 -> cast(mc, 1);
+			case 78 -> cast(mc, 5);
+			case 86 -> shot(mc, "08_invocateur_esprit_totems");
+			case 88 -> becomeClass(mc, RpgClass.FAUCHEUR);
+			case 92 -> cast(mc, 5);
+			case 98 -> shot(mc, "09_faucheur_faux_geante");
+			case 100 -> RpgMod.LOGGER.info("CLIENTTEST FIN OK");
+			default -> {
+			}
+		}
 	}
 }

@@ -5,6 +5,9 @@ on:
     branches: [v1]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   client:
     runs-on: ubuntu-24.04
@@ -38,3 +41,16 @@ jobs:
           LOG=$(find . ~/.minecraft -name latest.log 2>/dev/null | head -1); echo "log: $LOG"
           grep -E "CLIENTTEST|rpgmod" "$LOG" || true
           grep -q "CLIENTTEST FIN OK" "$LOG"
+      - name: publish screenshots to the screens branch
+        if: always()
+        run: |
+          mkdir -p /tmp/shots
+          find . -path ./HeadlessMC -prune -o -name '0*.png' -print | xargs -r -I{} cp {} /tmp/shots/
+          ls -la /tmp/shots
+          if ls /tmp/shots/*.png >/dev/null 2>&1; then
+            cd /tmp/shots
+            git init -q && git checkout -q -b screens
+            git add *.png
+            git -c user.name=ci -c user.email=ci@example.com commit -qm "captures $GITHUB_SHA"
+            git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" screens
+          fi
