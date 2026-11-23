@@ -41,6 +41,8 @@ jobs:
           done
           sleep 5; kill $PID 2>/dev/null || true; pkill -f KnotServer || true
           grep -E "SELFTEST|Mixin|ERROR|Exception|Done \(" boot.log | head -150
+          for f in run/crash-reports/*.txt; do [ -f "$f" ] && head -80 "$f"; done
+          grep -A25 "SELFTEST ERREUR" boot.log | head -150 || true
           grep -q "Done (" boot.log
           grep -q "SELFTEST FIN erreurs=0" boot.log
           ! grep -E "was not applied|FAILED during APPLY|InvalidInjectionException|MixinApplyError" boot.log

@@ -104,9 +104,10 @@ public final class Effects {
 			Iterator<Map.Entry<Fx, Entry>> ei = h.map.entrySet().iterator();
 			while (ei.hasNext()) {
 				Map.Entry<Fx, Entry> en = ei.next();
+				Fx fx = en.getKey();
 				if (en.getValue().end < now) {
 					ei.remove();
-					onEnd(e, en.getKey());
+					onEnd(e, fx);
 				}
 			}
 			if (h.map.isEmpty()) {
