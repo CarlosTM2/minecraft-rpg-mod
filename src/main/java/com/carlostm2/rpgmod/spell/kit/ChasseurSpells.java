@@ -89,7 +89,8 @@ public final class ChasseurSpells {
 
 		Spells.add(C, 20, "pluie_de_fleches", "Pluie de flèches", 20, 12, 3, false,
 				"Une pluie de flèches tombe sur une zone de 5 blocs pendant 3 secondes, là où il vise.", (Spell.Simple) c -> {
-					Vec3 center = groundAt(c, c.aimPoint(24));
+					LivingEntity aimed = c.lookTarget(24);
+					Vec3 center = groundAt(c, aimed != null ? aimed.position().add(0, 0.5, 0) : c.aimPoint(24));
 					c.ring(new DustParticleOptions(0x27AE60, 1.2f), center.add(0, 0.2, 0), 5, 40);
 					c.sound(SoundEvents.ARROW_SHOOT, 1f, 0.6f);
 					Tasks.repeat(3, 20, i -> {

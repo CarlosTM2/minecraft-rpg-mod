@@ -58,6 +58,9 @@ public final class SelfTest {
 		FakePlayer fp = FakePlayer.get(level);
 		fp.teleportTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5);
 		RpgMod.LOGGER.info("SELFTEST début, faux joueur en {}", fp.blockPosition());
+		boolean keep = level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY);
+		RpgMod.LOGGER.info("SELFTEST keepInventory = {}", keep);
+		if (!keep) error("keepInventory désactivé", new IllegalStateException());
 
 		// Objets : toutes les armes, toutes les raretés.
 		try {
