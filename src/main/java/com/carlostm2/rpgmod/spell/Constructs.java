@@ -35,6 +35,8 @@ public final class Constructs {
 
 	public abstract static class Construct {
 		public final UUID owner;
+		/** Le lanceur au moment de la création (le joueur change d'objet à la réapparition). */
+		final ServerPlayer ownerRef;
 		public final ServerLevel level;
 		public final Spell spell;
 		public final String kind;
@@ -45,6 +47,7 @@ public final class Constructs {
 
 		protected Construct(Caster c, String kind, Vec3 pos, int life) {
 			this.owner = c.p.getUUID();
+			this.ownerRef = c.p;
 			this.level = c.level;
 			this.spell = c.spell;
 			this.kind = kind;
@@ -252,6 +255,7 @@ public final class Constructs {
 		ALL.removeIf(con -> {
 			if (con.dead) return true;
 			ServerPlayer owner = s.getPlayerList().getPlayer(con.owner);
+			if (owner == null && !con.ownerRef.isRemoved()) owner = con.ownerRef;
 			if (owner == null || owner.level() != con.level || !owner.isAlive()) {
 				return true;
 			}

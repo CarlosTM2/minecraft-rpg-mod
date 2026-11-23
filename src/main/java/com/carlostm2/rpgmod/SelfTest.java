@@ -99,7 +99,8 @@ public final class SelfTest {
 		for (int i = 0; i < 4; i++) {
 			net.minecraft.world.entity.Mob z = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
 			if (z == null) continue;
-			z.setPos(base.getX() + 2.5 + i, base.getY(), base.getZ() + 3.5);
+			double a = Math.toRadians(-45 + 30 * i);
+			z.setPos(base.getX() + 0.5 + Math.sin(a) * 3, base.getY(), base.getZ() + 0.5 + Math.cos(a) * 3);
 			z.setNoAi(true);
 			z.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 400, 0));
 			level.addFreshEntity(z);
