@@ -1,6 +1,8 @@
 # Outil de développement : affiche les signatures des classes Minecraft / Fabric API.
 name: inspect
-on: workflow_dispatch
+on:
+  push:
+    branches: [inspect]
 
 jobs:
   inspect:
