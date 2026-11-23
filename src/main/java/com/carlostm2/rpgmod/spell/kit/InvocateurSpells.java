@@ -56,7 +56,13 @@ public final class InvocateurSpells {
 	}
 
 	static void totem(Caster c, Constructs.Placed self, double height) {
-		if (self.age % 5 == 0) c.line(TOTEM, self.pos, self.pos.add(0, height, 0), 0.25);
+		if (self.age % 20 == 0) c.burst(TOTEM, self.pos.add(0, height, 0), 3, 0.2, 0);
+	}
+
+	/** Pose le modèle 3D du dernier totem créé. */
+	static void groundVisual(Caster c, net.minecraft.world.level.ItemLike item, float scale) {
+		Constructs.Construct t = Constructs.lastAdded();
+		if (t != null) t.attach(c.groundModel(t.pos, item, scale));
 	}
 
 	public static void register() {
@@ -79,9 +85,16 @@ public final class InvocateurSpells {
 								return true;
 							});
 							p.homing = t;
+							p.withModel(cc, com.carlostm2.rpgmod.item.FxItems.ESPRIT, 0.25f, false);
+							if (p.model != null) p.model.glow();
 							Constructs.add(p);
 						}
 					}).onExpire((cc, self) -> cc.burst(ParticleTypes.POOF, self.pos, 5, 0.1, 0.02)));
+					com.carlostm2.rpgmod.spell.Visual orb = Constructs.lastAdded().attach(c.model(c.eye(), com.carlostm2.rpgmod.item.FxItems.ESPRIT, 0.6f, false));
+					if (orb != null) {
+						orb.glow();
+						orb.follow = true;
+					}
 					c.sound(SoundEvents.ALLAY_AMBIENT_WITH_ITEM, 1f, 1.2f);
 				});
 
@@ -98,6 +111,7 @@ public final class InvocateurSpells {
 							cc.ring(ParticleTypes.HAPPY_VILLAGER, self.pos.add(0, 0.2, 0), 3, 20);
 						}
 					}));
+					groundVisual(c, com.carlostm2.rpgmod.item.FxItems.TOTEM_SOIN, 1.3f);
 					c.soundAt(at, SoundEvents.WOOD_PLACE, 1f, 0.8f);
 				});
 
@@ -162,6 +176,7 @@ public final class InvocateurSpells {
 							cc.ring(ParticleTypes.SNOWFLAKE, self.pos.add(0, 0.2, 0), 5, 30);
 						}
 					}));
+					groundVisual(c, com.carlostm2.rpgmod.item.FxItems.TOTEM_ENTRAVE, 1.3f);
 					c.soundAt(at, SoundEvents.WOOD_PLACE, 1f, 0.6f);
 				});
 
@@ -180,6 +195,7 @@ public final class InvocateurSpells {
 							cc.ring(new DustParticleOptions(0x1ABC9C, 1.6f), self.pos.add(0, 0.2, 0), 8, 50);
 						}
 					}));
+					groundVisual(c, com.carlostm2.rpgmod.item.FxItems.TOTEM_ANCESTRAL, 3.2f);
 					c.soundAt(at, SoundEvents.BEACON_ACTIVATE, 1f, 0.6f);
 				});
 	}

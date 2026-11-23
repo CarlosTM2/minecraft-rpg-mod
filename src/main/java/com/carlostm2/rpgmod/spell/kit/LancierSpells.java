@@ -89,6 +89,8 @@ public final class LancierSpells {
 						Vec3 at = base.add(dir.scale(i + 1));
 						c.burst(ParticleTypes.CAMPFIRE_COSY_SMOKE, at.add(0, 0.1, 0), 3, 0.3, 0.02);
 						c.line(STEEL, at, at.add(0, 1.2, 0), 0.3);
+						com.carlostm2.rpgmod.spell.Visual pike = c.flash(at.add(0, 0.6, 0), com.carlostm2.rpgmod.item.RpgItems.item(com.carlostm2.rpgmod.item.WeaponKind.LANCE), 1.2f, true, 8);
+						if (pike != null) pike.pointTo(new Vec3(0, 1, 0), 0);
 						for (LivingEntity e : c.enemiesAround(at.add(0, 0.5, 0), 1.2)) {
 							if (hit.add(e.getUUID())) {
 								c.damage(e, 1f);
@@ -109,7 +111,8 @@ public final class LancierSpells {
 						return true;
 					});
 					p.returning = true;
-					p.particleCount = 3;
+					p.particleCount = 1;
+					p.withModel(c, com.carlostm2.rpgmod.item.RpgItems.item(com.carlostm2.rpgmod.item.WeaponKind.LANCE), 1.3f, true);
 					Constructs.add(p);
 					c.sound(SoundEvents.TRIDENT_THROW, 1f, 1f);
 				});
@@ -121,6 +124,8 @@ public final class LancierSpells {
 					Vec3 from = c.eye();
 					Vec3 end = c.aimPoint(8);
 					c.line(STEEL, from.subtract(0, 0.2, 0), end, 0.3);
+					com.carlostm2.rpgmod.spell.Visual thrown = c.flash(end, com.carlostm2.rpgmod.item.RpgItems.item(com.carlostm2.rpgmod.item.WeaponKind.LANCE), 1.3f, true, 8);
+					if (thrown != null) thrown.pointTo(dir, 0);
 					c.sound(SoundEvents.TRIDENT_THROW, 1f, 0.9f);
 					Tasks.later(6, () -> {
 						Vec3 flat = new Vec3(dir.x, 0, dir.z);
@@ -147,6 +152,13 @@ public final class LancierSpells {
 							c.damage(e, 1f);
 							e.setDeltaMovement(e.getDeltaMovement().add(0, 0.6, 0));
 							e.needsSync = true;
+						}
+						int spears = Math.min(16, (int) (r * 2));
+						for (int k = 0; k < spears; k++) {
+							double a = Math.PI * 2 * k / spears;
+							com.carlostm2.rpgmod.spell.Visual sp = c.flash(center.add(Math.cos(a) * r, 1.0, Math.sin(a) * r),
+									com.carlostm2.rpgmod.item.RpgItems.item(com.carlostm2.rpgmod.item.WeaponKind.LANCE), 2f, true, 12);
+							if (sp != null) sp.glow().pointTo(new Vec3(0, 1, 0), 0);
 						}
 						int n = (int) (r * 5);
 						for (int k = 0; k < n; k++) {

@@ -19,6 +19,7 @@ public class RpgMod implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		RpgItems.init();
+		com.carlostm2.rpgmod.item.FxItems.init();
 		RpgAttachments.init();
 		MobLevels.init();
 		SpellEngine.init();

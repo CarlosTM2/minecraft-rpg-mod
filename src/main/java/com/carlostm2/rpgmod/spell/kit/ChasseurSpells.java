@@ -32,6 +32,7 @@ public final class ChasseurSpells {
 				ParticleTypes.CRIT, hit);
 		p.particleCount = 1;
 		p.homing = markedTarget(c, dir);
+		p.withModel(c, net.minecraft.world.item.Items.ARROW, 0.8f, true);
 		return Constructs.add(p);
 	}
 
@@ -104,6 +105,7 @@ public final class ChasseurSpells {
 								return true;
 							});
 							arrow.particleCount = 1;
+							arrow.withModel(c, net.minecraft.world.item.Items.ARROW, 0.8f, true);
 							Constructs.add(arrow);
 						}
 						if (i % 5 == 0) c.ring(new DustParticleOptions(0x27AE60, 1.2f), center.add(0, 0.2, 0), 5, 40);
@@ -126,7 +128,7 @@ public final class ChasseurSpells {
 				"Pose un piège qui immobilise la cible 3 secondes (3 pièges max, 60 s).", (Spell.Simple) c -> {
 					Vec3 at = groundInFront(c, 3);
 					Constructs.limit(c, "trap", 3);
-					Constructs.add(new Constructs.Placed(c, "trap", at, 1200, (cc, self) -> {
+					Constructs.Placed trap = new Constructs.Placed(c, "trap", at, 1200, (cc, self) -> {
 						if (self.age % 10 == 0) cc.ring(new DustParticleOptions(0x7F8C8D, 1f), self.pos.add(0, 0.1, 0), 0.5, 8);
 						for (LivingEntity e : cc.enemiesAround(self.pos.add(0, 0.5, 0), 1.2)) {
 							cc.damage(e, 1f);
@@ -136,7 +138,9 @@ public final class ChasseurSpells {
 							self.kill();
 							return;
 						}
-					}));
+					});
+					trap.attach(c.groundModel(at, com.carlostm2.rpgmod.item.FxItems.PIEGE, 0.9f));
+					Constructs.add(trap);
 					c.soundAt(at, SoundEvents.CHAIN_PLACE, 1f, 1.2f);
 				});
 

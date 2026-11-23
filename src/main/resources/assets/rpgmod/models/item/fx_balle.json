@@ -1,0 +1,76 @@
+{
+ "textures": {
+  "l": "rpgmod:item/fx_laiton",
+  "particle": "rpgmod:item/fx_laiton"
+ },
+ "elements": [
+  {
+   "from": [
+    7,
+    7,
+    6
+   ],
+   "to": [
+    9,
+    9,
+    10
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#l"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#l"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#l"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#l"
+    },
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#l"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#l"
+    }
+   }
+  }
+ ]
+}

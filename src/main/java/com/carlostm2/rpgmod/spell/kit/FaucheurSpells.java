@@ -31,6 +31,7 @@ public final class FaucheurSpells {
 						c.burst(SOUL, o.add(d.scale(3.5)), 1, 0, 0);
 					}
 					c.burst(ParticleTypes.SWEEP_ATTACK, o.add(f.scale(2)), 3, 0.8, 0);
+					GuerrierSpells.spinBlade(c, com.carlostm2.rpgmod.item.RpgItems.item(com.carlostm2.rpgmod.item.WeaponKind.FAUX), 2.2, 2f, 5);
 					c.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.6f);
 				});
 
@@ -103,6 +104,9 @@ public final class FaucheurSpells {
 					p.radius = 1.2;
 					p.particleCount = 4;
 					p.trips = full ? 2 : 1;
+					p.particleCount = 2;
+					p.withModel(c, com.carlostm2.rpgmod.item.RpgItems.item(com.carlostm2.rpgmod.item.WeaponKind.FAUX), 1.8f, true);
+					p.spin = true;
 					Constructs.add(p);
 					c.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.5f);
 				});
@@ -113,6 +117,16 @@ public final class FaucheurSpells {
 					int souls = c.consumeSoulsIfCrouching();
 					float mult = 1f + 0.05f * souls;
 					Vec3 center = c.feet();
+					// Faux spectrale géante au-dessus de lui.
+					com.carlostm2.rpgmod.spell.Visual giant = c.model(center.add(0, 2.5, 0), com.carlostm2.rpgmod.item.RpgItems.item(com.carlostm2.rpgmod.item.WeaponKind.FAUX), 5f, true);
+					if (giant != null) {
+						giant.glow();
+						Tasks.repeat(1, 32, i -> {
+							giant.rotate(new org.joml.Vector3f(0, 1, 0), i * 35f, 1);
+							if (i == 31) giant.remove();
+							return true;
+						});
+					}
 					Tasks.repeat(10, 3, i -> {
 						double r = 4 + i * 2;
 						for (LivingEntity e : c.enemiesAround(center.add(0, 1, 0), r)) c.damage(e, mult);

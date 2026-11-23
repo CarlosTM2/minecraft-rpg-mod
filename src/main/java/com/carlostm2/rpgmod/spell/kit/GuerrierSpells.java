@@ -73,6 +73,7 @@ public final class GuerrierSpells {
 						c.push(e, c.feet(), 0.4, 0.1);
 					}
 					for (int i = 0; i < 3; i++) c.ring(ParticleTypes.SWEEP_ATTACK, c.feet().add(0, 1, 0), 2.2, 10);
+					spinBlade(c, com.carlostm2.rpgmod.item.RpgItems.item(com.carlostm2.rpgmod.item.WeaponKind.EPEE), 2.0, 1.6f, 8);
 					c.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.9f);
 				});
 
@@ -104,6 +105,13 @@ public final class GuerrierSpells {
 					Vec3 dir = c.flatLook();
 					Vec3 base = c.feet().add(0, 0.2, 0);
 					DustParticleOptions gold = new DustParticleOptions(0xF1C40F, 2f);
+					// L'épée géante apparaît au-dessus de lui et grandit pendant 1 seconde.
+					com.carlostm2.rpgmod.spell.Visual blade = c.model(c.feet().add(0, 4, 0),
+							com.carlostm2.rpgmod.item.RpgItems.item(com.carlostm2.rpgmod.item.WeaponKind.EPEE), 1f, true);
+					if (blade != null) {
+						blade.glow().pointTo(new Vec3(0, 1, 0), 0);
+						blade.scale(8f, 20);
+					}
 					// La lame grandit au-dessus de lui pendant 1 seconde.
 					Tasks.repeat(2, 10, i -> {
 						Vec3 hilt = c.feet().add(0, 2, 0);
@@ -112,6 +120,12 @@ public final class GuerrierSpells {
 					});
 					c.sound(SoundEvents.BEACON_ACTIVATE, 1f, 1.5f);
 					Tasks.later(20, () -> {
+						// Elle s'abat en ligne devant lui.
+						if (blade != null) {
+							blade.moveTo(base.add(dir.scale(5)).add(0, 0.6, 0));
+							blade.pointTo(dir, 3);
+							Tasks.later(14, blade::remove);
+						}
 						for (LivingEntity e : c.enemiesInLine(base.add(0, 1, 0), dir, 10, 1.6)) {
 							c.damage(e, 1f);
 							if (e.isAlive() && e.getHealth() < e.getMaxHealth() * 0.2f) {
@@ -123,6 +137,21 @@ public final class GuerrierSpells {
 						c.soundAt(base.add(dir.scale(5)), SoundEvents.GENERIC_EXPLODE, 1f, 0.8f);
 					});
 				});
+	}
+
+	/** Une arme qui tourne autour du joueur (tourbillon, fauche). */
+	static void spinBlade(Caster c, net.minecraft.world.level.ItemLike item, double radius, float scale, int ticks) {
+		com.carlostm2.rpgmod.spell.Visual v = c.model(c.feet().add(radius, 1, 0), item, scale, true);
+		if (v == null) return;
+		Tasks.repeat(1, ticks, i -> {
+			double a = Math.PI * 2 * i / ticks;
+			Vec3 center = c.feet().add(0, 1, 0);
+			Vec3 at = center.add(Math.cos(a) * radius, 0, Math.sin(a) * radius);
+			v.moveTo(at);
+			v.pointTo(at.subtract(center), 1);
+			if (i == ticks - 1) v.remove();
+			return true;
+		});
 	}
 
 	/** Saut en cloche vers un point ; {@code onLand} est appelé à l'atterrissage (3 s max). */

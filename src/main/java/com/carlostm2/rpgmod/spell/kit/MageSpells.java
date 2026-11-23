@@ -36,7 +36,9 @@ public final class MageSpells {
 						cc.burst(ParticleTypes.END_ROD, cc.center(e), 8, 0.2, 0.05);
 						return true;
 					});
-					p.particleCount = 3;
+					p.particleCount = 2;
+					p.withModel(c, com.carlostm2.rpgmod.item.FxItems.ORBE_ARCANIQUE, 0.45f, false);
+					if (p.model != null) p.model.glow();
 					Constructs.add(p);
 					c.sound(SoundEvents.ILLUSIONER_CAST_SPELL, 0.7f, 1.6f);
 				});
@@ -115,7 +117,9 @@ public final class MageSpells {
 								nova(c2, pr.pos, 2, 1f);
 								return true;
 							});
-							orb.particleCount = 4;
+							orb.particleCount = 2;
+							orb.withModel(cc, com.carlostm2.rpgmod.item.FxItems.ORBE_ARCANIQUE, 0.6f, false);
+							if (orb.model != null) orb.model.glow();
 							orb.onBlock((c2, pr, at) -> nova(c2, at, 2, 1f));
 							Constructs.add(orb);
 						}

@@ -56,10 +56,13 @@ public final class RpgEvents {
 		ServerLifecycleEvents.SERVER_STARTED.register(server ->
 				server.overworld().getGameRules().set(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY, true, server));
 
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			Tasks.clear();
 			Constructs.clear();
+			com.carlostm2.rpgmod.spell.Visual.removeAll();
 		});
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) ->
+				com.carlostm2.rpgmod.spell.Visual.onEntityLoad(entity));
 
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			Effects.tick();

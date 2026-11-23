@@ -86,6 +86,8 @@ public final class SelfTest {
 			step += 300;
 		}
 		Tasks.later(60 + step + 20, () -> {
+			RpgMod.LOGGER.info("SELFTEST objets 3D de sorts créés : {}", com.carlostm2.rpgmod.spell.Visual.created);
+			if (com.carlostm2.rpgmod.spell.Visual.created < 20) error("trop peu d'objets 3D créés", new IllegalStateException());
 			RpgMod.LOGGER.info("SELFTEST FIN erreurs={}", errors);
 			server.halt(false);
 		});

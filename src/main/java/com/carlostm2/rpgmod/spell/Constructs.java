@@ -63,6 +63,19 @@ public final class Constructs {
 		public void kill() {
 			dead = true;
 		}
+
+		/** Objets 3D qui matérialisent cet objet de sort ; retirés avec lui. */
+		public final List<Visual> visuals = new ArrayList<>();
+
+		public Visual attach(Visual v) {
+			if (v != null) visuals.add(v);
+			return v;
+		}
+
+		void cleanup() {
+			for (Visual v : visuals) v.remove();
+			visuals.clear();
+		}
 	}
 
 	/** Objet posé, dont le comportement est donné par une fonction appelée à chaque tick. */
@@ -90,6 +103,7 @@ public final class Constructs {
 		@Override
 		public void tick(Caster c) {
 			behavior.tick(c, this);
+			for (Visual v : visuals) if (v.follow) v.moveTo(pos.add(v.anchor));
 		}
 
 		@Override
@@ -124,6 +138,11 @@ public final class Constructs {
 		private double travelled;
 		private boolean goingBack;
 		private int tripsDone;
+		/** Modèle 3D du projectile (optionnel). */
+		public Visual model;
+		/** Le modèle tourne sur lui-même (faux, grenade) au lieu de pointer vers l'avant. */
+		public boolean spin;
+		private float spinAngle;
 
 		public Projectile(Caster c, Vec3 from, Vec3 vel, double maxDistance, ParticleOptions particle, Hit onHit) {
 			super(c, "projectile", from, 200);
@@ -135,6 +154,19 @@ public final class Constructs {
 
 		public Projectile onBlock(BlockHit b) {
 			this.onBlock = b;
+			return this;
+		}
+
+		/** Donne un modèle 3D au projectile. {@code sprite} : objet plat dessiné en diagonale (épée, flèche…). */
+		public Projectile withModel(Caster c, net.minecraft.world.level.ItemLike item, float scale, boolean sprite) {
+			model = attach(Visual.spawn(c.level, pos, item, scale, sprite));
+			if (model != null) model.pointTo(vel, 0);
+			particleCount = Math.min(particleCount, 1);
+			return this;
+		}
+
+		public Projectile withModel(Visual v) {
+			model = attach(v);
 			return this;
 		}
 
@@ -205,6 +237,18 @@ public final class Constructs {
 				travelled += step.length();
 				level.sendParticles(particle, pos.x, pos.y, pos.z, particleCount, 0.05, 0.05, 0.05, 0);
 			}
+			if (model != null && !dead) {
+				model.moveTo(pos);
+				if (spin) {
+					spinAngle += 40;
+					Vec3 axis = vel.cross(new Vec3(0, 1, 0));
+					if (axis.lengthSqr() < 1e-4) axis = new Vec3(1, 0, 0);
+					axis = axis.normalize();
+					model.rotate(new org.joml.Vector3f((float) axis.x, (float) axis.y, (float) axis.z), spinAngle, 1);
+				} else {
+					model.pointTo(vel, 1);
+				}
+			}
 			if (!goingBack && travelled >= maxDistance) {
 				if (returning) {
 					goingBack = true;
@@ -226,6 +270,11 @@ public final class Constructs {
 	public static <T extends Construct> T add(T c) {
 		ADDED.add(c);
 		return c;
+	}
+
+	/** Le dernier objet ajouté (pour lui donner un modèle juste après sa création). */
+	public static Construct lastAdded() {
+		return ADDED.isEmpty() ? null : ADDED.get(ADDED.size() - 1);
 	}
 
 	public static List<Construct> owned(UUID owner, String kind) {
@@ -253,6 +302,14 @@ public final class Constructs {
 		ALL.addAll(ADDED);
 		ADDED.clear();
 		ALL.removeIf(con -> {
+			boolean remove = tickOne(s, con);
+			if (remove) con.cleanup();
+			return remove;
+		});
+	}
+
+	private static boolean tickOne(MinecraftServer s, Construct con) {
+		{
 			if (con.dead) return true;
 			ServerPlayer owner = s.getPlayerList().getPlayer(con.owner);
 			if (owner == null && !con.ownerRef.isRemoved()) owner = con.ownerRef;
@@ -274,10 +331,12 @@ public final class Constructs {
 			}
 			if (con.dead) return true;
 			return false;
-		});
+		}
 	}
 
 	public static void clear() {
+		for (Construct c : ALL) c.cleanup();
+		for (Construct c : ADDED) c.cleanup();
 		ALL.clear();
 		ADDED.clear();
 	}

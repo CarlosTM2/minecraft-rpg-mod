@@ -327,6 +327,28 @@ public final class Caster {
 
 	// ---------- Effets visuels et sons ----------
 
+	/** Objet 3D visible à cette position (centre du modèle). */
+	public Visual model(Vec3 pos, net.minecraft.world.level.ItemLike item, float scale, boolean sprite) {
+		return Visual.spawn(level, pos, item, scale, sprite);
+	}
+
+	/** Objet 3D posé au sol (le bas du modèle touche le sol). */
+	public Visual groundModel(Vec3 ground, net.minecraft.world.level.ItemLike item, float scale) {
+		Visual v = Visual.spawn(level, ground.add(0, 0.5 * scale, 0), item, scale, false);
+		if (v != null) {
+			v.anchor = new Vec3(0, 0.5 * scale, 0);
+			v.follow = true;
+		}
+		return v;
+	}
+
+	/** Objet 3D qui disparaît tout seul après {@code ticks}. */
+	public Visual flash(Vec3 pos, net.minecraft.world.level.ItemLike item, float scale, boolean sprite, int ticks) {
+		Visual v = model(pos, item, scale, sprite);
+		if (v != null) Tasks.later(ticks, v::remove);
+		return v;
+	}
+
 	public void burst(ParticleOptions type, Vec3 pos, int count, double spread, double speed) {
 		level.sendParticles(type, pos.x, pos.y, pos.z, count, spread, spread, spread, speed);
 	}

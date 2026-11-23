@@ -34,6 +34,7 @@ public class PistolItem extends Item {
 				return true;
 			});
 			p.particleCount = 1;
+			p.withModel(c, com.carlostm2.rpgmod.item.FxItems.BALLE, 0.6f, false);
 			Constructs.add(p);
 			c.sound(SoundEvents.DISPENSER_LAUNCH, 0.7f, 1.8f);
 		}

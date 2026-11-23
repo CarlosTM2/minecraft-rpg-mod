@@ -32,10 +32,6 @@ public final class MecanicienSpells {
 	/** Une tourelle qui tire sur l'ennemi le plus proche (10 blocs). */
 	static Constructs.Placed turret(Caster c, String kind, Vec3 at, int life, int rate, boolean recycle) {
 		Constructs.Placed t = new Constructs.Placed(c, kind, at, life, (cc, self) -> {
-			if (self.age % 5 == 0) {
-				cc.line(STEEL, self.pos, self.pos.add(0, 0.8, 0), 0.2);
-				cc.burst(BRASS, self.pos.add(0, 1, 0), 1, 0.05, 0);
-			}
 			if (++self.timer < rate) return;
 			LivingEntity target = null;
 			double best = 100;
@@ -49,6 +45,12 @@ public final class MecanicienSpells {
 			}
 			if (target == null) return;
 			self.timer = 0;
+			// La tête de la tourelle se tourne vers sa cible.
+			if (self.visuals.size() > 1) {
+				Vec3 to = target.position().subtract(self.pos);
+				float yaw = (float) Math.atan2(to.x, to.z);
+				self.visuals.get(1).rotation(new org.joml.Quaternionf().rotationY(yaw), 3);
+			}
 			Constructs.Projectile shot = new Constructs.Projectile(cc, gun, cc.center(target).subtract(gun).normalize().scale(2), 12,
 					ParticleTypes.SMOKE, (c2, pr, e) -> {
 				c2.summonDamage(e, 1f);
@@ -56,6 +58,7 @@ public final class MecanicienSpells {
 			});
 			shot.homing = target;
 			shot.particleCount = 1;
+			shot.withModel(cc, com.carlostm2.rpgmod.item.FxItems.BALLE, 0.6f, false);
 			Constructs.add(shot);
 			cc.soundAt(gun, SoundEvents.DISPENSER_LAUNCH, 0.4f, 1.6f);
 		});
@@ -66,6 +69,14 @@ public final class MecanicienSpells {
 				cc.burst(ParticleTypes.SMOKE, self.pos.add(0, 0.5, 0), 8, 0.2, 0.02);
 			});
 		}
+		// Modèle : un pied et une tête qui pivote.
+		t.attach(c.groundModel(at, com.carlostm2.rpgmod.item.FxItems.TOURELLE_BASE, 1f));
+		com.carlostm2.rpgmod.spell.Visual head = c.model(at.add(0, 0.95, 0), com.carlostm2.rpgmod.item.FxItems.TOURELLE_TETE, 0.9f, false);
+		if (head != null) {
+			head.follow = true;
+			head.anchor = new Vec3(0, 0.95, 0);
+		}
+		t.attach(head);
 		return t;
 	}
 
@@ -106,6 +117,9 @@ public final class MecanicienSpells {
 					});
 					g.gravity = 0.05;
 					g.onBlock((cc, self, at) -> explode(cc, at, 3, 1f));
+					g.particleCount = 1;
+					g.withModel(c, com.carlostm2.rpgmod.item.FxItems.GRENADE, 0.5f, false);
+					g.spin = true;
 					Constructs.add(g);
 					c.sound(SoundEvents.SNOWBALL_THROW, 1f, 0.6f);
 				});
@@ -122,6 +136,7 @@ public final class MecanicienSpells {
 							self.kill();
 						}
 					}));
+					Constructs.lastAdded().attach(c.groundModel(at, com.carlostm2.rpgmod.item.FxItems.MINE, 0.8f));
 					c.soundAt(at, SoundEvents.TRIPWIRE_ATTACH, 1f, 1f);
 				});
 
@@ -178,6 +193,15 @@ public final class MecanicienSpells {
 							pr.discard();
 						}
 					}));
+					Constructs.Construct wall = Constructs.lastAdded();
+					for (int k = -2; k < 2; k++) {
+						for (int h = 0; h < 2; h++) {
+							Vec3 at = center.add(side.scale(k + 0.5)).add(0, h + 0.5, 0);
+							com.carlostm2.rpgmod.spell.Visual bar = c.model(at, net.minecraft.world.item.Items.IRON_BARS, 1f, false);
+							if (bar != null) bar.rotation(new org.joml.Quaternionf().rotationY((float) Math.atan2(dir.x, dir.z)), 0);
+							wall.attach(bar);
+						}
+					}
 					c.sound(SoundEvents.PISTON_EXTEND, 1f, 0.8f);
 				});
 

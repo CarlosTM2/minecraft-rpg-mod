@@ -70,7 +70,7 @@ public final class VoleurSpells {
 								ParticleTypes.CRIT, (cc, self, e) -> {
 							cc.damage(e, 1f);
 							return true;
-						}));
+						}).withModel(c, com.carlostm2.rpgmod.item.RpgItems.item(com.carlostm2.rpgmod.item.WeaponKind.DAGUES), 0.7f, true));
 					}
 					c.sound(SoundEvents.TRIDENT_THROW, 0.7f, 1.6f);
 				});
