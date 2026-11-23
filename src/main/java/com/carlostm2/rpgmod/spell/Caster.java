@@ -216,6 +216,10 @@ public final class Caster {
 		} finally {
 			SPELL_DAMAGE.set(wasSpell);
 		}
+		if (com.carlostm2.rpgmod.SelfTest.ACTIVE) {
+			com.carlostm2.rpgmod.RpgMod.LOGGER.info("SELFTEST   coup {} -> {} : {} demandés, touché={}, PV restants {}",
+					spell == null ? "?" : spell.id(), target.getName().getString(), String.format("%.1f", amount), hit, String.format("%.1f", target.getHealth()));
+		}
 		if (hit) {
 			if (Effects.has(p, Fx.POISON_BLADES)) target.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 0), p);
 			Passives.onSpellHit(this, target);

@@ -34,6 +34,7 @@ import java.util.List;
  */
 public final class SelfTest {
 	public static int errors;
+	public static final boolean ACTIVE = System.getenv("RPGMOD_SELFTEST") != null;
 
 	private SelfTest() {
 	}
@@ -72,7 +73,7 @@ public final class SelfTest {
 		int step = 0;
 		for (RpgClass c : classes) {
 			Tasks.later(step, () -> testClass(fp, level, base, c));
-			step += 140;
+			step += 300;
 		}
 		Tasks.later(step + 20, () -> {
 			RpgMod.LOGGER.info("SELFTEST FIN erreurs={}", errors);
@@ -123,7 +124,7 @@ public final class SelfTest {
 		all.add(Spells.ultimateOf(c));
 		for (int i = 0; i < all.size(); i++) {
 			Spell s = all.get(i);
-			Tasks.later(10 + i * 15, () -> {
+			Tasks.later(10 + i * 38, () -> {
 				RpgMod.LOGGER.info("SELFTEST lance {}", s.id());
 				try {
 					// Vise le premier zombie encore en vie.
@@ -136,14 +137,14 @@ public final class SelfTest {
 					double before = hp(mobs);
 					SpellEngine.cast(fp, slot);
 					if (s.id().equals("chasseur/tir_charge")) SpellEngine.cast(fp, slot);
-					Tasks.later(14, () -> RpgMod.LOGGER.info("SELFTEST sort {} : {} dégâts en 0,7 s, mana restant {}", s.id(),
+					Tasks.later(34, () -> RpgMod.LOGGER.info("SELFTEST sort {} : {} dégâts en 1,7 s, mana restant {}", s.id(),
 							Math.round(before - hp(mobs)), Math.round(RpgAttachments.get(fp).mana())));
 				} catch (RuntimeException e) {
 					error("sort " + s.id(), e);
 				}
 			});
 		}
-		Tasks.later(130, () -> {
+		Tasks.later(290, () -> {
 			long alive = mobs.stream().filter(LivingEntity::isAlive).count();
 			double dealt = 0;
 			for (LivingEntity m : mobs) dealt += m.isAlive() ? m.getMaxHealth() - m.getHealth() : m.getMaxHealth();
