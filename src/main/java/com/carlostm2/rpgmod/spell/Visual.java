@@ -146,7 +146,7 @@ public final class Visual {
 
 	/** Supprime les objets restés d'une session précédente (serveur arrêté pendant un sort). */
 	public static void onEntityLoad(Entity e) {
-		if (e instanceof Display && !LIVE.contains(e.getUUID()) && e.getTags().contains(TAG)) e.discard();
+		if (e instanceof Display && !LIVE.contains(e.getUUID()) && e.entityTags().contains(TAG)) e.discard();
 	}
 
 	/** Nombre total d'objets 3D créés depuis le démarrage (pour le test automatique). */
