@@ -130,12 +130,6 @@ public final class SelfTest {
 					// Vise le premier zombie encore en vie.
 					LivingEntity target = mobs.stream().filter(LivingEntity::isAlive).findFirst().orElse(null);
 					if (target != null) fp.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
-					if (c == RpgClass.GUERRIER || c == RpgClass.CHASSEUR) {
-						StringBuilder zs = new StringBuilder();
-						for (LivingEntity m : mobs) zs.append(String.format("(%.1f %.1f %.1f %s) ", m.getX(), m.getY(), m.getZ(), m.isAlive()));
-						RpgMod.LOGGER.info("SELFTEST   pos joueur {} {} {} regard {} | zombies {}", String.format("%.1f", fp.getX()), String.format("%.1f", fp.getY()),
-								String.format("%.1f", fp.getZ()), fp.getLookAngle(), zs);
-					}
 					int slot = s.ultimate() ? SpellData.ULT_SLOT : 0;
 					SpellData sd = SpellEngine.spells(fp);
 					SpellEngine.setSpells(fp, new SpellData(sd.withSlot(slot, s.id()).slots(), java.util.Map.of(), sd.resource()));
