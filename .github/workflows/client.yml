@@ -45,7 +45,8 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/shots
-          find . -path ./HeadlessMC -prune -o -name '0*.png' -print | xargs -r -I{} cp {} /tmp/shots/
+          D=$(find . -type d -name screenshots | grep -v HeadlessMC | head -1); echo "dossier: $D"
+          i=0; for f in $(ls "$D"/*.png 2>/dev/null | sort); do i=$((i+1)); cp "$f" /tmp/shots/$(printf "%02d" $i).png; done
           ls -la /tmp/shots
           if ls /tmp/shots/*.png >/dev/null 2>&1; then
             cd /tmp/shots

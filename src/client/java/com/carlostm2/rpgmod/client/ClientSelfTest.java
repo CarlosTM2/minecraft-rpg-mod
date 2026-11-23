@@ -50,8 +50,7 @@ public final class ClientSelfTest {
 	}
 
 	private static void shot(Minecraft mc, String name) {
-		Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), 1, msg -> {
-		});
+		Screenshot.grab(mc, false);
 		RpgMod.LOGGER.info("CLIENTTEST capture {}", name);
 	}
 
