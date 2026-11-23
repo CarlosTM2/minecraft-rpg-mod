@@ -6,6 +6,9 @@
 name: build
 on: [pull_request, push]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -28,3 +31,13 @@ jobs:
         with:
           name: Artifacts
           path: build/libs/
+      - name: publish test release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/v1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          JAR=$(ls build/libs/*.jar | grep -v sources | head -1)
+          gh release delete v1-test --yes --cleanup-tag || true
+          gh release create v1-test "$JAR" --target "$GITHUB_SHA" --prerelease \
+            --title "V1 (version de test)" \
+            --notes "Dernière version compilée de la branche v1. Mets le .jar dans le dossier mods (Fabric 26.3 + Fabric API)."
