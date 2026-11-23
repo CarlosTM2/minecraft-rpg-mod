@@ -336,6 +336,6 @@ public final class Caster {
 	}
 
 	public void message(String text) {
-		p.displayClientMessage(net.minecraft.network.chat.Component.literal(text).withStyle(net.minecraft.ChatFormatting.GRAY), true);
+		p.sendOverlayMessage(net.minecraft.network.chat.Component.literal(text).withStyle(net.minecraft.ChatFormatting.GRAY));
 	}
 }

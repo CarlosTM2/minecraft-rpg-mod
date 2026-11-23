@@ -1,16 +1,16 @@
 package com.carlostm2.rpgmod.spell;
 
 import com.carlostm2.rpgmod.rpg.RpgClass;
-import com.carlostm2.rpgmod.spell.classes.ChasseurSpells;
-import com.carlostm2.rpgmod.spell.classes.FaucheurSpells;
-import com.carlostm2.rpgmod.spell.classes.GardienSpells;
-import com.carlostm2.rpgmod.spell.classes.GuerrierSpells;
-import com.carlostm2.rpgmod.spell.classes.InvocateurSpells;
-import com.carlostm2.rpgmod.spell.classes.LancierSpells;
-import com.carlostm2.rpgmod.spell.classes.MageSpells;
-import com.carlostm2.rpgmod.spell.classes.MecanicienSpells;
-import com.carlostm2.rpgmod.spell.classes.MoineSpells;
-import com.carlostm2.rpgmod.spell.classes.VoleurSpells;
+import com.carlostm2.rpgmod.spell.kit.ChasseurSpells;
+import com.carlostm2.rpgmod.spell.kit.FaucheurSpells;
+import com.carlostm2.rpgmod.spell.kit.GardienSpells;
+import com.carlostm2.rpgmod.spell.kit.GuerrierSpells;
+import com.carlostm2.rpgmod.spell.kit.InvocateurSpells;
+import com.carlostm2.rpgmod.spell.kit.LancierSpells;
+import com.carlostm2.rpgmod.spell.kit.MageSpells;
+import com.carlostm2.rpgmod.spell.kit.MecanicienSpells;
+import com.carlostm2.rpgmod.spell.kit.MoineSpells;
+import com.carlostm2.rpgmod.spell.kit.VoleurSpells;
 
 import java.util.ArrayList;
 import java.util.Comparator;

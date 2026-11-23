@@ -81,7 +81,7 @@ public final class SpellEngine {
 	}
 
 	private static void hint(ServerPlayer p, String text) {
-		p.displayClientMessage(Component.literal(text).withStyle(ChatFormatting.RED), true);
+		p.sendOverlayMessage(Component.literal(text).withStyle(ChatFormatting.RED));
 	}
 
 	/** Remplit les emplacements vides avec les sorts débloqués. */
