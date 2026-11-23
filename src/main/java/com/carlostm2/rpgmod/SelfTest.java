@@ -21,7 +21,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
@@ -98,7 +97,7 @@ public final class SelfTest {
 
 		List<LivingEntity> mobs = new ArrayList<>();
 		for (int i = 0; i < 4; i++) {
-			net.minecraft.world.entity.Mob z = EntityType.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+			net.minecraft.world.entity.Mob z = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
 			if (z == null) continue;
 			z.setPos(base.getX() + 2.5 + i, base.getY(), base.getZ() + 3.5);
 			z.setNoAi(true);
