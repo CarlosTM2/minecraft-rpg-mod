@@ -78,6 +78,12 @@ public final class SelfTest {
 		});
 	}
 
+	private static double hp(List<LivingEntity> mobs) {
+		double t = 0;
+		for (LivingEntity m : mobs) t += m.isAlive() ? m.getHealth() : 0;
+		return t;
+	}
+
 	private static void testClass(FakePlayer fp, ServerLevel level, BlockPos base, RpgClass c) {
 		try {
 			RpgAttachments.set(fp, RpgData.DEFAULT.withClass(c.id));
@@ -121,9 +127,11 @@ public final class SelfTest {
 					SpellData sd = SpellEngine.spells(fp);
 					SpellEngine.setSpells(fp, new SpellData(sd.withSlot(slot, s.id()).slots(), java.util.Map.of(), sd.resource()));
 					RpgAttachments.set(fp, RpgAttachments.get(fp).withMana(1000));
+					double before = hp(mobs);
 					SpellEngine.cast(fp, slot);
 					if (s.id().equals("chasseur/tir_charge")) SpellEngine.cast(fp, slot);
-					RpgMod.LOGGER.info("SELFTEST sort {} lancé, mana restant {}", s.id(), Math.round(RpgAttachments.get(fp).mana()));
+					Tasks.later(14, () -> RpgMod.LOGGER.info("SELFTEST sort {} : {} dégâts en 0,7 s, mana restant {}", s.id(),
+							Math.round(before - hp(mobs)), Math.round(RpgAttachments.get(fp).mana())));
 				} catch (RuntimeException e) {
 					error("sort " + s.id(), e);
 				}
