@@ -12,5 +12,5 @@ while read -r cls; do
     if unzip -l "$j" "$path" >/dev/null 2>&1; then found="$j"; break; fi
   done
   echo "################ $cls  ($found)"
-  if [ -n "$found" ]; then javap -p -cp "$found" "$cls" 2>&1 | head -${MAXLINES:-200}; else echo "NOT FOUND"; fi
+  if [ -n "$found" ]; then javap -p -cp "$found" "$cls" 2>&1 | head -${MAXLINES:-5000}; else echo "NOT FOUND"; fi
 done < tools/inspect-classes.txt
