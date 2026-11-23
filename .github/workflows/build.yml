@@ -26,6 +26,21 @@ jobs:
         run: chmod +x ./gradlew
       - name: build
         run: ./gradlew build
+      - name: boot a dedicated server with the mod
+        run: |
+          mkdir -p run && echo "eula=true" > run/eula.txt
+          printf "online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\n" > run/server.properties
+          ./gradlew runServer --console=plain > boot.log 2>&1 &
+          PID=$!
+          for i in $(seq 1 100); do
+            if grep -q "Done (" boot.log; then break; fi
+            if ! kill -0 $PID 2>/dev/null; then break; fi
+            sleep 3
+          done
+          kill $PID 2>/dev/null || true; sleep 3; pkill -f net.fabricmc.devlaunchinjector || pkill -f KnotServer || true
+          grep -E "rpgmod|RPG Mod|Mixin|mixin|ERROR|Exception|Done \(" boot.log | head -80
+          grep -q "Done (" boot.log
+          ! grep -E "was not applied|FAILED during APPLY|InvalidInjectionException|MixinApplyError" boot.log
       - name: capture build artifacts
         uses: actions/upload-artifact@v7
         with:
