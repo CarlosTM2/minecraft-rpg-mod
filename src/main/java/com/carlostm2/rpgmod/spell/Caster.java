@@ -265,6 +265,7 @@ public final class Caster {
 
 	/** Téléporte le lanceur, sans traverser de bloc. */
 	public void moveTo(Vec3 dest) {
+		if (!Double.isFinite(dest.x) || !Double.isFinite(dest.y) || !Double.isFinite(dest.z)) return;
 		p.teleportTo(dest.x, dest.y, dest.z);
 		p.resetFallDistance();
 	}
@@ -317,6 +318,7 @@ public final class Caster {
 	}
 
 	public void ring(ParticleOptions type, Vec3 center, double r, int points) {
+		if (!Double.isFinite(r) || points > 400) return;
 		for (int i = 0; i < points; i++) {
 			double a = Math.PI * 2 * i / points;
 			level.sendParticles(type, center.x + Math.cos(a) * r, center.y, center.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
@@ -326,7 +328,7 @@ public final class Caster {
 	public void line(ParticleOptions type, Vec3 from, Vec3 to, double step) {
 		Vec3 d = to.subtract(from);
 		double len = d.length();
-		if (len < 1e-3) return;
+		if (len < 1e-3 || !Double.isFinite(len) || len > 128 || step <= 0) return;
 		Vec3 u = d.scale(1 / len);
 		for (double t = 0; t <= len; t += step) {
 			Vec3 pt = from.add(u.scale(t));

@@ -155,9 +155,16 @@ public final class Constructs {
 				vel = d.normalize().scale(vel.length());
 			} else if (homing != null && homing.isAlive()) {
 				Vec3 d = c.center(homing).subtract(pos);
-				vel = vel.normalize().scale(0.6).add(d.normalize().scale(0.4)).normalize().scale(vel.length());
+				if (d.lengthSqr() > 1e-4) {
+					Vec3 nv = vel.normalize().scale(0.6).add(d.normalize().scale(0.4));
+					if (nv.lengthSqr() > 1e-6) vel = nv.normalize().scale(vel.length());
+				}
 			}
 			vel = vel.subtract(0, gravity, 0);
+			if (!finite(vel) || !finite(pos)) {
+				kill();
+				return;
+			}
 
 			double speed = vel.length();
 			int steps = Math.max(1, (int) Math.ceil(speed / 0.5));
@@ -207,6 +214,10 @@ public final class Constructs {
 		}
 	}
 
+	static boolean finite(Vec3 v) {
+		return Double.isFinite(v.x) && Double.isFinite(v.y) && Double.isFinite(v.z);
+	}
+
 	// ---------- Gestion ----------
 
 	public static <T extends Construct> T add(T c) {
@@ -250,6 +261,7 @@ public final class Constructs {
 				con.onExpire(c);
 				return true;
 			}
+			if (!finite(con.pos)) return true;
 			try {
 				con.tick(c);
 			} catch (RuntimeException ex) {

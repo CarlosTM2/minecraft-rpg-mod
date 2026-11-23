@@ -110,6 +110,7 @@ public final class SelfTest {
 		for (int i = 0; i < all.size(); i++) {
 			Spell s = all.get(i);
 			Tasks.later(10 + i * 15, () -> {
+				RpgMod.LOGGER.info("SELFTEST lance {}", s.id());
 				try {
 					// Vise le premier zombie encore en vie.
 					LivingEntity target = mobs.stream().filter(LivingEntity::isAlive).findFirst().orElse(null);
