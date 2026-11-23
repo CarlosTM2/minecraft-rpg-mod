@@ -111,8 +111,20 @@ public class RpgMenuScreen extends Screen {
 		switch (tab) {
 			case PERSONNAGE -> initCharacter(d);
 			case SORTS -> initSpells(p, d);
-			case EQUIPEMENT -> {
-			}
+			case EQUIPEMENT -> initEquipment();
+		}
+	}
+
+	private final List<Button> jewelButtons = new ArrayList<>();
+
+	private void initEquipment() {
+		jewelButtons.clear();
+		for (int i = 0; i < com.carlostm2.rpgmod.item.Jewel.SLOTS; i++) {
+			final int slot = i;
+			Button b = addRenderableWidget(Button.builder(Component.empty(), btn ->
+					ClientPlayNetworking.send(new com.carlostm2.rpgmod.net.UnequipJewelPayload(slot)))
+					.bounds(left + 208, top + 44 + i * 30, 20, 20).build());
+			jewelButtons.add(b);
 		}
 	}
 
@@ -216,6 +228,7 @@ public class RpgMenuScreen extends Screen {
 			for (Button b : statButtons) b.active = points > 0;
 		}
 		super.extractRenderState(g, mouseX, mouseY, partialTick);
+		if (p != null && tab == Tab.EQUIPEMENT) drawJewelSlots(g, p, mouseX, mouseY);
 		if (p == null || tab != Tab.SORTS) return;
 		RpgData d = RpgAttachments.get(p);
 		SpellData sd = SpellEngine.spells(p);
@@ -452,15 +465,47 @@ public class RpgMenuScreen extends Screen {
 			g.text(font, st.isEmpty() ? "—" : trim(st.getHoverName().getString(), 140), left + 42, y + 12, TEXT, false);
 		}
 
-		panel(g, left + 200, top + 28, left + W - 8, top + H - 8, "Bijoux et panoplie");
-		String[] jewels = {"Collier", "Anneau", "Anneau", "Bracelet", "Cape"};
-		for (int i = 0; i < jewels.length; i++) {
+		panel(g, left + 200, top + 28, left + W - 8, top + H - 8, "Bijoux et panoplies");
+		com.carlostm2.rpgmod.item.JewelSlots js = com.carlostm2.rpgmod.item.Equipment.jewels(p);
+		for (int i = 0; i < com.carlostm2.rpgmod.item.Jewel.SLOTS; i++) {
 			int y = top + 44 + i * 30;
-			slot(g, left + 208, y, ItemStack.EMPTY, mx, my);
-			g.text(font, jewels[i], left + 234, y + 6, MUTED, false);
+			ItemStack st = js.get(i);
+			g.text(font, com.carlostm2.rpgmod.item.Jewel.SLOT_NAMES[i], left + 234, y + 2, MUTED, false);
+			g.text(font, st.isEmpty() ? "— (clic droit sur un bijou)" : trim(st.getHoverName().getString(), 150), left + 234, y + 12,
+					st.isEmpty() ? 0xFF6B6455 : TEXT, false);
 		}
-		g.textWithWordWrap(font, Component.literal("Les bijoux et les bonus de panoplie arrivent avec la prochaine mise à jour."),
-				left + 208, top + 200, W - 224, 0xFF8A8475);
+		int y = top + 166;
+		boolean any = false;
+		for (com.carlostm2.rpgmod.item.ArmorSet set : com.carlostm2.rpgmod.item.ArmorSet.values()) {
+			int n = com.carlostm2.rpgmod.item.Equipment.pieces(p, set);
+			if (n == 0) continue;
+			any = true;
+			g.text(font, set.displayName + " " + n + "/4", left + 208, y, set.color | 0xFF000000, true);
+			String b = (n >= 2 ? "+" + set.bonus2Value + " " + set.bonus2Stat.displayName : "") + (n >= 4 ? " · " + set.bonus4 : "");
+			g.text(font, trim(b.isEmpty() ? "2 pièces pour le 1er bonus" : b, W - 300), left + 290, y, n >= 2 ? 0xFF7DCEA0 : MUTED, false);
+			y += 12;
+		}
+		if (!any) g.textWithWordWrap(font, Component.literal("Porte 2 ou 4 pièces d'une même panoplie pour ses bonus."),
+				left + 208, y, W - 224, 0xFF8A8475);
+	}
+
+	private void drawJewelSlots(GuiGraphicsExtractor g, Player p, int mx, int my) {
+		com.carlostm2.rpgmod.item.JewelSlots js = com.carlostm2.rpgmod.item.Equipment.jewels(p);
+		for (int i = 0; i < jewelButtons.size(); i++) {
+			Button b = jewelButtons.get(i);
+			ItemStack st = js.get(i);
+			int x = b.getX(), y = b.getY();
+			g.fill(x, y, x + 20, y + 20, 0xFF14110D);
+			g.outline(x, y, 20, 20, b.isHovered() && !st.isEmpty() ? GOLD : 0xFF5A5040);
+			if (!st.isEmpty()) {
+				g.item(st, x + 2, y + 2);
+				if (b.isHovered()) {
+					List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(minecraft, st));
+					lines.add(Component.literal("Clic : retirer").withStyle(ChatFormatting.YELLOW));
+					g.setComponentTooltipForNextFrame(font, lines, mx, my);
+				}
+			}
+		}
 	}
 
 	private void slot(GuiGraphicsExtractor g, int x, int y, ItemStack stack, int mx, int my) {

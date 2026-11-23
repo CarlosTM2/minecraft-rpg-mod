@@ -90,11 +90,15 @@ public final class SpellEngine {
 	}
 
 	public static float manaCost(ServerPlayer p, Spell s) {
-		return s.mana() * (grimoire(p) ? 0.8f : 1f);
+		float m = grimoire(p) ? 0.8f : 1f;
+		if (com.carlostm2.rpgmod.item.Equipment.fullSet(p, com.carlostm2.rpgmod.item.ArmorSet.ARCANISTE)) m *= 0.85f;
+		return s.mana() * m;
 	}
 
 	public static int cooldown(ServerPlayer p, Spell s) {
-		return Math.round(s.cooldown() * (grimoire(p) ? 0.8f : 1f));
+		float m = grimoire(p) ? 0.8f : 1f;
+		if (com.carlostm2.rpgmod.item.Equipment.fullSet(p, com.carlostm2.rpgmod.item.ArmorSet.INGENIEUR)) m *= 0.85f;
+		return Math.round(s.cooldown() * m);
 	}
 
 	private static void hint(ServerPlayer p, String text) {

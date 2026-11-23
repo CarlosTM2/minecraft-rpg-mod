@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:pelerin"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:pelerin"
+   }
+  ]
+ }
+}

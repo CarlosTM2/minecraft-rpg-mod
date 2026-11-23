@@ -21,10 +21,13 @@ public final class RpgNetwork {
 		PayloadTypeRegistry.serverboundPlay().register(AllocateStatPayload.TYPE, AllocateStatPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(CastSpellPayload.TYPE, CastSpellPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SetSlotPayload.TYPE, SetSlotPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(UnequipJewelPayload.TYPE, UnequipJewelPayload.CODEC);
 
 		ServerPlayNetworking.registerGlobalReceiver(ChooseClassPayload.TYPE, (payload, ctx) -> chooseClass(ctx.player(), payload.classId()));
 		ServerPlayNetworking.registerGlobalReceiver(AllocateStatPayload.TYPE, (payload, ctx) -> allocate(ctx.player(), payload.stat(), payload.amount()));
 		ServerPlayNetworking.registerGlobalReceiver(CastSpellPayload.TYPE, (payload, ctx) -> SpellEngine.cast(ctx.player(), payload.slot()));
+		ServerPlayNetworking.registerGlobalReceiver(UnequipJewelPayload.TYPE, (payload, ctx) ->
+				com.carlostm2.rpgmod.item.JewelItem.unequip(ctx.player(), payload.slot()));
 		ServerPlayNetworking.registerGlobalReceiver(SetSlotPayload.TYPE, (payload, ctx) -> SpellEngine.setSlot(ctx.player(), payload.slot(), payload.spellId()));
 	}
 

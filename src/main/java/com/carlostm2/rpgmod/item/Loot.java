@@ -27,6 +27,20 @@ public final class Loot {
 		if (r.nextDouble() >= chance) return;
 
 		ItemRarity rarity = rollRarity(r, mobLevel, luck);
+		int level = Math.max(1, mobLevel + r.nextInt(3) - 1);
+		float kind = r.nextFloat();
+		if (kind < 0.30f) {
+			// Pièce d'armure de panoplie.
+			ArmorSet[] sets = ArmorSet.values();
+			drop(killer, victim, Equipment.createArmor(sets[r.nextInt(sets.length)], r.nextInt(4), level, rarity, r), rarity);
+			return;
+		}
+		if (kind < 0.45f) {
+			// Bijou.
+			java.util.List<net.minecraft.world.item.Item> jewels = Equipment.allJewels();
+			drop(killer, victim, Equipment.createJewel(jewels.get(r.nextInt(jewels.size())), level, rarity, r), rarity);
+			return;
+		}
 		RpgClass own = RpgAttachments.get(killer).clazz().orElse(null);
 		List<WeaponKind> pool = new ArrayList<>();
 		for (WeaponKind k : WeaponKind.values()) {
@@ -37,10 +51,12 @@ public final class Loot {
 			}
 		}
 		if (pool.isEmpty()) for (WeaponKind k : WeaponKind.values()) pool.add(k);
-		WeaponKind kind = pool.get(r.nextInt(pool.size()));
-		int level = Math.max(1, mobLevel + r.nextInt(3) - 1);
+		WeaponKind weapon = pool.get(r.nextInt(pool.size()));
+		ItemStack stack = RpgItems.create(weapon, level, rarity, r);
+		drop(killer, victim, stack, rarity);
+	}
 
-		ItemStack stack = RpgItems.create(kind, level, rarity, r);
+	private static void drop(ServerPlayer killer, LivingEntity victim, ItemStack stack, ItemRarity rarity) {
 		ItemEntity drop = new ItemEntity(victim.level(), victim.getX(), victim.getY() + 0.5, victim.getZ(), stack);
 		drop.setDefaultPickUpDelay();
 		victim.level().addFreshEntity(drop);

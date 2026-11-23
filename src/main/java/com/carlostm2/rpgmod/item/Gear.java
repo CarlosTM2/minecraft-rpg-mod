@@ -22,7 +22,7 @@ public final class Gear {
 	}
 
 	public static int bonus(Player p, Stat s) {
-		int total = 0;
+		int total = Equipment.bonus(p, s);
 		for (ItemStack st : new ItemStack[]{p.getMainHandItem(), p.getOffhandItem()}) {
 			RpgItemData data = st.get(RpgItems.DATA);
 			if (data != null && usable(p, st)) total += data.affix(s);

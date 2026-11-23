@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "rpgmod:item/baton_de_mage_draconique"
+  }
+}

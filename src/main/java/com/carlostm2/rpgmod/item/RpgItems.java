@@ -34,6 +34,7 @@ public final class RpgItems {
 			DataComponentType.<RpgItemData>builder().persistent(RpgItemData.CODEC).networkSynchronized(RpgItemData.STREAM_CODEC).build());
 
 	private static final Map<WeaponKind, Item> ITEMS = new EnumMap<>(WeaponKind.class);
+	private static final Map<WeaponKind, Map<WeaponTier, Item>> TIERED = new EnumMap<>(WeaponKind.class);
 	private static final Map<Item, WeaponKind> KINDS = new HashMap<>();
 	private static final Identifier REACH_ID = RpgMod.id("weapon_reach");
 
@@ -44,11 +45,19 @@ public final class RpgItems {
 		for (WeaponKind k : WeaponKind.values()) {
 			Item item;
 			if (k.modItem) {
-				ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, RpgMod.id(k.id));
-				Item.Properties props = new Item.Properties().setId(key).stacksTo(1).durability(600)
-						.attributes(attributes(k, 1, ItemRarity.COMMUN));
-				item = k == WeaponKind.PISTOLET ? new PistolItem(props.useCooldown(0.6f)) : new Item(props);
-				Registry.register(BuiltInRegistries.ITEM, key, item);
+				Map<WeaponTier, Item> tiers = new EnumMap<>(WeaponTier.class);
+				item = null;
+				for (WeaponTier t : WeaponTier.values()) {
+					ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, RpgMod.id(k.id + t.suffix));
+					Item.Properties props = new Item.Properties().setId(key).stacksTo(1).durability(600 + 400 * t.ordinal())
+							.attributes(attributes(k, t.minLevel, ItemRarity.COMMUN));
+					Item it = k == WeaponKind.PISTOLET ? new PistolItem(props.useCooldown(0.6f)) : new Item(props);
+					Registry.register(BuiltInRegistries.ITEM, key, it);
+					tiers.put(t, it);
+					KINDS.put(it, k);
+					if (t == WeaponTier.FER) item = it;
+				}
+				TIERED.put(k, tiers);
 			} else {
 				item = switch (k) {
 					case ARC -> Items.BOW;
@@ -61,10 +70,16 @@ public final class RpgItems {
 		}
 
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, RpgMod.id("armes"), FabricCreativeModeTab.builder()
-				.title(Component.literal("MMO RPG — Armes"))
+				.title(Component.literal("MMO RPG — Équipement"))
 				.icon(() -> new ItemStack(item(WeaponKind.EPEE)))
 				.displayItems((params, out) -> {
-					for (WeaponKind k : WeaponKind.values()) if (k.modItem) out.accept(create(k, 1, ItemRarity.COMMUN, null));
+					for (WeaponTier t : WeaponTier.values()) {
+						for (WeaponKind k : WeaponKind.values()) if (k.modItem) out.accept(create(k, t.minLevel, ItemRarity.COMMUN, null));
+					}
+					for (ArmorSet set : ArmorSet.values()) {
+						for (int i = 0; i < 4; i++) out.accept(Equipment.createArmor(set, i, 1, ItemRarity.COMMUN, null));
+					}
+					for (Item j : Equipment.allJewels()) out.accept(Equipment.createJewel(j, 1, ItemRarity.COMMUN, null));
 				})
 				.build());
 	}
@@ -101,22 +116,29 @@ public final class RpgItems {
 
 	/** Crée une arme avec rareté, niveau et bonus de stats tirés au hasard. */
 	public static ItemStack create(WeaponKind k, int level, ItemRarity rarity, RandomSource random) {
-		ItemStack stack = new ItemStack(item(k));
-		Map<String, Integer> affixes = new HashMap<>();
-		if (random != null && rarity.affixes > 0) {
-			Stat[] stats = Stat.values();
-			for (int i = 0; i < rarity.affixes; i++) {
-				Stat s = stats[random.nextInt(stats.length)];
-				int value = Math.max(1, Math.round((1 + level / 4f) * rarity.power * (0.7f + random.nextFloat() * 0.6f)));
-				affixes.merge(s.name(), value, Integer::sum);
-			}
-		}
+		WeaponTier tier = WeaponTier.forLevel(level);
+		Item it = k.modItem && TIERED.containsKey(k) ? TIERED.get(k).get(tier) : item(k);
+		ItemStack stack = new ItemStack(it);
+		Map<String, Integer> affixes = rollAffixes(level, rarity, random, null);
 		stack.set(DATA, new RpgItemData(rarity.name(), level, affixes));
 		if (k.damage > 0) stack.set(DataComponents.ATTRIBUTE_MODIFIERS, attributes(k, level, rarity));
-		stack.set(DataComponents.CUSTOM_NAME, Component.literal(k.displayName)
+		stack.set(DataComponents.CUSTOM_NAME, Component.literal(k.displayName + (k.modItem ? tier.nameSuffix : ""))
 				.withStyle(s -> s.withColor(rarity.color).withItalic(false)));
 		if (rarity.ordinal() >= ItemRarity.LEGENDAIRE.ordinal()) stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
 		return stack;
+	}
+
+	/** Tire les bonus de stats d'un objet selon sa rareté (1 par niveau de rareté au-dessus de Commun). */
+	public static Map<String, Integer> rollAffixes(int level, ItemRarity rarity, RandomSource random, Stat forced) {
+		Map<String, Integer> affixes = new HashMap<>();
+		if (random == null || rarity.affixes <= 0) return affixes;
+		Stat[] stats = Stat.values();
+		for (int i = 0; i < rarity.affixes; i++) {
+			Stat s = forced != null && i == 0 ? forced : stats[random.nextInt(stats.length)];
+			int value = Math.max(1, Math.round((1 + level / 4f) * rarity.power * (0.7f + random.nextFloat() * 0.6f)));
+			affixes.merge(s.name(), value, Integer::sum);
+		}
+		return affixes;
 	}
 
 	/** Armes de départ données au choix de la classe. */

@@ -70,6 +70,7 @@ public final class Passives {
 		// Critiques : Chance, Œil du faucon, passif du Voleur, critique garanti.
 		double crit = 0.002 * com.carlostm2.rpgmod.rpg.Stats.total(p, com.carlostm2.rpgmod.rpg.Stat.CHANCE) + Effects.value(p, Fx.CRIT_BUFF);
 		if (c == RpgClass.VOLEUR && Effects.isControlled(victim)) crit += 0.15;
+		if (com.carlostm2.rpgmod.item.Equipment.fullSet(p, com.carlostm2.rpgmod.item.ArmorSet.OMBRE)) crit += 0.10;
 		com.carlostm2.rpgmod.item.WeaponKind weapon = com.carlostm2.rpgmod.item.Gear.mainKind(p);
 		if (weapon == com.carlostm2.rpgmod.item.WeaponKind.KATANA && melee) crit += 0.10;
 		// Hache : chaque coup réduit un peu l'armure (la cible prend 10 % de plus pendant 3 s).
@@ -149,8 +150,7 @@ public final class Passives {
 			RpgClass c = classOf(p);
 			// L'arme en main a changé : on recalcule les stats.
 			if (now % 10 == 0) {
-				int key = java.util.Objects.hash(p.getMainHandItem().getItem(), p.getMainHandItem().get(com.carlostm2.rpgmod.item.RpgItems.DATA),
-						p.getOffhandItem().getItem(), p.getOffhandItem().get(com.carlostm2.rpgmod.item.RpgItems.DATA));
+				int key = gearKey(p);
 				Integer old = GEAR.put(p.getUUID(), key);
 				if (old == null || old != key) com.carlostm2.rpgmod.rpg.StatEffects.apply(p);
 			}
@@ -162,6 +162,10 @@ public final class Passives {
 					setComboSpeed(p, 0);
 				}
 			}
+			if (now % 60 == 0 && p.isAlive() && p.getHealth() < p.getMaxHealth()
+					&& com.carlostm2.rpgmod.item.Equipment.fullSet(p, com.carlostm2.rpgmod.item.ArmorSet.PELERIN)) {
+				p.heal(1f);
+			}
 			if (second && c == RpgClass.GUERRIER && p.isAlive() && p.getHealth() < p.getMaxHealth()) {
 				int n = Math.min(5, new Caster(p, null).enemiesAround(p.position(), 6).size());
 				if (n > 0) p.heal(0.25f * n);
@@ -170,6 +174,20 @@ public final class Passives {
 				Effects.remove(p, Fx.NO_FALL);
 			}
 		}
+	}
+
+	/** Empreinte de tout l'équipement porté : si elle change, on recalcule les stats. */
+	private static int gearKey(ServerPlayer p) {
+		int h = 1;
+		for (net.minecraft.world.item.ItemStack st : new net.minecraft.world.item.ItemStack[]{p.getMainHandItem(), p.getOffhandItem(),
+				p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD), p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST),
+				p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS), p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET)}) {
+			h = 31 * h + java.util.Objects.hash(st.getItem(), st.get(com.carlostm2.rpgmod.item.RpgItems.DATA));
+		}
+		for (net.minecraft.world.item.ItemStack st : com.carlostm2.rpgmod.item.Equipment.jewels(p).slots()) {
+			h = 31 * h + java.util.Objects.hash(st.getItem(), st.get(com.carlostm2.rpgmod.item.RpgItems.DATA));
+		}
+		return h;
 	}
 
 	public static void forget(ServerPlayer p) {

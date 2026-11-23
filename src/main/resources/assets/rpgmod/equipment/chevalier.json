@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:chevalier"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:chevalier"
+   }
+  ]
+ }
+}

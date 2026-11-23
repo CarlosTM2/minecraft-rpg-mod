@@ -101,6 +101,7 @@ public final class DamageHooks {
 
 		if (victim instanceof ServerPlayer vp) {
 			out *= 1f - Passives.gardienReduction(vp);
+			if (com.carlostm2.rpgmod.item.Equipment.fullSet(vp, com.carlostm2.rpgmod.item.ArmorSet.CHEVALIER)) out *= 0.9f;
 			if (Effects.has(vp, Fx.MANA_SHIELD) && out > 0) {
 				RpgData d = RpgAttachments.get(vp);
 				float absorbed = Math.min(out, d.mana());
