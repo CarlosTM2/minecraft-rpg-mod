@@ -128,7 +128,7 @@ public final class MecanicienSpells {
 		Spells.add(C, 40, "grappin", "Grappin", 10, 8, 0, false,
 				"Se tracte jusqu'à un bloc visé, jusqu'à 15 blocs.", c -> {
 					Vec3 from = c.eye();
-					double range = com.carlostm2.rpgmod.item.Gear.holds(c.p, com.carlostm2.rpgmod.item.WeaponPISTOLETind.PISTOLET) ? 20 : 15;
+					double range = com.carlostm2.rpgmod.item.Gear.holds(c.p, com.carlostm2.rpgmod.item.WeaponKind.PISTOLET) ? 20 : 15;
 					Vec3 hit = c.aimPoint(range);
 					if (hit.distanceTo(from) > range - 0.1) {
 						c.message("Aucun bloc à portée.");

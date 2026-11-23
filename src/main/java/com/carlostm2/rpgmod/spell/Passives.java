@@ -156,7 +156,7 @@ public final class Passives {
 			}
 			if (c == RpgClass.MOINE) {
 				Long last = LAST_COMBO_HIT.get(p.getUUID());
-				if (last != null && now - last > (com.carlostm2.rpgmod.item.Gear.holds(p, com.carlostm2.rpgmod.item.WeaponGANTELETSind.GANTELETS) ? 100 : 60)) {
+				if (last != null && now - last > (com.carlostm2.rpgmod.item.Gear.holds(p, com.carlostm2.rpgmod.item.WeaponKind.GANTELETS) ? 100 : 60)) {
 					LAST_COMBO_HIT.remove(p.getUUID());
 					SpellEngine.setSpells(p, SpellEngine.spells(p).withResource(0));
 					setComboSpeed(p, 0);

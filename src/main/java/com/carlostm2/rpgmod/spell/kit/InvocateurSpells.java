@@ -52,7 +52,7 @@ public final class InvocateurSpells {
 
 	/** Le totem d'Invocateur rend ses totems 50 % plus durables. */
 	static int totemLife(Caster c, int ticks) {
-		return com.carlostm2.rpgmod.item.Gear.holds(c.p, com.carlostm2.rpgmod.item.WeaponTOTEMind.TOTEM) ? ticks * 3 / 2 : ticks;
+		return com.carlostm2.rpgmod.item.Gear.holds(c.p, com.carlostm2.rpgmod.item.WeaponKind.TOTEM) ? ticks * 3 / 2 : ticks;
 	}
 
 	static void totem(Caster c, Constructs.Placed self, double height) {
