@@ -51,6 +51,7 @@ public final class SelfTest {
 	private static void start(MinecraftServer server) {
 		ServerLevel level = server.overworld();
 		BlockPos spawn = level.getRespawnData().pos();
+		for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) level.getChunk((spawn.getX() >> 4) + dx, (spawn.getZ() >> 4) + dz);
 		BlockPos base = new BlockPos(spawn.getX(), level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX(), spawn.getZ()), spawn.getZ());
 		level.setChunkForced(base.getX() >> 4, base.getZ() >> 4, true);
 		FakePlayer fp = FakePlayer.get(level);
@@ -114,6 +115,7 @@ public final class SelfTest {
 			((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) z).setAttached(MobLevels.LEVEL, 50);
 			z.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 400, 0));
 			level.addFreshEntity(z);
+			z.setHealth(z.getMaxHealth());
 			mobs.add(z);
 		}
 
