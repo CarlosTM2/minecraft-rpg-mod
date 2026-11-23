@@ -11,6 +11,7 @@
 		"main": ["com.carlostm2.rpgmod.RpgMod"],
 		"client": ["com.carlostm2.rpgmod.client.RpgModClient"]
 	},
+	"mixins": ["rpgmod.mixins.json"],
 	"depends": {
 		"fabricloader": ">=0.20.1",
 		"minecraft": "~26.3",

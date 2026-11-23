@@ -5,6 +5,7 @@ import com.carlostm2.rpgmod.rpg.RpgClass;
 import com.carlostm2.rpgmod.rpg.RpgData;
 import com.carlostm2.rpgmod.rpg.Stat;
 import com.carlostm2.rpgmod.rpg.StatEffects;
+import com.carlostm2.rpgmod.spell.SpellEngine;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
@@ -18,9 +19,13 @@ public final class RpgNetwork {
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(ChooseClassPayload.TYPE, ChooseClassPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(AllocateStatPayload.TYPE, AllocateStatPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(CastSpellPayload.TYPE, CastSpellPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(SetSlotPayload.TYPE, SetSlotPayload.CODEC);
 
 		ServerPlayNetworking.registerGlobalReceiver(ChooseClassPayload.TYPE, (payload, ctx) -> chooseClass(ctx.player(), payload.classId()));
 		ServerPlayNetworking.registerGlobalReceiver(AllocateStatPayload.TYPE, (payload, ctx) -> allocate(ctx.player(), payload.stat(), payload.amount()));
+		ServerPlayNetworking.registerGlobalReceiver(CastSpellPayload.TYPE, (payload, ctx) -> SpellEngine.cast(ctx.player(), payload.slot()));
+		ServerPlayNetworking.registerGlobalReceiver(SetSlotPayload.TYPE, (payload, ctx) -> SpellEngine.setSlot(ctx.player(), payload.slot(), payload.spellId()));
 	}
 
 	private static void chooseClass(ServerPlayer player, String classId) {
@@ -30,6 +35,8 @@ public final class RpgNetwork {
 		if (c == null) return;
 		RpgAttachments.set(player, d.withClass(c.id).withMana(100f + c.bonusMana));
 		StatEffects.apply(player);
+		SpellEngine.reset(player);
+		SpellEngine.autofill(player);
 		player.setHealth(player.getMaxHealth());
 		player.sendSystemMessage(Component.literal("Tu es maintenant " + c.displayName + " !")
 				.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));

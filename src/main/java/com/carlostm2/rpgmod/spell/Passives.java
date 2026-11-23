@@ -1,0 +1,151 @@
+package com.carlostm2.rpgmod.spell;
+
+import com.carlostm2.rpgmod.RpgMod;
+import com.carlostm2.rpgmod.rpg.RpgAttachments;
+import com.carlostm2.rpgmod.rpg.RpgClass;
+import com.carlostm2.rpgmod.rpg.RpgData;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/** Passifs de classe et bonus de dégâts. */
+public final class Passives {
+	private static final Identifier COMBO_SPEED = RpgMod.id("moine_combo_speed");
+	private static final Map<UUID, Long> LAST_COMBO_HIT = new HashMap<>();
+	private static final Map<UUID, UUID> PREY_TARGET = new HashMap<>();
+	private static final Map<UUID, Integer> PREY_COUNT = new HashMap<>();
+
+	private Passives() {
+	}
+
+	private static RpgClass classOf(ServerPlayer p) {
+		return RpgAttachments.get(p).clazz().orElse(null);
+	}
+
+	/** Bonus de dégâts d'un joueur sur une cible (appelé pour tous ses coups, armes et sorts). */
+	public static float attackBonus(ServerPlayer p, LivingEntity victim, DamageSource src, float amount) {
+		RpgData d = RpgAttachments.get(p);
+		RpgClass c = d.clazz().orElse(null);
+		boolean summon = Caster.SUMMON_DAMAGE.get();
+		boolean spell = Caster.SPELL_DAMAGE.get();
+		boolean melee = !spell && src.getDirectEntity() == p;
+
+		float mult = 1f + (float) (Effects.value(p, Fx.DAMAGE_BUFF) + Effects.value(p, Fx.DAMAGE_BUFF_2));
+
+		if (c == RpgClass.FAUCHEUR) mult += 0.02f * SpellEngine.spells(p).resource();
+
+		if (c == RpgClass.CHASSEUR && !summon) {
+			UUID last = PREY_TARGET.get(p.getUUID());
+			int n = victim.getUUID().equals(last) ? PREY_COUNT.getOrDefault(p.getUUID(), 0) + 1 : 1;
+			PREY_TARGET.put(p.getUUID(), victim.getUUID());
+			PREY_COUNT.put(p.getUUID(), n);
+			if (n % 4 == 0) {
+				mult += 0.5f;
+				p.level().sendParticles(ParticleTypes.ENCHANTED_HIT, victim.getX(), victim.getY() + victim.getBbHeight(), victim.getZ(), 10, 0.3, 0.3, 0.3, 0.1);
+			}
+		}
+
+		if (c == RpgClass.LANCIER && melee) {
+			double reach = p.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
+			if (p.distanceTo(victim) >= reach - 1.5) mult += 0.10f;
+		}
+
+		if (c == RpgClass.MOINE && !summon) addCombo(p);
+
+		if (melee && Effects.has(p, Fx.POISON_BLADES)) {
+			victim.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 200, 0), p);
+		}
+
+		// Critiques : Chance, Œil du faucon, passif du Voleur, critique garanti.
+		double crit = 0.002 * d.chance() + Effects.value(p, Fx.CRIT_BUFF);
+		if (c == RpgClass.VOLEUR && Effects.isControlled(victim)) crit += 0.15;
+		boolean isCrit = Effects.has(p, Fx.NEXT_CRIT) || p.getRandom().nextDouble() < crit;
+		if (Effects.has(p, Fx.NEXT_CRIT)) Effects.remove(p, Fx.NEXT_CRIT);
+		if (isCrit) {
+			mult *= 1.5f;
+			p.level().sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY() + victim.getBbHeight() * 0.7, victim.getZ(), 12, 0.3, 0.3, 0.3, 0.2);
+		}
+		return amount * mult;
+	}
+
+	/** Réduction des dégâts du passif du Gardien : jusqu'à 30 % sous 20 % de PV. */
+	public static float gardienReduction(ServerPlayer p) {
+		if (classOf(p) != RpgClass.GARDIEN) return 0;
+		float missing = 1f - p.getHealth() / p.getMaxHealth();
+		return 0.3f * Math.max(0, Math.min(1, missing / 0.8f));
+	}
+
+	/** Passif du Mage : chaque sort qui touche rend 2 % du mana. */
+	public static void onSpellHit(Caster c, LivingEntity target) {
+		if (c.spell.clazz() == RpgClass.MAGE && c.spell.magic()) c.restoreMana(c.data().maxMana() * 0.02f);
+	}
+
+	private static void addCombo(ServerPlayer p) {
+		SpellData sd = SpellEngine.spells(p);
+		int combo = Math.min(10, sd.resource() + 1);
+		if (combo != sd.resource()) SpellEngine.setSpells(p, sd.withResource(combo));
+		LAST_COMBO_HIT.put(p.getUUID(), Effects.now());
+		setComboSpeed(p, combo);
+	}
+
+	private static void setComboSpeed(ServerPlayer p, int combo) {
+		AttributeInstance inst = p.getAttribute(Attributes.ATTACK_SPEED);
+		if (inst == null) return;
+		if (combo <= 0) inst.removeModifier(COMBO_SPEED);
+		else inst.addOrUpdateTransientModifier(new AttributeModifier(COMBO_SPEED, 0.02 * combo, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+	}
+
+	public static void onKill(ServerPlayer killer, LivingEntity victim) {
+		RpgClass c = classOf(killer);
+		if (c == RpgClass.FAUCHEUR && !Caster.SUMMON_DAMAGE.get()) {
+			SpellData sd = SpellEngine.spells(killer);
+			if (sd.resource() < 10) SpellEngine.setSpells(killer, sd.withResource(sd.resource() + 1));
+			killer.level().sendParticles(ParticleTypes.SOUL, victim.getX(), victim.getY() + 1, victim.getZ(), 6, 0.2, 0.4, 0.2, 0.02);
+		}
+		if (c == RpgClass.INVOCATEUR) {
+			for (Constructs.Construct s : Constructs.owned(killer.getUUID(), "spirit")) s.life += 40;
+		}
+		Effects.Entry mark = Effects.get(victim, Fx.MARKED);
+		if (mark != null && mark.source() == killer) SpellEngine.resetLongestCooldown(killer);
+	}
+
+	/** Appelé à chaque tick serveur. */
+	public static void tick(MinecraftServer server) {
+		long now = Effects.now();
+		boolean second = now % 20 == 0;
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			RpgClass c = classOf(p);
+			if (c == RpgClass.MOINE) {
+				Long last = LAST_COMBO_HIT.get(p.getUUID());
+				if (last != null && now - last > 60) {
+					LAST_COMBO_HIT.remove(p.getUUID());
+					SpellEngine.setSpells(p, SpellEngine.spells(p).withResource(0));
+					setComboSpeed(p, 0);
+				}
+			}
+			if (second && c == RpgClass.GUERRIER && p.isAlive() && p.getHealth() < p.getMaxHealth()) {
+				int n = Math.min(5, new Caster(p, null).enemiesAround(p.position(), 6).size());
+				if (n > 0) p.heal(0.25f * n);
+			}
+			if (p.onGround() && Effects.has(p, Fx.NO_FALL) && Effects.get(p, Fx.NO_FALL).end() - now < 95) {
+				Effects.remove(p, Fx.NO_FALL);
+			}
+		}
+	}
+
+	public static void forget(ServerPlayer p) {
+		LAST_COMBO_HIT.remove(p.getUUID());
+		PREY_TARGET.remove(p.getUUID());
+		PREY_COUNT.remove(p.getUUID());
+	}
+}

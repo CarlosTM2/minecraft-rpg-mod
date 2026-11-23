@@ -2,24 +2,36 @@ package com.carlostm2.rpgmod.client;
 
 import com.carlostm2.rpgmod.RpgMod;
 import com.carlostm2.rpgmod.client.hud.RpgHud;
+import com.carlostm2.rpgmod.client.hud.SpellHud;
 import com.carlostm2.rpgmod.client.screen.ClassSelectScreen;
 import com.carlostm2.rpgmod.client.screen.StatsScreen;
+import com.carlostm2.rpgmod.net.CastSpellPayload;
 import com.carlostm2.rpgmod.rpg.RpgAttachments;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 
 public class RpgModClient implements ClientModInitializer {
 	public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(RpgMod.id("rpg"));
 	public static KeyMapping statsKey;
+	/** Sorts 1 à 5 puis ultime : R, G, V, B, N, H (modifiables dans les options). */
+	public static final KeyMapping[] SPELL_KEYS = new KeyMapping[6];
+	private static final int[] DEFAULT_KEYS = {82, 71, 86, 66, 78, 72};
+	private static final String[] DEFAULT_LABELS = {"R", "G", "V", "B", "N", "H"};
 
 	@Override
 	public void onInitializeClient() {
 		statsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.rpgmod.stats", 75 /* K */, CATEGORY));
+		for (int i = 0; i < SPELL_KEYS.length; i++) {
+			String name = i == 5 ? "key.rpgmod.ultimate" : "key.rpgmod.spell" + (i + 1);
+			SPELL_KEYS[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping(name, DEFAULT_KEYS[i], CATEGORY));
+		}
 
 		HudElementRegistry.addLast(RpgMod.id("hud"), RpgHud::extract);
+		HudElementRegistry.addLast(RpgMod.id("spells"), SpellHud::extract);
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (statsKey.consumeClick()) {
@@ -30,6 +42,25 @@ public class RpgModClient implements ClientModInitializer {
 					mc.gui.setScreen(new ClassSelectScreen());
 				}
 			}
+			for (int i = 0; i < SPELL_KEYS.length; i++) {
+				while (SPELL_KEYS[i].consumeClick()) {
+					if (mc.player != null && RpgAttachments.get(mc.player).hasClass()) {
+						ClientPlayNetworking.send(new CastSpellPayload(i));
+					}
+				}
+			}
 		});
+	}
+
+	/** Lettre de la touche d'un emplacement de sort, pour l'affichage. */
+	public static String spellKeyLabel(int slot) {
+		KeyMapping k = slot >= 0 && slot < SPELL_KEYS.length ? SPELL_KEYS[slot] : null;
+		if (k == null) return "?";
+		try {
+			String s = k.getTranslatedKeyMessage().getString();
+			return s.length() <= 3 ? s.toUpperCase() : s.substring(0, 3);
+		} catch (RuntimeException e) {
+			return DEFAULT_LABELS[slot];
+		}
 	}
 }

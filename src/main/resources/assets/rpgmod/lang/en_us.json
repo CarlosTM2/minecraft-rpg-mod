@@ -1,4 +1,10 @@
 {
   "key.category.rpgmod.rpg": "MMO RPG",
-  "key.rpgmod.stats": "Stats / class selection"
+  "key.rpgmod.stats": "Stats / class selection",
+  "key.rpgmod.spell1": "Spell 1",
+  "key.rpgmod.spell2": "Spell 2",
+  "key.rpgmod.spell3": "Spell 3",
+  "key.rpgmod.spell4": "Spell 4",
+  "key.rpgmod.spell5": "Spell 5",
+  "key.rpgmod.ultimate": "Ultimate"
 }

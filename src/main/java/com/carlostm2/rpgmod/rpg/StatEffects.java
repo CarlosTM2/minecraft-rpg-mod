@@ -16,6 +16,7 @@ public final class StatEffects {
 	private static final Identifier ATTACK_SPEED = RpgMod.id("stat_attack_speed");
 	private static final Identifier SPEED = RpgMod.id("stat_speed");
 	private static final Identifier LUCK = RpgMod.id("stat_luck");
+	private static final Identifier REACH = RpgMod.id("lancier_reach");
 
 	private StatEffects() {
 	}
@@ -30,6 +31,8 @@ public final class StatEffects {
 		set(player, Attributes.ATTACK_SPEED, ATTACK_SPEED, 0.005 * d.agilite(), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		set(player, Attributes.MOVEMENT_SPEED, SPEED, 0.003 * d.agilite(), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		set(player, Attributes.LUCK, LUCK, 0.05 * d.chance(), AttributeModifier.Operation.ADD_VALUE);
+		// Passif Allonge du Lancier : +1 bloc de portée.
+		set(player, Attributes.ENTITY_INTERACTION_RANGE, REACH, d.clazz().orElse(null) == RpgClass.LANCIER ? 1 : 0, AttributeModifier.Operation.ADD_VALUE);
 
 		if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
 	}

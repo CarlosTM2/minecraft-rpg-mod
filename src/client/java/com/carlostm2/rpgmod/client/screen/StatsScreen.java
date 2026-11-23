@@ -34,6 +34,8 @@ public class StatsScreen extends Screen {
 			addRenderableWidget(Button.builder(Component.literal("+5"), b -> send(idx, 5))
 					.bounds(left + 224, y, 30, 20).build());
 		}
+		addRenderableWidget(Button.builder(Component.literal("Sorts…"), b -> minecraft.gui.setScreen(new SpellScreen(this)))
+				.bounds(width / 2 - 50, height - 28, 100, 20).build());
 	}
 
 	private void send(int stat, int amount) {

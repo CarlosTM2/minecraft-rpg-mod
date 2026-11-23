@@ -2,7 +2,13 @@ package com.carlostm2.rpgmod.rpg;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.carlostm2.rpgmod.spell.Constructs;
+import com.carlostm2.rpgmod.spell.Effects;
+import com.carlostm2.rpgmod.spell.Passives;
+import com.carlostm2.rpgmod.spell.SpellEngine;
+import com.carlostm2.rpgmod.spell.Tasks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,14 +24,16 @@ public final class RpgEvents {
 
 	public static void init() {
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			if (entity instanceof Player) return;
-			if (source.getEntity() instanceof ServerPlayer killer) {
+			if (source.getEntity() instanceof ServerPlayer killer && !(entity instanceof Player)) {
+				Passives.onKill(killer, entity);
 				Progression.addXp(killer, xpFor(entity));
 			}
+			Effects.clear(entity);
 		});
 
 		ServerPlayerEvents.JOIN.register(player -> {
 			StatEffects.apply(player);
+			SpellEngine.autofill(player);
 			if (!RpgAttachments.get(player).hasClass()) {
 				player.sendSystemMessage(Component.literal("Bienvenue ! Appuie sur K pour choisir ta classe.")
 						.withStyle(ChatFormatting.GOLD));
@@ -37,7 +45,18 @@ public final class RpgEvents {
 			newPlayer.setHealth(newPlayer.getMaxHealth());
 		});
 
+		ServerPlayerEvents.LEAVE.register(Passives::forget);
+
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			Tasks.clear();
+			Constructs.clear();
+		});
+
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			Effects.tick();
+			Tasks.tick();
+			Constructs.tick(server);
+			Passives.tick(server);
 			if (++tick % 20 != 0) return;
 			for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 				RpgData d = RpgAttachments.get(p);

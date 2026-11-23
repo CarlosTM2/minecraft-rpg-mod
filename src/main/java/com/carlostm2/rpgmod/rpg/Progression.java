@@ -45,6 +45,7 @@ public final class Progression {
 					.append(Component.literal("Points de stats à répartir : " + points + " (touche K)")
 							.withStyle(ChatFormatting.YELLOW)));
 			StatEffects.apply(player);
+			com.carlostm2.rpgmod.spell.SpellEngine.autofill(player);
 			player.setHealth(player.getMaxHealth());
 		}
 	}

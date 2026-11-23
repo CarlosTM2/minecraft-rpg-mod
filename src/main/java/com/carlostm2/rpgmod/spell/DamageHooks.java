@@ -1,0 +1,132 @@
+package com.carlostm2.rpgmod.spell;
+
+import com.carlostm2.rpgmod.rpg.RpgAttachments;
+import com.carlostm2.rpgmod.rpg.RpgData;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+
+/** Modifie tous les dégâts reçus par une créature (appelé par le mixin de LivingEntity.hurtServer). */
+public final class DamageHooks {
+	private static final ThreadLocal<Integer> DEPTH = ThreadLocal.withInitial(() -> 0);
+
+	private DamageHooks() {
+	}
+
+	public static boolean reentering() {
+		return DEPTH.get() > 0;
+	}
+
+	private static LivingEntity attackerOf(LivingEntity victim, DamageSource src) {
+		Entity attackerEntity = src.getEntity();
+		return attackerEntity instanceof LivingEntity l && l != victim ? l : null;
+	}
+
+	/** Le coup est-il annulé (parade, esquive, invulnérabilité, protection) ? */
+	public static boolean cancels(LivingEntity victim, ServerLevel level, DamageSource src, float amount) {
+		LivingEntity attacker = attackerOf(victim, src);
+		if (src.is(DamageTypeTags.IS_FALL) && Effects.has(victim, Fx.NO_FALL)) return true;
+		if (Effects.has(victim, Fx.INVULNERABLE)) return true;
+		if (attacker != null && Effects.has(attacker, Fx.STUN)) return true;
+
+		if (attacker != null) {
+			if (Effects.has(victim, Fx.PARRY)) {
+				Effects.Entry parry = Effects.get(victim, Fx.PARRY);
+				level.sendParticles(ParticleTypes.ENCHANTED_HIT, victim.getX(), victim.getY() + 1.2, victim.getZ(), 10, 0.4, 0.4, 0.4, 0.1);
+				if (victim instanceof ServerPlayer sp && parry.value() > 0) {
+					float counter = (float) parry.value();
+					Tasks.later(1, () -> {
+						if (attacker.isAlive()) {
+							attacker.setInvulnerableTime(0);
+							attacker.hurtServer(level, sp.damageSources().playerAttack(sp), counter);
+						}
+					});
+				}
+				return true;
+			}
+			if (Effects.has(victim, Fx.DODGE_NEXT)) {
+				Effects.remove(victim, Fx.DODGE_NEXT);
+				level.sendParticles(ParticleTypes.CLOUD, victim.getX(), victim.getY() + 0.5, victim.getZ(), 8, 0.3, 0.2, 0.3, 0.02);
+				return true;
+			}
+			if (Effects.has(victim, Fx.SPIRIT_GUARD)) {
+				Effects.remove(victim, Fx.SPIRIT_GUARD);
+				level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, victim.getX(), victim.getY() + 1, victim.getZ(), 20, 0.4, 0.5, 0.4, 0.2);
+				return true;
+			}
+			Effects.Entry prot = Effects.get(victim, Fx.PROTECTED_BY);
+			if (prot != null && prot.source() instanceof ServerPlayer guard && guard != victim && guard.isAlive()
+					&& guard.distanceTo(victim) < 12 && DEPTH.get() < 2) {
+				level.sendParticles(ParticleTypes.ENCHANT, victim.getX(), victim.getY() + 1, victim.getZ(), 10, 0.3, 0.5, 0.3, 0.5);
+				DEPTH.set(DEPTH.get() + 1);
+				try {
+					guard.hurtServer(level, src, amount);
+				} finally {
+					DEPTH.set(DEPTH.get() - 1);
+				}
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Montant final des dégâts (bonus de l'attaquant, réductions de la victime). */
+	public static float scale(LivingEntity victim, ServerLevel level, DamageSource src, float amount) {
+		LivingEntity attacker = attackerOf(victim, src);
+		float out = amount;
+		if (attacker instanceof ServerPlayer sp && RpgAttachments.get(sp).hasClass()) {
+			out = Passives.attackBonus(sp, victim, src, out);
+		}
+
+		out *= 1f + (float) Effects.value(victim, Fx.VULNERABLE);
+
+		if (attacker != null && Effects.has(victim, Fx.FRONT_GUARD)) {
+			Vec3 toAttacker = attacker.position().subtract(victim.position());
+			Vec3 flat = new Vec3(toAttacker.x, 0, toAttacker.z);
+			Vec3 look = victim.getLookAngle();
+			Vec3 flatLook = new Vec3(look.x, 0, look.z);
+			if (flat.lengthSqr() > 1e-4 && flatLook.lengthSqr() > 1e-4 && flat.normalize().dot(flatLook.normalize()) > 0.2) {
+				out *= 0.5f;
+			}
+		}
+
+		out *= 1f - (float) Math.min(0.9, Effects.value(victim, Fx.DAMAGE_REDUCTION));
+
+		if (victim instanceof ServerPlayer vp) {
+			out *= 1f - Passives.gardienReduction(vp);
+			if (Effects.has(vp, Fx.MANA_SHIELD) && out > 0) {
+				RpgData d = RpgAttachments.get(vp);
+				float absorbed = Math.min(out, d.mana());
+				if (absorbed > 0) {
+					RpgAttachments.set(vp, d.withMana(d.mana() - absorbed));
+					out -= absorbed;
+					level.sendParticles(ParticleTypes.ENCHANT, vp.getX(), vp.getY() + 1, vp.getZ(), 12, 0.4, 0.6, 0.4, 0.4);
+				}
+				if (RpgAttachments.get(vp).mana() <= 0) Effects.remove(vp, Fx.MANA_SHIELD);
+			}
+		}
+
+		if (attacker != null && Effects.has(victim, Fx.REFLECT) && out > 0) {
+			float reflected = out * 0.3f;
+			LivingEntity v = victim;
+			Tasks.later(1, () -> {
+				if (attacker.isAlive()) attacker.hurtServer(level, v.damageSources().thorns(v), reflected);
+			});
+		}
+
+		if (attacker instanceof ServerPlayer sp && Effects.has(sp, Fx.TEMPLE) && out > 0) {
+			float heal = out * 0.3f;
+			for (ServerPlayer ally : sp.level().players()) {
+				if (ally.isAlive() && ally.distanceTo(sp) <= 8) ally.heal(heal);
+			}
+			level.sendParticles(ParticleTypes.HAPPY_VILLAGER, sp.getX(), sp.getY() + 1, sp.getZ(), 6, 1.5, 0.5, 1.5, 0);
+		}
+
+		return Math.max(0, out);
+	}
+}

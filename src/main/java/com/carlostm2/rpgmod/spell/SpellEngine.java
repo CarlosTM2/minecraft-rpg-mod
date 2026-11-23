@@ -1,0 +1,150 @@
+package com.carlostm2.rpgmod.spell;
+
+import com.carlostm2.rpgmod.RpgMod;
+import com.carlostm2.rpgmod.rpg.RpgAttachments;
+import com.carlostm2.rpgmod.rpg.RpgClass;
+import com.carlostm2.rpgmod.rpg.RpgData;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+
+import java.util.List;
+
+/** Lancer des sorts : vérifications, coût, recharge, emplacements. */
+public final class SpellEngine {
+	public static final AttachmentType<SpellData> DATA = AttachmentRegistry.create(RpgMod.id("spells"), b -> b
+			.persistent(SpellData.CODEC)
+			.initializer(() -> SpellData.DEFAULT)
+			.copyOnDeath()
+			.syncWith(SpellData.STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
+
+	private SpellEngine() {
+	}
+
+	public static void init() {
+		Spells.init();
+	}
+
+	public static SpellData spells(Player p) {
+		return ((AttachmentTarget) p).getAttachedOrCreate(DATA);
+	}
+
+	public static void setSpells(Player p, SpellData d) {
+		((AttachmentTarget) p).setAttached(DATA, d);
+	}
+
+	public static boolean unlocked(RpgData d, Spell s) {
+		return d.clazz().orElse(null) == s.clazz() && d.level() >= s.level();
+	}
+
+	public static void cast(ServerPlayer p, int slot) {
+		if (slot < 0 || slot >= SpellData.SLOTS || !p.isAlive() || p.isSpectator()) return;
+		RpgData d = RpgAttachments.get(p);
+		SpellData sd = spells(p);
+		Spell s = Spells.get(sd.slot(slot));
+		if (s == null) {
+			hint(p, slot == SpellData.ULT_SLOT ? "Ultime débloqué au niveau 50." : "Aucun sort dans cet emplacement (K > Sorts).");
+			return;
+		}
+		if (!unlocked(d, s)) return;
+		if (Effects.has(p, Fx.STUN)) {
+			hint(p, "Étourdi !");
+			return;
+		}
+		long now = p.level().getGameTime();
+		long end = sd.cooldownEnd(s.id());
+		// Le tir chargé se relâche même pendant sa recharge.
+		boolean releasing = Effects.has(p, Fx.CHARGING) && s.id().equals("chasseur/tir_charge");
+		if (end > now && !releasing) {
+			hint(p, s.name() + " : encore " + String.format("%.1f", (end - now) / 20.0) + " s");
+			return;
+		}
+		if (d.mana() < s.mana() && !releasing) {
+			hint(p, "Pas assez de mana (" + s.mana() + ").");
+			return;
+		}
+		Spell.Result r = s.action().cast(new Caster(p, s));
+		if (r == Spell.Result.CAST) charge(p, s);
+	}
+
+	/** Applique le coût en mana et la recharge d'un sort. */
+	public static void charge(ServerPlayer p, Spell s) {
+		long now = p.level().getGameTime();
+		RpgData after = RpgAttachments.get(p);
+		RpgAttachments.set(p, after.withMana(Math.max(0, after.mana() - s.mana())));
+		setSpells(p, spells(p).withCooldown(s.id(), now + s.cooldown(), now));
+	}
+
+	private static void hint(ServerPlayer p, String text) {
+		p.displayClientMessage(Component.literal(text).withStyle(ChatFormatting.RED), true);
+	}
+
+	/** Remplit les emplacements vides avec les sorts débloqués. */
+	public static void autofill(ServerPlayer p) {
+		RpgData d = RpgAttachments.get(p);
+		RpgClass c = d.clazz().orElse(null);
+		if (c == null) return;
+		SpellData sd = spells(p);
+		for (Spell s : Spells.of(c)) {
+			if (!unlocked(d, s) || sd.slots().contains(s.id())) continue;
+			for (int i = 0; i < SpellData.ULT_SLOT; i++) {
+				if (Spells.get(sd.slot(i)) == null) {
+					sd = sd.withSlot(i, s.id());
+					break;
+				}
+			}
+		}
+		Spell ult = Spells.ultimateOf(c);
+		if (ult != null && unlocked(d, ult) && !ult.id().equals(sd.slot(SpellData.ULT_SLOT))) {
+			sd = sd.withSlot(SpellData.ULT_SLOT, ult.id());
+		}
+		setSpells(p, sd);
+	}
+
+	/** Le joueur place un sort dans un emplacement (vide = retirer). */
+	public static void setSlot(ServerPlayer p, int slot, String spellId) {
+		if (slot < 0 || slot >= SpellData.ULT_SLOT) return;
+		RpgData d = RpgAttachments.get(p);
+		if (!spellId.isEmpty()) {
+			Spell s = Spells.get(spellId);
+			if (s == null || s.ultimate() || !unlocked(d, s)) return;
+		}
+		setSpells(p, spells(p).withSlot(slot, spellId));
+	}
+
+	/** Réduit la recharge restante d'un sort d'une part de sa recharge totale. */
+	public static void reduceCooldown(ServerPlayer p, String spellId, double fraction) {
+		Spell s = Spells.get(spellId);
+		if (s == null) return;
+		SpellData sd = spells(p);
+		long now = p.level().getGameTime();
+		long end = sd.cooldownEnd(spellId) - Math.round(s.cooldown() * fraction);
+		setSpells(p, sd.withCooldown(spellId, end, now));
+	}
+
+	/** Recharge entièrement le sort équipé dont la recharge est la plus longue. */
+	public static void resetLongestCooldown(ServerPlayer p) {
+		SpellData sd = spells(p);
+		long now = p.level().getGameTime();
+		String best = null;
+		long bestEnd = now;
+		List<String> slots = sd.slots();
+		for (int i = 0; i < SpellData.ULT_SLOT && i < slots.size(); i++) {
+			long e = sd.cooldownEnd(slots.get(i));
+			if (e > bestEnd) {
+				bestEnd = e;
+				best = slots.get(i);
+			}
+		}
+		if (best != null) setSpells(p, sd.withCooldown(best, now, now));
+	}
+
+	public static void reset(ServerPlayer p) {
+		setSpells(p, SpellData.DEFAULT);
+	}
+}
