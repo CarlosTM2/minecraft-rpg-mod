@@ -20,6 +20,8 @@ jobs:
         run: |
           mkdir -p run/mods
           cp $(ls build/libs/*.jar | grep -v sources) run/mods/
+      - name: refresh apt
+        run: sudo apt-get update -qq
       - name: run the client
         uses: headlesshq/mc-runtime-test@5.0.0
         with:
