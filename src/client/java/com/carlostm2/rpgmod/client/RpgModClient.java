@@ -34,6 +34,7 @@ public class RpgModClient implements ClientModInitializer {
 		HudElementRegistry.addLast(RpgMod.id("spells"), SpellHud::extract);
 		HudElementRegistry.addLast(RpgMod.id("target"), com.carlostm2.rpgmod.client.hud.TargetHud::extract);
 		ItemTooltips.init();
+		ClientSelfTest.init();
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (statsKey.consumeClick()) {
