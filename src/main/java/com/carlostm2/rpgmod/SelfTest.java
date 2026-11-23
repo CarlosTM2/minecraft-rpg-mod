@@ -55,6 +55,13 @@ public final class SelfTest {
 		for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) level.getChunk((spawn.getX() >> 4) + dx, (spawn.getZ() >> 4) + dz);
 		BlockPos base = new BlockPos(spawn.getX(), level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX(), spawn.getZ()), spawn.getZ());
 		level.setChunkForced(base.getX() >> 4, base.getZ() >> 4, true);
+		// Arène plate et dégagée, pour que le test ne dépende pas du terrain.
+		for (int dx = -8; dx <= 8; dx++) {
+			for (int dz = -8; dz <= 8; dz++) {
+				level.setBlockAndUpdate(base.offset(dx, -1, dz), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+				for (int dy = 0; dy < 8; dy++) level.setBlockAndUpdate(base.offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+			}
+		}
 		FakePlayer fp = FakePlayer.get(level);
 		fp.teleportTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5);
 		RpgMod.LOGGER.info("SELFTEST début, faux joueur en {}", fp.blockPosition());
@@ -113,8 +120,7 @@ public final class SelfTest {
 			if (z == null) continue;
 			double a = Math.toRadians(-45 + 30 * i);
 			double zx = base.getX() + 0.5 + Math.sin(a) * 3, zz = base.getZ() + 0.5 + Math.cos(a) * 3;
-			int zy = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(zx), (int) Math.floor(zz));
-			z.setPos(zx, zy, zz);
+			z.setPos(zx, base.getY(), zz);
 			z.setNoAi(true);
 			((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) z).setAttached(MobLevels.LEVEL, 50);
 			z.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 400, 0));
@@ -130,6 +136,7 @@ public final class SelfTest {
 			Tasks.later(10 + i * 38, () -> {
 				RpgMod.LOGGER.info("SELFTEST lance {}", s.id());
 				try {
+					fp.teleportTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5);
 					// Vise le premier zombie encore en vie.
 					LivingEntity target = mobs.stream().filter(LivingEntity::isAlive).findFirst().orElse(null);
 					if (target != null) fp.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
