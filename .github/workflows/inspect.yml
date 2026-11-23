@@ -1,0 +1,15 @@
+# Outil de développement : affiche les signatures des classes Minecraft / Fabric API.
+name: inspect
+on: workflow_dispatch
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - run: chmod +x ./gradlew && ./gradlew compileJava --no-configuration-cache -q
+      - run: ./tools/inspect.sh
