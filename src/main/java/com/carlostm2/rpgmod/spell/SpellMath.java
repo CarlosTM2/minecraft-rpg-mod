@@ -1,0 +1,52 @@
+package com.carlostm2.rpgmod.spell;
+
+import com.carlostm2.rpgmod.item.Gear;
+import com.carlostm2.rpgmod.item.WeaponKind;
+import com.carlostm2.rpgmod.rpg.RpgAttachments;
+import com.carlostm2.rpgmod.rpg.RpgData;
+import com.carlostm2.rpgmod.rpg.Stat;
+import com.carlostm2.rpgmod.rpg.Stats;
+import net.minecraft.world.entity.player.Player;
+
+/** Calcul des dégâts des sorts, identique côté serveur et dans le menu. */
+public final class SpellMath {
+	private SpellMath() {
+	}
+
+	/** Bonus du niveau : +3 % par niveau. */
+	public static float levelScale(Player p) {
+		return 1f + 0.03f * (RpgAttachments.get(p).level() - 1);
+	}
+
+	/** Bonus de la stat principale du sort : +1 % par point de Force (physique) ou d'Intelligence (magie). */
+	public static float statScale(Player p, Spell s) {
+		return 1f + 0.01f * Stats.total(p, s.magic() ? Stat.INTELLIGENCE : Stat.FORCE);
+	}
+
+	/** Bonus de l'arme tenue sur certains sorts. */
+	public static float weaponBonus(Player p, Spell s) {
+		if (s == null) return 1f;
+		WeaponKind k = Gear.classWeapon(p);
+		if (k == null) return 1f;
+		return switch (k) {
+			case BATON_MAGE -> s.magic() ? 1.15f : 1f;
+			case MASSE -> s.id().equals("gardien/coup_assommant") || s.id().equals("gardien/seisme") ? 1.25f : 1f;
+			case CLE_MARTEAU -> s.id().equals("mecanicien/cle_a_molette") ? 1.5f : 1f;
+			default -> 1f;
+		};
+	}
+
+	/** Dégâts d'un coup du sort pour ce joueur (avant les bonus temporaires, critiques et l'armure de la cible). */
+	public static float damage(Player p, Spell s, float mult) {
+		if (s == null) return 0;
+		return s.baseDamage() * mult * levelScale(p) * statScale(p, s) * weaponBonus(p, s);
+	}
+
+	public static boolean dealsDamage(Spell s) {
+		return s != null && s.baseDamage() > 0;
+	}
+
+	public static RpgData data(Player p) {
+		return RpgAttachments.get(p);
+	}
+}

@@ -29,6 +29,28 @@ public enum RpgClass {
 	/** Mana max en plus. */
 	public final int bonusMana;
 
+	/** Nom et effet du passif de classe. */
+	public String passiveName() {
+		return PASSIVES[ordinal()][0];
+	}
+
+	public String passive() {
+		return PASSIVES[ordinal()][1];
+	}
+
+	private static final String[][] PASSIVES = {
+			{"Endurance", "Régénère plus de PV quand il est entouré d'ennemis, jusqu'à 5 ennemis."},
+			{"Inébranlable", "Plus il perd de PV, plus sa défense monte, jusqu'à +30 % sous 20 % de PV."},
+			{"Opportuniste", "+15 % de chances de critique sur les cibles ralenties, étourdies, aveuglées ou enchaînées."},
+			{"Combos", "Chaque coup qui touche ajoute un combo (10 max) : +2 % de vitesse d'attaque par combo. Ils retombent après 3 s sans frapper."},
+			{"Proie", "Toutes les 4 attaques sur le même ennemi, la 4e fait +50 % de dégâts."},
+			{"Clarté", "Chaque sort qui touche un ennemi lui rend 2 % de son mana."},
+			{"Allonge", "+1 bloc de portée, et +10 % de dégâts sur les cibles touchées en bout de portée."},
+			{"Âmes", "Chaque ennemi tué donne une âme (10 max) : +2 % de dégâts par âme. Accroupi (Maj), certains sorts les consomment pour un effet plus fort."},
+			{"Esprits persistants", "Chaque ennemi tué ajoute 2 secondes à la durée de ses esprits."},
+			{"Recyclage", "Quand une tourelle disparaît, la recharge de son sort Tourelle diminue de 30 %."},
+	};
+
 	RpgClass(String id, String displayName, String description, int color, double bonusHealth, double bonusDamage, int bonusMana) {
 		this.id = id;
 		this.displayName = displayName;

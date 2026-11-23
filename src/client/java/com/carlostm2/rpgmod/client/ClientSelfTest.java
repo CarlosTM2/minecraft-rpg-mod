@@ -2,8 +2,7 @@ package com.carlostm2.rpgmod.client;
 
 import com.carlostm2.rpgmod.RpgMod;
 import com.carlostm2.rpgmod.client.screen.ClassSelectScreen;
-import com.carlostm2.rpgmod.client.screen.SpellScreen;
-import com.carlostm2.rpgmod.client.screen.StatsScreen;
+import com.carlostm2.rpgmod.client.screen.RpgMenuScreen;
 import com.carlostm2.rpgmod.net.CastSpellPayload;
 import com.carlostm2.rpgmod.net.ChooseClassPayload;
 import com.carlostm2.rpgmod.rpg.RpgAttachments;
@@ -36,9 +35,10 @@ public final class ClientSelfTest {
 				}
 				case 30 -> {
 					RpgMod.LOGGER.info("CLIENTTEST classe reçue : {}", RpgAttachments.get(mc.player).rpgClass());
-					mc.gui.setScreen(new StatsScreen());
+					mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.PERSONNAGE));
 				}
-				case 45 -> mc.gui.setScreen(new SpellScreen(null));
+				case 40 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.SORTS));
+				case 50 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.EQUIPEMENT));
 				case 60 -> {
 					mc.gui.setScreen(null);
 					ClientPlayNetworking.send(new CastSpellPayload(0));

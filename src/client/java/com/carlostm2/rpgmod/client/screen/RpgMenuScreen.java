@@ -1,0 +1,507 @@
+package com.carlostm2.rpgmod.client.screen;
+
+import com.carlostm2.rpgmod.client.RpgModClient;
+import com.carlostm2.rpgmod.item.Gear;
+import com.carlostm2.rpgmod.item.RpgItems;
+import com.carlostm2.rpgmod.item.WeaponKind;
+import com.carlostm2.rpgmod.net.AllocateStatPayload;
+import com.carlostm2.rpgmod.net.SetSlotPayload;
+import com.carlostm2.rpgmod.rpg.Progression;
+import com.carlostm2.rpgmod.rpg.RpgAttachments;
+import com.carlostm2.rpgmod.rpg.RpgClass;
+import com.carlostm2.rpgmod.rpg.RpgData;
+import com.carlostm2.rpgmod.rpg.Stat;
+import com.carlostm2.rpgmod.rpg.Stats;
+import com.carlostm2.rpgmod.spell.FutureSpells;
+import com.carlostm2.rpgmod.spell.Spell;
+import com.carlostm2.rpgmod.spell.SpellData;
+import com.carlostm2.rpgmod.spell.SpellEngine;
+import com.carlostm2.rpgmod.spell.SpellMath;
+import com.carlostm2.rpgmod.spell.Spells;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Menu principal du MMO RPG (touche K) : onglets Personnage, Sorts (arbre) et Équipement.
+ * Les boutons gèrent les clics ; tout le décor est dessiné par-dessus.
+ */
+public class RpgMenuScreen extends Screen {
+	public enum Tab {
+		PERSONNAGE("Personnage"), SORTS("Sorts"), EQUIPEMENT("Équipement");
+
+		final String label;
+
+		Tab(String label) {
+			this.label = label;
+		}
+	}
+
+	private static final int W = 400, H = 250;
+	private static final int GOLD = 0xFFD4AC0D, GOLD_DARK = 0xFF7D6608, TEXT = 0xFFEDE6D6, MUTED = 0xFF9A9384;
+	private static final int[] TREE_LEVELS = {1, 10, 20, 30, 40, 50, 60, 70, 80, 90};
+
+	/** Les 7 éléments de base (choisis au niveau 50) : nom, couleur, effet. */
+	private static final Object[][] ELEMENTS = {
+			{"Feu", 0xFFE74C3C, "Brûle les ennemis touchés."},
+			{"Eau", 0xFF3498DB, "Ralentit puis gèle les ennemis."},
+			{"Vent", 0xFFA3E4D7, "Repousse les ennemis et accélère le lanceur."},
+			{"Terre", 0xFFA0522D, "Étourdit et renforce la défense."},
+			{"Foudre", 0xFFF4D03F, "Rebondit d'un ennemi à l'autre."},
+			{"Lumière", 0xFFFDFEFE, "Soigne les alliés et aveugle les ennemis."},
+			{"Ombre", 0xFF6C3483, "Draine la vie et affaiblit les ennemis."},
+	};
+
+	private Tab tab;
+	private int left, top;
+	private Spell selected;
+
+	private final List<Node> nodes = new ArrayList<>();
+	private final List<Button> slotButtons = new ArrayList<>();
+	private final List<Button> statButtons = new ArrayList<>();
+
+	/** Un nœud de l'arbre de sorts. */
+	private record Node(int level, Spell spell, FutureSpells.Entry future, Button button) {
+	}
+
+	public RpgMenuScreen(Tab tab) {
+		super(Component.literal("Menu du personnage"));
+		this.tab = tab;
+	}
+
+	public RpgMenuScreen() {
+		this(Tab.PERSONNAGE);
+	}
+
+	private Player player() {
+		return minecraft == null ? null : minecraft.player;
+	}
+
+	@Override
+	protected void init() {
+		left = (width - W) / 2;
+		top = (height - H) / 2;
+		nodes.clear();
+		slotButtons.clear();
+		statButtons.clear();
+		Player p = player();
+		if (p == null) return;
+		RpgData d = RpgAttachments.get(p);
+
+		// Onglets.
+		int tx = left + 8;
+		for (Tab t : Tab.values()) {
+			int w = font.width(t.label) + 16;
+			addRenderableWidget(Button.builder(Component.literal(t.label), b -> {
+				tab = t;
+				rebuildWidgets();
+			}).bounds(tx, top - 18, w, 18).build());
+			tx += w + 2;
+		}
+
+		switch (tab) {
+			case PERSONNAGE -> initCharacter(d);
+			case SORTS -> initSpells(p, d);
+			case EQUIPEMENT -> {
+			}
+		}
+	}
+
+	private void initCharacter(RpgData d) {
+		Stat[] stats = Stat.values();
+		for (int i = 0; i < stats.length; i++) {
+			final int idx = i;
+			int y = top + 76 + i * 22;
+			Button b1 = addRenderableWidget(Button.builder(Component.literal("+1"), b -> allocate(idx, 1))
+					.bounds(left + 136, y, 22, 16).build());
+			Button b5 = addRenderableWidget(Button.builder(Component.literal("+5"), b -> allocate(idx, 5))
+					.bounds(left + 160, y, 22, 16).build());
+			statButtons.add(b1);
+			statButtons.add(b5);
+		}
+	}
+
+	private void allocate(int stat, int amount) {
+		ClientPlayNetworking.send(new AllocateStatPayload(stat, amount));
+	}
+
+	private void initSpells(Player p, RpgData d) {
+		RpgClass c = d.clazz().orElse(null);
+		if (c == null) return;
+		List<Spell> spells = Spells.of(c);
+		List<FutureSpells.Entry> future = FutureSpells.of(c);
+		for (int i = 0; i < TREE_LEVELS.length; i++) {
+			int level = TREE_LEVELS[i];
+			Spell s = spells.stream().filter(x -> x.level() == level).findFirst().orElse(null);
+			FutureSpells.Entry f = s != null ? null : future.stream().filter(x -> x.level() == level).findFirst().orElse(null);
+			int[] pos = nodePos(i);
+			Button b = addRenderableWidget(Button.builder(Component.empty(), btn -> {
+				if (s != null && !s.ultimate() && SpellEngine.unlocked(d, s)) selected = s;
+			}).bounds(pos[0], pos[1], 30, 30).build());
+			nodes.add(new Node(level, s, f, b));
+		}
+		Spell ult = Spells.ultimateOf(c);
+		if (ult != null) {
+			int[] pos = ultPos();
+			Button b = addRenderableWidget(Button.builder(Component.empty(), btn -> {
+			}).bounds(pos[0], pos[1], 34, 34).build());
+			nodes.add(new Node(50, ult, null, b));
+		}
+		for (int i = 0; i < SpellData.ULT_SLOT; i++) {
+			final int slot = i;
+			Button b = addRenderableWidget(Button.builder(Component.empty(), btn -> {
+				if (selected != null) {
+					ClientPlayNetworking.send(new SetSlotPayload(slot, selected.id()));
+					selected = null;
+				}
+			}).bounds(left + 268, top + 36 + i * 22, 104, 20).build());
+			slotButtons.add(b);
+			addRenderableWidget(Button.builder(Component.literal("✕"), btn -> ClientPlayNetworking.send(new SetSlotPayload(slot, "")))
+					.bounds(left + 374, top + 36 + i * 22, 18, 20).build());
+		}
+	}
+
+	/** Position des nœuds : deux rangées de 5 (niveaux 1 à 40, puis 50 à 90). */
+	private int[] nodePos(int i) {
+		int row = i / 5, col = i % 5;
+		return new int[]{left + 16 + col * 48, top + 40 + row * 78};
+	}
+
+	private int[] ultPos() {
+		int[] p50 = nodePos(5);
+		return new int[]{p50[0] - 2, p50[1] + 46};
+	}
+
+	// ---------------------------------------------------------------- rendu
+
+	/** Fond : cadre, panneaux et textes (les boutons sont dessinés par-dessus). */
+	@Override
+	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+		super.extractBackground(g, mouseX, mouseY, partialTick);
+		Player p = player();
+		if (p == null) return;
+		RpgData d = RpgAttachments.get(p);
+		RpgClass c = d.clazz().orElse(null);
+
+		frame(g, left, top, left + W, top + H);
+		int classColor = c == null ? 0xFFFFFFFF : (c.color | 0xFF000000);
+		g.fillGradient(left + 2, top + 2, left + W - 2, top + 22, (classColor & 0x00FFFFFF) | 0xAA000000, 0x00000000);
+		g.text(font, (c == null ? "Sans classe" : c.displayName) + "  ·  Niveau " + d.level(), left + 10, top + 8, classColor, true);
+		g.text(font, tab.label, left + W - 10 - font.width(tab.label), top + 8, GOLD, true);
+		// Onglet actif souligné.
+		highlightTabs(g);
+
+		switch (tab) {
+			case PERSONNAGE -> drawCharacter(g, p, d, c, mouseX, mouseY);
+			case SORTS -> drawSpells(g, p, d, c, mouseX, mouseY);
+			case EQUIPEMENT -> drawEquipment(g, p, d, mouseX, mouseY);
+		}
+	}
+
+	/** Premier plan : boutons, puis nœuds et emplacements de l'arbre dessinés par-dessus. */
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+		Player p = player();
+		if (p != null) {
+			int points = RpgAttachments.get(p).points();
+			for (Button b : statButtons) b.active = points > 0;
+		}
+		super.extractRenderState(g, mouseX, mouseY, partialTick);
+		if (p == null || tab != Tab.SORTS) return;
+		RpgData d = RpgAttachments.get(p);
+		SpellData sd = SpellEngine.spells(p);
+		for (Node n : nodes) drawNode(g, p, d, sd, n, mouseX, mouseY);
+		for (int i = 0; i < slotButtons.size(); i++) {
+			Button b = slotButtons.get(i);
+			Spell s = Spells.get(sd.slot(i));
+			int bx = b.getX(), by = b.getY();
+			boolean hover = b.isHovered();
+			g.fill(bx, by, bx + 104, by + 20, hover && selected != null ? 0xFF3D3420 : 0xFF221D16);
+			g.outline(bx, by, 104, 20, selected != null ? GOLD : 0xFF5A5040);
+			g.text(font, RpgModClient.spellKeyLabel(i), bx + 4, by + 6, GOLD, true);
+			g.text(font, s == null ? "—" : trim(s.name(), 80), bx + 18, by + 6, s == null ? MUTED : TEXT, false);
+		}
+	}
+
+	private void highlightTabs(GuiGraphicsExtractor g) {
+		int tx = left + 8;
+		for (Tab t : Tab.values()) {
+			int w = font.width(t.label) + 16;
+			if (t == tab) g.fill(tx, top - 2, tx + w, top, GOLD);
+			tx += w + 2;
+		}
+	}
+
+	private void frame(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2) {
+		g.fillGradient(x1, y1, x2, y2, 0xF01A1612, 0xF0261F18);
+		g.outline(x1, y1, x2 - x1, y2 - y1, GOLD_DARK);
+		g.outline(x1 + 1, y1 + 1, x2 - x1 - 2, y2 - y1 - 2, 0x66D4AC0D);
+	}
+
+	private void panel(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, String title) {
+		g.fill(x1, y1, x2, y2, 0x66000000);
+		g.outline(x1, y1, x2 - x1, y2 - y1, 0x887D6608);
+		if (title != null) {
+			g.fill(x1, y1, x2, y1 + 12, 0x557D6608);
+			g.text(font, title, x1 + 4, y1 + 2, GOLD, false);
+		}
+	}
+
+	private void bar(GuiGraphicsExtractor g, int x, int y, int w, float ratio, int color, String label) {
+		ratio = Math.max(0, Math.min(1, ratio));
+		g.fill(x, y, x + w, y + 9, 0xFF222222);
+		g.fillGradient(x, y, x + Math.round(w * ratio), y + 9, color, (color & 0xFEFEFE) >> 1 | 0xFF000000);
+		g.outline(x, y, w, 9, 0xFF000000);
+		g.centeredText(font, label, x + w / 2, y + 1, 0xFFFFFFFF);
+	}
+
+	// ---------------------------------------------------------------- onglet Personnage
+
+	private void drawCharacter(GuiGraphicsExtractor g, Player p, RpgData d, RpgClass c, int mx, int my) {
+		// Colonne de gauche : progression et caractéristiques.
+		panel(g, left + 8, top + 28, left + 190, top + H - 8, "Progression");
+		boolean maxed = d.level() >= Progression.MAX_LEVEL;
+		float xpRatio = maxed ? 1 : (float) d.xp() / Progression.xpToNext(d.level());
+		bar(g, left + 14, top + 44, 170, xpRatio, 0xFF27AE60, maxed ? "Niveau max (V1)" : d.xp() + " / " + Progression.xpToNext(d.level()) + " XP");
+		g.text(font, "Points à répartir : " + d.points(), left + 14, top + 58, d.points() > 0 ? 0xFF7DCEA0 : MUTED, true);
+
+		Stat[] stats = Stat.values();
+		for (int i = 0; i < stats.length; i++) {
+			Stat s = stats[i];
+			int y = top + 76 + i * 22;
+			int gear = Gear.bonus(p, s);
+			g.text(font, s.displayName, left + 14, y + 4, TEXT, true);
+			String v = d.stat(s) + (gear > 0 ? " +" + gear : "");
+			g.text(font, v, left + 128 - font.width(v), y + 4, 0xFFF7DC6F, true);
+			if (inside(mx, my, left + 12, y, 120, 16)) {
+				g.setComponentTooltipForNextFrame(font, List.of(
+						Component.literal(s.displayName).withStyle(ChatFormatting.GOLD),
+						Component.literal(s.description).withStyle(ChatFormatting.GRAY),
+						Component.literal("Points : " + d.stat(s) + (gear > 0 ? "  ·  Équipement : +" + gear : "")).withStyle(ChatFormatting.DARK_GRAY)), mx, my);
+			}
+		}
+
+		// Colonne de droite : valeurs calculées, passif, éléments.
+		int x = left + 198;
+		panel(g, x, top + 28, left + W - 8, top + 132, "Caractéristiques");
+		float maxMana = Stats.maxMana(p);
+		String[][] lines = {
+				{"PV max", String.format("%.0f", p.getMaxHealth())},
+				{"Mana max", String.format("%.0f", maxMana)},
+				{"Régén. mana", String.format("%.1f / s", Stats.manaRegen(p))},
+				{"Dégâts physiques", String.format("+%d %%", Stats.total(p, Stat.FORCE))},
+				{"Puissance des sorts", String.format("+%d %%", Stats.total(p, Stat.INTELLIGENCE))},
+				{"Vitesse d'attaque", String.format("+%.1f %%", 0.5 * Stats.total(p, Stat.AGILITE))},
+				{"Critique", String.format("%.1f %%", 0.2 * Stats.total(p, Stat.CHANCE))},
+		};
+		for (int i = 0; i < lines.length; i++) {
+			int y = top + 44 + i * 12;
+			g.text(font, lines[i][0], x + 6, y, MUTED, false);
+			g.text(font, lines[i][1], left + W - 14 - font.width(lines[i][1]), y, TEXT, false);
+		}
+
+		panel(g, x, top + 136, left + W - 8, top + 190, c == null ? "Passif" : "Passif : " + c.passiveName());
+		if (c != null) g.textWithWordWrap(font, Component.literal(c.passive()), x + 6, top + 151, W - 214, 0xFFD5D0C4);
+
+		panel(g, x, top + 194, left + W - 8, top + H - 8, "Éléments");
+		drawElements(g, x + 6, top + 210, d, mx, my);
+	}
+
+	private void drawElements(GuiGraphicsExtractor g, int x, int y, RpgData d, int mx, int my) {
+		boolean open = d.level() >= 50;
+		for (int i = 0; i < ELEMENTS.length; i++) {
+			int ex = x + i * 26;
+			int color = (int) ELEMENTS[i][1];
+			g.fill(ex, y, ex + 22, y + 22, open ? (color & 0x00FFFFFF) | 0xAA000000 : 0x55333333);
+			g.outline(ex, y, 22, 22, open ? color : 0xFF555555);
+			String letter = ((String) ELEMENTS[i][0]).substring(0, 1);
+			g.centeredText(font, letter, ex + 11, y + 7, open ? 0xFFFFFFFF : 0xFF777777);
+			if (inside(mx, my, ex, y, 22, 22)) {
+				g.setComponentTooltipForNextFrame(font, List.of(
+						Component.literal((String) ELEMENTS[i][0]).withStyle(s -> s.withColor(color & 0xFFFFFF)),
+						Component.literal((String) ELEMENTS[i][2]).withStyle(ChatFormatting.GRAY),
+						Component.literal("Choix d'un élément au niveau 50, fusion au niveau 100 (V2).").withStyle(ChatFormatting.DARK_GRAY)), mx, my);
+			}
+		}
+	}
+
+	// ---------------------------------------------------------------- onglet Sorts
+
+	private void drawSpells(GuiGraphicsExtractor g, Player p, RpgData d, RpgClass c, int mx, int my) {
+		if (c == null) return;
+		SpellData sd = SpellEngine.spells(p);
+		panel(g, left + 8, top + 28, left + 260, top + H - 8, "Arbre de sorts — " + c.displayName);
+
+		// Liens entre les nœuds.
+		for (int i = 0; i < TREE_LEVELS.length - 1; i++) {
+			int[] a = nodePos(i), b = nodePos(i + 1);
+			boolean on = d.level() >= TREE_LEVELS[i + 1];
+			int col = on ? GOLD : 0xFF4A4438;
+			if (i == 4) {
+				// Fin de la 1re rangée vers le début de la 2e.
+				g.fill(a[0] + 14, a[1] + 30, a[0] + 16, a[1] + 38, col);
+				g.fill(b[0] + 14, a[1] + 37, a[0] + 16, a[1] + 39, col);
+				g.fill(b[0] + 14, a[1] + 38, b[0] + 16, b[1], col);
+			} else {
+				g.fill(a[0] + 30, a[1] + 14, b[0], a[1] + 16, col);
+			}
+		}
+		int[] p50 = nodePos(5), pu = ultPos();
+		g.fill(p50[0] + 14, p50[1] + 30, p50[0] + 16, pu[1], d.level() >= 50 ? 0xFFF4D03F : 0xFF4A4438);
+
+		// Colonne de droite : emplacements, puissance, élément.
+		int x = left + 264;
+		panel(g, x, top + 28, left + W - 4, top + 168, "Emplacements");
+		Spell ult = Spells.get(sd.slot(SpellData.ULT_SLOT));
+		g.text(font, RpgModClient.spellKeyLabel(SpellData.ULT_SLOT) + "  ★ " + (ult == null ? "Ultime au niv. 50" : trim(ult.name(), 100)),
+				x + 6, top + 150, 0xFFF4D03F, true);
+
+		panel(g, x, top + 172, left + W - 4, top + H - 8, "Puissance");
+		g.text(font, "Force " + Stats.total(p, Stat.FORCE) + "  ·  Intel. " + Stats.total(p, Stat.INTELLIGENCE), x + 6, top + 188, TEXT, false);
+		g.text(font, String.format("Niveau : x%.2f", SpellMath.levelScale(p)), x + 6, top + 200, MUTED, false);
+		g.text(font, "Élément : " + (d.level() >= 50 ? "à choisir (V2)" : "au niveau 50"), x + 6, top + 212, MUTED, false);
+		WeaponKind wk = Gear.classWeapon(p);
+		g.text(font, "Arme : " + (wk == null ? "aucune !" : wk.displayName), x + 6, top + 224, wk == null ? 0xFFE74C3C : MUTED, false);
+
+		if (selected != null) {
+			g.centeredText(font, "Clique un emplacement pour équiper « " + selected.name() + " »", left + 134, top + H - 20, 0xFF7DCEA0);
+		}
+	}
+
+	private void drawNode(GuiGraphicsExtractor g, Player p, RpgData d, SpellData sd, Node n, int mx, int my) {
+		Button b = n.button();
+		int x = b.getX(), y = b.getY(), size = b.getWidth();
+		RpgClass c = d.clazz().orElse(null);
+		boolean isUlt = n.spell() != null && n.spell().ultimate();
+		boolean unlocked = n.spell() != null && SpellEngine.unlocked(d, n.spell());
+		boolean equipped = n.spell() != null && sd.slots().contains(n.spell().id());
+		boolean future = n.spell() == null;
+		int classColor = c == null ? 0xFFAAAAAA : (c.color | 0xFF000000);
+
+		int bg = future ? 0xFF1C1A17 : unlocked ? (classColor & 0x00FFFFFF) | 0x99000000 : 0xFF2A2620;
+		g.fill(x, y, x + size, y + size, bg);
+		int border = isUlt ? 0xFFF4D03F : equipped ? GOLD : unlocked ? classColor : 0xFF4A4438;
+		g.outline(x, y, size, size, border);
+		if (n.spell() == selected && selected != null) g.outline(x - 2, y - 2, size + 4, size + 4, 0xFF7DCEA0);
+		if (b.isHovered()) g.outline(x + 1, y + 1, size - 2, size - 2, 0x88FFFFFF);
+
+		String label = future ? "?" : n.spell().shortName();
+		g.centeredText(font, label, x + size / 2, y + size / 2 - 4, unlocked ? 0xFFFFFFFF : 0xFF77705F);
+		if (isUlt) g.centeredText(font, "★", x + size - 5, y + 2, 0xFFF4D03F);
+		g.centeredText(font, isUlt ? "Ultime" : "Niv. " + n.level(), x + size / 2, y + size + 2,
+				d.level() >= n.level() ? TEXT : 0xFF6B6455);
+
+		if (b.isHovered()) g.setComponentTooltipForNextFrame(font, tooltip(p, d, n, unlocked, equipped), mx, my);
+	}
+
+	private List<Component> tooltip(Player p, RpgData d, Node n, boolean unlocked, boolean equipped) {
+		List<Component> out = new ArrayList<>();
+		if (n.spell() == null) {
+			FutureSpells.Entry f = n.future();
+			out.add(Component.literal(f == null ? "Sort à venir" : f.name()).withStyle(ChatFormatting.GRAY, ChatFormatting.BOLD));
+			out.add(Component.literal("Niveau " + n.level() + " — arrive en V2").withStyle(ChatFormatting.DARK_GRAY));
+			if (f != null) wrap(f.effect(), 220).forEach(l -> out.add(Component.literal(l).withStyle(ChatFormatting.GRAY)));
+			return out;
+		}
+		Spell s = n.spell();
+		out.add(Component.literal(s.name()).withStyle(s.ultimate() ? ChatFormatting.YELLOW : ChatFormatting.GOLD, ChatFormatting.BOLD));
+		out.add(Component.literal((s.ultimate() ? "Ultime" : "Sort") + " · niveau " + s.level() + " · " + (s.magic() ? "magique" : "physique"))
+				.withStyle(ChatFormatting.DARK_GRAY));
+		if (SpellMath.dealsDamage(s)) {
+			out.add(Component.literal(String.format("Dégâts : %.1f par coup", SpellMath.damage(p, s, 1f)))
+					.withStyle(ChatFormatting.RED)
+					.append(Component.literal(String.format("  (base %.1f)", s.baseDamage())).withStyle(ChatFormatting.DARK_GRAY)));
+		} else {
+			out.add(Component.literal("Pas de dégâts directs").withStyle(ChatFormatting.DARK_GRAY));
+		}
+		out.add(Component.literal(String.format("Mana : %d  ·  Recharge : %.1f s", s.mana(), s.cooldown() / 20.0)).withStyle(ChatFormatting.AQUA));
+		wrap(s.description(), 220).forEach(l -> out.add(Component.literal(l).withStyle(ChatFormatting.GRAY)));
+		if (!unlocked) out.add(Component.literal("Débloqué au niveau " + s.level()).withStyle(ChatFormatting.RED));
+		else if (s.ultimate()) out.add(Component.literal("Toujours équipé sur la touche " + RpgModClient.spellKeyLabel(SpellData.ULT_SLOT)).withStyle(ChatFormatting.YELLOW));
+		else if (equipped) out.add(Component.literal("Équipé").withStyle(ChatFormatting.GREEN));
+		else out.add(Component.literal("Clique pour l'équiper").withStyle(ChatFormatting.GREEN));
+		return out;
+	}
+
+	// ---------------------------------------------------------------- onglet Équipement
+
+	private void drawEquipment(GuiGraphicsExtractor g, Player p, RpgData d, int mx, int my) {
+		panel(g, left + 8, top + 28, left + 196, top + H - 8, "Équipement porté");
+		Object[][] slots = {
+				{"Tête", p.getItemBySlot(EquipmentSlot.HEAD)},
+				{"Torse", p.getItemBySlot(EquipmentSlot.CHEST)},
+				{"Jambes", p.getItemBySlot(EquipmentSlot.LEGS)},
+				{"Pieds", p.getItemBySlot(EquipmentSlot.FEET)},
+				{"Main droite", p.getMainHandItem()},
+				{"Main gauche", p.getOffhandItem()},
+		};
+		for (int i = 0; i < slots.length; i++) {
+			int y = top + 44 + i * 30;
+			slot(g, left + 16, y, (ItemStack) slots[i][1], mx, my);
+			ItemStack st = (ItemStack) slots[i][1];
+			g.text(font, (String) slots[i][0], left + 42, y + 2, MUTED, false);
+			g.text(font, st.isEmpty() ? "—" : trim(st.getHoverName().getString(), 140), left + 42, y + 12, TEXT, false);
+		}
+
+		panel(g, left + 200, top + 28, left + W - 8, top + H - 8, "Bijoux et panoplie");
+		String[] jewels = {"Collier", "Anneau", "Anneau", "Bracelet", "Cape"};
+		for (int i = 0; i < jewels.length; i++) {
+			int y = top + 44 + i * 30;
+			slot(g, left + 208, y, ItemStack.EMPTY, mx, my);
+			g.text(font, jewels[i], left + 234, y + 6, MUTED, false);
+		}
+		g.textWithWordWrap(font, Component.literal("Les bijoux et les bonus de panoplie arrivent avec la prochaine mise à jour."),
+				left + 208, top + 200, W - 224, 0xFF8A8475);
+	}
+
+	private void slot(GuiGraphicsExtractor g, int x, int y, ItemStack stack, int mx, int my) {
+		g.fill(x, y, x + 20, y + 20, 0xFF14110D);
+		g.outline(x, y, 20, 20, 0xFF5A5040);
+		if (!stack.isEmpty()) {
+			g.item(stack, x + 2, y + 2);
+			if (inside(mx, my, x, y, 20, 20)) g.setTooltipForNextFrame(font, stack, mx, my);
+		}
+	}
+
+	// ---------------------------------------------------------------- outils
+
+	private static boolean inside(int mx, int my, int x, int y, int w, int h) {
+		return mx >= x && mx < x + w && my >= y && my < y + h;
+	}
+
+	private String trim(String s, int maxWidth) {
+		if (font.width(s) <= maxWidth) return s;
+		while (s.length() > 1 && font.width(s + "…") > maxWidth) s = s.substring(0, s.length() - 1);
+		return s + "…";
+	}
+
+	private List<String> wrap(String text, int maxWidth) {
+		List<String> lines = new ArrayList<>();
+		StringBuilder cur = new StringBuilder();
+		for (String word : text.split(" ")) {
+			String next = cur.isEmpty() ? word : cur + " " + word;
+			if (font.width(next) > maxWidth && !cur.isEmpty()) {
+				lines.add(cur.toString());
+				cur = new StringBuilder(word);
+			} else {
+				cur = new StringBuilder(next);
+			}
+		}
+		if (!cur.isEmpty()) lines.add(cur.toString());
+		return lines;
+	}
+
+	@Override
+	public boolean isPauseScreen() {
+		return false;
+	}
+}

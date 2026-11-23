@@ -4,7 +4,7 @@ import com.carlostm2.rpgmod.RpgMod;
 import com.carlostm2.rpgmod.client.hud.RpgHud;
 import com.carlostm2.rpgmod.client.hud.SpellHud;
 import com.carlostm2.rpgmod.client.screen.ClassSelectScreen;
-import com.carlostm2.rpgmod.client.screen.StatsScreen;
+import com.carlostm2.rpgmod.client.screen.RpgMenuScreen;
 import com.carlostm2.rpgmod.net.CastSpellPayload;
 import com.carlostm2.rpgmod.rpg.RpgAttachments;
 import net.fabricmc.api.ClientModInitializer;
@@ -40,7 +40,7 @@ public class RpgModClient implements ClientModInitializer {
 			while (statsKey.consumeClick()) {
 				if (mc.player == null) continue;
 				if (RpgAttachments.get(mc.player).hasClass()) {
-					mc.gui.setScreen(new StatsScreen());
+					mc.gui.setScreen(new RpgMenuScreen());
 				} else {
 					mc.gui.setScreen(new ClassSelectScreen());
 				}
