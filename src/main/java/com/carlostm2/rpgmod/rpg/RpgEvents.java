@@ -52,6 +52,18 @@ public final class RpgEvents {
 
 		ServerPlayerEvents.LEAVE.register(Passives::forget);
 
+		// On garde son inventaire à la mort (règle du serveur RPG).
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			var source = server.createCommandSourceStack();
+			for (String cmd : new String[]{"gamerule keep_inventory true", "gamerule keepInventory true"}) {
+				try {
+					server.getCommands().performPrefixedCommand(source, cmd);
+				} catch (RuntimeException e) {
+					// Le nom de la règle dépend de la version : l'une des deux commandes suffit.
+				}
+			}
+		});
+
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			Tasks.clear();
 			Constructs.clear();

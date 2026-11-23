@@ -136,8 +136,10 @@ public final class GuerrierSpells {
 		double up = 0.55 + Math.max(0, d.y) * 0.08;
 		c.launch(new Vec3(flat.x * horizontal, up, flat.z * horizontal));
 		c.burst(ParticleTypes.CLOUD, from, 10, 0.3, 0.05);
+		boolean[] airborne = {false};
 		Tasks.repeat(1, 60, i -> {
-			if (i > 4 && (c.p.onGround() || c.p.isInWater())) {
+			if (!c.p.onGround()) airborne[0] = true;
+			if (airborne[0] && i > 3 && (c.p.onGround() || c.p.isInWater())) {
 				onLand.run();
 				return false;
 			}

@@ -110,7 +110,8 @@ public final class SpellEngine {
 		for (Spell s : Spells.of(c)) {
 			if (!unlocked(d, s) || sd.slots().contains(s.id())) continue;
 			for (int i = 0; i < SpellData.ULT_SLOT; i++) {
-				if (Spells.get(sd.slot(i)) == null) {
+				Spell current = Spells.get(sd.slot(i));
+				if (current == null || !unlocked(d, current)) {
 					sd = sd.withSlot(i, s.id());
 					break;
 				}

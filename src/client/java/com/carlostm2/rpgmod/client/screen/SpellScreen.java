@@ -22,6 +22,8 @@ import java.util.List;
 public class SpellScreen extends Screen {
 	private final Screen parent;
 	private Spell selected;
+	/** Sort dont on affiche la description (l'ultime ne se place pas). */
+	private Spell info;
 	private final List<Button> spellButtons = new ArrayList<>();
 	private final List<Spell> spellList = new ArrayList<>();
 
@@ -45,12 +47,26 @@ public class SpellScreen extends Screen {
 			boolean unlocked = SpellEngine.unlocked(d, s);
 			Button b = addRenderableWidget(Button.builder(
 							Component.literal((unlocked ? "" : "§8") + s.name() + (unlocked ? "" : " (niv. " + s.level() + ")")),
-							btn -> selected = s)
+							btn -> {
+								selected = s;
+								info = s;
+							})
 					.bounds(left, y, 140, 18).build());
 			b.active = unlocked;
 			spellButtons.add(b);
 			spellList.add(s);
 			y += 20;
+		}
+		// L'ultime : on ne peut pas le déplacer, mais on peut lire sa description.
+		Spell ult = Spells.ultimateOf(c);
+		if (ult != null) {
+			boolean unlocked = SpellEngine.unlocked(d, ult);
+			Button b = addRenderableWidget(Button.builder(
+							Component.literal("★ " + ult.name() + (unlocked ? "" : " (niv. " + ult.level() + ")")),
+							btn -> info = ult)
+					.bounds(left, y + 6, 140, 18).build());
+			spellButtons.add(b);
+			spellList.add(ult);
 		}
 
 		int sx = width / 2 + 20;
@@ -88,18 +104,36 @@ public class SpellScreen extends Screen {
 			}
 		}
 
-		Spell info = selected;
-		if (info == null) {
-			for (int i = 0; i < spellButtons.size(); i++) {
-				if (spellButtons.get(i).isHovered()) info = spellList.get(i);
-			}
+		Spell info = this.info;
+		for (int i = 0; i < spellButtons.size(); i++) {
+			if (spellButtons.get(i).isHovered()) info = spellList.get(i);
 		}
 		if (info != null) {
-			int y = height - 70;
+			int y = height - 82;
 			g.centeredText(font, Component.literal(info.name() + " — " + info.mana() + " mana, recharge "
 					+ String.format("%.1f", info.cooldown() / 20.0) + " s"), width / 2, y, 0xFFFFFFFF);
-			g.centeredText(font, Component.literal(info.description()), width / 2, y + 12, 0xFFBBBBBB);
+			int line = 0;
+			for (String part : wrap(info.description(), Math.min(width - 20, 360))) {
+				g.centeredText(font, Component.literal(part), width / 2, y + 12 + 10 * line++, 0xFFBBBBBB);
+			}
 		}
+	}
+
+	/** Coupe un texte en lignes qui tiennent dans la largeur donnée. */
+	private java.util.List<String> wrap(String text, int maxWidth) {
+		java.util.List<String> lines = new ArrayList<>();
+		StringBuilder cur = new StringBuilder();
+		for (String word : text.split(" ")) {
+			String next = cur.isEmpty() ? word : cur + " " + word;
+			if (font.width(next) > maxWidth && !cur.isEmpty()) {
+				lines.add(cur.toString());
+				cur = new StringBuilder(word);
+			} else {
+				cur = new StringBuilder(next);
+			}
+		}
+		if (!cur.isEmpty()) lines.add(cur.toString());
+		return lines;
 	}
 
 	@Override

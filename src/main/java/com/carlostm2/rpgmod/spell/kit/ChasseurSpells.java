@@ -87,7 +87,30 @@ public final class ChasseurSpells {
 					c.sound(SoundEvents.ARROW_SHOOT, 1f, 1.1f);
 				});
 
-		Spells.add(C, 20, "fleche_percante", "Flèche perçante", 15, 8, 7, false,
+		Spells.add(C, 20, "pluie_de_fleches", "Pluie de flèches", 20, 12, 3, false,
+				"Une pluie de flèches tombe sur une zone de 5 blocs pendant 3 secondes, là où il vise.", (Spell.Simple) c -> {
+					Vec3 center = groundAt(c, c.aimPoint(24));
+					c.ring(new DustParticleOptions(0x27AE60, 1.2f), center.add(0, 0.2, 0), 5, 40);
+					c.sound(SoundEvents.ARROW_SHOOT, 1f, 0.6f);
+					Tasks.repeat(3, 20, i -> {
+						for (int k = 0; k < 3; k++) {
+							double a = c.level.getRandom().nextDouble() * Math.PI * 2;
+							double r = Math.sqrt(c.level.getRandom().nextDouble()) * 5;
+							Vec3 ground = center.add(Math.cos(a) * r, 0, Math.sin(a) * r);
+							Constructs.Projectile arrow = new Constructs.Projectile(c, ground.add(0, 14, 0), new Vec3(0, -1.6, 0), 18,
+									ParticleTypes.CRIT, (cc, self, e) -> {
+								cc.damage(e, 1f);
+								return true;
+							});
+							arrow.particleCount = 1;
+							Constructs.add(arrow);
+						}
+						if (i % 5 == 0) c.ring(new DustParticleOptions(0x27AE60, 1.2f), center.add(0, 0.2, 0), 5, 40);
+						return c.p.isAlive();
+					});
+				});
+
+		Spells.add(C, 70, "fleche_percante", "Flèche perçante", 15, 8, 7, false,
 				"Traverse jusqu'à 3 ennemis.", (Spell.Simple) c -> {
 					int[] count = {0};
 					Constructs.Projectile p = arrow(c, c.look(), 3, 40, (cc, self, e) -> {
@@ -165,6 +188,15 @@ public final class ChasseurSpells {
 			return true;
 		}).particle = held >= 40 ? ParticleTypes.FLAME : ParticleTypes.CRIT;
 		c.sound(SoundEvents.CROSSBOW_SHOOT, 1f, 1.3f - (float) (held / 80.0));
+	}
+
+	/** Le sol sous un point (jusqu'à 10 blocs plus bas). */
+	static Vec3 groundAt(Caster c, Vec3 at) {
+		Vec3 top = at.add(0, 1, 0);
+		var hit = c.level.clip(new net.minecraft.world.level.ClipContext(top, top.subtract(0, 11, 0),
+				net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE,
+				net.minecraft.world.phys.shapes.CollisionContext.empty()));
+		return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? at : hit.getLocation();
 	}
 
 	/** Point au sol devant le joueur (jusqu'à {@code dist} blocs). */

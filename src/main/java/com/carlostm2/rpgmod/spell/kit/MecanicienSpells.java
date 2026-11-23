@@ -140,12 +140,10 @@ public final class MecanicienSpells {
 					Tasks.repeat(1, 30, i -> {
 						Vec3 d = hit.subtract(c.feet().add(0, 1, 0));
 						if (d.length() < 1.5 || !c.p.isAlive()) {
-							c.p.setDeltaMovement(c.p.getDeltaMovement().scale(0.3));
-							c.p.needsSync = true;
+							Caster.setVelocity(c.p, c.p.getDeltaMovement().scale(0.3));
 							return false;
 						}
-						c.p.setDeltaMovement(d.normalize().scale(1.2));
-						c.p.needsSync = true;
+						Caster.setVelocity(c.p, d.normalize().scale(1.2));
 						c.p.resetFallDistance();
 						if (i % 3 == 0) c.line(STEEL, c.eye().subtract(0, 0.3, 0), hit, 0.6);
 						return true;

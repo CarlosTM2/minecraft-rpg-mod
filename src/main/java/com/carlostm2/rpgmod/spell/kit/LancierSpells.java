@@ -59,8 +59,10 @@ public final class LancierSpells {
 					double dist = Math.min(12, flat.length());
 					flat = flat.lengthSqr() < 1e-4 ? c.flatLook() : flat.normalize();
 					c.launch(new Vec3(flat.x * (0.15 + dist * 0.09), 1.0, flat.z * (0.15 + dist * 0.09)));
+					boolean[] airborne = {false};
 					Tasks.repeat(1, 80, i -> {
-						if (i > 6 && c.p.onGround()) {
+						if (!c.p.onGround()) airborne[0] = true;
+						if (airborne[0] && i > 3 && c.p.onGround() || i == 79) {
 							Vec3 land = c.feet();
 							for (LivingEntity e : c.enemiesAround(land.add(0, 0.5, 0), 2.5)) c.damage(e, 1f);
 							c.burst(ParticleTypes.EXPLOSION, land.add(0, 0.3, 0), 2, 0.5, 0);
@@ -70,8 +72,7 @@ public final class LancierSpells {
 						// Plonge vers le sol une fois au sommet.
 						if (i > 6 && c.p.getDeltaMovement().y < 0.1 && c.p.getDeltaMovement().y > -0.8) {
 							Vec3 v = c.p.getDeltaMovement();
-							c.p.setDeltaMovement(v.x, -1.2, v.z);
-							c.p.needsSync = true;
+							Caster.setVelocity(c.p, new Vec3(v.x, -1.2, v.z));
 						}
 						return c.p.isAlive();
 					});

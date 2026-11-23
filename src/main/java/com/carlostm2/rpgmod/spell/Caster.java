@@ -249,6 +249,18 @@ public final class Caster {
 		t.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, amplifier), p);
 	}
 
+	/**
+	 * Change la vitesse d'une entité. Pour un joueur, c'est son client qui gère ses mouvements :
+	 * il faut lui envoyer la nouvelle vitesse, sinon rien ne bouge.
+	 */
+	public static void setVelocity(Entity e, Vec3 v) {
+		e.setDeltaMovement(v);
+		e.needsSync = true;
+		if (e instanceof ServerPlayer sp && sp.connection != null) {
+			sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(sp));
+		}
+	}
+
 	/** Repousse la cible depuis un point. */
 	public void push(LivingEntity t, Vec3 from, double strength, double up) {
 		if (Effects.has(t, Fx.ANCHOR)) return;
@@ -256,8 +268,7 @@ public final class Caster {
 		d = new Vec3(d.x, 0, d.z);
 		if (d.lengthSqr() < 1e-4) d = flatLook();
 		d = d.normalize().scale(strength);
-		t.setDeltaMovement(t.getDeltaMovement().add(d.x, up, d.z));
-		t.needsSync = true;
+		setVelocity(t, t.getDeltaMovement().add(d.x, up, d.z));
 	}
 
 	public void heal(LivingEntity t, float amount) {
@@ -276,8 +287,7 @@ public final class Caster {
 
 	/** Donne un élan au lanceur (saut, recul). Pas de dégâts de chute jusqu'à l'atterrissage. */
 	public void launch(Vec3 velocity) {
-		p.setDeltaMovement(velocity);
-		p.needsSync = true;
+		setVelocity(p, velocity);
 		p.resetFallDistance();
 		Effects.apply(p, Fx.NO_FALL, 100);
 	}
