@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 
 public class RpgModClient implements ClientModInitializer {
@@ -19,12 +20,13 @@ public class RpgModClient implements ClientModInitializer {
 	public static KeyMapping statsKey;
 	/** Sorts 1 à 5 puis ultime : R, G, V, B, N, H (modifiables dans les options). */
 	public static final KeyMapping[] SPELL_KEYS = new KeyMapping[6];
-	private static final int[] DEFAULT_KEYS = {82, 71, 86, 66, 78, 72};
+	private static final int[] DEFAULT_KEYS = {InputConstants.KEY_R, InputConstants.KEY_G, InputConstants.KEY_V,
+			InputConstants.KEY_B, InputConstants.KEY_N, InputConstants.KEY_H};
 	private static final String[] DEFAULT_LABELS = {"R", "G", "V", "B", "N", "H"};
 
 	@Override
 	public void onInitializeClient() {
-		statsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.rpgmod.stats", 75 /* K */, CATEGORY));
+		statsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.rpgmod.stats", InputConstants.KEY_K, CATEGORY));
 		for (int i = 0; i < SPELL_KEYS.length; i++) {
 			String name = i == 5 ? "key.rpgmod.ultimate" : "key.rpgmod.spell" + (i + 1);
 			SPELL_KEYS[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping(name, DEFAULT_KEYS[i], CATEGORY));

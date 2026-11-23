@@ -106,11 +106,11 @@ public final class GuerrierSpells {
 					Vec3 base = c.feet().add(0, 0.2, 0);
 					DustParticleOptions gold = new DustParticleOptions(0xF1C40F, 2f);
 					// L'épée géante apparaît au-dessus de lui et grandit pendant 1 seconde.
-					com.carlostm2.rpgmod.spell.Visual blade = c.model(c.feet().add(0, 4, 0),
-							com.carlostm2.rpgmod.item.RpgItems.item(com.carlostm2.rpgmod.item.WeaponKind.EPEE), 1f, true);
+					com.carlostm2.rpgmod.spell.Visual blade = c.model(c.feet().add(0, 5.5, 0),
+							com.carlostm2.rpgmod.item.FxItems.LAME_GEANTE, 1f, false);
 					if (blade != null) {
 						blade.glow().pointTo(new Vec3(0, 1, 0), 0);
-						blade.scale(8f, 20);
+						blade.scale(9f, 20);
 					}
 					// La lame grandit au-dessus de lui pendant 1 seconde.
 					Tasks.repeat(2, 10, i -> {
@@ -122,7 +122,7 @@ public final class GuerrierSpells {
 					Tasks.later(20, () -> {
 						// Elle s'abat en ligne devant lui.
 						if (blade != null) {
-							blade.moveTo(base.add(dir.scale(5)).add(0, 0.6, 0));
+							blade.moveTo(base.add(dir.scale(5.5)).add(0, 0.8, 0));
 							blade.pointTo(dir, 3);
 							Tasks.later(14, blade::remove);
 						}

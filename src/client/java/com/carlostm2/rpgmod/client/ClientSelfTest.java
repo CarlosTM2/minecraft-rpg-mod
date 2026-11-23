@@ -108,36 +108,34 @@ public final class ClientSelfTest {
 				ClientPlayNetworking.send(new ChooseClassPayload("guerrier"));
 				becomeClass(mc, RpgClass.GUERRIER);
 			}
-			case 12 -> {
+			case 12 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.PERSONNAGE));
+			case 17 -> shot(mc, "02_menu_personnage");
+			case 20 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.SORTS));
+			case 25 -> shot(mc, "03_menu_sorts");
+			case 28 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.EQUIPEMENT));
+			case 33 -> shot(mc, "04_menu_equipement");
+			case 35 -> {
 				RpgMod.LOGGER.info("CLIENTTEST classe reçue : {}", RpgAttachments.get(mc.player).rpgClass());
-				mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.PERSONNAGE));
-			}
-			case 15 -> shot(mc, "02_menu_personnage");
-			case 16 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.SORTS));
-			case 19 -> shot(mc, "03_menu_sorts");
-			case 20 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.EQUIPEMENT));
-			case 23 -> shot(mc, "04_menu_equipement");
-			case 24 -> {
 				mc.gui.setScreen(null);
 				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 				spawnTargets(mc);
 			}
-			case 28 -> cast(mc, 5); // Lame du jugement
-			case 40 -> shot(mc, "05_lame_du_jugement_grandit");
-			case 50 -> shot(mc, "06_lame_du_jugement_frappe");
-			case 54 -> becomeClass(mc, RpgClass.MECANICIEN);
-			case 58 -> cast(mc, 0);
-			case 60 -> cast(mc, 2);
-			case 68 -> shot(mc, "07_mecanicien_tourelle_grenade");
-			case 70 -> becomeClass(mc, RpgClass.INVOCATEUR);
-			case 74 -> cast(mc, 0);
-			case 76 -> cast(mc, 1);
-			case 78 -> cast(mc, 5);
-			case 86 -> shot(mc, "08_invocateur_esprit_totems");
-			case 88 -> becomeClass(mc, RpgClass.FAUCHEUR);
-			case 92 -> cast(mc, 5);
-			case 98 -> shot(mc, "09_faucheur_faux_geante");
-			case 100 -> RpgMod.LOGGER.info("CLIENTTEST FIN OK");
+			case 38 -> cast(mc, 5); // Lame du jugement
+			case 50 -> shot(mc, "05_lame_du_jugement_grandit");
+			case 60 -> shot(mc, "06_lame_du_jugement_frappe");
+			case 64 -> becomeClass(mc, RpgClass.MECANICIEN);
+			case 68 -> cast(mc, 0);
+			case 70 -> cast(mc, 2);
+			case 78 -> shot(mc, "07_mecanicien_tourelle_grenade");
+			case 80 -> becomeClass(mc, RpgClass.INVOCATEUR);
+			case 84 -> cast(mc, 0);
+			case 86 -> cast(mc, 1);
+			case 88 -> cast(mc, 5);
+			case 96 -> shot(mc, "08_invocateur_esprit_totems");
+			case 98 -> becomeClass(mc, RpgClass.FAUCHEUR);
+			case 102 -> cast(mc, 5);
+			case 108 -> shot(mc, "09_faucheur_faux_geante");
+			case 110 -> RpgMod.LOGGER.info("CLIENTTEST FIN OK");
 			default -> {
 			}
 		}

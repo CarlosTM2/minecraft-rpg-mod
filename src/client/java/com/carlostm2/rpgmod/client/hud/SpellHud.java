@@ -31,8 +31,10 @@ public final class SpellHud {
 		Font font = mc.font;
 		int sw = mc.getWindow().getGuiScaledWidth();
 		int sh = mc.getWindow().getGuiScaledHeight();
-		int x0 = sw / 2 + 96;
-		int y = sh - SIZE - 3;
+		// Barre centrée au-dessus des cœurs et de l'armure, comme une barre de sorts de MMO.
+		int total = SpellData.SLOTS * (SIZE + GAP) + 4;
+		int x0 = sw / 2 - total / 2;
+		int y = sh - 72;
 		long now = mc.level.getGameTime();
 
 		for (int i = 0; i < SpellData.SLOTS; i++) {
@@ -44,7 +46,7 @@ public final class SpellHud {
 			if (s != null) {
 				boolean enoughMana = d.mana() >= s.mana();
 				g.fill(x + 1, y + 1, x + SIZE - 1, y + SIZE - 1, (clazz.color & 0x00FFFFFF) | 0x66000000);
-				g.centeredText(font, s.shortName(), x + SIZE / 2, y + 5, enoughMana ? 0xFFFFFFFF : 0xFF7FB3D5);
+				g.centeredText(font, s.shortName(), x + SIZE / 2 + 2, y + 6, enoughMana ? 0xFFFFFFFF : 0xFF7FB3D5);
 				long end = sd.cooldownEnd(s.id());
 				if (end > now) {
 					float ratio = Math.min(1f, (end - now) / (float) Math.max(1, s.cooldown()));
@@ -55,7 +57,7 @@ public final class SpellHud {
 				}
 			}
 			String key = RpgModClient.spellKeyLabel(i);
-			g.text(font, key, x + 1, y - 9, 0xFFCCCCCC, true);
+			g.text(font, key.length() > 1 ? key.substring(0, 1) : key, x + 1, y + 1, 0xFFFFD700, true);
 		}
 
 		// Ressource de classe.
@@ -63,7 +65,7 @@ public final class SpellHud {
 		if (clazz == RpgClass.FAUCHEUR || clazz == RpgClass.MOINE) {
 			String label = clazz == RpgClass.FAUCHEUR ? "Âmes " + res + "/10" : "Combo " + res + "/10";
 			int color = clazz == RpgClass.FAUCHEUR ? 0xFFBB8FCE : 0xFFF0B27A;
-			g.text(font, label, x0, y - 20, color, true);
+			g.text(font, label, x0 - font.width(label) - 6, y + 5, color, true);
 		}
 	}
 }
