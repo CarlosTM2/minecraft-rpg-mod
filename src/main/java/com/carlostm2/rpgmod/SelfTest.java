@@ -41,7 +41,7 @@ public final class SelfTest {
 
 	public static void init() {
 		if (System.getenv("RPGMOD_SELFTEST") == null) return;
-		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.later(40, () -> start(server)));
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.later(100, () -> start(server)));
 	}
 
 	public static void error(String what, Throwable t) {
@@ -72,10 +72,10 @@ public final class SelfTest {
 		List<RpgClass> classes = List.of(RpgClass.values());
 		int step = 0;
 		for (RpgClass c : classes) {
-			Tasks.later(step, () -> testClass(fp, level, base, c));
+			Tasks.later(60 + step, () -> testClass(fp, level, base, c));
 			step += 300;
 		}
-		Tasks.later(step + 20, () -> {
+		Tasks.later(60 + step + 20, () -> {
 			RpgMod.LOGGER.info("SELFTEST FIN erreurs={}", errors);
 			server.halt(false);
 		});
