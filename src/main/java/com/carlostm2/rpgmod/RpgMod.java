@@ -1,5 +1,9 @@
 package com.carlostm2.rpgmod;
 
+import com.carlostm2.rpgmod.command.RpgCommands;
+import com.carlostm2.rpgmod.net.RpgNetwork;
+import com.carlostm2.rpgmod.rpg.RpgAttachments;
+import com.carlostm2.rpgmod.rpg.RpgEvents;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -11,6 +15,10 @@ public class RpgMod implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		RpgAttachments.init();
+		RpgNetwork.init();
+		RpgEvents.init();
+		RpgCommands.init();
 		LOGGER.info("RPG Mod chargé.");
 	}
 

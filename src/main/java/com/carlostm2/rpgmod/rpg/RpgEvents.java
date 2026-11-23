@@ -1,0 +1,59 @@
+package com.carlostm2.rpgmod.rpg;
+
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+
+/** XP des monstres, régénération du mana, application des stats. */
+public final class RpgEvents {
+	private static int tick;
+
+	private RpgEvents() {
+	}
+
+	public static void init() {
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity instanceof Player) return;
+			if (source.getEntity() instanceof ServerPlayer killer) {
+				Progression.addXp(killer, xpFor(entity));
+			}
+		});
+
+		ServerPlayerEvents.JOIN.register(player -> {
+			StatEffects.apply(player);
+			if (!RpgAttachments.get(player).hasClass()) {
+				player.sendSystemMessage(Component.literal("Bienvenue ! Appuie sur K pour choisir ta classe.")
+						.withStyle(ChatFormatting.GOLD));
+			}
+		});
+
+		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+			StatEffects.apply(newPlayer);
+			newPlayer.setHealth(newPlayer.getMaxHealth());
+		});
+
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (++tick % 20 != 0) return;
+			for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+				RpgData d = RpgAttachments.get(p);
+				if (!d.hasClass()) continue;
+				float max = d.maxMana();
+				if (d.mana() < max) {
+					RpgAttachments.set(p, d.withMana(Math.min(max, d.mana() + d.manaRegen())));
+				} else if (d.mana() > max) {
+					RpgAttachments.set(p, d.withMana(max));
+				}
+			}
+		});
+	}
+
+	/** XP selon la robustesse du monstre (2 XP par PV max). */
+	public static int xpFor(LivingEntity entity) {
+		return Math.max(1, Math.round(entity.getMaxHealth() * 2f));
+	}
+}
