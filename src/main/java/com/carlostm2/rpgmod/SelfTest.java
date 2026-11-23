@@ -101,6 +101,7 @@ public final class SelfTest {
 			if (z == null) continue;
 			z.setPos(base.getX() + 2.5 + i, base.getY(), base.getZ() + 3.5);
 			z.setNoAi(true);
+			z.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 400, 0));
 			level.addFreshEntity(z);
 			mobs.add(z);
 		}
@@ -129,7 +130,12 @@ public final class SelfTest {
 		}
 		Tasks.later(130, () -> {
 			long alive = mobs.stream().filter(LivingEntity::isAlive).count();
-			RpgMod.LOGGER.info("SELFTEST classe {} terminée, zombies encore en vie : {}/{}", c.displayName, alive, mobs.size());
+			double dealt = 0;
+			for (LivingEntity m : mobs) dealt += m.isAlive() ? m.getMaxHealth() - m.getHealth() : m.getMaxHealth();
+			RpgMod.LOGGER.info("SELFTEST classe {} terminée, zombies encore en vie : {}/{}, dégâts infligés {} (PV max d'un zombie {}, niveau {})",
+					c.displayName, alive, mobs.size(), Math.round(dealt), mobs.isEmpty() ? 0 : Math.round(mobs.get(0).getMaxHealth()),
+					mobs.isEmpty() ? 0 : MobLevels.get(mobs.get(0)));
+			if (dealt <= 0) error("aucun dégât infligé par " + c.displayName, new IllegalStateException());
 			for (LivingEntity m : mobs) m.discard();
 			fp.teleportTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5);
 		});
