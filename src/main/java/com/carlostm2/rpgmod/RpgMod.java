@@ -25,6 +25,7 @@ public class RpgMod implements ModInitializer {
 		RpgNetwork.init();
 		RpgEvents.init();
 		RpgCommands.init();
+		SelfTest.init();
 		LOGGER.info("RPG Mod chargé.");
 	}
 

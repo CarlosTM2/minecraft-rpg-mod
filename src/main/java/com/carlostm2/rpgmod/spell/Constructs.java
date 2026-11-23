@@ -253,7 +253,7 @@ public final class Constructs {
 			try {
 				con.tick(c);
 			} catch (RuntimeException ex) {
-				com.carlostm2.rpgmod.RpgMod.LOGGER.error("Erreur dans un objet de sort", ex);
+				com.carlostm2.rpgmod.SelfTest.error("objet de sort " + con.kind + " (" + (con.spell == null ? "?" : con.spell.id()) + ")", ex);
 				return true;
 			}
 			if (con.dead) return true;

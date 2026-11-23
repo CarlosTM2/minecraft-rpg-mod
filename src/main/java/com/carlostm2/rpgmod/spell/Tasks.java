@@ -45,7 +45,7 @@ public final class Tasks {
 			try {
 				go = t.body.test(i);
 			} catch (RuntimeException ex) {
-				com.carlostm2.rpgmod.RpgMod.LOGGER.error("Erreur dans une action de sort", ex);
+				com.carlostm2.rpgmod.SelfTest.error("action de sort", ex);
 				return true;
 			}
 			return !go || i + 1 >= t.count;

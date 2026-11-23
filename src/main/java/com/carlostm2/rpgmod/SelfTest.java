@@ -1,0 +1,137 @@
+package com.carlostm2.rpgmod;
+
+import com.carlostm2.rpgmod.item.ItemRarity;
+import com.carlostm2.rpgmod.item.RpgItems;
+import com.carlostm2.rpgmod.item.WeaponKind;
+import com.carlostm2.rpgmod.rpg.Progression;
+import com.carlostm2.rpgmod.rpg.RpgAttachments;
+import com.carlostm2.rpgmod.rpg.RpgClass;
+import com.carlostm2.rpgmod.rpg.RpgData;
+import com.carlostm2.rpgmod.rpg.StatEffects;
+import com.carlostm2.rpgmod.spell.Spell;
+import com.carlostm2.rpgmod.spell.SpellData;
+import com.carlostm2.rpgmod.spell.SpellEngine;
+import com.carlostm2.rpgmod.spell.Spells;
+import com.carlostm2.rpgmod.spell.Tasks;
+import com.carlostm2.rpgmod.world.MobLevels;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Test automatique (seulement si la variable d'environnement RPGMOD_SELFTEST est définie) :
+ * un faux joueur prend chaque classe, lance chaque sort contre des zombies, et le serveur s'arrête.
+ * Les résultats sont écrits dans le journal avec le préfixe SELFTEST.
+ */
+public final class SelfTest {
+	public static int errors;
+
+	private SelfTest() {
+	}
+
+	public static void init() {
+		if (System.getenv("RPGMOD_SELFTEST") == null) return;
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.later(40, () -> start(server)));
+	}
+
+	public static void error(String what, Throwable t) {
+		errors++;
+		RpgMod.LOGGER.error("SELFTEST ERREUR {}", what, t);
+	}
+
+	private static void start(MinecraftServer server) {
+		ServerLevel level = server.overworld();
+		BlockPos base = level.getRespawnData().pos().above(2);
+		level.setChunkForced(base.getX() >> 4, base.getZ() >> 4, true);
+		FakePlayer fp = FakePlayer.get(level);
+		fp.teleportTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5);
+		RpgMod.LOGGER.info("SELFTEST début, faux joueur en {}", fp.blockPosition());
+
+		// Objets : toutes les armes, toutes les raretés.
+		try {
+			for (WeaponKind k : WeaponKind.values()) {
+				for (ItemRarity r : ItemRarity.values()) RpgItems.create(k, 30, r, level.getRandom());
+			}
+			RpgMod.LOGGER.info("SELFTEST armes OK, niveau de zone au spawn : {}", MobLevels.zoneLevel(level, base));
+		} catch (RuntimeException e) {
+			error("création des armes", e);
+		}
+
+		List<RpgClass> classes = List.of(RpgClass.values());
+		int step = 0;
+		for (RpgClass c : classes) {
+			Tasks.later(step, () -> testClass(fp, level, base, c));
+			step += 140;
+		}
+		Tasks.later(step + 20, () -> {
+			RpgMod.LOGGER.info("SELFTEST FIN erreurs={}", errors);
+			server.halt(false);
+		});
+	}
+
+	private static void testClass(FakePlayer fp, ServerLevel level, BlockPos base, RpgClass c) {
+		try {
+			RpgAttachments.set(fp, RpgData.DEFAULT.withClass(c.id));
+			SpellEngine.reset(fp);
+			Progression.addXp(fp, 10_000_000);
+			RpgData d = RpgAttachments.get(fp);
+			RpgMod.LOGGER.info("SELFTEST classe {} niveau {} points {}", c.displayName, d.level(), d.points());
+			ItemStack[] starter = RpgItems.starter(c);
+			fp.setItemInHand(InteractionHand.MAIN_HAND, starter[0]);
+			fp.setItemInHand(InteractionHand.OFF_HAND, starter.length > 1 && c == RpgClass.GARDIEN ? starter[1] : ItemStack.EMPTY);
+			StatEffects.apply(fp);
+			fp.setHealth(fp.getMaxHealth());
+		} catch (RuntimeException e) {
+			error("préparation " + c.displayName, e);
+			return;
+		}
+
+		List<LivingEntity> mobs = new ArrayList<>();
+		for (int i = 0; i < 4; i++) {
+			net.minecraft.world.entity.Mob z = EntityType.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+			if (z == null) continue;
+			z.setPos(base.getX() + 2.5 + i, base.getY(), base.getZ() + 3.5);
+			z.setNoAi(true);
+			level.addFreshEntity(z);
+			mobs.add(z);
+		}
+
+		List<Spell> all = new ArrayList<>(Spells.of(c));
+		all.add(Spells.ultimateOf(c));
+		for (int i = 0; i < all.size(); i++) {
+			Spell s = all.get(i);
+			Tasks.later(10 + i * 15, () -> {
+				try {
+					// Vise le premier zombie encore en vie.
+					LivingEntity target = mobs.stream().filter(LivingEntity::isAlive).findFirst().orElse(null);
+					if (target != null) fp.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
+					int slot = s.ultimate() ? SpellData.ULT_SLOT : 0;
+					SpellData sd = SpellEngine.spells(fp);
+					SpellEngine.setSpells(fp, new SpellData(sd.withSlot(slot, s.id()).slots(), java.util.Map.of(), sd.resource()));
+					RpgAttachments.set(fp, RpgAttachments.get(fp).withMana(1000));
+					SpellEngine.cast(fp, slot);
+					if (s.id().equals("chasseur/tir_charge")) SpellEngine.cast(fp, slot);
+					RpgMod.LOGGER.info("SELFTEST sort {} lancé, mana restant {}", s.id(), Math.round(RpgAttachments.get(fp).mana()));
+				} catch (RuntimeException e) {
+					error("sort " + s.id(), e);
+				}
+			});
+		}
+		Tasks.later(130, () -> {
+			long alive = mobs.stream().filter(LivingEntity::isAlive).count();
+			RpgMod.LOGGER.info("SELFTEST classe {} terminée, zombies encore en vie : {}/{}", c.displayName, alive, mobs.size());
+			for (LivingEntity m : mobs) m.discard();
+			fp.teleportTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5);
+		});
+	}
+}
