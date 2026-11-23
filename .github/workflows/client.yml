@@ -40,7 +40,8 @@ jobs:
         run: |
           LOG=$(find . ~/.minecraft -name latest.log 2>/dev/null | head -1); echo "log: $LOG"
           grep -E "CLIENTTEST|rpgmod" "$LOG" || true
-          grep -q "CLIENTTEST FIN OK" "$LOG"
+          grep -q "CLIENTTEST classe reçue : guerrier" "$LOG"
+          ! grep -q "CLIENTTEST ERREUR" "$LOG"
       - name: publish screenshots to the screens branch
         if: always()
         run: |
