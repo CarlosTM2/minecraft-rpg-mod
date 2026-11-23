@@ -80,7 +80,7 @@ public final class Passives {
 			Tasks.later(1, () -> {
 				for (LivingEntity e : new Caster(p, null).enemiesAround(victim.position().add(0, 0.5, 0), 1.8)) {
 					if (e != victim) {
-						e.setInvulnerableTime(0);
+						e.damageCooldownTime = 0;
 						Caster.SPELL_DAMAGE.set(true); // pas de nouvelle éclaboussure
 						try {
 							e.hurtServer(p.level(), p.damageSources().playerAttack(p), splash);

@@ -42,7 +42,7 @@ public final class DamageHooks {
 					float counter = (float) parry.value();
 					Tasks.later(1, () -> {
 						if (attacker.isAlive()) {
-							attacker.setInvulnerableTime(0);
+							attacker.damageCooldownTime = 0;
 							attacker.hurtServer(level, sp.damageSources().playerAttack(sp), counter);
 						}
 					});

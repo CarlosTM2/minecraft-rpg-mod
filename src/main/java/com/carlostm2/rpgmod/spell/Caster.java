@@ -211,7 +211,7 @@ public final class Caster {
 		SPELL_DAMAGE.set(true);
 		boolean hit;
 		try {
-			target.setInvulnerableTime(0);
+			target.damageCooldownTime = 0;
 			hit = target.hurtServer(level, src, amount);
 		} finally {
 			SPELL_DAMAGE.set(wasSpell);
