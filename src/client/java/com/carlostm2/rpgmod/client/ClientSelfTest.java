@@ -81,12 +81,20 @@ public final class ClientSelfTest {
 			Vec3 look = sp.getLookAngle();
 			Vec3 fwd = new Vec3(look.x, 0, look.z).normalize();
 			Vec3 side = new Vec3(-fwd.z, 0, fwd.x);
-			for (int i = -1; i <= 1; i++) {
-				Mob z = EntityTypes.ZOMBIE.create(sp.level(), EntitySpawnReason.COMMAND);
-				if (z == null) continue;
-				Vec3 at = sp.position().add(fwd.scale(5)).add(side.scale(i * 2));
+			net.minecraft.world.entity.EntityType<?>[] types = {
+					com.carlostm2.rpgmod.mob.Monsters.GOULE_DES_MARAIS, com.carlostm2.rpgmod.mob.Monsters.BRIGAND_DES_STEPPES,
+					com.carlostm2.rpgmod.mob.Monsters.ARAIGNEE_TISSEUSE, com.carlostm2.rpgmod.mob.Monsters.CHAMPIGNON_EXPLOSIF,
+					com.carlostm2.rpgmod.mob.Monsters.RODEUR_DE_JUNGLE, com.carlostm2.rpgmod.mob.Monsters.ARCHER_SYLVESTRE,
+					com.carlostm2.rpgmod.mob.Monsters.ANCIEN_FORET_SOMBRE, com.carlostm2.rpgmod.mob.Monsters.MOMIE_DES_SABLES,
+					com.carlostm2.rpgmod.mob.Monsters.SPECTRE_DE_GIVRE, com.carlostm2.rpgmod.mob.Monsters.YETI};
+			for (int i = 0; i < types.length; i++) {
+				net.minecraft.world.entity.Entity e = types[i].create(sp.level(), EntitySpawnReason.COMMAND);
+				if (!(e instanceof Mob z)) continue;
+				Vec3 at = sp.position().add(fwd.scale(7)).add(side.scale((i - 4.5) * 1.6));
 				z.setPos(at.x, sp.getY(), at.z);
 				z.setNoAi(true);
+				z.setYRot((float) Math.toDegrees(Math.atan2(fwd.x, -fwd.z)));
+				z.setYHeadRot(z.getYRot());
 				sp.level().addFreshEntity(z);
 			}
 		});
@@ -132,7 +140,8 @@ public final class ClientSelfTest {
 				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 				spawnTargets(mc);
 			}
-			case 50 -> cast(mc, 5); // Lame du jugement
+			case 56 -> shot(mc, "05a_monstres");
+			case 58 -> cast(mc, 5); // Lame du jugement
 			case 60 -> shot(mc, "05_lame_du_jugement_grandit");
 			case 70 -> shot(mc, "06_lame_du_jugement_frappe");
 			case 74 -> becomeClass(mc, RpgClass.MECANICIEN);
