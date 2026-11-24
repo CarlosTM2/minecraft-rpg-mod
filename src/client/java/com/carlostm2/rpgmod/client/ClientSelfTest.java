@@ -158,10 +158,13 @@ public final class ClientSelfTest {
 			case 72 -> becomeClass(mc, RpgClass.GARDIEN);
 			case 75 -> cast(mc, 5); // Égide (dôme)
 			case 84 -> shot(mc, "07_gardien_egide_dome");
-			case 86 -> becomeClass(mc, RpgClass.INVOCATEUR);
-			case 88 -> cast(mc, 1);
-			case 90 -> cast(mc, 5);
-			case 97 -> shot(mc, "08_invocateur_totems");
+			case 86 -> becomeClass(mc, RpgClass.MAGE);
+			case 88 -> server(mc, sp -> {
+				SpellEngine.setSlot(sp, 2, "mage/mur_arcanique");
+				RpgAttachments.set(sp, RpgAttachments.get(sp).withMana(1000));
+				SpellEngine.cast(sp, 2);
+			});
+			case 95 -> shot(mc, "08_mage_mur_arcanique");
 			case 99 -> becomeClass(mc, RpgClass.MAGE);
 			case 101 -> cast(mc, 1); // Bouclier de mana (bulle)
 			case 103 -> cast(mc, 3); // Nova
