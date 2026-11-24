@@ -144,18 +144,17 @@ public final class ClientSelfTest {
 			case 58 -> cast(mc, 5); // Lame du jugement
 			case 60 -> shot(mc, "05_lame_du_jugement_grandit");
 			case 70 -> shot(mc, "06_lame_du_jugement_frappe");
-			case 74 -> becomeClass(mc, RpgClass.MECANICIEN);
-			case 77 -> cast(mc, 0);
-			case 79 -> cast(mc, 2);
-			case 86 -> shot(mc, "07_mecanicien_tourelle_grenade");
-			case 88 -> becomeClass(mc, RpgClass.INVOCATEUR);
-			case 91 -> cast(mc, 0);
-			case 93 -> cast(mc, 1);
-			case 95 -> cast(mc, 5);
-			case 102 -> shot(mc, "08_invocateur_esprit_totems");
-			case 104 -> becomeClass(mc, RpgClass.FAUCHEUR);
-			case 107 -> cast(mc, 5);
-			case 112 -> shot(mc, "09_faucheur_faux_geante");
+			case 72 -> becomeClass(mc, RpgClass.GARDIEN);
+			case 75 -> cast(mc, 5); // Égide (dôme)
+			case 84 -> shot(mc, "07_gardien_egide_dome");
+			case 86 -> becomeClass(mc, RpgClass.INVOCATEUR);
+			case 88 -> cast(mc, 1);
+			case 90 -> cast(mc, 5);
+			case 97 -> shot(mc, "08_invocateur_totems");
+			case 99 -> becomeClass(mc, RpgClass.MAGE);
+			case 101 -> cast(mc, 1); // Bouclier de mana (bulle)
+			case 103 -> cast(mc, 3); // Nova
+			case 105 -> shot(mc, "09_mage_bulle_nova");
 			case 114 -> RpgMod.LOGGER.info("CLIENTTEST FIN OK");
 			default -> {
 			}
