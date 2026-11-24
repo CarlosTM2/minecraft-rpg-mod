@@ -331,6 +331,7 @@ public final class DungeonInstance {
 		to.getChunk((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4);
 		boolean ok = p.teleportTo(to, x, y, z, Set.of(), p.getYRot(), p.getXRot(), true);
 		if ((!ok || p.distanceToSqr(x, y, z) > 4) && p.level() == to) p.teleportTo(x, y, z);
+		if (p.distanceToSqr(x, y, z) > 4 && p.level() == to) p.setPos(x, y, z);
 	}
 
 	/** Ramène le groupe et retire les monstres restants. */
