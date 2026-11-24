@@ -173,7 +173,7 @@ public final class WorldEvents {
 		b.setHealth(b.getMaxHealth());
 		b.setPersistenceRequired();
 		b.addTag(WORLD_BOSS_TAG);
-		String title = List.of("le Fléau", "l'Ancien", "le Dévoreur", "l'Immortel", "le Titan").get(r.nextInt(5));
+		String title = List.of("le Fléau", "l'Ancien", "le Dévoreur", "l'Immortel", "le Titan").get(ow.getRandom().nextInt(5));
 		b.setCustomName(Component.literal("⚔ " + b.getType().getDescription().getString() + " " + title).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
 		ow.addFreshEntity(b);
 		worldBoss = b;
