@@ -31,7 +31,7 @@ import java.util.List;
 /**
  * Portails (inspirés de Solo Leveling) : des failles classées de E à S apparaissent près des joueurs pour un
  * temps limité. On y entre en marchant dedans (avec les joueurs à 10 blocs) : c'est un donjon au niveau de la
- * zone. Seuls les portails ROUGES (instables) provoquent une brèche si personne ne les ferme à temps : leurs
+ * zone. Un portail toutes les 40 à 60 minutes. Seuls les portails ROUGES (3 %, instables) provoquent une brèche si personne ne les ferme à temps : leurs
  * monstres et leur chef sortent alors dans le monde.
  */
 public final class Gates {
@@ -74,6 +74,8 @@ public final class Gates {
 	public static final String BREACH_TAG = "rpgmod_breche";
 	private static final List<Gate> GATES = new ArrayList<>();
 	private static int counter;
+	/** Heure (en ticks de jeu) du prochain portail ; -1 = pas encore tirée. */
+	private static long nextSpawn = -1;
 
 	private Gates() {
 	}
@@ -105,14 +107,13 @@ public final class Gates {
 	private static void tick(MinecraftServer server) {
 		ServerLevel ow = server.overworld();
 		long now = ow.getGameTime();
-		// Apparitions : toutes les 2 min 30, 1 chance sur 3 par joueur (pas plus d'un portail près de lui).
-		if (server.getTickCount() % 3000 == 1500) {
-			for (ServerPlayer p : ow.players()) {
-				if (RpgDims.inInstance(p) || p.isSpectator() || ow.getRandom().nextFloat() > 0.33f) continue;
-				boolean near = false;
-				for (Gate g : GATES) if (g.pos.distSqr(p.blockPosition()) < 200 * 200) near = true;
-				if (!near) spawnNear(ow, p);
-			}
+		// Apparitions : un portail toutes les 40 à 60 minutes, près d'un joueur tiré au sort (hors instance).
+		if (nextSpawn < 0) nextSpawn = now + 20L * 60 * (40 + ow.getRandom().nextInt(21));
+		if (now >= nextSpawn) {
+			nextSpawn = now + 20L * 60 * (40 + ow.getRandom().nextInt(21));
+			List<ServerPlayer> candidates = new ArrayList<>();
+			for (ServerPlayer p : ow.players()) if (!RpgDims.inInstance(p) && !p.isSpectator()) candidates.add(p);
+			if (!candidates.isEmpty()) spawnNear(ow, candidates.get(ow.getRandom().nextInt(candidates.size())));
 		}
 		if (server.getTickCount() % 5 != 0) return;
 		for (Gate g : new ArrayList<>(GATES)) {
@@ -168,7 +169,7 @@ public final class Gates {
 			if (!l.getFluidState(pos.below()).isEmpty() || !l.getBlockState(pos).isAir()) continue;
 			int lvl = MobLevels.zoneLevel(l, pos);
 			Rank rank = rankFor(lvl, r);
-			boolean red = rank.ordinal() >= Rank.D.ordinal() && r.nextFloat() < 0.12f;
+			boolean red = rank.ordinal() >= Rank.D.ordinal() && r.nextFloat() < 0.03f;
 			return create(l, pos, lvl, rank, red);
 		}
 		return null;
