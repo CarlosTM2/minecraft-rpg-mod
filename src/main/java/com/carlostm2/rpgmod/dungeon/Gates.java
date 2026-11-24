@@ -184,7 +184,7 @@ public final class Gates {
 				base.mobs(), base.boss(), base.bossName() + (rank == Rank.S ? " l'Éveillé" : ""),
 				"Une faille s'est ouverte dans le monde. Ce qui vit de l'autre côté ne devrait pas exister ici.");
 		Gate g = new Gate(pos, rank, level, red, def, l.getGameTime());
-		ArmorStand a = EntityType.ARMOR_STAND.create(l, EntitySpawnReason.TRIGGERED);
+		ArmorStand a = net.minecraft.world.entity.EntityTypes.ARMOR_STAND.create(l, EntitySpawnReason.TRIGGERED);
 		if (a != null) {
 			a.setPos(pos.getX() + 0.5, pos.getY() + 2.6, pos.getZ() + 0.5);
 			a.setInvisible(true);
