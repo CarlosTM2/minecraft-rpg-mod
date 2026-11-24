@@ -28,7 +28,7 @@ public final class SpellHud {
 
 	public static void extract(GuiGraphicsExtractor g, DeltaTracker delta) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || mc.level == null || mc.options.hideGui) return;
+		if (mc.player == null || mc.level == null) return;
 		RpgData d = RpgAttachments.get(mc.player);
 		RpgClass clazz = d.clazz().orElse(null);
 		if (clazz == null) return;

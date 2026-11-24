@@ -39,7 +39,7 @@ public final class RpgHud {
 	/** Médaillon de classe en haut à gauche. */
 	public static void extract(GuiGraphicsExtractor g, DeltaTracker delta) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || mc.options.hideGui) return;
+		if (mc.player == null) return;
 		RpgData d = RpgAttachments.get(mc.player);
 		Font font = mc.font;
 		String cls = d.clazz().map(c -> c.displayName).orElse("Sans classe");
@@ -57,7 +57,7 @@ public final class RpgHud {
 	/** Vie, mana, faim, niveau et XP au-dessus de la barre d'objets. */
 	public static void extractBars(GuiGraphicsExtractor g, DeltaTracker delta) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || mc.options.hideGui) return;
+		if (mc.player == null) return;
 		RpgData d = RpgAttachments.get(mc.player);
 		Font font = mc.font;
 		int sw = mc.getWindow().getGuiScaledWidth();
