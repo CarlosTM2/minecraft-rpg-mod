@@ -154,7 +154,8 @@ public final class Dungeons {
 		}
 		ServerLevel overworld = p.level().getServer().overworld();
 		List<ServerPlayer> group = new ArrayList<>();
-		for (ServerPlayer o : p.level().players()) if (o == p || (o.distanceToSqr(p) < 100 && instanceOf(o) == null)) group.add(o);
+		group.add(p);
+		for (ServerPlayer o : p.level().players()) if (o != p && o.distanceToSqr(p) < 100 && instanceOf(o) == null) group.add(o);
 		BlockPos origin = new BlockPos(BASE + (nextSlot++ % 64) * 400, Y, BASE);
 		DungeonInstance inst = new DungeonInstance(d, overworld, origin);
 		inst.build();
