@@ -81,19 +81,36 @@ public final class SpellEngine {
 
 	/** Envoie l'animation du sort au lanceur et aux joueurs qui le voient. */
 	public static void animate(ServerPlayer p, Spell s) {
-		int anim;
-		if (s.ultimate()) anim = com.carlostm2.rpgmod.net.CastAnimPayload.RAISE;
-		else if (s.id().equals("guerrier/tourbillon") || s.id().equals("faucheur/fauche") || s.id().equals("moine/balayage")) anim = com.carlostm2.rpgmod.net.CastAnimPayload.SPIN;
-		else if (s.clazz() == com.carlostm2.rpgmod.rpg.RpgClass.CHASSEUR) anim = com.carlostm2.rpgmod.net.CastAnimPayload.BOW;
-		else if (s.clazz() == com.carlostm2.rpgmod.rpg.RpgClass.LANCIER) anim = com.carlostm2.rpgmod.net.CastAnimPayload.THRUST;
-		else if (s.magic()) anim = com.carlostm2.rpgmod.net.CastAnimPayload.CAST;
-		else anim = com.carlostm2.rpgmod.net.CastAnimPayload.SWING;
+		int anim = animationOf(s);
 		var payload = new com.carlostm2.rpgmod.net.CastAnimPayload(p.getId(), anim);
 		if (p.connection != null) net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, payload);
 		for (ServerPlayer other : net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(p)) {
 			if (other != p) net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(other, payload);
 		}
 	}
+
+	/** Pose du personnage pour chaque sort. */
+	public static int animationOf(Spell s) {
+		int SWING = 0, THRUST = 1, CAST = 2, BOW = 3, SLAM = 4, SPIN = 5, SPREAD = 6, UP = 7, SPIN_SPREAD = 8, GUARD = 9, DASH = 10;
+		return switch (s.id()) {
+			case "guerrier/lame_du_jugement", "lancier/foret_de_lances" -> SLAM;
+			case "gardien/egide", "mecanicien/forteresse_mecanique", "gardien/provocation", "moine/aura_de_serenite" -> SPREAD;
+			case "faucheur/faux_du_trepas" -> SPIN_SPREAD;
+			case "mage/tempete_arcanique", "invocateur/totem_ancestral", "moine/esprit_du_temple", "guerrier/cri_de_guerre",
+				 "moine/concentration", "moine/meditation", "invocateur/lien_spirituel" -> UP;
+			case "guerrier/tourbillon", "faucheur/fauche", "moine/balayage" -> SPIN;
+			case "guerrier/parade", "gardien/posture_defensive", "gardien/ancrage", "mage/bouclier_de_mana" -> GUARD;
+			case "guerrier/charge", "lancier/percee", "voleur/roulade", "voleur/pas_de_l_ombre", "voleur/mille_entailles",
+				 "faucheur/pas_spectral", "moine/pas_leger", "gardien/interposition" -> DASH;
+			default -> {
+				if (s.clazz() == com.carlostm2.rpgmod.rpg.RpgClass.CHASSEUR) yield BOW;
+				if (s.clazz() == com.carlostm2.rpgmod.rpg.RpgClass.LANCIER) yield THRUST;
+				if (s.magic()) yield CAST;
+				yield SWING;
+			}
+		};
+	}
+
 
 	/** Applique le coût en mana et la recharge d'un sort. */
 	public static void charge(ServerPlayer p, Spell s) {
