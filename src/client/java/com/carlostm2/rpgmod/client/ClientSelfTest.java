@@ -168,7 +168,31 @@ public final class ClientSelfTest {
 			case 101 -> cast(mc, 1); // Bouclier de mana (bulle)
 			case 103 -> cast(mc, 3); // Nova
 			case 105 -> shot(mc, "09_mage_bulle_nova");
-			case 114 -> RpgMod.LOGGER.info("CLIENTTEST FIN OK");
+			case 108 -> server(mc, sp -> {
+				var l = (net.minecraft.server.level.ServerLevel) sp.level();
+				var c = com.carlostm2.rpgmod.kingdom.Capital.build(l, sp.blockPosition().offset(0, 0, -60), com.carlostm2.rpgmod.kingdom.Kingdom.PYRRHOS);
+				sp.teleportTo(l, c.getX() + 0.5, c.getY() + 26, c.getZ() + 34, java.util.Set.of(), 180f, 35f, false);
+			});
+			case 122 -> shot(mc, "10_capitale");
+			case 124 -> server(mc, sp -> {
+				var l = (net.minecraft.server.level.ServerLevel) sp.level();
+				var types = java.util.List.of(com.carlostm2.rpgmod.mob.Monsters.CHEVALIER_DECHU, com.carlostm2.rpgmod.mob.Monsters.CULTISTE_DU_NEANT,
+						com.carlostm2.rpgmod.mob.Monsters.SORCIERE_DES_MARAIS, com.carlostm2.rpgmod.mob.Monsters.ROI_DES_GOULES,
+						com.carlostm2.rpgmod.mob.Monsters.BETE_DES_BADLANDS, com.carlostm2.rpgmod.mob.Monsters.MOMIE_DES_SABLES);
+				var base = sp.blockPosition();
+				sp.teleportTo(l, base.getX() + 0.5, base.getY(), base.getZ() + 0.5, java.util.Set.of(), 180f, 10f, false);
+				for (int i = 0; i < types.size(); i++) {
+					var m = types.get(i).create(l, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+					if (m == null) continue;
+					m.setPos(base.getX() + 0.5 - 7.5 + i * 3, base.getY(), base.getZ() - 9.5);
+					m.setNoAi(true);
+					m.setYRot(0);
+					m.setYHeadRot(0);
+					l.addFreshEntity(m);
+				}
+			});
+			case 130 -> shot(mc, "11_monstres");
+			case 136 -> RpgMod.LOGGER.info("CLIENTTEST FIN OK");
 			default -> {
 			}
 		}
