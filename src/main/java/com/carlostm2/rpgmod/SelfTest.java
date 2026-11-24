@@ -159,13 +159,21 @@ public final class SelfTest {
 				error("donjon non lancé", new IllegalStateException());
 				return;
 			}
+			// Le joueur factice ne charge pas les chunks : on le maintient dans la salle courante.
+			double[] pin = {fp.getX(), fp.getY(), fp.getZ()};
+			com.carlostm2.rpgmod.dungeon.DungeonInstance pinned = inst;
+			Tasks.repeat(1, 700, i -> {
+				if (pinned.isFinished()) return false;
+				if (fp.distanceToSqr(pin[0], pin[1], pin[2]) > 2) com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(fp, level, pin[0], pin[1], pin[2]);
+				return true;
+			});
 			Tasks.repeat(20, 30, i -> {
-				var in = com.carlostm2.rpgmod.dungeon.Dungeons.instanceOf(fp);
-				if (in == null || in.isFinished()) {
-					RpgMod.LOGGER.info("SELFTEST donjon terminé={} après {} étapes, position {}", in != null && in.isFinished(), i, fp.blockPosition());
-					if (in == null && i < 3) error("donjon fermé trop tôt", new IllegalStateException());
+				var in = pinned.isFinished() ? null : pinned;
+				if (in == null) {
+					RpgMod.LOGGER.info("SELFTEST donjon terminé={} après {} étapes", pinned.isFinished(), i);
 					return false;
 				}
+				if (i == 29) error("donjon pas terminé", new IllegalStateException());
 				int killed = 0;
 				for (var m : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, fp.getBoundingBox().inflate(40, 12, 20),
 						m -> m.entityTags().contains(com.carlostm2.rpgmod.dungeon.Dungeons.MOB_TAG))) {
@@ -175,7 +183,8 @@ public final class SelfTest {
 				fp.setHealth(fp.getMaxHealth());
 				int next = in.currentRoom() + 1;
 				RpgMod.LOGGER.info("SELFTEST donjon salle {} : {} monstres tués", in.currentRoom(), killed);
-				com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(fp, level, in.roomMinX(next) + 3.5, fp.getY(), fp.getZ());
+				pin[0] = in.roomMinX(next) + 3.5;
+				com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(fp, level, pin[0], pin[1], pin[2]);
 				return true;
 			});
 		} catch (RuntimeException ex) {
