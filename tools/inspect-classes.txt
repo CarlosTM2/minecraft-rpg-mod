@@ -1,4 +1,3 @@
-list:dimension_type/|flat_level_generator_preset/|world_preset/
 asset:data/minecraft/dimension_type/the_end.json
 asset:data/minecraft/dimension_type/overworld.json
 asset:data/minecraft/worldgen/flat_level_generator_preset/the_void.json
