@@ -127,7 +127,7 @@ public final class WorldEvents {
 			if (worldBoss.isRemoved() || !worldBoss.isAlive()) {
 				worldBoss = null;
 			} else if (now > worldBossEnd) {
-				for (ServerPlayer p : ow.players()) p.sendSystemMessage(Component.literal("Le boss mondial " + name(worldBoss) + " s'est retiré… pour cette fois.")
+				for (ServerPlayer p : ow.players()) p.sendSystemMessage(Component.literal("Le boss mondial ").append(worldBoss.getDisplayName()).append(" s'est retiré… pour cette fois.")
 						.withStyle(ChatFormatting.GRAY));
 				worldBoss.discard();
 				worldBoss = null;
@@ -174,17 +174,17 @@ public final class WorldEvents {
 		b.setPersistenceRequired();
 		b.addTag(WORLD_BOSS_TAG);
 		String title = List.of("le Fléau", "l'Ancien", "le Dévoreur", "l'Immortel", "le Titan").get(ow.getRandom().nextInt(5));
-		b.setCustomName(Component.literal("⚔ " + b.getType().getDescription().getString() + " " + title).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+		b.setCustomName(Component.literal("⚔ ").append(b.getType().getDescription().copy()).append(" " + title).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
 		ow.addFreshEntity(b);
 		worldBoss = b;
 		worldBossEnd = ow.getGameTime() + 20L * 60 * 30;
 		CONTRIB.clear();
 		ow.playSound(null, pos, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 4f, 0.6f);
 		for (ServerPlayer p : ow.players()) {
-			p.sendSystemMessage(Component.literal("⚔ BOSS MONDIAL : " + name(b) + " (niv. " + level + ") est apparu en " + pos.getX() + " " + pos.getY() + " " + pos.getZ()
+			p.sendSystemMessage(Component.literal("⚔ BOSS MONDIAL : ").append(b.getDisplayName()).append(" (niv. " + level + ") est apparu en " + pos.getX() + " " + pos.getY() + " " + pos.getZ()
 					+ ". Il repartira dans 30 minutes. Tous ceux qui le blessent seront récompensés !").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 			p.connection.send(new ClientboundSetTitleTextPacket(Component.literal("BOSS MONDIAL").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
-			p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(name(b) + " — " + pos.getX() + " " + pos.getZ()).withStyle(ChatFormatting.YELLOW)));
+			p.connection.send(new ClientboundSetSubtitleTextPacket(b.getDisplayName().copy().append(" — " + pos.getX() + " " + pos.getZ()).withStyle(ChatFormatting.YELLOW)));
 		}
 		RpgMod.LOGGER.info("Boss mondial {} niveau {} en {}", name(b), level, pos);
 		return b;
@@ -225,7 +225,7 @@ public final class WorldEvents {
 			com.carlostm2.rpgmod.title.Titles.count(p, "boss_mondiaux", 1);
 		}
 		for (ServerPlayer p : ow.players()) {
-			p.sendSystemMessage(Component.literal("Le boss mondial " + name(b) + " est tombé !").withStyle(ChatFormatting.GOLD));
+			p.sendSystemMessage(Component.literal("Le boss mondial ").append(b.getDisplayName()).append(" est tombé !").withStyle(ChatFormatting.GOLD));
 		}
 		CONTRIB.clear();
 	}
