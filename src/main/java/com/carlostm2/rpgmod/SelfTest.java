@@ -79,6 +79,32 @@ public final class SelfTest {
 			error("création des armes", e);
 		}
 
+		// Équipement : panoplie complète + bijou, les bonus doivent compter.
+		try {
+			RpgAttachments.set(fp, RpgData.DEFAULT.withClass("guerrier"));
+			Progression.addXp(fp, 10_000_000);
+			int before = com.carlostm2.rpgmod.rpg.Stats.total(fp, com.carlostm2.rpgmod.rpg.Stat.VITALITE);
+			for (int i = 0; i < 4; i++) {
+				fp.setItemSlot(com.carlostm2.rpgmod.item.Equipment.ARMOR_SLOTS[i],
+						com.carlostm2.rpgmod.item.Equipment.createArmor(com.carlostm2.rpgmod.item.ArmorSet.CHEVALIER, i, 10,
+								com.carlostm2.rpgmod.item.ItemRarity.RARE, level.getRandom()));
+			}
+			fp.setItemInHand(InteractionHand.MAIN_HAND, com.carlostm2.rpgmod.item.Equipment.createJewel(
+					com.carlostm2.rpgmod.item.Equipment.allJewels().get(0), 10, com.carlostm2.rpgmod.item.ItemRarity.EPIQUE, level.getRandom()));
+			com.carlostm2.rpgmod.item.JewelItem.equip(fp, InteractionHand.MAIN_HAND);
+			int after = com.carlostm2.rpgmod.rpg.Stats.total(fp, com.carlostm2.rpgmod.rpg.Stat.VITALITE);
+			boolean full = com.carlostm2.rpgmod.item.Equipment.fullSet(fp, com.carlostm2.rpgmod.item.ArmorSet.CHEVALIER);
+			boolean jewel = !com.carlostm2.rpgmod.item.Equipment.jewels(fp).get(0).isEmpty();
+			RpgMod.LOGGER.info("SELFTEST équipement : Vitalité {} -> {}, panoplie complète {}, collier porté {}, armure {}",
+					before, after, full, jewel, fp.getArmorValue());
+			if (after < before + 10 || !full || !jewel) error("équipement", new IllegalStateException());
+			for (net.minecraft.world.entity.EquipmentSlot s : com.carlostm2.rpgmod.item.Equipment.ARMOR_SLOTS) fp.setItemSlot(s, ItemStack.EMPTY);
+			com.carlostm2.rpgmod.item.JewelItem.unequip(fp, 0);
+			fp.getInventory().clearContent();
+		} catch (RuntimeException e) {
+			error("équipement", e);
+		}
+
 		List<RpgClass> classes = List.of(RpgClass.values());
 		int step = 0;
 		for (RpgClass c : classes) {

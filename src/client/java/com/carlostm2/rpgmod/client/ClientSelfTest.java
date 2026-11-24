@@ -107,6 +107,18 @@ public final class ClientSelfTest {
 				mc.gui.setScreen(null);
 				ClientPlayNetworking.send(new ChooseClassPayload("guerrier"));
 				becomeClass(mc, RpgClass.GUERRIER);
+				server(mc, sp -> {
+					for (int i = 0; i < 4; i++) {
+						sp.setItemSlot(com.carlostm2.rpgmod.item.Equipment.ARMOR_SLOTS[i], com.carlostm2.rpgmod.item.Equipment.createArmor(
+								com.carlostm2.rpgmod.item.ArmorSet.CHEVALIER, i, 20, com.carlostm2.rpgmod.item.ItemRarity.EPIQUE, sp.getRandom()));
+					}
+					for (int k = 0; k < 3; k++) {
+						sp.setItemInHand(InteractionHand.OFF_HAND, com.carlostm2.rpgmod.item.Equipment.createJewel(
+								com.carlostm2.rpgmod.item.Equipment.allJewels().get(k * 6 + k), 20,
+								com.carlostm2.rpgmod.item.ItemRarity.LEGENDAIRE, sp.getRandom()));
+						com.carlostm2.rpgmod.item.JewelItem.equip(sp, InteractionHand.OFF_HAND);
+					}
+				});
 			}
 			case 12 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.PERSONNAGE));
 			case 17 -> shot(mc, "02_menu_personnage");
