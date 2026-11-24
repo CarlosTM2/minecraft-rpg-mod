@@ -123,6 +123,7 @@ public final class Equipment {
 		stack.set(DataComponents.CUSTOM_NAME, Component.literal(PIECE_NAMES[piece] + " du " + set.displayName)
 				.withStyle(s -> s.withColor(rarity.color).withItalic(false)));
 		if (rarity.ordinal() >= ItemRarity.LEGENDAIRE.ordinal()) stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+		stack.set(DataComponents.TOOLTIP_STYLE, rarity.tooltipStyle());
 		return stack;
 	}
 
@@ -143,6 +144,7 @@ public final class Equipment {
 		stack.set(DataComponents.CUSTOM_NAME, Component.literal(type.displayName + " " + gem.suffix)
 				.withStyle(s -> s.withColor(rarity.color).withItalic(false)));
 		if (rarity.ordinal() >= ItemRarity.LEGENDAIRE.ordinal()) stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+		stack.set(DataComponents.TOOLTIP_STYLE, rarity.tooltipStyle());
 		return stack;
 	}
 

@@ -29,4 +29,9 @@ public enum ItemRarity {
 		for (ItemRarity r : values()) if (r.name().equals(name)) return r;
 		return COMMUN;
 	}
+
+	/** Style d'infobulle (cadre de couleur) : sprites rpgmod:tooltip/<rareté>_frame et _background. */
+	public net.minecraft.resources.Identifier tooltipStyle() {
+		return com.carlostm2.rpgmod.RpgMod.id(name().toLowerCase(java.util.Locale.ROOT));
+	}
 }

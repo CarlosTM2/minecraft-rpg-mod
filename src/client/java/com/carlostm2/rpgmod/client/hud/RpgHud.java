@@ -1,5 +1,6 @@
 package com.carlostm2.rpgmod.client.hud;
 
+import com.carlostm2.rpgmod.RpgMod;
 import com.carlostm2.rpgmod.rpg.Progression;
 import com.carlostm2.rpgmod.rpg.RpgAttachments;
 import com.carlostm2.rpgmod.rpg.RpgData;
@@ -7,46 +8,110 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 
-/** Petit panneau en haut à gauche : classe, niveau, PV, mana, XP. */
+/**
+ * HUD façon Wynncraft : barre de vie à gauche et de mana à droite au-dessus de la barre d'objets
+ * (à la place des cœurs et de la faim), niveau au centre, barre d'XP RPG par-dessus celle de vanilla,
+ * et un petit médaillon de classe en haut à gauche.
+ */
 public final class RpgHud {
-	private static final int W = 110;
+	static final Identifier FRAME = RpgMod.id("hud/bar_frame");
+	static final Identifier HEALTH = RpgMod.id("hud/fill_health");
+	static final Identifier MANA = RpgMod.id("hud/fill_mana");
+	static final Identifier XP = RpgMod.id("hud/fill_xp");
+	static final Identifier FOOD = RpgMod.id("hud/fill_food");
+	static final Identifier SHIELD = RpgMod.id("hud/fill_shield");
+	static final Identifier PANEL = RpgMod.id("menu/panel");
+	static final Identifier HEART = Identifier.withDefaultNamespace("hud/heart/full");
+	static final Identifier FOOD_ICON = Identifier.withDefaultNamespace("hud/food_full");
+	static final Identifier MANA_ICON = RpgMod.id("spell/orb");
+	public static final int BAR_W = 80, BAR_H = 11;
 
 	private RpgHud() {
 	}
 
+	static boolean survival(Minecraft mc) {
+		return mc.player != null && !mc.player.isCreative() && !mc.player.isSpectator();
+	}
+
+	/** Médaillon de classe en haut à gauche. */
 	public static void extract(GuiGraphicsExtractor g, DeltaTracker delta) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null) return;
+		if (mc.player == null || mc.options.hideGui) return;
 		RpgData d = RpgAttachments.get(mc.player);
 		Font font = mc.font;
-		int x = 4, y = 4;
-
-		g.fill(x - 2, y - 2, x + W + 2, y + 44, 0x88000000);
-
-		String title = d.clazz().map(c -> c.displayName).orElse("Sans classe") + "  Niv. " + d.level();
-		int color = d.clazz().map(c -> c.color).orElse(0xFFFFFFFF);
-		g.text(font, title, x, y, color | 0xFF000000, true);
-
-		float hp = mc.player.getHealth(), maxHp = mc.player.getMaxHealth();
-		bar(g, font, x, y + 11, hp / maxHp, 0xFFC0392B, Math.round(hp) + " / " + Math.round(maxHp) + " PV");
-
-		float max = com.carlostm2.rpgmod.rpg.Stats.maxMana(mc.player);
-		bar(g, font, x, y + 22, max > 0 ? d.mana() / max : 0, 0xFF2E86DE, Math.round(d.mana()) + " / " + Math.round(max) + " Mana");
-
-		boolean maxed = d.level() >= Progression.MAX_LEVEL;
-		float xpRatio = maxed ? 1f : (float) d.xp() / Progression.xpToNext(d.level());
-		bar(g, font, x, y + 33, xpRatio, 0xFF27AE60, maxed ? "Niveau max" : d.xp() + " / " + Progression.xpToNext(d.level()) + " XP");
-
+		String cls = d.clazz().map(c -> c.displayName).orElse("Sans classe");
+		int color = d.clazz().map(c -> c.color).orElse(0xFFFFFF) | 0xFF000000;
+		String lvl = "Niv. " + d.level();
+		int w = Math.max(font.width(cls), font.width(lvl)) + 14;
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, PANEL, 2, 2, w, 28);
+		g.text(font, cls, 9, 7, color, true);
+		g.text(font, lvl, 9, 17, 0xFFEDE6D6, true);
 		if (d.points() > 0) {
-			g.text(font, "+" + d.points() + " points (K)", x + W + 6, y, 0xFFFFD700, true);
+			g.text(font, "+" + d.points() + " points à répartir (K)", w + 6, 7, 0xFFFFD700, true);
 		}
 	}
 
-	private static void bar(GuiGraphicsExtractor g, Font font, int x, int y, float ratio, int color, String label) {
+	/** Vie, mana, faim, niveau et XP au-dessus de la barre d'objets. */
+	public static void extractBars(GuiGraphicsExtractor g, DeltaTracker delta) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || mc.options.hideGui) return;
+		RpgData d = RpgAttachments.get(mc.player);
+		Font font = mc.font;
+		int sw = mc.getWindow().getGuiScaledWidth();
+		int sh = mc.getWindow().getGuiScaledHeight();
+		int cx = sw / 2;
+
+		// Barre d'XP RPG par-dessus celle de vanilla (182 x 5).
+		boolean maxed = d.level() >= Progression.MAX_LEVEL;
+		float xpRatio = maxed ? 1f : (float) d.xp() / Math.max(1, Progression.xpToNext(d.level()));
+		int xx = cx - 91, xy = sh - 29;
+		g.fill(xx, xy, xx + 182, xy + 5, 0xFF101010);
+		fillSprite(g, XP, xx + 1, xy + 1, 180, 3, xpRatio);
+		for (int i = 1; i < 10; i++) g.fill(xx + i * 18, xy + 1, xx + i * 18 + 1, xy + 4, 0x66000000);
+
+		if (!survival(mc)) return;
+		int y = sh - 42;
+
+		// Vie (+ absorption en jaune).
+		float hp = mc.player.getHealth(), maxHp = mc.player.getMaxHealth(), abs = mc.player.getAbsorptionAmount();
+		int lx = cx - 91;
+		bar(g, lx, y, hp / maxHp, HEALTH);
+		if (abs > 0) fillSprite(g, SHIELD, lx + 2, y + 2, BAR_W - 4, 2, Math.min(1f, abs / maxHp));
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, HEART, lx + 3, y + 1, 9, 9);
+		g.centeredText(font, Math.round(hp + abs) + " / " + Math.round(maxHp), lx + BAR_W / 2 + 5, y + 2, 0xFFFFFFFF);
+
+		// Mana.
+		float max = com.carlostm2.rpgmod.rpg.Stats.maxMana(mc.player);
+		int rx = cx + 91 - BAR_W;
+		bar(g, rx, y, max > 0 ? d.mana() / max : 0, MANA);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, MANA_ICON, rx + BAR_W - 12, y + 1, 9, 9);
+		g.centeredText(font, Math.round(d.mana()) + " / " + Math.round(max), rx + BAR_W / 2 - 5, y + 2, 0xFFFFFFFF);
+
+		// Faim : fine barre sous la mana, icône seulement quand elle baisse.
+		int food = mc.player.getFoodData().getFoodLevel();
+		g.fill(rx + 2, y + BAR_H, rx + BAR_W - 2, y + BAR_H + 2, 0xFF101010);
+		fillSprite(g, FOOD, rx + 2, y + BAR_H, BAR_W - 4, 2, food / 20f);
+		if (food < 20) {
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, FOOD_ICON, rx + BAR_W + 2, y + 1, 9, 9);
+			g.text(font, String.valueOf(food), rx + BAR_W + 12, y + 2, food <= 6 ? 0xFFFF5555 : 0xFFF0B27A, true);
+		}
+
+		// Niveau au centre.
+		String lvl = String.valueOf(d.level());
+		g.centeredText(font, lvl, cx, y + 2, 0xFF80FF20);
+	}
+
+	private static void bar(GuiGraphicsExtractor g, int x, int y, float ratio, Identifier fill) {
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, FRAME, x, y, BAR_W, BAR_H);
+		fillSprite(g, fill, x + 2, y + 2, BAR_W - 4, BAR_H - 4, ratio);
+	}
+
+	static void fillSprite(GuiGraphicsExtractor g, Identifier fill, int x, int y, int w, int h, float ratio) {
 		ratio = Math.max(0f, Math.min(1f, ratio));
-		g.fill(x, y, x + W, y + 9, 0xFF222222);
-		g.fill(x, y, x + Math.round(W * ratio), y + 9, color);
-		g.centeredText(font, label, x + W / 2, y + 1, 0xFFFFFFFF);
+		int fw = Math.round(w * ratio);
+		if (fw > 0) g.blitSprite(RenderPipelines.GUI_TEXTURED, fill, x, y, fw, h);
 	}
 }

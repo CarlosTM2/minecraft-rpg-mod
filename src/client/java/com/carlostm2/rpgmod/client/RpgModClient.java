@@ -33,6 +33,12 @@ public class RpgModClient implements ClientModInitializer {
 			SPELL_KEYS[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping(name, DEFAULT_KEYS[i], CATEGORY));
 		}
 
+		// HUD façon Wynncraft : nos barres remplacent les cœurs, la faim, l'armure et le niveau vanilla.
+		HudElementRegistry.removeElement(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.HEALTH_BAR);
+		HudElementRegistry.removeElement(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.FOOD_BAR);
+		HudElementRegistry.removeElement(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.ARMOR_BAR);
+		HudElementRegistry.removeElement(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.EXPERIENCE_LEVEL);
+		HudElementRegistry.attachElementAfter(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.INFO_BAR, RpgMod.id("bars"), RpgHud::extractBars);
 		HudElementRegistry.addLast(RpgMod.id("hud"), RpgHud::extract);
 		HudElementRegistry.addLast(RpgMod.id("spells"), SpellHud::extract);
 		HudElementRegistry.addLast(RpgMod.id("target"), com.carlostm2.rpgmod.client.hud.TargetHud::extract);

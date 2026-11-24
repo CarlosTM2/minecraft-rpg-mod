@@ -125,6 +125,7 @@ public final class RpgItems {
 		stack.set(DataComponents.CUSTOM_NAME, Component.literal(k.displayName + (k.modItem ? tier.nameSuffix : ""))
 				.withStyle(s -> s.withColor(rarity.color).withItalic(false)));
 		if (rarity.ordinal() >= ItemRarity.LEGENDAIRE.ordinal()) stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+		stack.set(DataComponents.TOOLTIP_STYLE, rarity.tooltipStyle());
 		return stack;
 	}
 

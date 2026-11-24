@@ -61,6 +61,14 @@ public class RpgMenuScreen extends Screen {
 			{"Ombre", 0xFF6C3483, "Draine la vie et affaiblit les ennemis."},
 	};
 
+	private static final String[] ELEMENT_ICONS = {"flame", "drop", "tornado", "rock", "bolt", "crown", "swirl"};
+
+	/** "Brise-armure" → "brise_armure" (identifiant d'icône). */
+	static String slug(String name) {
+		String n = java.text.Normalizer.normalize(name.toLowerCase(java.util.Locale.ROOT), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+		return n.replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
+	}
+
 	private Tab tab;
 	private int left, top;
 	private Spell selected;
@@ -241,7 +249,8 @@ public class RpgMenuScreen extends Screen {
 			g.fill(bx, by, bx + 104, by + 20, hover && selected != null ? 0xFF3D3420 : 0xFF221D16);
 			g.outline(bx, by, 104, 20, selected != null ? GOLD : 0xFF5A5040);
 			g.text(font, RpgModClient.spellKeyLabel(i), bx + 4, by + 6, GOLD, true);
-			g.text(font, s == null ? "—" : trim(s.name(), 80), bx + 18, by + 6, s == null ? MUTED : TEXT, false);
+			if (s != null) com.carlostm2.rpgmod.client.hud.SpellIcons.draw(g, s, bx + 14, by + 2, 16);
+			g.text(font, s == null ? "—" : trim(s.name(), 70), bx + 33, by + 6, s == null ? MUTED : TEXT, false);
 		}
 	}
 
@@ -254,18 +263,19 @@ public class RpgMenuScreen extends Screen {
 		}
 	}
 
+	private static final net.minecraft.resources.Identifier PANEL = com.carlostm2.rpgmod.RpgMod.id("menu/panel");
+
 	private void frame(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2) {
-		g.fillGradient(x1, y1, x2, y2, 0xF01A1612, 0xF0261F18);
-		g.outline(x1, y1, x2 - x1, y2 - y1, GOLD_DARK);
-		g.outline(x1 + 1, y1 + 1, x2 - x1 - 2, y2 - y1 - 2, 0x66D4AC0D);
+		g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, PANEL, x1, y1, x2 - x1, y2 - y1);
 	}
 
 	private void panel(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, String title) {
-		g.fill(x1, y1, x2, y2, 0x66000000);
-		g.outline(x1, y1, x2 - x1, y2 - y1, 0x887D6608);
+		g.fill(x1, y1, x2, y2, 0x55000000);
+		g.outline(x1, y1, x2 - x1, y2 - y1, 0xAA7D6608);
 		if (title != null) {
-			g.fill(x1, y1, x2, y1 + 12, 0x557D6608);
-			g.text(font, title, x1 + 4, y1 + 2, GOLD, false);
+			g.fillGradient(x1 + 1, y1 + 1, x2 - 1, y1 + 12, 0xAA5A4410, 0x331A1408);
+			g.fill(x1 + 1, y1 + 12, x2 - 1, y1 + 13, 0xCCD4AC0D);
+			g.text(font, "◆ " + title, x1 + 4, y1 + 2, GOLD, true);
 		}
 	}
 
@@ -336,8 +346,9 @@ public class RpgMenuScreen extends Screen {
 			int color = (int) ELEMENTS[i][1];
 			g.fill(ex, y, ex + 22, y + 22, open ? (color & 0x00FFFFFF) | 0xAA000000 : 0x55333333);
 			g.outline(ex, y, 22, 22, open ? color : 0xFF555555);
-			String letter = ((String) ELEMENTS[i][0]).substring(0, 1);
-			g.centeredText(font, letter, ex + 11, y + 7, open ? 0xFFFFFFFF : 0xFF777777);
+			g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
+					com.carlostm2.rpgmod.RpgMod.id("spell/" + ELEMENT_ICONS[i]), ex + 3, y + 3, 16, 16);
+			if (!open) g.fill(ex + 1, y + 1, ex + 21, y + 21, 0x99101010);
 			if (inside(mx, my, ex, y, 22, 22)) {
 				g.setComponentTooltipForNextFrame(font, List.of(
 						Component.literal((String) ELEMENTS[i][0]).withStyle(s -> s.withColor(color & 0xFFFFFF)),
@@ -407,8 +418,12 @@ public class RpgMenuScreen extends Screen {
 		if (n.spell() == selected && selected != null) g.outline(x - 2, y - 2, size + 4, size + 4, 0xFF7DCEA0);
 		if (b.isHovered()) g.outline(x + 1, y + 1, size - 2, size - 2, 0x88FFFFFF);
 
-		String label = future ? "?" : n.spell().shortName();
-		g.centeredText(font, label, x + size / 2, y + size / 2 - 4, unlocked ? 0xFFFFFFFF : 0xFF77705F);
+		int icon = size - 8;
+		net.minecraft.resources.Identifier iconId = future
+				? com.carlostm2.rpgmod.client.hud.SpellIcons.of(n.future() == null ? "" : slug(n.future().name()))
+				: com.carlostm2.rpgmod.client.hud.SpellIcons.of(n.spell());
+		g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, iconId, x + 4, y + 4, icon, icon);
+		if (!unlocked) g.fill(x + 1, y + 1, x + size - 1, y + size - 1, future ? 0xC0100E0C : 0x99100E0C);
 		if (isUlt) g.centeredText(font, "★", x + size - 5, y + 2, 0xFFF4D03F);
 		g.centeredText(font, isUlt ? "Ultime" : "Niv. " + n.level(), x + size / 2, y + size + 2,
 				d.level() >= n.level() ? TEXT : 0xFF6B6455);
