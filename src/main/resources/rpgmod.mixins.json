@@ -6,7 +6,8 @@
   "mixins": [
     "LivingEntityMixin",
     "DisplayAccessor",
-    "ItemDisplayAccessor"
+    "ItemDisplayAccessor",
+    "PlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

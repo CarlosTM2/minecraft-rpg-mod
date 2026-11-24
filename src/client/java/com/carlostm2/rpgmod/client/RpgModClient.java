@@ -18,6 +18,7 @@ import net.minecraft.client.KeyMapping;
 public class RpgModClient implements ClientModInitializer {
 	public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(RpgMod.id("rpg"));
 	public static KeyMapping statsKey;
+	private static int attackTimer = 3;
 	/** Sorts 1 à 5 puis ultime : R, G, V, B, N, H (modifiables dans les options). */
 	public static final KeyMapping[] SPELL_KEYS = new KeyMapping[6];
 	private static final int[] DEFAULT_KEYS = {InputConstants.KEY_R, InputConstants.KEY_G, InputConstants.KEY_V,
@@ -48,6 +49,13 @@ public class RpgModClient implements ClientModInitializer {
 				} else {
 					mc.gui.setScreen(new ClassSelectScreen());
 				}
+			}
+			// Attaque de base à distance : clic gauche maintenu avec un bâton de mage ou un grimoire.
+			if (mc.player != null && mc.gui.screen() == null && mc.options.keyAttack.isDown()
+					&& com.carlostm2.rpgmod.spell.BasicAttacks.isRangedWeapon(com.carlostm2.rpgmod.item.RpgItems.kindOf(mc.player.getMainHandItem()))
+					&& ++attackTimer >= 3) {
+				attackTimer = 0;
+				ClientPlayNetworking.send(new com.carlostm2.rpgmod.net.BasicAttackPayload());
 			}
 			for (int i = 0; i < SPELL_KEYS.length; i++) {
 				while (SPELL_KEYS[i].consumeClick()) {

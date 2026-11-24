@@ -148,7 +148,7 @@ public final class RpgItems {
 			case GARDIEN -> new ItemStack[]{create(WeaponKind.MASSE, 1, ItemRarity.COMMUN, null), create(WeaponKind.BOUCLIER, 1, ItemRarity.COMMUN, null)};
 			case VOLEUR -> new ItemStack[]{create(WeaponKind.DAGUES, 1, ItemRarity.COMMUN, null)};
 			case MOINE -> new ItemStack[]{create(WeaponKind.GANTELETS, 1, ItemRarity.COMMUN, null)};
-			case CHASSEUR -> new ItemStack[]{create(WeaponKind.ARC, 1, ItemRarity.COMMUN, null), new ItemStack(Items.ARROW, 64)};
+			case CHASSEUR -> new ItemStack[]{create(WeaponKind.ARC, 1, ItemRarity.COMMUN, null)};
 			case MAGE -> new ItemStack[]{create(WeaponKind.BATON_MAGE, 1, ItemRarity.COMMUN, null)};
 			case LANCIER -> new ItemStack[]{create(WeaponKind.LANCE, 1, ItemRarity.COMMUN, null)};
 			case FAUCHEUR -> new ItemStack[]{create(WeaponKind.FAUX, 1, ItemRarity.COMMUN, null)};

@@ -195,5 +195,6 @@ public final class Passives {
 		PREY_TARGET.remove(p.getUUID());
 		PREY_COUNT.remove(p.getUUID());
 		GEAR.remove(p.getUUID());
+		BasicAttacks.forget(p);
 	}
 }
