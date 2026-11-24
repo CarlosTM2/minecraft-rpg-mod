@@ -174,7 +174,7 @@ public final class Dungeons {
 		for (DungeonInstance d : RUNNING) if (d.party.contains(p.getUUID())) return;
 		ServerLevel ow = p.level().getServer().overworld();
 		BlockPos spawn = ow.getRespawnData().pos();
-		p.teleportTo(ow, spawn.getX() + 0.5, spawn.getY() + 1, spawn.getZ() + 0.5, Set.of(), 0f, 0f, true);
+		DungeonInstance.tp(p, ow, spawn.getX() + 0.5, spawn.getY() + 1, spawn.getZ() + 0.5);
 	}
 
 	/** Commande /rpg quitter : sortir d'un donjon (le groupe garde la partie). */
@@ -183,6 +183,6 @@ public final class Dungeons {
 		if (d == null) return;
 		DungeonInstance.Return r = d.returns.get(p.getUUID());
 		d.party.remove(p.getUUID());
-		if (r != null) p.teleportTo(r.level(), r.x(), r.y(), r.z(), Set.of(), p.getYRot(), p.getXRot(), true);
+		if (r != null) DungeonInstance.tp(p, r.level(), r.x(), r.y(), r.z());
 	}
 }

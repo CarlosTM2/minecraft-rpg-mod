@@ -164,7 +164,7 @@ public final class DungeonInstance {
 			party.add(p.getUUID());
 			refs.put(p.getUUID(), p);
 			returns.put(p.getUUID(), new Return(p.level(), p.getX(), p.getY(), p.getZ()));
-			p.teleportTo(level, roomMinX(0) + 2.5, origin.getY() + 1, origin.getZ() + 0.5, Set.of(), -90f, 0f, true);
+			tp(p, level, roomMinX(0) + 2.5, origin.getY() + 1, origin.getZ() + 0.5);
 			p.sendSystemMessage(Component.literal("⚔ " + def.name() + " — niveau " + def.level()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 			p.sendSystemMessage(Component.literal(def.lore()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 		}
@@ -326,6 +326,13 @@ public final class DungeonInstance {
 				SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, 1f);
 	}
 
+	/** Téléporte un joueur (autre dimension possible), avec une méthode de secours dans la même dimension. */
+	static void tp(ServerPlayer p, ServerLevel to, double x, double y, double z) {
+		to.getChunk((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4);
+		boolean ok = p.teleportTo(to, x, y, z, Set.of(), p.getYRot(), p.getXRot(), true);
+		if ((!ok || p.distanceToSqr(x, y, z) > 4) && p.level() == to) p.teleportTo(x, y, z);
+	}
+
 	/** Ramène le groupe et retire les monstres restants. */
 	void close() {
 		if (eliteBar != null) eliteBar.removeAllPlayers();
@@ -338,7 +345,7 @@ public final class DungeonInstance {
 		for (UUID id : party) {
 			ServerPlayer p = refs.get(id);
 			Return ret = returns.get(id);
-			if (p != null && ret != null && contains(p)) p.teleportTo(ret.level(), ret.x(), ret.y(), ret.z(), Set.of(), p.getYRot(), p.getXRot(), true);
+			if (p != null && ret != null && contains(p)) tp(p, ret.level(), ret.x(), ret.y(), ret.z());
 		}
 	}
 }
