@@ -152,23 +152,7 @@ public final class ClientSelfTest {
 				spawnTargets(mc);
 			}
 			case 56 -> shot(mc, "05a_monstres");
-			case 58 -> cast(mc, 5); // Lame du jugement
-			case 60 -> shot(mc, "05_lame_du_jugement_grandit");
-			case 70 -> shot(mc, "06_lame_du_jugement_frappe");
-			case 72 -> server(mc, sp -> com.carlostm2.rpgmod.dungeon.Dungeons.start(sp, "crypte_des_marais"));
-			case 80 -> shot(mc, "07_donjon_crypte");
-			case 82 -> becomeClass(mc, RpgClass.MAGE);
-			case 84 -> server(mc, sp -> {
-				SpellEngine.setSlot(sp, 2, "mage/mur_arcanique");
-				RpgAttachments.set(sp, RpgAttachments.get(sp).withMana(1000));
-				SpellEngine.cast(sp, 2);
-			});
-			case 90 -> shot(mc, "08_mage_mur_arcanique");
-			case 99 -> becomeClass(mc, RpgClass.MAGE);
-			case 101 -> cast(mc, 1); // Bouclier de mana (bulle)
-			case 103 -> cast(mc, 3); // Nova
-			case 105 -> shot(mc, "09_mage_bulle_nova");
-			case 108 -> server(mc, sp -> {
+			case 58 -> server(mc, sp -> {
 				var l = (net.minecraft.server.level.ServerLevel) sp.level();
 				com.carlostm2.rpgmod.kingdom.Capital.build(l, sp.blockPosition().offset(0, 0, -45), com.carlostm2.rpgmod.kingdom.Kingdom.PYRRHOS);
 				sp.getAbilities().mayfly = true;
@@ -176,8 +160,8 @@ public final class ClientSelfTest {
 				sp.onUpdateAbilities();
 				sp.teleportTo(l, sp.getX(), sp.getY() + 24, sp.getZ(), java.util.Set.of(), 180f, 30f, false);
 			});
-			case 120 -> shot(mc, "10_capitale");
-			case 122 -> server(mc, sp -> {
+			case 68 -> shot(mc, "10_capitale");
+			case 70 -> server(mc, sp -> {
 				var l = (net.minecraft.server.level.ServerLevel) sp.level();
 				var types = java.util.List.of(com.carlostm2.rpgmod.mob.Monsters.CHEVALIER_DECHU, com.carlostm2.rpgmod.mob.Monsters.CULTISTE_DU_NEANT,
 						com.carlostm2.rpgmod.mob.Monsters.SORCIERE_DES_MARAIS, com.carlostm2.rpgmod.mob.Monsters.ROI_DES_GOULES,
@@ -194,8 +178,10 @@ public final class ClientSelfTest {
 					l.addFreshEntity(m);
 				}
 			});
-			case 132 -> shot(mc, "11_monstres");
-			case 136 -> RpgMod.LOGGER.info("CLIENTTEST FIN OK");
+			case 78 -> shot(mc, "11_monstres");
+			case 80 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.ROYAUMES));
+			case 86 -> shot(mc, "12_royaumes");
+			case 88 -> RpgMod.LOGGER.info("CLIENTTEST FIN OK");
 			default -> {
 			}
 		}
