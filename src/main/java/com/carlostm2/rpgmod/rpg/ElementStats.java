@@ -54,6 +54,9 @@ public final class ElementStats {
 		mob(Monsters.MOMIE_DES_SABLES, Element.TERRE, Element.TERRE, 30, Element.EAU, -30, Element.FEU, -15);
 		mob(Monsters.SPECTRE_DE_GIVRE, Element.EAU, Element.EAU, 50, Element.FEU, -40, Element.LUMIERE, -20);
 		mob(Monsters.YETI, Element.EAU, Element.EAU, 40, Element.FEU, -30);
+		mob(Monsters.ROI_DES_GOULES, Element.OMBRE, Element.LUMIERE, -40, Element.OMBRE, 50);
+		mob(Monsters.COLOSSE_DE_LA_FORET, Element.TERRE, Element.TERRE, 50, Element.FEU, -40);
+		mob(Monsters.YETI_ALPHA, Element.EAU, Element.EAU, 50, Element.FEU, -35);
 		mob(EntityTypes.ZOMBIE, null, Element.LUMIERE, -25);
 		mob(EntityTypes.SKELETON, null, Element.LUMIERE, -25, Element.VENT, 10);
 		mob(EntityTypes.CREEPER, Element.FEU, Element.FOUDRE, -30);

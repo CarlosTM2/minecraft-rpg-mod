@@ -98,6 +98,7 @@ public final class RpgItems {
 			out.accept(new ItemStack(Economy.CUIVRE));
 			out.accept(new ItemStack(Economy.ARGENT));
 			out.accept(new ItemStack(Economy.OR));
+			for (Item s : com.carlostm2.rpgmod.mob.Monsters.SCEAUX) out.accept(new ItemStack(s));
 		});
 	}
 

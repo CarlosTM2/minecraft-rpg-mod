@@ -43,6 +43,9 @@ public final class Monsters {
 	public static EntityType<Mobs.SpectreDeGivre> SPECTRE_DE_GIVRE;
 	public static EntityType<Mobs.Yeti> YETI;
 	public static EntityType<TurretEntity> TOURELLE;
+	public static EntityType<Bosses.RoiDesGoules> ROI_DES_GOULES;
+	public static EntityType<Bosses.ColosseDeLaForet> COLOSSE_DE_LA_FORET;
+	public static EntityType<Bosses.YetiAlpha> YETI_ALPHA;
 
 	/** Biomes de départ : les seuls où les monstres vanilla apparaissent encore. */
 	@SuppressWarnings("unchecked")
@@ -67,6 +70,17 @@ public final class Monsters {
 		return () -> Zombie.createAttributes().add(Attributes.MAX_HEALTH, hp).add(Attributes.ATTACK_DAMAGE, dmg).add(Attributes.MOVEMENT_SPEED, speed);
 	}
 
+	/** Sceaux de convocation des boss (ordre : Roi des goules, Colosse, Yéti alpha). */
+	public static final java.util.List<net.minecraft.world.item.Item> SCEAUX = new java.util.ArrayList<>();
+
+	private static net.minecraft.world.item.Item seal(String id, Supplier<EntityType<? extends Mob>> boss, int minLevel, String name) {
+		ResourceKey<net.minecraft.world.item.Item> key = ResourceKey.create(Registries.ITEM, RpgMod.id(id));
+		return Registry.register(BuiltInRegistries.ITEM, key, new com.carlostm2.rpgmod.item.SummonSealItem(
+				new net.minecraft.world.item.Item.Properties().setId(key).stacksTo(16)
+						.component(net.minecraft.core.component.DataComponents.TOOLTIP_STYLE, com.carlostm2.rpgmod.item.ItemRarity.LEGENDAIRE.tooltipStyle()),
+				boss, minLevel, name));
+	}
+
 	public static void init() {
 		ResourceKey<EntityType<?>> turretKey = ResourceKey.create(Registries.ENTITY_TYPE, RpgMod.id("tourelle"));
 		TOURELLE = Registry.register(BuiltInRegistries.ENTITY_TYPE, turretKey, FabricEntityType.Builder.createMob(TurretEntity::new, MobCategory.MISC,
@@ -86,6 +100,16 @@ public final class Monsters {
 		SPECTRE_DE_GIVRE = reg("spectre_de_givre", Mobs.SpectreDeGivre::new, 0.6f, 1.99f,
 				() -> AbstractSkeleton.createAttributes().add(Attributes.MAX_HEALTH, 28));
 		YETI = reg("yeti", Mobs.Yeti::new, 0.85f, 2.7f, zombie(50, 6, 0.24));
+		// Boss (invoqués avec un Sceau de convocation).
+		ROI_DES_GOULES = reg("roi_des_goules", Bosses.RoiDesGoules::new, 1.3f, 4.2f,
+				() -> zombie(400, 9, 0.25).get().add(Attributes.KNOCKBACK_RESISTANCE, 0.8).add(Attributes.ARMOR, 6));
+		COLOSSE_DE_LA_FORET = reg("colosse_de_la_foret", Bosses.ColosseDeLaForet::new, 1.8f, 5.8f,
+				() -> zombie(900, 14, 0.22).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 10));
+		YETI_ALPHA = reg("yeti_alpha", Bosses.YetiAlpha::new, 1.5f, 4.8f,
+				() -> zombie(1400, 18, 0.27).get().add(Attributes.KNOCKBACK_RESISTANCE, 0.9).add(Attributes.ARMOR, 12));
+		SCEAUX.add(seal("sceau_roi_des_goules", () -> ROI_DES_GOULES, 15, "le Roi des goules"));
+		SCEAUX.add(seal("sceau_colosse_de_la_foret", () -> COLOSSE_DE_LA_FORET, 45, "le Colosse de la forêt"));
+		SCEAUX.add(seal("sceau_yeti_alpha", () -> YETI_ALPHA, 80, "le Yéti alpha"));
 
 		// Les monstres vanilla ne restent que dans les biomes de départ.
 		BiomeModifications.create(RpgMod.id("monstres_vanilla_depart")).add(ModificationPhase.REMOVALS,

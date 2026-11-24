@@ -18,11 +18,11 @@ import java.util.function.Consumer;
 
 /** Onglet Marchand : acheter auprès d'un villageois ou d'un marchand ambulant, revendre l'objet en main. */
 final class ShopTab {
-	private static final int ROW = 22, COL_W = 188;
+	private static final int ROW = 19, COL_W = 188;
 	private final List<Button> buy = new ArrayList<>();
 
 	private int[] pos(int left, int top, int i) {
-		int perCol = 8;
+		int perCol = 9;
 		return new int[]{left + 10 + (i / perCol) * (COL_W + 6), top + 46 + (i % perCol) * ROW};
 	}
 
@@ -31,11 +31,11 @@ final class ShopTab {
 		List<Shop.Offer> offers = Shop.offers();
 		int purse = Economy.purse(p);
 		boolean near = Shop.nearMerchant(p);
-		for (int i = 0; i < offers.size() && i < 16; i++) {
+		for (int i = 0; i < offers.size() && i < 18; i++) {
 			Shop.Offer o = offers.get(i);
 			int[] xy = pos(left, top, i);
 			Button b = Button.builder(Component.literal("Acheter"), btn -> ClientPlayNetworking.send(new ShopPayload(o.id())))
-					.bounds(xy[0] + COL_W - 48, xy[1] + 1, 46, 18).build();
+					.bounds(xy[0] + COL_W - 48, xy[1] + 1, 46, 17).build();
 			b.active = near && purse >= o.price().applyAsInt(p);
 			add.accept(b);
 			buy.add(b);
@@ -58,7 +58,7 @@ final class ShopTab {
 		boolean near = Shop.nearMerchant(p);
 		s.panelPublic(g, left + 8, top + 28, left + w - 8, top + h - 8, "Marchand");
 		List<Shop.Offer> offers = Shop.offers();
-		for (int i = 0; i < offers.size() && i < 16; i++) {
+		for (int i = 0; i < offers.size() && i < 18; i++) {
 			Shop.Offer o = offers.get(i);
 			int[] xy = pos(left, top, i);
 			int x = xy[0], y = xy[1];

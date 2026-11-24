@@ -273,5 +273,11 @@
   "item.rpgmod.casque_royal": "Royal Helmet",
   "item.rpgmod.plastron_royal": "Royal Chestplate",
   "item.rpgmod.jambieres_royal": "Royal Leggings",
-  "item.rpgmod.bottes_royal": "Royal Boots"
+  "item.rpgmod.bottes_royal": "Royal Boots",
+  "entity.rpgmod.roi_des_goules": "Ghoul King",
+  "entity.rpgmod.colosse_de_la_foret": "Forest Colossus",
+  "entity.rpgmod.yeti_alpha": "Alpha Yeti",
+  "item.rpgmod.sceau_roi_des_goules": "Seal: Ghoul King",
+  "item.rpgmod.sceau_colosse_de_la_foret": "Seal: Forest Colossus",
+  "item.rpgmod.sceau_yeti_alpha": "Seal: Alpha Yeti"
 }

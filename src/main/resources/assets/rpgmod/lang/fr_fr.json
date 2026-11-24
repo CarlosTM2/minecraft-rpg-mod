@@ -273,5 +273,11 @@
   "item.rpgmod.casque_royal": "Casque royal",
   "item.rpgmod.plastron_royal": "Plastron royal",
   "item.rpgmod.jambieres_royal": "Jambières royal",
-  "item.rpgmod.bottes_royal": "Bottes royal"
+  "item.rpgmod.bottes_royal": "Bottes royal",
+  "entity.rpgmod.roi_des_goules": "Roi des goules",
+  "entity.rpgmod.colosse_de_la_foret": "Colosse de la forêt",
+  "entity.rpgmod.yeti_alpha": "Yéti alpha",
+  "item.rpgmod.sceau_roi_des_goules": "Sceau : Roi des goules",
+  "item.rpgmod.sceau_colosse_de_la_foret": "Sceau : Colosse de la forêt",
+  "item.rpgmod.sceau_yeti_alpha": "Sceau : Yéti alpha"
 }

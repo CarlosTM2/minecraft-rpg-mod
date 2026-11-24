@@ -155,16 +155,25 @@ public final class ClientSelfTest {
 			case 58 -> cast(mc, 5); // Lame du jugement
 			case 60 -> shot(mc, "05_lame_du_jugement_grandit");
 			case 70 -> shot(mc, "06_lame_du_jugement_frappe");
-			case 72 -> becomeClass(mc, RpgClass.GARDIEN);
-			case 75 -> cast(mc, 5); // Égide (dôme)
-			case 84 -> shot(mc, "07_gardien_egide_dome");
-			case 86 -> becomeClass(mc, RpgClass.MAGE);
-			case 88 -> server(mc, sp -> {
+			case 72 -> server(mc, sp -> {
+				Vec3 look = sp.getLookAngle();
+				Vec3 at = sp.position().add(new Vec3(look.x, 0, look.z).normalize().scale(9));
+				net.minecraft.world.entity.Mob boss = com.carlostm2.rpgmod.mob.Monsters.COLOSSE_DE_LA_FORET.create(sp.level(), EntitySpawnReason.COMMAND);
+				if (boss != null) {
+					boss.setPos(at.x, sp.getY(), at.z);
+					boss.setNoAi(true);
+					boss.setYRot((float) Math.toDegrees(Math.atan2(-look.x, look.z)) + 180);
+					sp.level().addFreshEntity(boss);
+				}
+			});
+			case 80 -> shot(mc, "07_boss_colosse");
+			case 82 -> becomeClass(mc, RpgClass.MAGE);
+			case 84 -> server(mc, sp -> {
 				SpellEngine.setSlot(sp, 2, "mage/mur_arcanique");
 				RpgAttachments.set(sp, RpgAttachments.get(sp).withMana(1000));
 				SpellEngine.cast(sp, 2);
 			});
-			case 95 -> shot(mc, "08_mage_mur_arcanique");
+			case 90 -> shot(mc, "08_mage_mur_arcanique");
 			case 99 -> becomeClass(mc, RpgClass.MAGE);
 			case 101 -> cast(mc, 1); // Bouclier de mana (bulle)
 			case 103 -> cast(mc, 3); // Nova

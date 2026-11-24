@@ -62,6 +62,14 @@ public final class Shop {
 		simple("soie", "Soie tisseuse", Materials.item(Material.SOIE_TISSEUSE), 2, 40);
 		simple("fer", "Lingot de fer", Items.IRON_INGOT, 3, 60);
 		simple("or", "Lingot d'or", Items.GOLD_INGOT, 2, 150);
+		String[] bosses = {"Sceau : Roi des goules", "Sceau : Colosse de la forêt", "Sceau : Yéti alpha"};
+		int[] bossPrice = {500, 3000, 10000};
+		for (int i = 0; i < com.carlostm2.rpgmod.mob.Monsters.SCEAUX.size(); i++) {
+			Item seal = com.carlostm2.rpgmod.mob.Monsters.SCEAUX.get(i);
+			int price = bossPrice[i];
+			OFFERS.add(new Offer("sceau_" + i, bosses[i], "Invoque un boss à ton niveau (minimum " + ((SummonSealItem) seal).minLevel + ").",
+					p -> price, p -> new ItemStack(seal), (p, r) -> new ItemStack(seal)));
+		}
 		OFFERS.add(new Offer("sacoche", "Sacoche d'aventurier", "Une arme, une armure ou un bijou de ton niveau, rareté au hasard.",
 				p -> 50 + RpgAttachments.get(p).level() * RpgAttachments.get(p).level() / 2 * 3,
 				p -> new ItemStack(Items.BUNDLE),
