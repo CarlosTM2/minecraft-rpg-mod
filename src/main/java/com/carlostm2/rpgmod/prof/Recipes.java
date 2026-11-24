@@ -93,6 +93,7 @@ public final class Recipes {
 	static void init() {
 		for (int i = 0; i < TIERS.length; i++) {
 			int L = TIERS[i];
+			int ti = i;
 			int prof = Math.max(1, L / 2);
 			Object[] t = tier(i);
 			add(new Recipe("forge_" + L, Profession.FORGERON, "Arme de classe — niv. " + L, L, prof,
@@ -105,7 +106,7 @@ public final class Recipes {
 					(p, r) -> Equipment.createArmor(setFor(L, r), r.nextInt(4), L, roll(r, L, p, Profession.ARMURIER), r)));
 			add(new Recipe("bijou_" + L, Profession.JOAILLIER, "Bijou — niv. " + L, L, prof,
 					List.of(ing(Items.GOLD_INGOT, 2), ing(t[2], 2), ing(t[3], 1)),
-					p -> new ItemStack(Equipment.allJewels().get(i * 2 % Equipment.allJewels().size())),
+					p -> new ItemStack(Equipment.allJewels().get(ti * 2 % Equipment.allJewels().size())),
 					(p, r) -> {
 						List<Item> jewels = Equipment.allJewels();
 						return Equipment.createJewel(jewels.get(r.nextInt(jewels.size())), L, roll(r, L, p, Profession.JOAILLIER), r);

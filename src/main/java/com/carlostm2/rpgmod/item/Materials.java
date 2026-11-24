@@ -40,6 +40,15 @@ public final class Materials {
 	/** Matériaux propres à chaque espèce : {commun, rare (ou null)}. */
 	private static final Map<EntityType<?>, Material[]> BY_MOB = new HashMap<>();
 
+	private static final java.util.Set<net.minecraft.world.level.block.Block> GEM_ORES = java.util.Set.of(
+			Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_DIAMOND_ORE, Blocks.EMERALD_ORE, Blocks.DEEPSLATE_EMERALD_ORE,
+			Blocks.LAPIS_ORE, Blocks.DEEPSLATE_LAPIS_ORE, Blocks.REDSTONE_ORE, Blocks.DEEPSLATE_REDSTONE_ORE);
+	private static final java.util.Set<net.minecraft.world.level.block.Block> ORES = java.util.Set.of(
+			Blocks.COAL_ORE, Blocks.DEEPSLATE_COAL_ORE, Blocks.IRON_ORE, Blocks.DEEPSLATE_IRON_ORE, Blocks.COPPER_ORE,
+			Blocks.DEEPSLATE_COPPER_ORE, Blocks.GOLD_ORE, Blocks.DEEPSLATE_GOLD_ORE, Blocks.NETHER_GOLD_ORE, Blocks.NETHER_QUARTZ_ORE,
+			Blocks.ANCIENT_DEBRIS, Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_DIAMOND_ORE, Blocks.EMERALD_ORE, Blocks.DEEPSLATE_EMERALD_ORE,
+			Blocks.LAPIS_ORE, Blocks.DEEPSLATE_LAPIS_ORE, Blocks.REDSTONE_ORE, Blocks.DEEPSLATE_REDSTONE_ORE);
+
 	private Materials() {
 	}
 
@@ -131,16 +140,14 @@ public final class Materials {
 			if (r.nextDouble() < 0.01 * bonus) gather(p, level, x, y, z, Material.SEVE_DOREE, Profession.BUCHERON);
 			return;
 		}
-		boolean ore = state.is(BlockTags.COAL_ORES) || state.is(BlockTags.IRON_ORES) || state.is(BlockTags.COPPER_ORES)
-				|| state.is(BlockTags.GOLD_ORES) || state.is(BlockTags.REDSTONE_ORES) || state.is(BlockTags.LAPIS_ORES)
-				|| state.is(BlockTags.DIAMOND_ORES) || state.is(BlockTags.EMERALD_ORES);
+		boolean ore = ORES.contains(state.getBlock());
 		if (ore || state.is(Blocks.OBSIDIAN)) {
 			double bonus = 1 + Professions.level(p, Profession.MINEUR) / 50.0;
 			Professions.addXp(p, Profession.MINEUR, ore ? 6 : 4);
-			if (state.is(BlockTags.IRON_ORES) && r.nextDouble() < 0.10 * bonus) gather(p, level, x, y, z, Material.MINERAI_DE_MITHRIL, Profession.MINEUR);
+			if ((state.is(Blocks.IRON_ORE) || state.is(Blocks.DEEPSLATE_IRON_ORE)) && r.nextDouble() < 0.10 * bonus) gather(p, level, x, y, z, Material.MINERAI_DE_MITHRIL, Profession.MINEUR);
 			if ((state.is(Blocks.OBSIDIAN) || (ore && pos.getY() < 0)) && r.nextDouble() < 0.08 * bonus)
 				gather(p, level, x, y, z, Material.ECLAT_D_OBSIDIENNE, Profession.MINEUR);
-			if ((state.is(BlockTags.DIAMOND_ORES) || state.is(BlockTags.EMERALD_ORES) || state.is(BlockTags.LAPIS_ORES) || state.is(BlockTags.REDSTONE_ORES))
+			if (GEM_ORES.contains(state.getBlock())
 					&& r.nextDouble() < 0.12 * bonus) gather(p, level, x, y, z, Material.GEMME_BRUTE, Profession.MINEUR);
 			if (ore && r.nextDouble() < 0.004 * bonus) gather(p, level, x, y, z, Material.CRISTAL_DRACONIQUE, Profession.MINEUR);
 			return;
