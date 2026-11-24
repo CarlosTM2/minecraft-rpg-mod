@@ -27,7 +27,7 @@ public enum Kingdom {
 	GOR_THAK("gor_thak", "Gor'Thak", "Orcs", 0x8DB255, "Le Chef de guerre Grosh",
 			List.of(Biomes.SAVANNA, Biomes.SAVANNA_PLATEAU, Biomes.WINDSWEPT_SAVANNA),
 			VillagerType.SAVANNA, 1.15, 1400, 100,
-			new Style(Blocks.MUD_BRICKS, Blocks.BONE_BLOCK, Blocks.PACKED_MUD, Blocks.ACACIA_PLANKS, Blocks.STRIPPED_ACACIA_LOG, Blocks.LANTERN, Blocks.BONE_BLOCK, Blocks.COPPER_BLOCK),
+			new Style(Blocks.MUD_BRICKS, Blocks.BONE_BLOCK, Blocks.PACKED_MUD, Blocks.ACACIA_PLANKS, Blocks.STRIPPED_ACACIA_LOG, Blocks.LANTERN, Blocks.BONE_BLOCK, Blocks.IRON_BLOCK),
 			"Les clans orcs des savanes ne respectent qu'une chose : la force. Prouve la tienne."),
 	KHAZ_DURIM("khaz_durim", "Khaz-Durim", "Nains", 0xCA8A4A, "Le Roi Borin Barbe-de-Fer",
 			List.of(Biomes.TAIGA, Biomes.SNOWY_TAIGA, Biomes.GROVE, Biomes.SNOWY_PLAINS, Biomes.OLD_GROWTH_SPRUCE_TAIGA),
