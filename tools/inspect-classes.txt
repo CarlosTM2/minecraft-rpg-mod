@@ -1,5 +1,11 @@
-b64:assets/minecraft/textures/entity/witch/witch.png
-b64:assets/minecraft/textures/entity/blaze/blaze.png
-b64:assets/minecraft/textures/entity/illager/ravager.png
-b64:assets/minecraft/textures/entity/illager/pillager.png
-list:world/entity/monster/(Witch|Blaze|Ravager|cubemob/Slime|illager/(Vindicator|Evoker|Pillager)|spider/CaveSpider)\.class
+net.minecraft.world.entity.monster.illager.Vindicator
+net.minecraft.world.entity.monster.illager.Evoker
+net.minecraft.world.entity.monster.Witch
+net.minecraft.world.entity.monster.Ravager
+net.minecraft.world.entity.monster.cubemob.Slime
+net.minecraft.world.entity.monster.Blaze
+net.minecraft.world.entity.monster.spider.CaveSpider
+net.minecraft.world.entity.Mob
+net.minecraft.world.level.block.entity.ChestBlockEntity
+net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents
+list:ServerChunkEvents
