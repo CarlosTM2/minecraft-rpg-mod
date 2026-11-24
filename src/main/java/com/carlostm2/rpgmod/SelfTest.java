@@ -151,7 +151,7 @@ public final class SelfTest {
 	private static void testDungeon(FakePlayer fp, ServerLevel level) {
 		try {
 			fp.setHealth(fp.getMaxHealth());
-			fp.setInvulnerable(true);
+			com.carlostm2.rpgmod.spell.Effects.apply(fp, com.carlostm2.rpgmod.spell.Fx.INVULNERABLE, 3000);
 			boolean ok = com.carlostm2.rpgmod.dungeon.Dungeons.start(fp, "mine_abandonnee");
 			var inst = com.carlostm2.rpgmod.dungeon.Dungeons.instanceOf(fp);
 			RpgMod.LOGGER.info("SELFTEST donjon lancé={} instance={} position={}", ok, inst != null, fp.blockPosition());
