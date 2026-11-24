@@ -27,6 +27,21 @@ public final class RpgCommands {
 											+ " | Points : " + d.points()), false);
 							return 1;
 						}))
+						.then(Commands.literal("vendre").executes(ctx -> {
+							ServerPlayer p = ctx.getSource().getPlayerOrException();
+							net.minecraft.world.item.ItemStack held = p.getMainHandItem();
+							int price = com.carlostm2.rpgmod.item.Economy.value(held);
+							if (price <= 0) {
+								ctx.getSource().sendFailure(Component.literal("Tiens en main un objet RPG (arme, armure, bijou) pour le vendre."));
+								return 0;
+							}
+							Component name = held.getHoverName();
+							p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+							com.carlostm2.rpgmod.item.Economy.give(p, price);
+							ctx.getSource().sendSuccess(() -> Component.literal("Vendu ").append(name)
+									.append(Component.literal(" pour " + price + " émeraude" + (price > 1 ? "s" : ""))), false);
+							return 1;
+						}))
 						.then(Commands.literal("xp")
 								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 								.then(Commands.argument("montant", IntegerArgumentType.integer(1)).executes(ctx -> {

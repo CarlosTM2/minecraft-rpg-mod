@@ -113,10 +113,22 @@ public final class Equipment {
 	public static ItemStack createArmor(ArmorSet set, int piece, int level, ItemRarity rarity, RandomSource random) {
 		ItemStack stack = new ItemStack(armor(set, piece));
 		stack.set(RpgItems.DATA, new RpgItemData(rarity.name(), level, RpgItems.rollAffixes(level, rarity, random, null)));
+		// Comme sur Wynncraft, chaque pièce d'armure donne des PV.
+		net.minecraft.world.item.component.ItemAttributeModifiers mods = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,
+				net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY);
+		stack.set(DataComponents.ATTRIBUTE_MODIFIERS, mods.withModifierAdded(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,
+				new net.minecraft.world.entity.ai.attributes.AttributeModifier(com.carlostm2.rpgmod.RpgMod.id("armure_pv_" + piece),
+						armorHealth(level, rarity), net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),
+				net.minecraft.world.entity.EquipmentSlotGroup.bySlot(ARMOR_SLOTS[piece])));
 		stack.set(DataComponents.CUSTOM_NAME, Component.literal(PIECE_NAMES[piece] + " du " + set.displayName)
 				.withStyle(s -> s.withColor(rarity.color).withItalic(false)));
 		if (rarity.ordinal() >= ItemRarity.LEGENDAIRE.ordinal()) stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
 		return stack;
+	}
+
+	/** PV donnés par une pièce d'armure. */
+	public static int armorHealth(int level, ItemRarity rarity) {
+		return Math.max(1, Math.round((1 + level / 12f) * rarity.power));
 	}
 
 	/** Crée un bijou : sa pierre donne toujours un bonus dans sa stat, plus les bonus de rareté. */

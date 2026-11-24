@@ -22,6 +22,7 @@ public final class Loot {
 
 	public static void onKill(ServerPlayer killer, LivingEntity victim, int mobLevel) {
 		RandomSource r = killer.getRandom();
+		Economy.dropOnKill(killer, victim, mobLevel);
 		double luck = Stats.total(killer, Stat.CHANCE);
 		double chance = 0.06 + 0.002 * mobLevel + 0.0005 * luck;
 		if (r.nextDouble() >= chance) return;

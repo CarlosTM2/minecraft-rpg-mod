@@ -81,6 +81,8 @@ public final class DamageHooks {
 		float out = amount;
 		if (attacker instanceof com.carlostm2.rpgmod.mob.RpgMob rm && out > 0) rm.onHit(victim);
 		if (attacker instanceof ServerPlayer sp && RpgAttachments.get(sp).hasClass()) {
+			// Dégâts d'arme en fourchette (-15 % à +15 %), comme sur Wynncraft.
+			if (src.getDirectEntity() == sp) out *= 0.85f + sp.getRandom().nextFloat() * 0.3f;
 			out = Passives.attackBonus(sp, victim, src, out);
 		}
 

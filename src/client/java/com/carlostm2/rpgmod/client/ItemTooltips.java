@@ -19,6 +19,23 @@ public final class ItemTooltips {
 	private ItemTooltips() {
 	}
 
+	/** Vitesse d'attaque (coups par seconde) en libellé façon Wynncraft. */
+	static String speedLabel(double perSecond) {
+		if (perSecond >= 2.2) return "Attaque très rapide";
+		if (perSecond >= 1.8) return "Attaque rapide";
+		if (perSecond >= 1.4) return "Attaque normale";
+		if (perSecond >= 1.0) return "Attaque lente";
+		return "Attaque très lente";
+	}
+
+	/** Qualité du tirage d'un bonus (0 % = minimum possible, 100 % = maximum). */
+	static int rollPercent(int value, RpgItemData data) {
+		float base = (1 + data.level() / 4f) * data.rarityEnum().power;
+		float min = Math.max(1, Math.round(base * 0.7f)), max = Math.max(1, Math.round(base * 1.3f));
+		if (max <= min) return 100;
+		return Math.max(0, Math.min(100, Math.round((value - min) * 100f / (max - min))));
+	}
+
 	public static void init() {
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
 			WeaponKind kind = RpgItems.kindOf(stack);
@@ -36,10 +53,18 @@ public final class ItemTooltips {
 				boolean wrongClass = player != null && RpgAttachments.get(player).clazz().orElse(null) != kind.clazz;
 				lines.add(at++, Component.literal("Arme de " + kind.clazz.displayName + " (" + kind.displayName + ")")
 						.withStyle(wrongClass ? ChatFormatting.RED : ChatFormatting.DARK_AQUA));
+				if (kind.damage > 0 && data != null) {
+					double dmg = 1 + (kind.damage + data.level() * 0.12) * data.rarityEnum().power;
+					lines.add(at++, Component.literal(String.format("Dégâts : %.1f – %.1f", dmg * 0.85, dmg * 1.15)).withStyle(ChatFormatting.RED)
+							.append(Component.literal("  ·  " + speedLabel(4 + kind.speed)).withStyle(ChatFormatting.GRAY)));
+				}
 			}
 			if (data != null) {
 				for (Map.Entry<Stat, Integer> e : data.ordered().entrySet()) {
-					lines.add(at++, Component.literal("+" + e.getValue() + " " + e.getKey().displayName).withStyle(ChatFormatting.BLUE));
+					int pct = rollPercent(e.getValue(), data);
+					ChatFormatting q = pct >= 95 ? ChatFormatting.AQUA : pct >= 70 ? ChatFormatting.GREEN : pct >= 30 ? ChatFormatting.YELLOW : ChatFormatting.RED;
+					lines.add(at++, Component.literal("+" + e.getValue() + " " + e.getKey().displayName).withStyle(ChatFormatting.BLUE)
+							.append(Component.literal(" [" + pct + "%]").withStyle(q)));
 				}
 				if (kind != null && player != null && !Gear.usable(player, stack) && !data.affixes().isEmpty()) {
 					lines.add(at++, Component.literal("Bonus inactifs (classe ou niveau)").withStyle(ChatFormatting.DARK_RED));
@@ -52,6 +77,10 @@ public final class ItemTooltips {
 				lines.add(at++, Component.literal("  2 pièces : +" + set.bonus2Value + " " + set.bonus2Stat.displayName)
 						.withStyle(n >= 2 ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
 				lines.add(at++, Component.literal("  4 pièces : " + set.bonus4).withStyle(n >= 4 ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
+			}
+			int price = com.carlostm2.rpgmod.item.Economy.value(stack);
+			if (price > 0) {
+				lines.add(at++, Component.literal("Valeur : " + price + " émeraude" + (price > 1 ? "s" : "") + " (/rpg vendre)").withStyle(ChatFormatting.DARK_GREEN));
 			}
 			if (com.carlostm2.rpgmod.item.Equipment.jewelType(stack) != null) {
 				lines.add(at, Component.literal("Clic droit pour l'équiper (menu K > Équipement pour le retirer)").withStyle(ChatFormatting.DARK_AQUA));
