@@ -274,7 +274,7 @@ public final class Capital {
 			}
 		}
 		set(tx, top + rad + 2, tz, s.log());
-		set(tx, top + rad + 3, tz, Blocks.LIGHTNING_ROD);
+		set(tx, top + rad + 3, tz, Blocks.END_ROD);
 	}
 
 	/**
@@ -296,7 +296,7 @@ public final class Capital {
 						set(x, yy, z, Blocks.AIR);
 						continue;
 					}
-					set(x, yy, z, corner ? log(Direction.Axis.Y) : yy == 0 ? s.base2() : base());
+					set(x, yy, z, corner ? log(Direction.Axis.Y) : (yy == 0 ? s.base2() : base()).defaultBlockState());
 				}
 			}
 		}
@@ -328,7 +328,7 @@ public final class Capital {
 						boolean post = (x == ex0 || x == ex1) && ((z - ez0) % 3 == 0 || z == ez1) || (z == ez0 || z == ez1) && ((x - ex0) % 3 == 0 || x == ex1);
 						if (yy == fy + 3) set(x, yy, z, (x == ex0 || x == ex1) && !(z == ez0 || z == ez1) ? log(Direction.Axis.Z)
 								: (z == ez0 || z == ez1) && !(x == ex0 || x == ex1) ? log(Direction.Axis.X) : log(Direction.Axis.Y));
-						else set(x, yy, z, post ? log(Direction.Axis.Y) : stoneUpper ? base() : s.daub());
+						else set(x, yy, z, post ? log(Direction.Axis.Y) : (stoneUpper ? base() : s.daub()).defaultBlockState());
 					}
 				}
 			}
@@ -466,7 +466,7 @@ public final class Capital {
 			}
 		}
 		set(0, top + 6, tz0 + 3, s.treasure());
-		set(0, top + 7, tz0 + 3, Blocks.LIGHTNING_ROD);
+		set(0, top + 7, tz0 + 3, Blocks.END_ROD);
 		// Trône et colonnes intérieures.
 		set(0, 0, z0 + 2, s.treasure());
 		set(0, 1, z0 + 2, stair(Direction.SOUTH, false));
