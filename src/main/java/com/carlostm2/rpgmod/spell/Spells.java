@@ -36,6 +36,7 @@ public final class Spells {
 		FaucheurSpells.register();
 		InvocateurSpells.register();
 		MecanicienSpells.register();
+		com.carlostm2.rpgmod.spell.kit.HighSpells.register();
 	}
 
 	/**

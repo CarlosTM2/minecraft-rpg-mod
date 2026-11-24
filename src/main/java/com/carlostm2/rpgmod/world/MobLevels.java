@@ -33,8 +33,8 @@ import java.util.Map;
  * les monstres restent en bas de leur palier pour bien démarrer.
  */
 public final class MobLevels {
-	/** Niveau maximum des zones en V1 (le niveau des joueurs s'arrête à 50). */
-	public static final int V1_MAX_LEVEL = 50;
+	/** Niveau maximum des zones (celui des joueurs s'arrête à 100 ; Nether et End au-delà viendront plus tard). */
+	public static final int V1_MAX_LEVEL = 100;
 	private static final int SPAWN_SAFE_RADIUS = 300;
 
 	public static final AttachmentType<Integer> LEVEL = AttachmentRegistry.create(RpgMod.id("mob_level"), b -> b

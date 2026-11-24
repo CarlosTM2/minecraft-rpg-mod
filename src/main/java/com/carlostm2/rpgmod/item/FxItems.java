@@ -11,7 +11,8 @@ import net.minecraft.world.item.Item;
 public final class FxItems {
 	public static Item ORBE_ARCANIQUE, ESPRIT, TOURELLE_BASE, TOURELLE_TETE, TOTEM_SOIN, TOTEM_ENTRAVE,
 			TOTEM_ANCESTRAL, PIEGE, MINE, GRENADE, BALLE, LAME_GEANTE,
-			DOME, BULLE, BOUCLIER_SPECTRAL, PICS_ROCHE, ONDE, MARQUE, AUREOLE;
+			DOME, BULLE, BOUCLIER_SPECTRAL, PICS_ROCHE, ONDE, MARQUE, AUREOLE,
+			METEORE, MUR, SCEAU, FILET, DRONE, FUMEE, JAVELOT;
 
 	private FxItems() {
 	}
@@ -41,5 +42,12 @@ public final class FxItems {
 		ONDE = reg("fx_onde");
 		MARQUE = reg("fx_marque");
 		AUREOLE = reg("fx_aureole");
+		METEORE = reg("fx_meteore");
+		MUR = reg("fx_mur");
+		SCEAU = reg("fx_sceau");
+		FILET = reg("fx_filet");
+		DRONE = reg("fx_drone");
+		FUMEE = reg("fx_fumee");
+		JAVELOT = reg("fx_javelot");
 	}
 }

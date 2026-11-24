@@ -83,6 +83,11 @@ public final class DamageHooks {
 		if (attacker instanceof ServerPlayer sp && RpgAttachments.get(sp).hasClass()) {
 			// Dégâts d'arme en fourchette (-15 % à +15 %), comme sur Wynncraft.
 			if (src.getDirectEntity() == sp) out *= 0.85f + sp.getRandom().nextFloat() * 0.3f;
+			// Élément sur les coups de mêlée (une fois sur quatre).
+			if (src.getDirectEntity() == sp && !Caster.SPELL_DAMAGE.get() && !Elements.busy() && out > 0) {
+				final float dealt = out;
+				Tasks.later(0, () -> Elements.onHit(new Caster(sp, null), victim, dealt, true));
+			}
 			out = Passives.attackBonus(sp, victim, src, out);
 		}
 

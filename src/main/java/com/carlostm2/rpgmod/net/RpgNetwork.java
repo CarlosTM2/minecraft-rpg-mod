@@ -24,6 +24,8 @@ public final class RpgNetwork {
 		PayloadTypeRegistry.serverboundPlay().register(UnequipJewelPayload.TYPE, UnequipJewelPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CastAnimPayload.TYPE, CastAnimPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(BasicAttackPayload.TYPE, BasicAttackPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(ChooseElementPayload.TYPE, ChooseElementPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(ChooseElementPayload.TYPE, (payload, ctx) -> chooseElement(ctx.player(), payload.elementId()));
 		ServerPlayNetworking.registerGlobalReceiver(BasicAttackPayload.TYPE, (payload, ctx) ->
 				com.carlostm2.rpgmod.spell.BasicAttacks.attack(ctx.player()));
 
@@ -33,6 +35,17 @@ public final class RpgNetwork {
 		ServerPlayNetworking.registerGlobalReceiver(UnequipJewelPayload.TYPE, (payload, ctx) ->
 				com.carlostm2.rpgmod.item.JewelItem.unequip(ctx.player(), payload.slot()));
 		ServerPlayNetworking.registerGlobalReceiver(SetSlotPayload.TYPE, (payload, ctx) -> SpellEngine.setSlot(ctx.player(), payload.slot(), payload.spellId()));
+	}
+
+	private static void chooseElement(ServerPlayer player, String id) {
+		RpgData d = RpgAttachments.get(player);
+		com.carlostm2.rpgmod.rpg.Element e = com.carlostm2.rpgmod.rpg.Element.byId(id).orElse(null);
+		if (e == null || !d.hasClass() || d.level() < com.carlostm2.rpgmod.rpg.Element.UNLOCK_LEVEL) return;
+		if (RpgAttachments.element(player).orElse(null) == e) return;
+		RpgAttachments.setElement(player, e);
+		player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Élément choisi : ")
+				.append(net.minecraft.network.chat.Component.literal(e.displayName).withStyle(st -> st.withColor(e.color))));
+		player.level().sendParticles(net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1, player.getZ(), 40, 0.5, 0.8, 0.5, 0.3);
 	}
 
 	private static void chooseClass(ServerPlayer player, String classId) {

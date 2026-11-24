@@ -206,6 +206,7 @@ public final class Caster {
 		if (hit) {
 			if (Effects.has(p, Fx.POISON_BLADES)) target.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 0), p);
 			Passives.onSpellHit(this, target);
+			Elements.onHit(this, target, amount, spell == null || Spells.get(spell.id()) == null);
 		}
 		return hit;
 	}

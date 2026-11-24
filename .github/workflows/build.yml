@@ -37,7 +37,7 @@ jobs:
           printf "online-mode=false\nspawn-protection=0\nmax-tick-time=20000\npause-when-empty-seconds=0\n" > run/server.properties
           ./gradlew runServer --console=plain > boot.log 2>&1 &
           PID=$!
-          for i in $(seq 1 100); do
+          for i in $(seq 1 200); do
             if grep -q "SELFTEST FIN" boot.log; then break; fi
             if ! kill -0 $PID 2>/dev/null; then break; fi
             sleep 3

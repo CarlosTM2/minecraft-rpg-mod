@@ -55,5 +55,9 @@ public enum Fx {
 	/** Œil du faucon : portée des tirs augmentée. */
 	EAGLE_EYE,
 	/** Méditation en cours. */
-	MEDITATING
+	MEDITATING,
+	/** Surcharge du Mage (valeur = sorts restants) : +40 % de dégâts, mana x2, 3 % PV par sort. */
+	OVERCHARGE,
+	/** Turbo du Mécanicien : tourelles 50 % plus rapides. */
+	TURBO
 }

@@ -6,8 +6,8 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Niveaux, XP et points de stats. */
 public final class Progression {
-	/** Niveau maximum de la V1. */
-	public static final int MAX_LEVEL = 50;
+	/** Niveau maximum (V2). */
+	public static final int MAX_LEVEL = 100;
 
 	private Progression() {
 	}

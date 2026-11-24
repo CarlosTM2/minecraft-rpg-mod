@@ -15,6 +15,21 @@ public final class RpgAttachments {
 			.copyOnDeath()
 			.syncWith(RpgData.STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
 
+	/** Élément choisi au niveau 50 ("" = aucun). */
+	public static final AttachmentType<String> ELEMENT = AttachmentRegistry.create(RpgMod.id("element"), b -> b
+			.persistent(com.mojang.serialization.Codec.STRING)
+			.initializer(() -> "")
+			.copyOnDeath()
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8, AttachmentSyncPredicate.targetOnly()));
+
+	public static java.util.Optional<Element> element(Player player) {
+		return Element.byId(((AttachmentTarget) player).getAttachedOrElse(ELEMENT, ""));
+	}
+
+	public static void setElement(Player player, Element e) {
+		((AttachmentTarget) player).setAttached(ELEMENT, e == null ? "" : e.id);
+	}
+
 	private RpgAttachments() {
 	}
 

@@ -32,7 +32,7 @@ public final class MecanicienSpells {
 	/** Une tourelle qui tire sur l'ennemi le plus proche (10 blocs). */
 	static Constructs.Placed turret(Caster c, String kind, Vec3 at, int life, int rate, boolean recycle) {
 		Constructs.Placed t = new Constructs.Placed(c, kind, at, life, (cc, self) -> {
-			if (++self.timer < rate) return;
+			if (++self.timer < (Effects.has(cc.p, Fx.TURBO) ? rate * 2 / 3 : rate)) return;
 			LivingEntity target = null;
 			double best = 100;
 			Vec3 gun = self.pos.add(0, 1, 0);

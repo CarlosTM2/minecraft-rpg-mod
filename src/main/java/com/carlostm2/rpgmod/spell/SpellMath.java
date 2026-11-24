@@ -39,7 +39,8 @@ public final class SpellMath {
 	/** Dégâts d'un coup du sort pour ce joueur (avant les bonus temporaires, critiques et l'armure de la cible). */
 	public static float damage(Player p, Spell s, float mult) {
 		if (s == null) return 0;
-		return s.baseDamage() * mult * levelScale(p) * statScale(p, s) * weaponBonus(p, s);
+		float over = Effects.has(p, Fx.OVERCHARGE) ? 1.4f : 1f;
+		return s.baseDamage() * mult * levelScale(p) * statScale(p, s) * weaponBonus(p, s) * over;
 	}
 
 	public static boolean dealsDamage(Spell s) {

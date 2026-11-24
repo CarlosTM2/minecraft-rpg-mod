@@ -148,7 +148,20 @@ public class RpgMenuScreen extends Screen {
 			statButtons.add(b1);
 			statButtons.add(b5);
 		}
+		// Éléments : cliquables à partir du niveau 50.
+		elementButtons.clear();
+		com.carlostm2.rpgmod.rpg.Element[] els = com.carlostm2.rpgmod.rpg.Element.values();
+		for (int i = 0; i < els.length; i++) {
+			com.carlostm2.rpgmod.rpg.Element e = els[i];
+			Button b = addRenderableWidget(Button.builder(Component.literal(e.displayName), btn -> {
+				net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.carlostm2.rpgmod.net.ChooseElementPayload(e.id));
+			}).bounds(left + 204 + i * 26, top + 210, 22, 22).build());
+			b.active = d.level() >= com.carlostm2.rpgmod.rpg.Element.UNLOCK_LEVEL;
+			elementButtons.add(b);
+		}
 	}
+
+	private final List<Button> elementButtons = new ArrayList<>();
 
 	private void allocate(int stat, int amount) {
 		ClientPlayNetworking.send(new AllocateStatPayload(stat, amount));
@@ -237,6 +250,7 @@ public class RpgMenuScreen extends Screen {
 		}
 		super.extractRenderState(g, mouseX, mouseY, partialTick);
 		if (p != null && tab == Tab.EQUIPEMENT) drawJewelSlots(g, p, mouseX, mouseY);
+		if (p != null && tab == Tab.PERSONNAGE) drawElements(g, left + 204, top + 210, RpgAttachments.get(p), mouseX, mouseY);
 		if (p == null || tab != Tab.SORTS) return;
 		RpgData d = RpgAttachments.get(p);
 		SpellData sd = SpellEngine.spells(p);
@@ -294,7 +308,7 @@ public class RpgMenuScreen extends Screen {
 		panel(g, left + 8, top + 28, left + 190, top + H - 8, "Progression");
 		boolean maxed = d.level() >= Progression.MAX_LEVEL;
 		float xpRatio = maxed ? 1 : (float) d.xp() / Progression.xpToNext(d.level());
-		bar(g, left + 14, top + 44, 170, xpRatio, 0xFF27AE60, maxed ? "Niveau max (V1)" : d.xp() + " / " + Progression.xpToNext(d.level()) + " XP");
+		bar(g, left + 14, top + 44, 170, xpRatio, 0xFF27AE60, maxed ? "Niveau max" : d.xp() + " / " + Progression.xpToNext(d.level()) + " XP");
 		g.text(font, "Points à répartir : " + d.points(), left + 14, top + 58, d.points() > 0 ? 0xFF7DCEA0 : MUTED, true);
 
 		Stat[] stats = Stat.values();
@@ -336,16 +350,19 @@ public class RpgMenuScreen extends Screen {
 		if (c != null) g.textWithWordWrap(font, Component.literal(c.passive()), x + 6, top + 151, W - 214, 0xFFD5D0C4);
 
 		panel(g, x, top + 194, left + W - 8, top + H - 8, "Éléments");
-		drawElements(g, x + 6, top + 210, d, mx, my);
 	}
 
 	private void drawElements(GuiGraphicsExtractor g, int x, int y, RpgData d, int mx, int my) {
 		boolean open = d.level() >= 50;
+		com.carlostm2.rpgmod.rpg.Element chosen = RpgAttachments.element(player()).orElse(null);
 		for (int i = 0; i < ELEMENTS.length; i++) {
 			int ex = x + i * 26;
 			int color = (int) ELEMENTS[i][1];
-			g.fill(ex, y, ex + 22, y + 22, open ? (color & 0x00FFFFFF) | 0xAA000000 : 0x55333333);
-			g.outline(ex, y, 22, 22, open ? color : 0xFF555555);
+			boolean isChosen = chosen != null && chosen.ordinal() == i;
+			g.fill(ex, y, ex + 22, y + 22, 0xFF1A1612);
+			g.fill(ex + 1, y + 1, ex + 21, y + 21, open ? (color & 0x00FFFFFF) | (isChosen ? 0xDD000000 : 0x66000000) : 0x55333333);
+			g.outline(ex, y, 22, 22, isChosen ? 0xFFFFD700 : open ? color : 0xFF555555);
+			if (isChosen) g.outline(ex - 2, y - 2, 26, 26, 0xFFFFD700);
 			g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
 					com.carlostm2.rpgmod.RpgMod.id("spell/" + ELEMENT_ICONS[i]), ex + 3, y + 3, 16, 16);
 			if (!open) g.fill(ex + 1, y + 1, ex + 21, y + 21, 0x99101010);
@@ -353,7 +370,9 @@ public class RpgMenuScreen extends Screen {
 				g.setComponentTooltipForNextFrame(font, List.of(
 						Component.literal((String) ELEMENTS[i][0]).withStyle(s -> s.withColor(color & 0xFFFFFF)),
 						Component.literal((String) ELEMENTS[i][2]).withStyle(ChatFormatting.GRAY),
-						Component.literal("Choix d'un élément au niveau 50, fusion au niveau 100 (V2).").withStyle(ChatFormatting.DARK_GRAY)), mx, my);
+						Component.literal(isChosen ? "Ton élément actuel" : open ? "Clique pour le choisir (tu peux en changer)" : "Se débloque au niveau 50")
+								.withStyle(isChosen ? ChatFormatting.GOLD : open ? ChatFormatting.GREEN : ChatFormatting.RED),
+						Component.literal("S'ajoute à tous tes sorts, et à 1 attaque de base sur 4.").withStyle(ChatFormatting.DARK_GRAY)), mx, my);
 			}
 		}
 	}
@@ -392,7 +411,8 @@ public class RpgMenuScreen extends Screen {
 		panel(g, x, top + 172, left + W - 4, top + H - 8, "Puissance");
 		g.text(font, "Force " + Stats.total(p, Stat.FORCE) + "  ·  Intel. " + Stats.total(p, Stat.INTELLIGENCE), x + 6, top + 188, TEXT, false);
 		g.text(font, String.format("Niveau : x%.2f", SpellMath.levelScale(p)), x + 6, top + 200, MUTED, false);
-		g.text(font, "Élément : " + (d.level() >= 50 ? "à choisir (V2)" : "au niveau 50"), x + 6, top + 212, MUTED, false);
+		String el = RpgAttachments.element(p).map(e -> e.displayName).orElse(d.level() >= 50 ? "à choisir (menu Personnage)" : "au niveau 50");
+		g.text(font, "Élément : " + el, x + 6, top + 212, MUTED, false);
 		WeaponKind wk = Gear.classWeapon(p);
 		g.text(font, "Arme : " + (wk == null ? "aucune !" : wk.displayName), x + 6, top + 224, wk == null ? 0xFFE74C3C : MUTED, false);
 
@@ -444,13 +464,13 @@ public class RpgMenuScreen extends Screen {
 					String.format("draine %.1f PV, -15 %% dégâts ennemis", dmg * 0.15)};
 		}
 		return new String[]{
-				"enflamme les ennemis qui te touchent pendant l'effet",
+				"enflamme les ennemis à 3 blocs (2 s)",
 				"retire les ralentissements et gels subis",
-				"+30 % vitesse de déplacement pendant l'effet",
-				"+20 % défense pendant l'effet",
-				"électrise un ennemi proche toutes les secondes",
-				"soigne aussi les alliés proches",
-				"les ennemis proches perdent 10 % de dégâts"};
+				"+40 % vitesse de déplacement 3 s",
+				"+20 % défense 3 s",
+				"électrise l'ennemi le plus proche (8 blocs)",
+				"soigne les alliés proches (5 % PV max)",
+				"affaiblit les ennemis proches 5 s"};
 	}
 
 	private List<Component> tooltip(Player p, RpgData d, Node n, boolean unlocked, boolean equipped) {
@@ -478,10 +498,12 @@ public class RpgMenuScreen extends Screen {
 		out.add(Component.literal("Avec un élément (niveau 50) :").withStyle(ChatFormatting.DARK_AQUA));
 		double dmg = SpellMath.dealsDamage(s) ? SpellMath.damage(p, s, 1f) : 0;
 		String[] fx = elementEffects(s, dmg);
+		int mine = RpgAttachments.element(p).map(Enum::ordinal).orElse(-1);
 		for (int i = 0; i < ELEMENTS.length; i++) {
 			int color = (int) ELEMENTS[i][1];
-			out.add(Component.literal(" " + ELEMENTS[i][0] + " : ").withStyle(st -> st.withColor(color & 0xFFFFFF))
-					.append(Component.literal(fx[i]).withStyle(ChatFormatting.GRAY)));
+			boolean active = i == mine;
+			out.add(Component.literal((active ? "▶ " : " ") + ELEMENTS[i][0] + " : ").withStyle(st -> st.withColor(color & 0xFFFFFF).withBold(active))
+					.append(Component.literal(fx[i]).withStyle(active ? ChatFormatting.WHITE : ChatFormatting.GRAY)));
 		}
 		if (!unlocked) out.add(Component.literal("Débloqué au niveau " + s.level()).withStyle(ChatFormatting.RED));
 		else if (s.ultimate()) out.add(Component.literal("Toujours équipé sur la touche " + RpgModClient.spellKeyLabel(SpellData.ULT_SLOT)).withStyle(ChatFormatting.YELLOW));

@@ -53,11 +53,12 @@ public final class SpellIcons {
 	}
 
 	public static Identifier of(Spell s) {
-		return RpgMod.id("spell/" + ICON.getOrDefault(s.id(), "burst"));
+		return of(s.id());
 	}
 
 	public static Identifier of(String id) {
-		return RpgMod.id("spell/" + ICON.getOrDefault(id, "burst"));
+		String key = id.substring(id.indexOf('/') + 1);
+		return RpgMod.id("spell/" + ICON.getOrDefault(key, "burst"));
 	}
 
 	public static void draw(GuiGraphicsExtractor g, Spell s, int x, int y, int size) {

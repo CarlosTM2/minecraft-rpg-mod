@@ -76,6 +76,13 @@ public final class SpellEngine {
 		if (r == Spell.Result.CAST) {
 			charge(p, s);
 			animate(p, s);
+			if (s.baseDamage() <= 0) Elements.onUtilityCast(new Caster(p, s));
+			if (Effects.has(p, Fx.OVERCHARGE) && !s.id().endsWith("/surcharge")) {
+				double left = Effects.value(p, Fx.OVERCHARGE) - 1;
+				p.hurtServer(p.level(), p.damageSources().magic(), p.getMaxHealth() * 0.03f);
+				if (left <= 0) Effects.remove(p, Fx.OVERCHARGE);
+				else Effects.apply(p, Fx.OVERCHARGE, 600, left, p);
+			}
 		}
 	}
 
@@ -128,6 +135,7 @@ public final class SpellEngine {
 	public static float manaCost(ServerPlayer p, Spell s) {
 		float m = grimoire(p) ? 0.8f : 1f;
 		if (com.carlostm2.rpgmod.item.Equipment.fullSet(p, com.carlostm2.rpgmod.item.ArmorSet.ARCANISTE)) m *= 0.85f;
+		if (Effects.has(p, Fx.OVERCHARGE) && !s.id().endsWith("/surcharge")) m *= 2f;
 		return s.mana() * m;
 	}
 
