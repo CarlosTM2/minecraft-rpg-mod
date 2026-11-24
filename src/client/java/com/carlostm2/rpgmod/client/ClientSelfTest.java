@@ -136,7 +136,7 @@ public final class ClientSelfTest {
 			case 32 -> shot(mc, "04_menu_equipement");
 			case 30 -> server(mc, sp -> sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL));
 			case 33 -> mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
-			case 39 -> shot(mc, "04b_inventaire_raccourcis");
+			case 46 -> shot(mc, "04b_inventaire_raccourcis");
 			case 48 -> {
 				RpgMod.LOGGER.info("CLIENTTEST classe reçue : {}", RpgAttachments.get(mc.player).rpgClass());
 				mc.gui.setScreen(null);
