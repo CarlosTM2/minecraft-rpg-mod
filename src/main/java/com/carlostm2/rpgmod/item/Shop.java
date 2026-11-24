@@ -1,0 +1,125 @@
+package com.carlostm2.rpgmod.item;
+
+import com.carlostm2.rpgmod.prof.Recipes;
+import com.carlostm2.rpgmod.rpg.RpgAttachments;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+import java.util.function.ToIntFunction;
+
+/**
+ * Boutique des marchands : les villageois et marchands ambulants vendent potions, matériaux de base et
+ * sacoches d'équipement contre la monnaie de la bourse, et rachètent l'équipement.
+ */
+public final class Shop {
+	public interface Giver {
+		ItemStack give(ServerPlayer p, RandomSource r);
+	}
+
+	public record Offer(String id, String name, String desc, ToIntFunction<Player> price, Function<Player, ItemStack> icon, Giver give) {
+	}
+
+	private static final List<Offer> OFFERS = new ArrayList<>();
+
+	private Shop() {
+	}
+
+	public static List<Offer> offers() {
+		if (OFFERS.isEmpty()) build();
+		return OFFERS;
+	}
+
+	private static void simple(String id, String name, Item item, int count, int price) {
+		OFFERS.add(new Offer(id, name + (count > 1 ? " x" + count : ""), "", p -> price, p -> new ItemStack(item),
+				(p, r) -> new ItemStack(item, count)));
+	}
+
+	private static void build() {
+		List<Item> pot = Recipes.POTIONS;
+		// Ordre de Recipes : soin mineure, mana mineure, force, vitesse, soin, mana, soin majeure, mana majeure.
+		int[] prices = {40, 40, 300, 300, 200, 200, 800, 800};
+		for (int i = 0; i < pot.size() && i < prices.length; i++) {
+			simple("potion_" + i, new ItemStack(pot.get(i)).getHoverName().getString(), pot.get(i), 1, prices[i]);
+		}
+		simple("fiole", "Fiole vide", Items.GLASS_BOTTLE, 4, 10);
+		simple("herbe", "Herbe médicinale", Materials.item(Material.HERBE_MEDICINALE), 4, 40);
+		simple("bois", "Bois ancien", Materials.item(Material.BOIS_ANCIEN), 2, 40);
+		simple("soie", "Soie tisseuse", Materials.item(Material.SOIE_TISSEUSE), 2, 40);
+		simple("fer", "Lingot de fer", Items.IRON_INGOT, 3, 60);
+		simple("or", "Lingot d'or", Items.GOLD_INGOT, 2, 150);
+		OFFERS.add(new Offer("sacoche", "Sacoche d'aventurier", "Une arme, une armure ou un bijou de ton niveau, rareté au hasard.",
+				p -> 50 + RpgAttachments.get(p).level() * RpgAttachments.get(p).level() / 2 * 3,
+				p -> new ItemStack(Items.BUNDLE),
+				(p, r) -> {
+					int lvl = Math.max(1, Math.min(100, RpgAttachments.get(p).level() + r.nextInt(5) - 2));
+					ItemRarity rarity = Loot.rollRarity(r, lvl, 0);
+					float k = r.nextFloat();
+					if (k < 0.4f) return Equipment.createArmor(Loot.randomSet(lvl, r), r.nextInt(4), lvl, rarity, r);
+					if (k < 0.7f) {
+						List<Item> j = Equipment.allJewels();
+						return Equipment.createJewel(j.get(r.nextInt(j.size())), lvl, rarity, r);
+					}
+					return RpgItems.create(com.carlostm2.rpgmod.prof.Recipes.classWeapon(p), lvl, rarity, r);
+				}));
+	}
+
+	/** Un villageois ou un marchand ambulant à moins de 8 blocs. */
+	public static boolean nearMerchant(Player p) {
+		AABB box = p.getBoundingBox().inflate(8);
+		return !p.level().getEntitiesOfClass(LivingEntity.class, box,
+				e -> e.getType() == EntityTypes.VILLAGER || e.getType() == EntityTypes.WANDERING_TRADER).isEmpty();
+	}
+
+	public static void handle(ServerPlayer p, String id) {
+		if (!nearMerchant(p)) {
+			p.sendOverlayMessage(Component.literal("Il faut être près d'un villageois ou d'un marchand ambulant.").withStyle(ChatFormatting.RED));
+			return;
+		}
+		if (id.equals("vendre")) {
+			ItemStack held = p.getMainHandItem();
+			int price = Economy.value(held);
+			if (price <= 0) {
+				p.sendOverlayMessage(Component.literal("Tiens en main un objet RPG pour le vendre.").withStyle(ChatFormatting.RED));
+				return;
+			}
+			Component name = held.getHoverName();
+			p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+			Economy.give(p, price);
+			p.sendSystemMessage(Component.literal("Vendu ").withStyle(ChatFormatting.GRAY).append(name)
+					.append(Component.literal(" pour " + Economy.format(price)).withStyle(ChatFormatting.GOLD)));
+			return;
+		}
+		for (Offer o : offers()) {
+			if (!o.id().equals(id)) continue;
+			int price = o.price().applyAsInt(p);
+			int purse = Economy.purse(p);
+			if (purse < price) {
+				p.sendOverlayMessage(Component.literal("Pas assez d'argent : il faut " + Economy.format(price) + ".").withStyle(ChatFormatting.RED));
+				return;
+			}
+			Economy.setPurse(p, purse - price);
+			ItemStack st = o.give().give(p, p.getRandom());
+			Component name = st.getHoverName();
+			if (!p.getInventory().add(st) && !st.isEmpty()) p.spawnAtLocation(p.level(), st);
+			p.sendSystemMessage(Component.literal("Acheté : ").withStyle(ChatFormatting.GRAY).append(name)
+					.append(Component.literal(" (-" + Economy.format(price) + ")").withStyle(ChatFormatting.GOLD)));
+			p.level().playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8f, 1.4f);
+			return;
+		}
+	}
+}

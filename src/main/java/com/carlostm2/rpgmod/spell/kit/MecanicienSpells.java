@@ -50,11 +50,17 @@ public final class MecanicienSpells {
 					self.kill();
 					return;
 				}
-				// Les monstres proches s'en prennent parfois à la tourelle plutôt qu'au joueur.
-				if (self.age % 20 == 0) {
+				// Les monstres proches ciblent la tourelle : elle attire tous ceux qui n'ont pas de cible plus proche.
+				if (self.age % 10 == 0) {
 					for (net.minecraft.world.entity.Mob m : cc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
-							new net.minecraft.world.phys.AABB(self.pos, self.pos).inflate(10), m -> m instanceof net.minecraft.world.entity.monster.Enemy)) {
-						if ((m.getTarget() == null || m.getTarget() == cc.p) && cc.p.getRandom().nextFloat() < 0.35f) m.setTarget(body);
+							new net.minecraft.world.phys.AABB(self.pos, self.pos).inflate(12), m -> m instanceof net.minecraft.world.entity.monster.Enemy)) {
+						LivingEntity cur = m.getTarget();
+						if (cur == body) continue;
+						boolean closer = cur == null || !cur.isAlive() || m.distanceToSqr(body) < m.distanceToSqr(cur);
+						if (closer && !(cur instanceof com.carlostm2.rpgmod.mob.TurretEntity)) {
+							m.setTarget(body);
+							cc.burst(ParticleTypes.ANGRY_VILLAGER, m.position().add(0, m.getBbHeight() + 0.3, 0), 1, 0.1, 0);
+						}
 					}
 				}
 			}

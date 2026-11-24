@@ -74,7 +74,7 @@ public final class Loot {
 	}
 
 	/** Tirage de la rareté : les monstres de haut niveau et la Chance améliorent un peu les chances. */
-	static ArmorSet randomSet(int level, RandomSource r) {
+	public static ArmorSet randomSet(int level, RandomSource r) {
 		List<ArmorSet> sets = new ArrayList<>();
 		for (ArmorSet s : ArmorSet.values()) if (s.minLevel <= level) sets.add(s);
 		return sets.get(r.nextInt(sets.size()));
