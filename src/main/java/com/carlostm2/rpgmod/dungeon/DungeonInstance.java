@@ -263,6 +263,10 @@ public final class DungeonInstance {
 			return true;
 		}
 		if (ps.isEmpty() || age > 20 * 60 * 30) {
+			if (com.carlostm2.rpgmod.SelfTest.ACTIVE) {
+				for (ServerPlayer p : refs.values()) com.carlostm2.rpgmod.RpgMod.LOGGER.info("SELFTEST donjon fermeture : {} vivant={} retiré={} dedans={} pos={}",
+						p.getName().getString(), p.isAlive(), p.isRemoved(), contains(p), p.blockPosition());
+			}
 			close();
 			return false;
 		}
@@ -327,7 +331,7 @@ public final class DungeonInstance {
 	}
 
 	/** Téléporte un joueur (autre dimension possible), avec une méthode de secours dans la même dimension. */
-	static void tp(ServerPlayer p, ServerLevel to, double x, double y, double z) {
+	public static void tp(ServerPlayer p, ServerLevel to, double x, double y, double z) {
 		to.getChunk((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4);
 		boolean ok = p.teleportTo(to, x, y, z, Set.of(), p.getYRot(), p.getXRot(), true);
 		if ((!ok || p.distanceToSqr(x, y, z) > 4) && p.level() == to) p.teleportTo(x, y, z);
