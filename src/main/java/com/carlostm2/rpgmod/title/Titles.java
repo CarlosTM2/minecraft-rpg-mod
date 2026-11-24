@@ -114,6 +114,7 @@ public final class Titles {
 		t("maitre_artisan", "Maître artisan", E, false, "Atteindre le niveau 50 dans un métier", b(Stat.SAGESSE, 3), p -> maxProfession(p) >= 50);
 		t("elementaliste", "Élémentaliste", E, false, "Choisir son élément", b(Stat.INTELLIGENCE, 3), p -> RpgAttachments.element(p).isPresent());
 		t("survivant", "Survivant", E, true, "Survivre à un coup avec moins de 5 % de PV", b(Stat.VITALITE, 3), p -> c(p, "survie") >= 1);
+		t("chasseur_de_champions", "Chasseur de champions", E, false, "Vaincre 10 champions", b(Stat.CHANCE, 3), p -> c(p, "champions") >= 10);
 		t("briseur_de_raids", "Briseur de raids", E, false, "Réussir un raid", b(Stat.VITALITE, 2, Stat.FORCE, 2), p -> c(p, "raids") >= 1);
 		// Légendaires
 		t("seigneur_des_raids", "Seigneur des raids", L, false, "Réussir les 3 raids",

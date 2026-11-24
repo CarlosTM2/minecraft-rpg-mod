@@ -259,6 +259,8 @@ public final class SelfTest {
 				}
 				m.setPos(base.getX() + 0.5, base.getY() + 1, base.getZ() - 30.5);
 				level.addFreshEntity(m);
+				com.carlostm2.rpgmod.mob.Champions.promote(m, com.carlostm2.rpgmod.mob.Champions.Affix.values()[
+						level.getRandom().nextInt(com.carlostm2.rpgmod.mob.Champions.Affix.values().length)]);
 				RpgMod.LOGGER.info("SELFTEST monstre {} niveau={} PV={}", t.getDescriptionId(), com.carlostm2.rpgmod.world.MobLevels.get(m), m.getMaxHealth());
 				m.discard();
 			}

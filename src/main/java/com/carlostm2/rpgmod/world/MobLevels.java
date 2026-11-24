@@ -100,7 +100,10 @@ public final class MobLevels {
 			t.setAttached(LEVEL, lvl);
 		}
 		apply(mob, lvl);
-		if (fresh) mob.setHealth(mob.getMaxHealth());
+		if (fresh) {
+			mob.setHealth(mob.getMaxHealth());
+			com.carlostm2.rpgmod.mob.Champions.maybePromote(mob, lvl);
+		} else com.carlostm2.rpgmod.mob.Champions.onLoad(mob);
 		com.carlostm2.rpgmod.mob.Monsters.dress(mob);
 	}
 
