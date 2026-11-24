@@ -9,6 +9,9 @@ while read -r cls; do
   case "$cls" in asset:*)
     f="${cls#asset:}"; echo "################ $cls"
     for j in $JARS; do c=$(unzip -p "$j" "$f" 2>/dev/null | head -c 4000); [ -n "$c" ] && { echo "$c"; echo "(dans $j)"; break; }; done
+    continue;; b64:*)
+    f="${cls#b64:}"; echo "################ $cls"
+    for j in $JARS; do if unzip -l "$j" "$f" >/dev/null 2>&1; then unzip -p "$j" "$f" | base64 -w0; echo; echo "B64END"; break; fi; done
     continue;; list:*)
     f="${cls#list:}"; echo "################ $cls"
     for j in $JARS; do unzip -l "$j" 2>/dev/null | grep -E "$f" | head -40; done
