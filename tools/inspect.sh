@@ -6,6 +6,13 @@ JARS=$(find "$HOME/.gradle" "$PWD/.gradle" -name "*.jar" 2>/dev/null | grep -v -
 echo "### JARS"; echo "$JARS" | grep -E "minecraft-(merged|common|clientOnly|client|server)|fabric-api|fabric-.*-v[0-9]" | head -80
 while read -r cls; do
   [ -z "$cls" ] && continue
+  case "$cls" in asset:*)
+    f="${cls#asset:}"; echo "################ $cls"
+    for j in $JARS; do unzip -p "$j" "$f" 2>/dev/null | head -c 4000 && { echo; echo "(dans $j)"; break; }; done
+    continue;; list:*)
+    f="${cls#list:}"; echo "################ $cls"
+    for j in $JARS; do unzip -l "$j" 2>/dev/null | grep -E "$f" | head -40; done
+    continue;; esac
   path="${cls//.//}.class"
   found=""
   for j in $JARS; do
