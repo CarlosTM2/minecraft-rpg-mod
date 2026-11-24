@@ -10,7 +10,8 @@ import net.minecraft.world.item.Item;
 /** Objets invisibles en jeu (pas dans l'inventaire) qui servent de modèles 3D aux sorts. */
 public final class FxItems {
 	public static Item ORBE_ARCANIQUE, ESPRIT, TOURELLE_BASE, TOURELLE_TETE, TOTEM_SOIN, TOTEM_ENTRAVE,
-			TOTEM_ANCESTRAL, PIEGE, MINE, GRENADE, BALLE, LAME_GEANTE;
+			TOTEM_ANCESTRAL, PIEGE, MINE, GRENADE, BALLE, LAME_GEANTE,
+			DOME, BULLE, BOUCLIER_SPECTRAL, PICS_ROCHE, ONDE, MARQUE, AUREOLE;
 
 	private FxItems() {
 	}
@@ -33,5 +34,12 @@ public final class FxItems {
 		GRENADE = reg("fx_grenade");
 		BALLE = reg("fx_balle");
 		LAME_GEANTE = reg("fx_lame_geante");
+		DOME = reg("fx_dome");
+		BULLE = reg("fx_bulle");
+		BOUCLIER_SPECTRAL = reg("fx_bouclier_spectral");
+		PICS_ROCHE = reg("fx_pics_roche");
+		ONDE = reg("fx_onde");
+		MARQUE = reg("fx_marque");
+		AUREOLE = reg("fx_aureole");
 	}
 }

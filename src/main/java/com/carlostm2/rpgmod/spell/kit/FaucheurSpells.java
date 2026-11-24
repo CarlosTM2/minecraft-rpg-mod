@@ -63,6 +63,8 @@ public final class FaucheurSpells {
 					LivingEntity t = c.lookTarget(15);
 					if (t == null) return Spell.Result.FAIL;
 					Effects.apply(t, Fx.HEAL_REDUCTION, 160, 1, c.p);
+					c.follow(t, net.minecraft.world.item.Items.WITHER_SKELETON_SKULL, 0.7f, new Vec3(0, t.getBbHeight() + 0.6, 0), 160,
+							() -> Effects.has(t, Fx.HEAL_REDUCTION), false, 4f, 0);
 					Tasks.repeat(20, 8, i -> {
 						if (!t.isAlive()) return false;
 						c.damage(t, 1f);

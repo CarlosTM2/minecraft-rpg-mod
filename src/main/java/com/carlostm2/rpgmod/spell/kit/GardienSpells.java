@@ -49,6 +49,7 @@ public final class GardienSpells {
 						Effects.apply(e, Fx.TAUNTED, 100, 1, c.p);
 						c.burst(ParticleTypes.ANGRY_VILLAGER, e.position().add(0, e.getBbHeight() + 0.3, 0), 2, 0.2, 0);
 					}
+					c.pulse(c.feet().add(0, 0.6, 0), com.carlostm2.rpgmod.item.FxItems.ONDE, 1f, 20f, 8, 10, true);
 					c.sound(SoundEvents.RAVAGER_ROAR, 0.8f, 0.8f);
 					return Spell.Result.CAST;
 				});
@@ -56,6 +57,8 @@ public final class GardienSpells {
 		Spells.add(C, 20, "posture_defensive", "Posture défensive", 15, 20, 0, false,
 				"Réduit de 50 % les dégâts reçus de face pendant 6 secondes.", (Spell.Simple) c -> {
 					Effects.apply(c.p, Fx.FRONT_GUARD, 120);
+					c.follow(c.p, com.carlostm2.rpgmod.item.FxItems.BOUCLIER_SPECTRAL, 1.6f, new Vec3(0, 1.1, 0), 120,
+							() -> Effects.has(c.p, Fx.FRONT_GUARD), true, 0, 0.8);
 					c.burst(ParticleTypes.ENCHANTED_HIT, c.feet().add(0, 1, 0), 15, 0.5, 0.05);
 					c.sound(SoundEvents.ARMOR_EQUIP_IRON, 1f, 0.8f);
 				});
@@ -67,6 +70,18 @@ public final class GardienSpells {
 						c.slow(e, 60, 2);
 					}
 					for (double r = 1; r <= 4; r += 1) c.ring(ParticleTypes.CAMPFIRE_COSY_SMOKE, c.feet().add(0, 0.1, 0), r, (int) (r * 8));
+					for (int k = 0; k < 8; k++) {
+						double a = Math.PI * 2 * k / 8;
+						Vec3 at = ChasseurSpells.groundAt(c, c.feet().add(Math.cos(a) * 2.6, 0.5, Math.sin(a) * 2.6));
+						com.carlostm2.rpgmod.spell.Visual spike = c.model(at.add(0, 0.3, 0), com.carlostm2.rpgmod.item.FxItems.PICS_ROCHE, 0.3f, false);
+						if (spike != null) {
+							com.carlostm2.rpgmod.spell.Tasks.later(1, () -> {
+								spike.scale(1.4f, 3);
+								spike.moveTo(at.add(0, 0.7, 0));
+							});
+							com.carlostm2.rpgmod.spell.Tasks.later(16, spike::remove);
+						}
+					}
 					c.sound(SoundEvents.GENERIC_EXPLODE, 0.5f, 0.6f);
 				});
 
@@ -102,6 +117,7 @@ public final class GardienSpells {
 				"Insensible au recul et aux contrôles pendant 6 secondes.", (Spell.Simple) c -> {
 					Effects.apply(c.p, Fx.ANCHOR, 120);
 					c.ring(new DustParticleOptions(0x95A5A6, 1.5f), c.feet().add(0, 0.1, 0), 1.2, 20);
+					c.pulse(c.feet().add(0, 0.1, 0), com.carlostm2.rpgmod.item.FxItems.ONDE, 0.5f, 3f, 4, 10, true);
 					c.sound(SoundEvents.ANVIL_PLACE, 0.6f, 0.7f);
 				});
 
@@ -133,6 +149,17 @@ public final class GardienSpells {
 							}
 						}
 					}));
+					// Le dôme apparaît en grandissant.
+					com.carlostm2.rpgmod.spell.Visual dome = c.model(center, com.carlostm2.rpgmod.item.FxItems.DOME, 0.5f, false);
+					if (dome != null) {
+						dome.glow();
+						// Le modèle est centré : on le remonte de la moitié de sa taille pour qu'il pose au sol.
+						com.carlostm2.rpgmod.spell.Tasks.later(1, () -> {
+							dome.scale(6f, 8);
+							dome.offset(new Vec3(0, 3, 0), 8);
+						});
+						Constructs.lastAdded().attach(dome);
+					}
 					c.sound(SoundEvents.BEACON_POWER_SELECT, 1f, 1f);
 				});
 	}

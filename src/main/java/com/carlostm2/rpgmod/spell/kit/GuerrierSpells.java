@@ -63,6 +63,7 @@ public final class GuerrierSpells {
 						c.burst(ParticleTypes.ANGRY_VILLAGER, ally.position().add(0, 2, 0), 3, 0.3, 0);
 					}
 					c.ring(new DustParticleOptions(0xC0392B, 1.5f), c.feet().add(0, 0.2, 0), 8, 48);
+					c.pulse(c.feet().add(0, 0.8, 0), com.carlostm2.rpgmod.item.FxItems.ONDE, 1f, 18f, 8, 11, true);
 					c.sound(SoundEvents.RAVAGER_ROAR, 0.8f, 1.3f);
 				});
 
@@ -80,6 +81,8 @@ public final class GuerrierSpells {
 		Spells.add(C, 40, "parade", "Parade", 10, 12, 6, false,
 				"Bloque tous les coups pendant 1,5 seconde, puis contre-attaque.", (Spell.Simple) c -> {
 					Effects.apply(c.p, Fx.PARRY, 30, c.power(1f), c.p);
+					c.follow(c.p, com.carlostm2.rpgmod.item.FxItems.BOUCLIER_SPECTRAL, 1.4f, new Vec3(0, 1.1, 0), 30,
+							() -> Effects.has(c.p, Fx.PARRY), true, 0, 0.8);
 					c.burst(ParticleTypes.ENCHANTED_HIT, c.feet().add(0, 1, 0), 15, 0.4, 0.1);
 					c.sound(SoundEvents.SHIELD_BLOCK, 1f, 1f);
 				});
@@ -95,6 +98,7 @@ public final class GuerrierSpells {
 							c.push(e, land, 0.8, 0.4);
 						}
 						c.ring(ParticleTypes.EXPLOSION, land.add(0, 0.2, 0), 2, 8);
+						c.pulse(land.add(0, 0.2, 0), com.carlostm2.rpgmod.item.FxItems.ONDE, 1f, 7f, 5, 9, true);
 						c.soundAt(land, SoundEvents.GENERIC_EXPLODE, 0.6f, 1.4f);
 					});
 				});

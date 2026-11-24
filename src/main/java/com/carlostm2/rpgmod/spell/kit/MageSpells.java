@@ -24,6 +24,7 @@ public final class MageSpells {
 		for (LivingEntity e : c.enemiesAround(center, r)) c.damage(e, mult);
 		for (double k = 1; k <= r; k += 1) c.ring(ARCANE, center.add(0, 0.3, 0), k, (int) (k * 10));
 		c.burst(ParticleTypes.END_ROD, center.add(0, 0.5, 0), 25, r / 3, 0.05);
+		c.pulse(center, com.carlostm2.rpgmod.item.FxItems.BULLE, 0.5f, (float) r * 2, 5, 8, true);
 		c.soundAt(center, SoundEvents.EVOKER_CAST_SPELL, 1f, 1.4f);
 	}
 
@@ -46,6 +47,8 @@ public final class MageSpells {
 		Spells.add(C, 10, "bouclier_de_mana", "Bouclier de mana", 10, 20, 0, true,
 				"Absorbe les dégâts en consommant du mana à la place des PV (10 s).", (Spell.Simple) c -> {
 					Effects.apply(c.p, Fx.MANA_SHIELD, 200);
+					c.follow(c.p, com.carlostm2.rpgmod.item.FxItems.BULLE, 2.6f, new Vec3(0, 0.95, 0), 200,
+							() -> Effects.has(c.p, Fx.MANA_SHIELD), true, 1.5f, 0);
 					c.ring(new DustParticleOptions(0x2E86DE, 1.5f), c.feet().add(0, 1, 0), 1, 20);
 					c.sound(SoundEvents.BEACON_ACTIVATE, 0.7f, 1.8f);
 				});
@@ -85,6 +88,8 @@ public final class MageSpells {
 					if (t == null) return Spell.Result.FAIL;
 					c.damage(t, 1f);
 					Effects.apply(t, Fx.CHAINED, 60, 1, c.p);
+					c.follow(t, net.minecraft.world.item.Items.IRON_CHAIN, 1.6f, new Vec3(0, t.getBbHeight() * 0.5, 0), 60,
+							() -> Effects.has(t, Fx.CHAINED), false, 12f, 0);
 					c.line(ARCANE, c.eye().subtract(0, 0.3, 0), c.center(t), 0.3);
 					c.ring(new DustParticleOptions(0x9B59B6, 1.6f), t.position().add(0, 0.2, 0), 0.8, 12);
 					c.sound(SoundEvents.CHAIN_PLACE, 1f, 0.8f);

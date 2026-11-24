@@ -84,6 +84,7 @@ public final class MoineSpells {
 						c.burst(ParticleTypes.HEART, ally.position().add(0, 2, 0), 3, 0.3, 0);
 					}
 					c.ring(ParticleTypes.HAPPY_VILLAGER, c.feet().add(0, 0.2, 0), 6, 40);
+					c.pulse(c.feet().add(0, 0.3, 0), com.carlostm2.rpgmod.item.FxItems.ONDE, 1f, 13f, 8, 12, true);
 					c.sound(SoundEvents.AMETHYST_BLOCK_RESONATE, 1f, 1.2f);
 				});
 
@@ -91,6 +92,8 @@ public final class MoineSpells {
 				"Pendant 10 secondes, chacun de ses coups soigne les alliés proches de 30 % des dégâts infligés.",
 				(Spell.Simple) c -> {
 					Effects.apply(c.p, Fx.TEMPLE, 200);
+					c.follow(c.p, com.carlostm2.rpgmod.item.FxItems.AUREOLE, 0.9f, new Vec3(0, 2.25, 0), 200,
+							() -> Effects.has(c.p, Fx.TEMPLE), true, 3f, 0);
 					Tasks.repeat(10, 20, i -> {
 						c.ring(new DustParticleOptions(0xF5B041, 1.4f), c.feet().add(0, 0.1, 0), 1.5, 18);
 						return c.p.isAlive();

@@ -133,6 +133,9 @@ public final class InvocateurSpells {
 						if (to.dot(c.look()) > 0.95) target = sp;
 					}
 					Effects.apply(target, Fx.SPIRIT_GUARD, 600, 1, c.p);
+					ServerPlayer guarded = target;
+					c.follow(guarded, com.carlostm2.rpgmod.item.FxItems.ESPRIT, 0.45f, new Vec3(0, 1.6, 0), 600,
+							() -> Effects.has(guarded, Fx.SPIRIT_GUARD), true, 9f, 0);
 					c.burst(ParticleTypes.TOTEM_OF_UNDYING, target.position().add(0, 1, 0), 20, 0.4, 0.2);
 					c.sound(SoundEvents.ALLAY_ITEM_GIVEN, 1f, 1f);
 				});

@@ -176,6 +176,8 @@ public final class ChasseurSpells {
 					list.sort((a, b) -> Double.compare(a.distanceToSqr(c.p), b.distanceToSqr(c.p)));
 					for (LivingEntity e : list.subList(0, Math.min(5, list.size()))) {
 						Effects.apply(e, Fx.MARKED, 160, 1, c.p);
+						c.follow(e, com.carlostm2.rpgmod.item.FxItems.MARQUE, 0.9f, new Vec3(0, e.getBbHeight() + 0.7, 0), 160,
+								() -> Effects.has(e, Fx.MARKED), true, 6f, 0);
 						e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 160, 0), c.p);
 					}
 					c.sound(SoundEvents.EVOKER_PREPARE_ATTACK, 1f, 1.4f);

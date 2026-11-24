@@ -325,6 +325,50 @@ public final class Caster {
 		return v;
 	}
 
+	/**
+	 * Objet 3D qui suit une créature (au-dessus d'elle, autour d'elle…) tant que {@code alive} est vrai,
+	 * au plus {@code ticks}. {@code spin} : degrés par tick autour de l'axe vertical. {@code face} : tourné
+	 * dans la direction où elle regarde (bouclier devant soi).
+	 */
+	public Constructs.Placed follow(LivingEntity target, net.minecraft.world.level.ItemLike item, float scale, Vec3 offset,
+									int ticks, java.util.function.BooleanSupplier alive, boolean glow, float spin, double faceDistance) {
+		Visual v = model(target.position().add(offset), item, scale, false);
+		if (v == null) return null;
+		if (glow) v.glow();
+		Constructs.Placed p = new Constructs.Placed(this, "fx_follow", target.position(), ticks, (cc, self) -> {
+			if (!target.isAlive() || !alive.getAsBoolean()) {
+				self.kill();
+				return;
+			}
+			Vec3 pos = target.position().add(offset);
+			if (faceDistance != 0) {
+				Vec3 look = target.getLookAngle();
+				Vec3 flat = new Vec3(look.x, 0, look.z);
+				if (flat.lengthSqr() > 1e-4) {
+					flat = flat.normalize();
+					pos = pos.add(flat.scale(faceDistance));
+					v.rotation(new org.joml.Quaternionf().rotationY((float) Math.atan2(flat.x, flat.z)), 1);
+				}
+			} else if (spin != 0) {
+				v.rotate(new org.joml.Vector3f(0, 1, 0), self.age * spin, 1);
+			}
+			self.pos = pos;
+			v.moveTo(pos);
+		});
+		p.attach(v);
+		return Constructs.add(p);
+	}
+
+	/** Objet 3D qui grandit d'un coup puis disparaît (onde de choc, explosion). */
+	public Visual pulse(Vec3 at, net.minecraft.world.level.ItemLike item, float from, float to, int grow, int life, boolean glow) {
+		Visual v = model(at, item, from, false);
+		if (v == null) return null;
+		if (glow) v.glow();
+		Tasks.later(1, () -> v.scale(to, grow));
+		Tasks.later(life, v::remove);
+		return v;
+	}
+
 	/** Objet 3D qui disparaît tout seul après {@code ticks}. */
 	public Visual flash(Vec3 pos, net.minecraft.world.level.ItemLike item, float scale, boolean sprite, int ticks) {
 		Visual v = model(pos, item, scale, sprite);
