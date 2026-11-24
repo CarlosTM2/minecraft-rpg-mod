@@ -55,6 +55,7 @@ public final class DungeonInstance {
 	final BlockPos origin;
 	final List<UUID> party = new ArrayList<>();
 	final Map<UUID, Return> returns = new HashMap<>();
+	private final Map<UUID, ServerPlayer> refs = new HashMap<>();
 	private final List<Mob> alive = new ArrayList<>();
 	private int room = -1;
 	private boolean waiting;
@@ -72,7 +73,15 @@ public final class DungeonInstance {
 		this.origin = origin;
 	}
 
-	int roomMinX(int i) {
+	public boolean isFinished() {
+		return finished;
+	}
+
+	public int currentRoom() {
+		return room;
+	}
+
+	public int roomMinX(int i) {
 		return origin.getX() + i * STEP;
 	}
 
@@ -153,6 +162,7 @@ public final class DungeonInstance {
 	void enter(List<ServerPlayer> players) {
 		for (ServerPlayer p : players) {
 			party.add(p.getUUID());
+			refs.put(p.getUUID(), p);
 			returns.put(p.getUUID(), new Return(p.level(), p.getX(), p.getY(), p.getZ()));
 			p.teleportTo(level, roomMinX(0) + 2.5, origin.getY() + 1, origin.getZ() + 0.5, Set.of(), -90f, 0f, true);
 			p.sendSystemMessage(Component.literal("⚔ " + def.name() + " — niveau " + def.level()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
@@ -164,8 +174,8 @@ public final class DungeonInstance {
 	private List<ServerPlayer> players() {
 		List<ServerPlayer> out = new ArrayList<>();
 		for (UUID id : party) {
-			ServerPlayer p = level.getServer().getPlayerList().getPlayer(id);
-			if (p != null && p.isAlive() && contains(p)) out.add(p);
+			ServerPlayer p = refs.get(id);
+			if (p != null && !p.isRemoved() && !p.hasDisconnected() && p.isAlive() && contains(p)) out.add(p);
 		}
 		return out;
 	}
@@ -326,7 +336,7 @@ public final class DungeonInstance {
 			e.discard();
 		}
 		for (UUID id : party) {
-			ServerPlayer p = level.getServer().getPlayerList().getPlayer(id);
+			ServerPlayer p = refs.get(id);
 			Return ret = returns.get(id);
 			if (p != null && ret != null && contains(p)) p.teleportTo(ret.level(), ret.x(), ret.y(), ret.z(), Set.of(), p.getYRot(), p.getXRot(), true);
 		}

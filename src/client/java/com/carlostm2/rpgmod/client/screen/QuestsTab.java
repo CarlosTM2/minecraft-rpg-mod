@@ -94,7 +94,7 @@ final class QuestsTab {
 		g.text(font, "Niveau " + q.level() + " · " + q.giver(), x + 6, y, 0xFF8A8475, false);
 		y += 12;
 		List<FormattedCharSequence> lines = font.split(Component.literal(q.intro()), tw);
-		int max = 9;
+		int max = 12;
 		for (int i = 0; i < Math.min(max, lines.size()); i++) {
 			g.text(font, lines.get(i), x + 6, y, 0xFFC9C2B2, false);
 			y += 9;

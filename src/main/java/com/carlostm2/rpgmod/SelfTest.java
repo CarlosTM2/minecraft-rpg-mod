@@ -138,12 +138,48 @@ public final class SelfTest {
 			Tasks.later(60 + step, () -> testClass(fp, level, base, c));
 			step += 300;
 		}
-		Tasks.later(60 + step + 20, () -> {
+		Tasks.later(60 + step + 20, () -> testDungeon(fp, level));
+		Tasks.later(60 + step + 700, () -> {
 			RpgMod.LOGGER.info("SELFTEST objets 3D de sorts créés : {}", com.carlostm2.rpgmod.spell.Visual.created);
 			if (com.carlostm2.rpgmod.spell.Visual.created < 20) error("trop peu d'objets 3D créés", new IllegalStateException());
 			RpgMod.LOGGER.info("SELFTEST FIN erreurs={}", errors);
 			server.halt(false);
 		});
+	}
+
+	/** Donjon complet : construction, salles, grilles, boss, victoire, retour. */
+	private static void testDungeon(FakePlayer fp, ServerLevel level) {
+		try {
+			fp.setHealth(fp.getMaxHealth());
+			boolean ok = com.carlostm2.rpgmod.dungeon.Dungeons.start(fp, "mine_abandonnee");
+			var inst = com.carlostm2.rpgmod.dungeon.Dungeons.instanceOf(fp);
+			RpgMod.LOGGER.info("SELFTEST donjon lancé={} instance={} position={}", ok, inst != null, fp.blockPosition());
+			if (!ok || inst == null) {
+				error("donjon non lancé", new IllegalStateException());
+				return;
+			}
+			Tasks.repeat(20, 30, i -> {
+				var in = com.carlostm2.rpgmod.dungeon.Dungeons.instanceOf(fp);
+				if (in == null || in.isFinished()) {
+					RpgMod.LOGGER.info("SELFTEST donjon terminé={} après {} étapes, position {}", in != null && in.isFinished(), i, fp.blockPosition());
+					if (in == null && i < 3) error("donjon fermé trop tôt", new IllegalStateException());
+					return false;
+				}
+				int killed = 0;
+				for (var m : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, fp.getBoundingBox().inflate(40, 12, 20),
+						m -> m.entityTags().contains(com.carlostm2.rpgmod.dungeon.Dungeons.MOB_TAG))) {
+					m.hurtServer(level, fp.damageSources().playerAttack(fp), 1_000_000f);
+					killed++;
+				}
+				fp.setHealth(fp.getMaxHealth());
+				int next = in.currentRoom() + 1;
+				RpgMod.LOGGER.info("SELFTEST donjon salle {} : {} monstres tués", in.currentRoom(), killed);
+				fp.teleportTo(in.roomMinX(next) + 3.5, fp.getY(), fp.getZ());
+				return true;
+			});
+		} catch (RuntimeException ex) {
+			error("donjon", ex);
+		}
 	}
 
 	private static double hp(List<LivingEntity> mobs) {
