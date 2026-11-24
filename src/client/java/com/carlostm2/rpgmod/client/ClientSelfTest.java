@@ -143,8 +143,8 @@ public final class ClientSelfTest {
 			case 26 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.EQUIPEMENT));
 			case 32 -> shot(mc, "04_menu_equipement");
 			case 30 -> server(mc, sp -> sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL));
-			case 33 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.QUETES));
-			case 40 -> shot(mc, "04b_quetes");
+			case 33 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.TITRES));
+			case 40 -> shot(mc, "04b_titres");
 			case 48 -> {
 				RpgMod.LOGGER.info("CLIENTTEST classe reçue : {}", RpgAttachments.get(mc.player).rpgClass());
 				mc.gui.setScreen(null);

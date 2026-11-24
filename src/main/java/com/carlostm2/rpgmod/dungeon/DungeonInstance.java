@@ -329,6 +329,8 @@ public final class DungeonInstance {
 			p.sendSystemMessage(Component.literal("Récompense : ").withStyle(ChatFormatting.GRAY).append(prize.getHoverName()));
 			if (!p.getInventory().add(prize) && !prize.isEmpty()) p.spawnAtLocation(level, prize);
 			Quests.onDungeon(p, def.id());
+			com.carlostm2.rpgmod.title.Titles.count(p, "donjons", 1);
+			com.carlostm2.rpgmod.title.Titles.count(p, "donjon_" + def.id(), 1);
 		}
 		level.playSound(null, new BlockPos(roomMinX(def.rooms()) + BOSS_ROOM / 2, origin.getY() + 1, origin.getZ()),
 				SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, 1f);

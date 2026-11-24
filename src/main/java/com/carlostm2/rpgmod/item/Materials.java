@@ -167,6 +167,7 @@ public final class Materials {
 	private static void gather(ServerPlayer p, ServerLevel level, double x, double y, double z, Material m, Profession prof) {
 		spawn(level, x, y, z, m, 1);
 		Professions.addXp(p, prof, 8 + m.rarity.ordinal() * 12);
+		com.carlostm2.rpgmod.title.Titles.count(p, "recoltes", 1);
 		announce(p, m);
 		level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, x, y, z, 6, 0.3, 0.3, 0.3, 0);
 	}

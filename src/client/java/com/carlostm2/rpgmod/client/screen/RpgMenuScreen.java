@@ -37,7 +37,7 @@ import java.util.List;
  */
 public class RpgMenuScreen extends Screen {
 	public enum Tab {
-		PERSONNAGE("Personnage"), SORTS("Sorts"), EQUIPEMENT("Équipement"), METIERS("Métiers"), MARCHAND("Marchand"), QUETES("Quêtes");
+		PERSONNAGE("Personnage"), SORTS("Sorts"), EQUIPEMENT("Équipement"), METIERS("Métiers"), MARCHAND("Marchand"), QUETES("Quêtes"), TITRES("Titres");
 
 		final String label;
 
@@ -72,6 +72,7 @@ public class RpgMenuScreen extends Screen {
 	private final ProfessionsTab professions = new ProfessionsTab();
 	private final ShopTab shop = new ShopTab();
 	private final QuestsTab quests = new QuestsTab();
+	private final TitlesTab titles = new TitlesTab();
 
 	void panelPublic(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, String title) {
 		panel(g, x1, y1, x2, y2, title);
@@ -116,7 +117,7 @@ public class RpgMenuScreen extends Screen {
 		// Onglets.
 		int tx = left + 8;
 		for (Tab t : Tab.values()) {
-			int w = font.width(t.label) + 16;
+			int w = font.width(t.label) + 10;
 			addRenderableWidget(Button.builder(Component.literal(t.label), b -> {
 				tab = t;
 				rebuildWidgets();
@@ -131,6 +132,7 @@ public class RpgMenuScreen extends Screen {
 			case METIERS -> professions.init(left, top, W, p, this::addRenderableWidget, this::rebuildWidgets);
 			case MARCHAND -> shop.init(left, top, p, this::addRenderableWidget);
 			case QUETES -> quests.init(left, top, W, H, p, this::addRenderableWidget, this::rebuildWidgets);
+			case TITRES -> titles.init(left, top, p, this::addRenderableWidget, this::rebuildWidgets);
 		}
 	}
 
@@ -255,6 +257,7 @@ public class RpgMenuScreen extends Screen {
 			case METIERS -> professions.drawBackground(this, g, font, left, top, W, H, p, mouseX, mouseY);
 			case MARCHAND -> shop.drawBackground(this, g, font, left, top, W, H, p, mouseX, mouseY);
 			case QUETES -> quests.drawBackground(this, g, font, left, top, W, H, p, mouseX, mouseY);
+			case TITRES -> titles.drawBackground(this, g, font, left, top, W, H, p);
 		}
 	}
 
@@ -271,6 +274,7 @@ public class RpgMenuScreen extends Screen {
 		if (p != null && tab == Tab.METIERS) professions.drawForeground(g, font, p, mouseX, mouseY);
 		if (p != null && tab == Tab.MARCHAND) shop.refresh(p);
 		if (p != null && tab == Tab.QUETES) quests.drawForeground(g, font, p, mouseX, mouseY);
+		if (p != null && tab == Tab.TITRES) titles.drawForeground(g, font, p, mouseX, mouseY);
 		if (p != null && tab == Tab.PERSONNAGE) drawElements(g, left + 204, top + 210, RpgAttachments.get(p), mouseX, mouseY);
 		if (p == null || tab != Tab.SORTS) return;
 		RpgData d = RpgAttachments.get(p);
@@ -292,7 +296,7 @@ public class RpgMenuScreen extends Screen {
 	private void highlightTabs(GuiGraphicsExtractor g) {
 		int tx = left + 8;
 		for (Tab t : Tab.values()) {
-			int w = font.width(t.label) + 16;
+			int w = font.width(t.label) + 10;
 			if (t == tab) g.fill(tx, top - 2, tx + w, top, GOLD);
 			tx += w + 2;
 		}

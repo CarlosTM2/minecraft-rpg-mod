@@ -27,6 +27,17 @@ public final class RpgEvents {
 			if (source.getEntity() instanceof ServerPlayer killer && !(entity instanceof Player)) {
 				Passives.onKill(killer, entity);
 				com.carlostm2.rpgmod.quest.Quests.onKill(killer, entity);
+				com.carlostm2.rpgmod.title.Titles.count(killer, "kills", 1);
+				long day = killer.level().getDayTime() % 24000;
+				if (day > 13000 && day < 23000) com.carlostm2.rpgmod.title.Titles.count(killer, "kills_nuit", 1);
+				if (entity instanceof com.carlostm2.rpgmod.mob.Bosses.Boss || entity.entityTags().contains(com.carlostm2.rpgmod.dungeon.Dungeons.ELITE_TAG)) {
+					for (ServerPlayer o : killer.level().players()) {
+						if (o == killer || o.distanceToSqr(killer) < 32 * 32) {
+							com.carlostm2.rpgmod.title.Titles.count(o, "boss", 1);
+							if (entity instanceof com.carlostm2.rpgmod.mob.Bosses.HerautDuNeant) com.carlostm2.rpgmod.title.Titles.count(o, "heraut", 1);
+						}
+					}
+				}
 				int mobLevel = com.carlostm2.rpgmod.world.MobLevels.get(entity);
 				int xp = xpFor(entity);
 				// Peu d'XP sur les monstres bien plus faibles que soi.
@@ -37,6 +48,7 @@ public final class RpgEvents {
 					rm.loot(killer.getRandom(), st -> entity.spawnAtLocation(killer.level(), st));
 				}
 			}
+			if (entity instanceof ServerPlayer dead) com.carlostm2.rpgmod.title.Titles.count(dead, "morts", 1);
 			Effects.clear(entity);
 		});
 

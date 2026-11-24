@@ -79,6 +79,7 @@ public final class Crafting {
 		Component name = out.getHoverName();
 		if (!inv.add(out) && !out.isEmpty()) p.spawnAtLocation(p.level(), out);
 		Professions.addXp(p, r.profession(), 25 + r.itemLevel() * 3);
+		com.carlostm2.rpgmod.title.Titles.count(p, "crafts", 1);
 		RpgItemData data = out.get(RpgItems.DATA);
 		ItemRarity rarity = data == null ? null : data.rarityEnum();
 		p.sendSystemMessage(Component.literal("Fabriqué : ").withStyle(ChatFormatting.GRAY).append(name)

@@ -53,6 +53,10 @@ public final class RpgHud {
 		int color = d.clazz().map(c -> c.color).orElse(0xFFFFFF) | 0xFF000000;
 		String lvl = "Niv. " + d.level();
 		String pts = d.points() > 0 ? "+" + d.points() + " points (K)" : null;
+		com.carlostm2.rpgmod.title.TitleData td = com.carlostm2.rpgmod.title.Titles.data(mc.player);
+		com.carlostm2.rpgmod.title.Title shown = td.shown().isEmpty() ? null : com.carlostm2.rpgmod.title.Titles.get(td.shown());
+		if (shown != null) lvl = lvl + "  « " + shown.name() + " »" + (td.first(shown.id()) ? " ★" : "");
+		int titleColor = shown == null ? 0xFFEDE6D6 : (shown.rarity().color | 0xFF000000);
 		int w = Math.max(Math.max(font.width(cls), font.width(lvl)), pts == null ? 0 : font.width(pts)) + 14;
 		int h = pts == null ? 28 : 38;
 		int[] pos = HudConfig.place(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(), w, h);
@@ -60,7 +64,7 @@ public final class RpgHud {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, PANEL, x, y, w, h);
 		if (editing) g.outline(x - 1, y - 1, w + 2, h + 2, 0xFF7DCEA0);
 		g.text(font, cls, x + 7, y + 5, color, true);
-		g.text(font, lvl, x + 7, y + 15, 0xFFEDE6D6, true);
+		g.text(font, lvl, x + 7, y + 15, titleColor, true);
 		if (pts != null) g.text(font, pts, x + 7, y + 25, 0xFFFFD700, true);
 	}
 

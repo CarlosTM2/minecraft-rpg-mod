@@ -28,6 +28,8 @@ public final class RpgNetwork {
 		PayloadTypeRegistry.serverboundPlay().register(CraftPayload.TYPE, CraftPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ShopPayload.TYPE, ShopPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(QuestPayload.TYPE, QuestPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(TitlePayload.TYPE, TitlePayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(TitlePayload.TYPE, (payload, ctx) -> com.carlostm2.rpgmod.title.Titles.show(ctx.player(), payload.titleId()));
 		ServerPlayNetworking.registerGlobalReceiver(QuestPayload.TYPE, (payload, ctx) ->
 				com.carlostm2.rpgmod.quest.Quests.action(ctx.player(), payload.action(), payload.questId()));
 		ServerPlayNetworking.registerGlobalReceiver(ShopPayload.TYPE, (payload, ctx) -> com.carlostm2.rpgmod.item.Shop.handle(ctx.player(), payload.offerId()));

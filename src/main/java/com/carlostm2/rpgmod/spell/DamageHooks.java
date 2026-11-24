@@ -137,6 +137,10 @@ public final class DamageHooks {
 
 		out *= 1f - (float) Math.min(0.9, Effects.value(victim, Fx.DAMAGE_REDUCTION));
 
+		if (victim instanceof ServerPlayer vpTitle && out > 0) {
+			float after = vpTitle.getHealth() - out;
+			if (after > 0 && after < vpTitle.getMaxHealth() * 0.05f) com.carlostm2.rpgmod.title.Titles.count(vpTitle, "survie", 1);
+		}
 		if (victim instanceof ServerPlayer vp) {
 			out *= 1f - Passives.gardienReduction(vp);
 			if (com.carlostm2.rpgmod.item.Equipment.fullSet(vp, com.carlostm2.rpgmod.item.ArmorSet.CHEVALIER)) out *= 0.9f;
