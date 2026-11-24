@@ -175,8 +175,7 @@ public final class SelfTest {
 				}
 				if (i == 29) error("donjon pas terminé", new IllegalStateException());
 				int killed = 0;
-				for (var m : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, fp.getBoundingBox().inflate(40, 12, 20),
-						m -> m.entityTags().contains(com.carlostm2.rpgmod.dungeon.Dungeons.MOB_TAG))) {
+				for (var m : in.aliveMobs()) {
 					m.hurtServer(level, fp.damageSources().playerAttack(fp), 1_000_000f);
 					killed++;
 				}

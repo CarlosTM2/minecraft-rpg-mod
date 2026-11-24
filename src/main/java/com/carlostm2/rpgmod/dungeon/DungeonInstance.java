@@ -77,6 +77,10 @@ public final class DungeonInstance {
 		return finished;
 	}
 
+	public List<Mob> aliveMobs() {
+		return List.copyOf(alive);
+	}
+
 	public int currentRoom() {
 		return room;
 	}
