@@ -79,7 +79,7 @@ final class ShopTab {
 				g.setComponentTooltipForNextFrame(font, tip, mx, my);
 			}
 		}
-		g.text(font, near ? "Marchand à proximité ✔" : "Approche-toi d'un villageois ou d'un marchand ambulant",
+		g.text(font, near ? "Marchand à proximité ✔" : "Approche-toi d'un villageois",
 				left + 14, top + 229, near ? 0xFF7DCEA0 : 0xFFE6735C, false);
 		int v = Economy.value(p.getMainHandItem());
 		if (v > 0) g.text(font, "Prix de rachat : " + Economy.format(v), left + 250, top + 212, 0xFFF0C040, false);
