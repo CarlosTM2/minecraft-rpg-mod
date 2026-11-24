@@ -100,7 +100,14 @@ public final class DamageHooks {
 				out *= 1f - Math.max(-100, Math.min(80, res)) / 100f;
 			}
 			out = Passives.attackBonus(sp, victim, src, out);
-			if (com.carlostm2.rpgmod.item.Equipment.completeSet(sp) != null) out *= 1.15f;
+			com.carlostm2.rpgmod.item.ArmorSet whole = com.carlostm2.rpgmod.item.Equipment.completeSet(sp);
+			if (whole != null) out *= 1f + whole.completeDamage() / 100f;
+			out *= 1f + com.carlostm2.rpgmod.item.Equipment.setEffect(sp, com.carlostm2.rpgmod.item.ArmorSet.Effect.DEGATS) / 100f;
+			int leechPct = com.carlostm2.rpgmod.item.Equipment.setEffect(sp, com.carlostm2.rpgmod.item.ArmorSet.Effect.VOL_DE_VIE);
+			if (leechPct > 0 && out > 0) {
+				float heal = out * leechPct / 100f;
+				Tasks.later(0, () -> sp.heal(heal));
+			}
 			if (src.getDirectEntity() == sp && com.carlostm2.rpgmod.item.Equipment.fullSet(sp, com.carlostm2.rpgmod.item.ArmorSet.DRAGON)) out *= 1.1f;
 			if (com.carlostm2.rpgmod.item.Equipment.fullSet(sp, com.carlostm2.rpgmod.item.ArmorSet.ABYSSE) && out > 0) {
 				float leech = out * 0.05f;
@@ -133,7 +140,9 @@ public final class DamageHooks {
 		if (victim instanceof ServerPlayer vp) {
 			out *= 1f - Passives.gardienReduction(vp);
 			if (com.carlostm2.rpgmod.item.Equipment.fullSet(vp, com.carlostm2.rpgmod.item.ArmorSet.CHEVALIER)) out *= 0.9f;
-			if (com.carlostm2.rpgmod.item.Equipment.completeSet(vp) != null) out *= 0.9f;
+			com.carlostm2.rpgmod.item.ArmorSet wholeV = com.carlostm2.rpgmod.item.Equipment.completeSet(vp);
+			if (wholeV != null) out *= 1f - wholeV.completeDefense() / 100f;
+			out *= 1f - Math.min(50, com.carlostm2.rpgmod.item.Equipment.setEffect(vp, com.carlostm2.rpgmod.item.ArmorSet.Effect.DEFENSE)) / 100f;
 			if (Effects.has(vp, Fx.MANA_SHIELD) && out > 0) {
 				RpgData d = RpgAttachments.get(vp);
 				float absorbed = Math.min(out, d.mana());

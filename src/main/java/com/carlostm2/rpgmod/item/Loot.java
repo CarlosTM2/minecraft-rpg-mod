@@ -33,15 +33,15 @@ public final class Loot {
 		float kind = r.nextFloat();
 		if (kind < 0.30f) {
 			// Pièce d'armure de panoplie.
-			List<ArmorSet> sets = new ArrayList<>();
-			for (ArmorSet s : ArmorSet.values()) if (s.minLevel <= level) sets.add(s);
-			drop(killer, victim, Equipment.createArmor(sets.get(r.nextInt(sets.size())), r.nextInt(4), level, rarity, r), rarity);
+			ArmorSet set = randomSet(level, r, s -> !s.armorPieces().isEmpty());
+			List<Integer> pieces = set.armorPieces();
+			drop(killer, victim, Equipment.createArmor(set, pieces.get(r.nextInt(pieces.size())), level, rarity, r), rarity);
 			return;
 		}
 		if (kind < 0.45f) {
 			// Bijou.
 			java.util.List<net.minecraft.world.item.Item> jewels = Equipment.allJewels();
-			if (r.nextFloat() < 0.3f) drop(killer, victim, Equipment.createSetJewel(randomSet(level, r), r.nextInt(4), level, rarity, r), rarity);
+			if (r.nextFloat() < 0.3f) drop(killer, victim, Equipment.createSetJewel(randomSet(level, r, s -> s.jewelCount() > 0), r.nextInt(4), level, rarity, r), rarity);
 			else drop(killer, victim, Equipment.createJewel(jewels.get(r.nextInt(jewels.size())), level, rarity, r), rarity);
 			return;
 		}
@@ -57,7 +57,7 @@ public final class Loot {
 		if (pool.isEmpty()) for (WeaponKind k : WeaponKind.values()) pool.add(k);
 		WeaponKind weapon = pool.get(r.nextInt(pool.size()));
 		ItemStack stack = RpgItems.create(weapon, level, rarity, r);
-		if (weapon.modItem && r.nextFloat() < 0.2f) Equipment.makeSetPiece(stack, randomSet(level, r), weapon.displayName);
+		if (weapon.modItem && r.nextFloat() < 0.2f) Equipment.makeSetPiece(stack, randomSet(level, r, ArmorSet::hasWeapon), weapon.displayName);
 		drop(killer, victim, stack, rarity);
 	}
 
@@ -75,8 +75,13 @@ public final class Loot {
 
 	/** Tirage de la rareté : les monstres de haut niveau et la Chance améliorent un peu les chances. */
 	public static ArmorSet randomSet(int level, RandomSource r) {
+		return randomSet(level, r, s -> true);
+	}
+
+	public static ArmorSet randomSet(int level, RandomSource r, java.util.function.Predicate<ArmorSet> filter) {
 		List<ArmorSet> sets = new ArrayList<>();
-		for (ArmorSet s : ArmorSet.values()) if (s.minLevel <= level) sets.add(s);
+		for (ArmorSet s : ArmorSet.values()) if (s.minLevel <= level && filter.test(s)) sets.add(s);
+		if (sets.isEmpty()) sets.add(ArmorSet.VAGABOND);
 		return sets.get(r.nextInt(sets.size()));
 	}
 

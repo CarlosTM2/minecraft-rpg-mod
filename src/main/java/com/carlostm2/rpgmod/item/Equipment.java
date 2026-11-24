@@ -104,7 +104,8 @@ public final class Equipment {
 	public static ItemStack createSetJewel(ArmorSet set, int typeIndex, int level, ItemRarity rarity, net.minecraft.util.RandomSource random) {
 		List<Item> all = allJewels();
 		List<Item> ofType = new ArrayList<>();
-		Jewel.Type wanted = Jewel.Type.values()[typeIndex % Jewel.Type.values().length];
+		List<Jewel.Type> types = set.jewelTypes();
+		Jewel.Type wanted = types.isEmpty() ? Jewel.Type.ANNEAU : types.get(Math.floorMod(typeIndex, types.size()));
 		for (Item j : all) if (JEWEL_TYPE.get(j) == wanted) ofType.add(j);
 		Item pick = ofType.isEmpty() ? all.get(0) : ofType.get(random == null ? 0 : random.nextInt(ofType.size()));
 		return makeSetPiece(createJewel(pick, level, rarity, random), set, wanted.displayName);
@@ -185,7 +186,7 @@ public final class Equipment {
 			if (set.bonus2Stat != s) continue;
 			int n = pieces(p, set);
 			if (n >= 2) total += set.bonus2Value;
-			if (n >= 6) total += set.bonus2Value;
+			if (n >= 6 && set.size() >= 6) total += set.bonus2Value;
 		}
 		return total;
 	}
@@ -205,19 +206,28 @@ public final class Equipment {
 	/** Pièces portées : 4 armures, 4 emplacements de bijoux et l'arme en main. */
 	public static int pieces(Player p, ArmorSet set) {
 		int n = 0;
-		for (net.minecraft.world.entity.EquipmentSlot slot : ARMOR_SLOTS) if (setOf(p.getItemBySlot(slot)) == set) n++;
-		for (ItemStack j : jewels(p).slots()) if (setOf(j) == set) n++;
-		if (setOf(p.getMainHandItem()) == set) n++;
+		for (int i = 0; i < 4; i++) if (set.hasArmor(i) && setOf(p.getItemBySlot(ARMOR_SLOTS[i])) == set) n++;
+		int jewels = 0;
+		for (ItemStack j : jewels(p).slots()) if (setOf(j) == set) jewels++;
+		n += Math.min(jewels, set.jewelCount());
+		if (set.hasWeapon() && setOf(p.getMainHandItem()) == set) n++;
 		return n;
+	}
+
+	/** Somme des effets génériques des panoplies actives (petites panoplies). */
+	public static int setEffect(Player p, ArmorSet.Effect effect) {
+		int total = 0;
+		for (ArmorSet s : ArmorSet.values()) if (s.effect == effect && pieces(p, s) >= s.effectAt()) total += s.effectValue;
+		return total;
 	}
 
 	/** Panoplie complète (9 pièces) portée, s'il y en a une. */
 	public static ArmorSet completeSet(Player p) {
-		for (ArmorSet s : ArmorSet.values()) if (pieces(p, s) >= ArmorSet.PIECES) return s;
+		for (ArmorSet s : ArmorSet.values()) if (s.hasComplete() && pieces(p, s) >= s.size()) return s;
 		return null;
 	}
 
 	public static boolean fullSet(Player p, ArmorSet set) {
-		return pieces(p, set) >= 4;
+		return pieces(p, set) >= set.effectAt();
 	}
 }

@@ -77,8 +77,13 @@ public final class RpgItems {
 		});
 		tab("armures", "RPG — Panoplies", () -> new ItemStack(Equipment.armor(ArmorSet.CHEVALIER, 1)), out -> {
 			for (ArmorSet set : ArmorSet.values()) {
-				for (int i = 0; i < 4; i++) out.accept(Equipment.createArmor(set, i, Math.max(1, set.minLevel), ItemRarity.COMMUN, null));
-				for (int i = 0; i < Jewel.Type.values().length; i++) out.accept(Equipment.createSetJewel(set, i, Math.max(1, set.minLevel), ItemRarity.COMMUN, null));
+				for (int i : set.armorPieces()) out.accept(Equipment.createArmor(set, i, Math.max(1, set.minLevel), ItemRarity.COMMUN, null));
+				java.util.List<Jewel.Type> types = set.jewelTypes();
+				for (int i = 0; i < types.size(); i++) {
+					if (i > 0 && types.get(i) == types.get(i - 1)) continue;
+					out.accept(Equipment.createSetJewel(set, i, Math.max(1, set.minLevel), ItemRarity.COMMUN, null));
+				}
+				if (set.hasWeapon()) out.accept(Equipment.makeSetPiece(create(WeaponKind.EPEE, Math.max(1, set.minLevel), ItemRarity.COMMUN, null), set, WeaponKind.EPEE.displayName));
 			}
 		});
 		tab("bijoux", "RPG — Bijoux", () -> new ItemStack(Equipment.allJewels().get(0)), out -> {

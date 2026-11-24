@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:duelliste"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:duelliste"
+   }
+  ]
+ }
+}

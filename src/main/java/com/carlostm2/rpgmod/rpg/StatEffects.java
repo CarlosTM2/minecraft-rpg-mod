@@ -30,6 +30,7 @@ public final class StatEffects {
 		set(player, Attributes.ATTACK_DAMAGE, DAMAGE, classDamage + 0.01 * Stats.total(player, Stat.FORCE), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		set(player, Attributes.ATTACK_SPEED, ATTACK_SPEED, 0.005 * Stats.total(player, Stat.AGILITE), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		double setSpeed = com.carlostm2.rpgmod.item.Equipment.fullSet(player, com.carlostm2.rpgmod.item.ArmorSet.VAGABOND) ? 0.10 : 0;
+		setSpeed += com.carlostm2.rpgmod.item.Equipment.setEffect(player, com.carlostm2.rpgmod.item.ArmorSet.Effect.VITESSE) / 100.0;
 		set(player, Attributes.MOVEMENT_SPEED, SPEED, 0.003 * Stats.total(player, Stat.AGILITE) + setSpeed, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		set(player, Attributes.LUCK, LUCK, 0.05 * Stats.total(player, Stat.CHANCE), AttributeModifier.Operation.ADD_VALUE);
 		// Passif Allonge du Lancier : +1 bloc de portée.

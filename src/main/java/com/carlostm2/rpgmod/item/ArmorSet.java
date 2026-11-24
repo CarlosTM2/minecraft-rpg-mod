@@ -2,19 +2,52 @@ package com.carlostm2.rpgmod.item;
 
 import com.carlostm2.rpgmod.rpg.Stat;
 
-/** Panoplies d'armure : bonus à 2 pièces (stat) et à 4 pièces (effet). */
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Panoplies de 2 à 9 pièces. Chaque panoplie a sa composition (masque) parmi les 9 emplacements :
+ * casque, plastron, jambières, bottes, collier, anneau, anneau, bracelet, arme.
+ * Bonus : stat à 2 pièces, effet à min(4, taille) pièces, stat doublée à 6 et bonus « complète » (7+ pièces).
+ */
 public enum ArmorSet {
-	VAGABOND("vagabond", "Vagabond", 0xC8A26E, new int[]{1, 3, 2, 1}, Stat.AGILITE, 5, "+10 % de vitesse de déplacement"),
-	CHEVALIER("chevalier", "Chevalier", 0xC8CDD7, new int[]{3, 7, 6, 3}, Stat.VITALITE, 10, "-10 % de dégâts reçus"),
-	OMBRE("ombre", "Ombre", 0x9650C8, new int[]{2, 5, 4, 2}, Stat.CHANCE, 5, "+10 % de chances de critique"),
-	ARCANISTE("arcaniste", "Arcaniste", 0x5A64C8, new int[]{1, 4, 3, 1}, Stat.INTELLIGENCE, 10, "Sorts : -15 % de mana"),
-	PELERIN("pelerin", "Pèlerin", 0xF08C32, new int[]{2, 5, 4, 2}, Stat.SAGESSE, 8, "Régénère 1 PV toutes les 3 secondes"),
-	INGENIEUR("ingenieur", "Ingénieur", 0xB48C3C, new int[]{2, 6, 5, 2}, Stat.FORCE, 6, "Sorts : -15 % de recharge"),
-	// Panoplies de haut niveau (butin des zones 60+).
-	TEMPETE("tempete", "Tempête", 0x7FB3D5, new int[]{2, 5, 4, 2}, Stat.AGILITE, 12, "Sorts : +10 % de dégâts", 60),
-	DRAGON("dragon", "Dragon", 0xC0392B, new int[]{4, 8, 7, 4}, Stat.FORCE, 15, "+10 % de dégâts physiques", 70),
-	CELESTE("celeste", "Céleste", 0xF4F6F7, new int[]{3, 6, 5, 3}, Stat.SAGESSE, 15, "+30 % de régénération de mana", 80),
-	ABYSSE("abysse", "Abysse", 0x6C3483, new int[]{3, 7, 6, 3}, Stat.CHANCE, 12, "Vol de vie : 5 % des dégâts infligés", 90);
+	// Panoplies complètes de 9 pièces.
+	VAGABOND("vagabond", "Vagabond", 0xC8A26E, new int[]{1, 3, 2, 1}, Stat.AGILITE, 5, "+10 % de vitesse de déplacement", 1, FULL(), Effect.NONE, 0),
+	CHEVALIER("chevalier", "Chevalier", 0xC8CDD7, new int[]{3, 7, 6, 3}, Stat.VITALITE, 10, "-10 % de dégâts reçus", 1, FULL(), Effect.NONE, 0),
+	OMBRE("ombre", "Ombre", 0x9650C8, new int[]{2, 5, 4, 2}, Stat.CHANCE, 5, "+10 % de chances de critique", 1, FULL(), Effect.NONE, 0),
+	ARCANISTE("arcaniste", "Arcaniste", 0x5A64C8, new int[]{1, 4, 3, 1}, Stat.INTELLIGENCE, 10, "Sorts : -15 % de mana", 1, FULL(), Effect.NONE, 0),
+	PELERIN("pelerin", "Pèlerin", 0xF08C32, new int[]{2, 5, 4, 2}, Stat.SAGESSE, 8, "Régénère 1 PV toutes les 3 secondes", 1, FULL(), Effect.NONE, 0),
+	INGENIEUR("ingenieur", "Ingénieur", 0xB48C3C, new int[]{2, 6, 5, 2}, Stat.FORCE, 6, "Sorts : -15 % de recharge", 1, FULL(), Effect.NONE, 0),
+	TEMPETE("tempete", "Tempête", 0x7FB3D5, new int[]{2, 5, 4, 2}, Stat.AGILITE, 12, "Sorts : +10 % de dégâts", 60, FULL(), Effect.NONE, 0),
+	DRAGON("dragon", "Dragon", 0xC0392B, new int[]{4, 8, 7, 4}, Stat.FORCE, 15, "+10 % de dégâts physiques", 70, FULL(), Effect.NONE, 0),
+	CELESTE("celeste", "Céleste", 0xF4F6F7, new int[]{3, 6, 5, 3}, Stat.SAGESSE, 15, "+30 % de régénération de mana", 80, FULL(), Effect.NONE, 0),
+	ABYSSE("abysse", "Abysse", 0x6C3483, new int[]{3, 7, 6, 3}, Stat.CHANCE, 12, "Vol de vie : 5 % des dégâts infligés", 90, FULL(), Effect.NONE, 0),
+	// Petites et moyennes panoplies.
+	DUELLISTE("duelliste", "Duelliste", 0xD35400, new int[]{2, 5, 4, 2}, Stat.FORCE, 5, null, 10, mask(5, 8), Effect.DEGATS, 8),
+	VOYAGEUR("voyageur", "Voyageur", 0x48C9B0, new int[]{1, 3, 2, 2}, Stat.AGILITE, 6, null, 5, mask(3, 7, 5), Effect.VITESSE, 8),
+	SENTINELLE("sentinelle", "Sentinelle", 0x85929E, new int[]{3, 7, 5, 3}, Stat.VITALITE, 8, null, 20, mask(0, 1, 4), Effect.DEFENSE, 8),
+	SAGE("sage", "Sage", 0xA569BD, new int[]{1, 3, 2, 1}, Stat.SAGESSE, 8, null, 25, mask(4, 5, 6, 7), Effect.MANA, 25),
+	PREDATEUR("predateur", "Prédateur", 0x7D6608, new int[]{2, 6, 5, 2}, Stat.CHANCE, 8, null, 35, mask(0, 1, 2, 3, 8), Effect.CRIT, 8),
+	VAMPIRE("vampire", "Vampire", 0x78281F, new int[]{3, 7, 6, 3}, Stat.FORCE, 10, null, 50, mask(0, 1, 2, 3, 4, 8), Effect.VOL_DE_VIE, 4),
+	PRIMORDIAL("primordial", "Primordial", 0x1ABC9C, new int[]{3, 6, 5, 3}, Stat.INTELLIGENCE, 12, null, 65, mask(0, 1, 2, 3, 4, 7, 8), Effect.SORTS, 12),
+	ROYAL("royal", "Royal", 0xF1C40F, new int[]{4, 8, 7, 4}, Stat.VITALITE, 14, null, 85, mask(0, 1, 2, 3, 4, 5, 6, 7), Effect.DEFENSE, 12);
+
+	/** Effets génériques des petites panoplies (les grandes ont leur effet codé à part). */
+	public enum Effect {
+		NONE(""), DEGATS("+%d %% de dégâts"), DEFENSE("-%d %% de dégâts reçus"), VITESSE("+%d %% de vitesse de déplacement"),
+		MANA("+%d %% de régénération de mana"), CRIT("+%d %% de chances de critique"), VOL_DE_VIE("Vol de vie : %d %% des dégâts"),
+		SORTS("Sorts : +%d %% de dégâts");
+
+		final String text;
+
+		Effect(String text) {
+			this.text = text;
+		}
+	}
+
+	public static final String[] SLOT_NAMES = {"Casque", "Plastron", "Jambières", "Bottes", "Collier", "Anneau", "Anneau", "Bracelet", "Arme"};
+	/** Taille maximale d'une panoplie. */
+	public static final int PIECES = 9;
 
 	public final String id;
 	public final String displayName;
@@ -26,24 +59,111 @@ public enum ArmorSet {
 	public final String bonus4;
 	/** Niveau de zone à partir duquel la panoplie tombe. */
 	public final int minLevel;
+	/** Emplacements de la panoplie (bits 0 à 8). */
+	public final int mask;
+	public final Effect effect;
+	public final int effectValue;
 
-	ArmorSet(String id, String displayName, int color, int[] defense, Stat bonus2Stat, int bonus2Value, String bonus4) {
-		this(id, displayName, color, defense, bonus2Stat, bonus2Value, bonus4, 1);
-	}
-
-	ArmorSet(String id, String displayName, int color, int[] defense, Stat bonus2Stat, int bonus2Value, String bonus4, int minLevel) {
-		this.minLevel = minLevel;
+	ArmorSet(String id, String displayName, int color, int[] defense, Stat bonus2Stat, int bonus2Value, String bonus4,
+			 int minLevel, int mask, Effect effect, int effectValue) {
 		this.id = id;
 		this.displayName = displayName;
 		this.color = color;
 		this.defense = defense;
 		this.bonus2Stat = bonus2Stat;
 		this.bonus2Value = bonus2Value;
-		this.bonus4 = bonus4;
+		this.bonus4 = bonus4 != null ? bonus4 : String.format(effect.text, effectValue);
+		this.minLevel = minLevel;
+		this.mask = mask;
+		this.effect = effect;
+		this.effectValue = effectValue;
 	}
 
-	/** Nombre de pièces d'une panoplie complète : 4 armures, 4 bijoux et l'arme. */
-	public static final int PIECES = 9;
+	private static int FULL() {
+		return 0x1FF;
+	}
+
+	private static int mask(int... bits) {
+		int m = 0;
+		for (int b : bits) m |= 1 << b;
+		return m;
+	}
+
+	public int size() {
+		return Integer.bitCount(mask);
+	}
+
+	public boolean has(int slot) {
+		return (mask & (1 << slot)) != 0;
+	}
+
+	public boolean hasArmor(int piece) {
+		return has(piece);
+	}
+
+	public boolean hasWeapon() {
+		return has(8);
+	}
+
+	public int jewelCount() {
+		return Integer.bitCount(mask & 0xF0);
+	}
+
+	/** Types de bijoux de la panoplie (avec doublon pour deux anneaux). */
+	public List<Jewel.Type> jewelTypes() {
+		List<Jewel.Type> out = new ArrayList<>();
+		if (has(4)) out.add(Jewel.Type.COLLIER);
+		if (has(5)) out.add(Jewel.Type.ANNEAU);
+		if (has(6)) out.add(Jewel.Type.ANNEAU);
+		if (has(7)) out.add(Jewel.Type.BRACELET);
+		return out;
+	}
+
+	public List<Integer> armorPieces() {
+		List<Integer> out = new ArrayList<>();
+		for (int i = 0; i < 4; i++) if (has(i)) out.add(i);
+		return out;
+	}
+
+	/** Pièces nécessaires pour l'effet. */
+	public int effectAt() {
+		return Math.min(4, size());
+	}
+
+	public boolean hasComplete() {
+		return size() >= 7;
+	}
+
+	/** Bonus de panoplie complète : +x % de dégâts. */
+	public int completeDamage() {
+		return size() + 6;
+	}
+
+	/** Bonus de panoplie complète : -x % de dégâts reçus. */
+	public int completeDefense() {
+		return size() + 1;
+	}
+
+	/** Paliers de bonus : {nombre de pièces, texte}. */
+	public List<Object[]> tiers() {
+		List<Object[]> out = new ArrayList<>();
+		out.add(new Object[]{2, "+" + bonus2Value + " " + bonus2Stat.displayName});
+		out.add(new Object[]{effectAt(), bonus4});
+		if (size() >= 6) out.add(new Object[]{6, "+" + bonus2Value + " " + bonus2Stat.displayName + " de plus"});
+		if (hasComplete()) out.add(new Object[]{size(), "Complète : +" + completeDamage() + " % de dégâts, -" + completeDefense() + " % de dégâts reçus"});
+		return out;
+	}
+
+	/** Composition lisible : "Anneau, Arme". */
+	public String composition() {
+		StringBuilder s = new StringBuilder();
+		for (int i = 0; i < 9; i++) {
+			if (!has(i) || (i == 6 && has(5))) continue;
+			if (!s.isEmpty()) s.append(", ");
+			s.append(i == 5 && has(6) ? "2 anneaux" : SLOT_NAMES[i]);
+		}
+		return s.toString();
+	}
 
 	public static ArmorSet byId(String id) {
 		for (ArmorSet s : values()) if (s.id.equals(id)) return s;
@@ -63,6 +183,14 @@ public enum ArmorSet {
 			case DRAGON -> "du Dragon";
 			case CELESTE -> "céleste";
 			case ABYSSE -> "de l'Abysse";
+			case DUELLISTE -> "du Duelliste";
+			case VOYAGEUR -> "du Voyageur";
+			case SENTINELLE -> "de la Sentinelle";
+			case SAGE -> "du Sage";
+			case PREDATEUR -> "du Prédateur";
+			case VAMPIRE -> "du Vampire";
+			case PRIMORDIAL -> "primordial";
+			case ROYAL -> "royal";
 		};
 	}
 }

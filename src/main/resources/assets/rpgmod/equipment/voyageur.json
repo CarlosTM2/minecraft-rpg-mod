@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:voyageur"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:voyageur"
+   }
+  ]
+ }
+}

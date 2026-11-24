@@ -21,6 +21,7 @@ public final class Stats {
 	public static float manaRegen(Player p) {
 		float r = 2f + 0.1f * total(p, Stat.SAGESSE);
 		if (com.carlostm2.rpgmod.item.Equipment.fullSet(p, com.carlostm2.rpgmod.item.ArmorSet.CELESTE)) r *= 1.3f;
+		r *= 1f + com.carlostm2.rpgmod.item.Equipment.setEffect(p, com.carlostm2.rpgmod.item.ArmorSet.Effect.MANA) / 100f;
 		return r;
 	}
 }

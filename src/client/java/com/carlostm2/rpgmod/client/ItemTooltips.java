@@ -101,15 +101,13 @@ public final class ItemTooltips {
 			com.carlostm2.rpgmod.item.ArmorSet set = com.carlostm2.rpgmod.item.Equipment.setOf(stack);
 			if (set != null) {
 				int n = player == null ? 0 : com.carlostm2.rpgmod.item.Equipment.pieces(player, set);
-				lines.add(at++, Component.literal("Panoplie " + set.of() + " (" + n + "/9)").withStyle(s -> s.withColor(set.color)));
-				lines.add(at++, Component.literal("  2 pièces : +" + set.bonus2Value + " " + set.bonus2Stat.displayName)
-						.withStyle(n >= 2 ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
-				lines.add(at++, Component.literal("  4 pièces : " + set.bonus4).withStyle(n >= 4 ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
-				lines.add(at++, Component.literal("  6 pièces : +" + set.bonus2Value + " " + set.bonus2Stat.displayName + " de plus")
-						.withStyle(n >= 6 ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
-				lines.add(at++, Component.literal("  9 pièces : +15 % de dégâts, -10 % de dégâts reçus")
-						.withStyle(n >= 9 ? ChatFormatting.GOLD : ChatFormatting.DARK_GRAY));
-				lines.add(at++, Component.literal("  (4 armures, 4 bijoux et l'arme)").withStyle(ChatFormatting.DARK_GRAY));
+				lines.add(at++, Component.literal("Panoplie " + set.of() + " (" + n + "/" + set.size() + ")").withStyle(st -> st.withColor(set.color)));
+				for (Object[] t : set.tiers()) {
+					int need = (int) t[0];
+					lines.add(at++, Component.literal("  " + need + " pièces : " + t[1])
+							.withStyle(n >= need ? (need == set.size() && set.hasComplete() ? ChatFormatting.GOLD : ChatFormatting.GREEN) : ChatFormatting.DARK_GRAY));
+				}
+				lines.add(at++, Component.literal("  Pièces : " + set.composition()).withStyle(ChatFormatting.DARK_GRAY));
 			}
 			int price = com.carlostm2.rpgmod.item.Economy.value(stack);
 			if (price > 0) {

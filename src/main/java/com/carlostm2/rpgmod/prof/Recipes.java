@@ -79,9 +79,7 @@ public final class Recipes {
 	}
 
 	private static ArmorSet setFor(int level, net.minecraft.util.RandomSource r) {
-		List<ArmorSet> ok = new ArrayList<>();
-		for (ArmorSet s : ArmorSet.values()) if (s.minLevel <= level) ok.add(s);
-		return ok.get(r.nextInt(ok.size()));
+		return Loot.randomSet(level, r, s -> !s.armorPieces().isEmpty());
 	}
 
 	private static ArmorSet previewSet(int level) {
@@ -106,19 +104,23 @@ public final class Recipes {
 					List.of(ing(t[0], 3), ing(t[1], 4), ing(t[3], 1)),
 					p -> RpgItems.create(classWeapon(p), L, ItemRarity.COMMUN, null),
 					(p, r) -> { int lv = band(r, L, maxL); ItemStack w = RpgItems.create(classWeapon(p), lv, roll(r, lv, p, Profession.FORGERON), r);
-						if (r.nextFloat() < 0.25f) Equipment.makeSetPiece(w, setFor(lv, r), classWeapon(p).displayName);
+						if (r.nextFloat() < 0.25f) Equipment.makeSetPiece(w, Loot.randomSet(lv, r, ArmorSet::hasWeapon), classWeapon(p).displayName);
 						return w; }));
 			add(new Recipe("armure_" + L, Profession.ARMURIER, "Armure niv. " + L + "-" + maxL, L, prof,
 					List.of(ing(t[0], 4), ing(t[1], 2), ing(t[2], 3)),
 					p -> new ItemStack(Equipment.armor(previewSet(L), 1)),
-					(p, r) -> { int lv = band(r, L, maxL); return Equipment.createArmor(setFor(lv, r), r.nextInt(4), lv, roll(r, lv, p, Profession.ARMURIER), r); }));
+					(p, r) -> {
+						int lv = band(r, L, maxL);
+						ArmorSet set = setFor(lv, r);
+						List<Integer> pcs = set.armorPieces();
+						return Equipment.createArmor(set, pcs.get(r.nextInt(pcs.size())), lv, roll(r, lv, p, Profession.ARMURIER), r); }));
 			add(new Recipe("bijou_" + L, Profession.JOAILLIER, "Bijou niv. " + L + "-" + maxL, L, prof,
 					List.of(ing(Items.GOLD_INGOT, 2), ing(t[2], 2), ing(t[3], 1)),
 					p -> new ItemStack(Equipment.allJewels().get(ti * 2 % Equipment.allJewels().size())),
 					(p, r) -> {
 						List<Item> jewels = Equipment.allJewels();
 						int lv = band(r, L, maxL);
-						if (r.nextFloat() < 0.35f) return Equipment.createSetJewel(setFor(lv, r), r.nextInt(4), lv, roll(r, lv, p, Profession.JOAILLIER), r);
+						if (r.nextFloat() < 0.35f) return Equipment.createSetJewel(Loot.randomSet(lv, r, s -> s.jewelCount() > 0), r.nextInt(4), lv, roll(r, lv, p, Profession.JOAILLIER), r);
 						return Equipment.createJewel(jewels.get(r.nextInt(jewels.size())), lv, roll(r, lv, p, Profession.JOAILLIER), r);
 					}));
 		}

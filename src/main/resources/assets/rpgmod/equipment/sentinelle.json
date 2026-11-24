@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:sentinelle"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:sentinelle"
+   }
+  ]
+ }
+}

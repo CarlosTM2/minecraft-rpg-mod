@@ -41,6 +41,7 @@ public final class SpellMath {
 		if (s == null) return 0;
 		float over = Effects.has(p, Fx.OVERCHARGE) ? 1.4f : 1f;
 		if (com.carlostm2.rpgmod.item.Equipment.fullSet(p, com.carlostm2.rpgmod.item.ArmorSet.TEMPETE)) over *= 1.1f;
+		over *= 1f + com.carlostm2.rpgmod.item.Equipment.setEffect(p, com.carlostm2.rpgmod.item.ArmorSet.Effect.SORTS) / 100f;
 		return s.baseDamage() * mult * levelScale(p) * statScale(p, s) * weaponBonus(p, s) * over;
 	}
 

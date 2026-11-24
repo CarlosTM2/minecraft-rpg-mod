@@ -71,6 +71,7 @@ public final class Passives {
 		double crit = 0.002 * com.carlostm2.rpgmod.rpg.Stats.total(p, com.carlostm2.rpgmod.rpg.Stat.CHANCE) + Effects.value(p, Fx.CRIT_BUFF);
 		if (c == RpgClass.VOLEUR && Effects.isControlled(victim)) crit += 0.15;
 		if (com.carlostm2.rpgmod.item.Equipment.fullSet(p, com.carlostm2.rpgmod.item.ArmorSet.OMBRE)) crit += 0.10;
+		crit += com.carlostm2.rpgmod.item.Equipment.setEffect(p, com.carlostm2.rpgmod.item.ArmorSet.Effect.CRIT) / 100.0;
 		com.carlostm2.rpgmod.item.WeaponKind weapon = com.carlostm2.rpgmod.item.Gear.mainKind(p);
 		if (weapon == com.carlostm2.rpgmod.item.WeaponKind.KATANA && melee) crit += 0.10;
 		// Hache : chaque coup réduit un peu l'armure (la cible prend 10 % de plus pendant 3 s).

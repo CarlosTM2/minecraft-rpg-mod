@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:vampire"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:vampire"
+   }
+  ]
+ }
+}

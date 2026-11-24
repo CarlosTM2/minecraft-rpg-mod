@@ -69,7 +69,11 @@ public final class Shop {
 					int lvl = Math.max(1, Math.min(100, RpgAttachments.get(p).level() + r.nextInt(5) - 2));
 					ItemRarity rarity = Loot.rollRarity(r, lvl, 0);
 					float k = r.nextFloat();
-					if (k < 0.4f) return Equipment.createArmor(Loot.randomSet(lvl, r), r.nextInt(4), lvl, rarity, r);
+					if (k < 0.4f) {
+						ArmorSet set = Loot.randomSet(lvl, r, s -> !s.armorPieces().isEmpty());
+						List<Integer> pcs = set.armorPieces();
+						return Equipment.createArmor(set, pcs.get(r.nextInt(pcs.size())), lvl, rarity, r);
+					}
 					if (k < 0.7f) {
 						List<Item> j = Equipment.allJewels();
 						return Equipment.createJewel(j.get(r.nextInt(j.size())), lvl, rarity, r);

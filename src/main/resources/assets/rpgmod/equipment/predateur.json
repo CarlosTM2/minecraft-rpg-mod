@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:predateur"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:predateur"
+   }
+  ]
+ }
+}
