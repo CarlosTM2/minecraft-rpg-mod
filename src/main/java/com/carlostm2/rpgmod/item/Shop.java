@@ -76,6 +76,10 @@ public final class Shop {
 			OFFERS.add(new Offer("cle_" + d.id(), "Clé : " + d.name(), "Donjon de niveau " + d.level() + ". Entre avec les joueurs à 10 blocs.",
 					p -> price, p -> com.carlostm2.rpgmod.dungeon.Dungeons.keyStack(d.id()), (p, r) -> com.carlostm2.rpgmod.dungeon.Dungeons.keyStack(d.id())));
 		}
+		OFFERS.add(new Offer("pierre_element", "Pierre de réharmonisation", "Efface ton élément pour en choisir un autre.",
+				p -> 500, p -> new ItemStack(Economy.PIERRE_ELEMENT), (p, r) -> new ItemStack(Economy.PIERRE_ELEMENT)));
+		OFFERS.add(new Offer("sceau_renaissance", "Sceau de renaissance", "Change de classe en repartant au niveau 1 (tu gardes tes objets, quêtes, métiers et titres).",
+				p -> 2000, p -> new ItemStack(Economy.SCEAU_RENAISSANCE), (p, r) -> new ItemStack(Economy.SCEAU_RENAISSANCE)));
 		OFFERS.add(new Offer("sacoche", "Sacoche d'aventurier", "Une arme, une armure ou un bijou de ton niveau, rareté au hasard.",
 				p -> 50 + RpgAttachments.get(p).level() * RpgAttachments.get(p).level() / 2 * 3,
 				p -> new ItemStack(Items.BUNDLE),
@@ -83,6 +87,7 @@ public final class Shop {
 					int lvl = Math.max(1, Math.min(100, RpgAttachments.get(p).level() + r.nextInt(5) - 2));
 					ItemRarity rarity = Loot.rollRarity(r, lvl, 0);
 					float k = r.nextFloat();
+					if (k < 0.2f) return FreeGear.armor(r.nextInt(4), lvl, rarity, r);
 					if (k < 0.4f) {
 						ArmorSet set = Loot.randomSet(lvl, r, s -> !s.armorPieces().isEmpty());
 						List<Integer> pcs = set.armorPieces();

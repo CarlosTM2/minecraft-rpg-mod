@@ -395,7 +395,7 @@ public class RpgMenuScreen extends Screen {
 				g.setComponentTooltipForNextFrame(font, List.of(
 						Component.literal((String) ELEMENTS[i][0]).withStyle(s -> s.withColor(color & 0xFFFFFF)),
 						Component.literal((String) ELEMENTS[i][2]).withStyle(ChatFormatting.GRAY),
-						Component.literal(isChosen ? "Ton élément actuel" : open ? "Clique pour le choisir (tu peux en changer)" : "Se débloque au niveau 50")
+						Component.literal(isChosen ? "Ton élément actuel" : open ? (chosen == null ? "Clique pour le choisir (définitif)" : "Change avec une Pierre de réharmonisation") : "Se débloque au niveau 50")
 								.withStyle(isChosen ? ChatFormatting.GOLD : open ? ChatFormatting.GREEN : ChatFormatting.RED),
 						Component.literal("S'ajoute à tous tes sorts, et à 1 attaque de base sur 4.").withStyle(ChatFormatting.DARK_GRAY),
 						Component.literal("Ton équipement : +" + com.carlostm2.rpgmod.rpg.ElementStats.damage(player(), com.carlostm2.rpgmod.rpg.Element.values()[i])

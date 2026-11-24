@@ -51,6 +51,11 @@ public final class RpgNetwork {
 		com.carlostm2.rpgmod.rpg.Element e = com.carlostm2.rpgmod.rpg.Element.byId(id).orElse(null);
 		if (e == null || !d.hasClass() || d.level() < com.carlostm2.rpgmod.rpg.Element.UNLOCK_LEVEL) return;
 		if (RpgAttachments.element(player).orElse(null) == e) return;
+		if (RpgAttachments.element(player).isPresent()) {
+			player.sendOverlayMessage(net.minecraft.network.chat.Component.literal(
+					"Ton élément est fixé. Utilise une Pierre de réharmonisation (marchand) pour en changer.").withStyle(ChatFormatting.RED));
+			return;
+		}
 		RpgAttachments.setElement(player, e);
 		player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Élément choisi : ")
 				.append(net.minecraft.network.chat.Component.literal(e.displayName).withStyle(st -> st.withColor(e.color))));

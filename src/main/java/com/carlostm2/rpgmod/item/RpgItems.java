@@ -86,6 +86,12 @@ public final class RpgItems {
 				if (set.hasWeapon()) out.accept(Equipment.makeSetPiece(create(WeaponKind.EPEE, Math.max(1, set.minLevel), ItemRarity.COMMUN, null), set, WeaponKind.EPEE.displayName));
 			}
 		});
+		tab("libre", "RPG — Équipement libre", () -> new ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE), out -> {
+			for (int m = 0; m < FreeGear.materialCount(); m++) {
+				for (int i = 0; i < 4; i++) out.accept(FreeGear.armor(i, FreeGear.materialLevel(m), ItemRarity.COMMUN, null));
+			}
+			for (FreeGear.Unique u : FreeGear.uniques()) out.accept(FreeGear.unique(u));
+		});
 		tab("bijoux", "RPG — Bijoux", () -> new ItemStack(Equipment.allJewels().get(0)), out -> {
 			for (Item j : Equipment.allJewels()) out.accept(Equipment.createJewel(j, 1, ItemRarity.COMMUN, null));
 		});
@@ -98,6 +104,8 @@ public final class RpgItems {
 			out.accept(new ItemStack(Economy.CUIVRE));
 			out.accept(new ItemStack(Economy.ARGENT));
 			out.accept(new ItemStack(Economy.OR));
+			out.accept(new ItemStack(Economy.PIERRE_ELEMENT));
+			out.accept(new ItemStack(Economy.SCEAU_RENAISSANCE));
 			for (Item s : com.carlostm2.rpgmod.mob.Monsters.SCEAUX) out.accept(new ItemStack(s));
 			for (Item k : com.carlostm2.rpgmod.dungeon.Dungeons.keys()) out.accept(new ItemStack(k));
 		});

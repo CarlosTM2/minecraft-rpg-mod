@@ -32,7 +32,7 @@ public final class Economy {
 			.copyOnDeath()
 			.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
 
-	public static Item CUIVRE, ARGENT, OR;
+	public static Item CUIVRE, ARGENT, OR, PIERRE_ELEMENT, SCEAU_RENAISSANCE;
 
 	private Economy() {
 	}
@@ -41,6 +41,14 @@ public final class Economy {
 		CUIVRE = coin("piece_cuivre");
 		ARGENT = coin("piece_argent");
 		OR = coin("piece_or");
+		PIERRE_ELEMENT = special("pierre_de_reharmonisation", ResetItem.Kind.ELEMENT, ItemRarity.EPIQUE);
+		SCEAU_RENAISSANCE = special("sceau_de_renaissance", ResetItem.Kind.CLASSE, ItemRarity.LEGENDAIRE);
+	}
+
+	private static Item special(String id, ResetItem.Kind kind, ItemRarity rarity) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, RpgMod.id(id));
+		return Registry.register(BuiltInRegistries.ITEM, key, new ResetItem(new Item.Properties().setId(key).stacksTo(16)
+				.component(net.minecraft.core.component.DataComponents.TOOLTIP_STYLE, rarity.tooltipStyle()), kind));
 	}
 
 	private static Item coin(String id) {

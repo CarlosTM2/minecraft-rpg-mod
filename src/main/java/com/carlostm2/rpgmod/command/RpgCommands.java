@@ -64,6 +64,7 @@ public final class RpgCommands {
 								.executes(ctx -> {
 									ServerPlayer p = ctx.getSource().getPlayerOrException();
 									RpgAttachments.set(p, RpgData.DEFAULT);
+									RpgAttachments.setElement(p, null);
 									com.carlostm2.rpgmod.spell.SpellEngine.reset(p);
 									StatEffects.apply(p);
 									ctx.getSource().sendSuccess(() -> Component.literal("Données RPG remises à zéro."), false);

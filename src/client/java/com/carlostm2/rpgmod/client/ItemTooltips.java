@@ -91,8 +91,8 @@ public final class ItemTooltips {
 				for (com.carlostm2.rpgmod.rpg.Element el : com.carlostm2.rpgmod.rpg.Element.values()) {
 					int dmg = data.affixes().getOrDefault(com.carlostm2.rpgmod.rpg.ElementStats.dmgKey(el), 0);
 					int res = data.affixes().getOrDefault(com.carlostm2.rpgmod.rpg.ElementStats.resKey(el), 0);
-					if (dmg != 0) lines.add(at++, Component.literal("✦ " + el.displayName + " : +" + dmg + " % de dégâts").withStyle(st -> st.withColor(el.color)));
-					if (res != 0) lines.add(at++, Component.literal("✚ " + el.displayName + " : +" + res + " % de résistance").withStyle(st -> st.withColor(el.color)));
+					if (dmg != 0) lines.add(at++, Component.literal("✦ " + el.displayName + " : " + (dmg > 0 ? "+" : "") + dmg + " % de dégâts").withStyle(st -> st.withColor(el.color)));
+					if (res != 0) lines.add(at++, Component.literal("✚ " + el.displayName + " : " + (res > 0 ? "+" : "") + res + " % de résistance").withStyle(st -> st.withColor(el.color)));
 				}
 				if (kind != null && player != null && !Gear.usable(player, stack) && !data.affixes().isEmpty()) {
 					lines.add(at++, Component.literal("Bonus inactifs (classe ou niveau)").withStyle(ChatFormatting.DARK_RED));

@@ -36,11 +36,25 @@ public final class Loot {
 		double chance = 0.06 + 0.002 * mobLevel + 0.0005 * luck;
 		if (r.nextDouble() >= chance) return;
 
+		// Objet unique (rare) : bonus fixes, toutes classes.
+		if (r.nextFloat() < 0.04f) {
+			ItemStack u = FreeGear.randomUnique(mobLevel, r);
+			if (!u.isEmpty()) {
+				RpgItemData ud = u.get(RpgItems.DATA);
+				drop(killer, victim, u, ud == null ? ItemRarity.EPIQUE : ud.rarityEnum());
+				return;
+			}
+		}
 		ItemRarity rarity = rollRarity(r, mobLevel, luck);
 		int level = Math.max(1, Math.min(100, mobLevel + r.nextInt(5) - 2));
 		float kind = r.nextFloat();
 		if (kind < 0.30f) {
 			// Pièce d'armure de panoplie.
+			if (r.nextFloat() < 0.5f) {
+				// Armure libre, pour toutes les classes.
+				drop(killer, victim, FreeGear.armor(r.nextInt(4), level, rarity, r), rarity);
+				return;
+			}
 			ArmorSet set = randomSet(level, r, s -> !s.armorPieces().isEmpty());
 			List<Integer> pieces = set.armorPieces();
 			drop(killer, victim, Equipment.createArmor(set, pieces.get(r.nextInt(pieces.size())), level, rarity, r), rarity);
