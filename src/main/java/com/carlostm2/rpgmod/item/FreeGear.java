@@ -146,10 +146,21 @@ public final class FreeGear {
 				"Arraché au Héraut du Néant. Le Néant le réclame chaque nuit.");
 		u("larme_d_aldoria", "Larme d'Aldoria", M, 100, 4, b(Stat.SAGESSE, 20, Stat.VITALITE, 15, Element.LUMIERE, 30, res(Element.OMBRE), 20),
 				"La dernière larme du Cœur, figée dans le cristal.");
+		// Anneaux royaux : offerts par les souverains (réputation Révéré), jamais trouvés sur les monstres.
+		u("royal_aldoria", "Anneau royal d'Aldoria", E, 25, 5, b(Stat.VITALITE, 5, Stat.SAGESSE, 4, Element.LUMIERE, 10), "Le sceau de la Reine Elyndra. Les gardes s'inclinent sur ton passage.");
+		u("royal_sylvaelle", "Anneau de Sylvaëlle", E, 35, 5, b(Stat.AGILITE, 7, Stat.INTELLIGENCE, 4, Element.VENT, 12), "Une feuille d'argent qui ne fane jamais.");
+		u("royal_gor_thak", "Anneau du Chef de guerre", E, 50, 5, b(Stat.FORCE, 9, Stat.VITALITE, 5, Element.TERRE, 12), "Taillé dans la défense d'un ancien chef. Lourd, comme les dettes de sang.");
+		u("royal_khaz_durim", "Anneau de Khaz-Durim", E, 60, 5, b(Stat.VITALITE, 10, Stat.FORCE, 6, res(Element.TERRE), 15), "Forgé dans la grande forge. Les nains reconnaissent le travail.");
+		u("royal_pyrrhos", "Anneau impérial de Pyrrhos", E, 70, 5, b(Stat.INTELLIGENCE, 10, Stat.FORCE, 6, Element.FEU, 15, res(Element.FEU), 10), "Une écaille de dragon sertie d'or.");
+		u("royal_umbra", "Anneau de l'Archonte", E, 80, 5, b(Stat.AGILITE, 10, Stat.CHANCE, 6, Element.OMBRE, 15, res(Element.OMBRE), 10), "Il est froid, même au soleil. Surtout au soleil.");
 		u("couronne_d_aldoria", "Couronne d'Aldoria", M, 88, 0, b(Stat.FORCE, 12, Stat.AGILITE, 12, Stat.INTELLIGENCE, 12, Stat.VITALITE, 12, Stat.SAGESSE, 12, Stat.CHANCE, 12),
 				"Portée par les rois du temps où le Cœur battait encore.");
 		u("anneau_du_neant", "Anneau du Néant", M, 95, 5, b(Stat.INTELLIGENCE, 20, Element.OMBRE, 30, res(Element.LUMIERE), -20),
 				"Il murmure. Il promet. Il ment.");
+	}
+
+	public static Unique byId(String id) {
+		return UNIQUES.get(id);
 	}
 
 	public static List<Unique> uniques() {
@@ -189,7 +200,7 @@ public final class FreeGear {
 	/** Objet unique de ce niveau (± 10), au hasard, ou vide. */
 	public static ItemStack randomUnique(int level, RandomSource r) {
 		List<Unique> ok = new ArrayList<>();
-		for (Unique u : UNIQUES.values()) if (u.level() <= level + 3 && u.level() >= level - 12) ok.add(u);
+		for (Unique u : UNIQUES.values()) if (!u.id().startsWith("royal_") && u.level() <= level + 3 && u.level() >= level - 12) ok.add(u);
 		if (ok.isEmpty()) return ItemStack.EMPTY;
 		Unique pick = ok.get(r.nextInt(ok.size()));
 		// Les plus rares sont plus difficiles à obtenir.

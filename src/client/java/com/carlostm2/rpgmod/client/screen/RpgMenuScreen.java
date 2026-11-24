@@ -37,7 +37,7 @@ import java.util.List;
  */
 public class RpgMenuScreen extends Screen {
 	public enum Tab {
-		PERSONNAGE("Personnage"), SORTS("Sorts"), EQUIPEMENT("Équipement"), METIERS("Métiers"), MARCHAND("Marchand"), QUETES("Quêtes"), TITRES("Titres");
+		PERSONNAGE("Personnage"), SORTS("Sorts"), EQUIPEMENT("Équipement"), METIERS("Métiers"), MARCHAND("Marchand"), QUETES("Quêtes"), TITRES("Titres"), ROYAUMES("Royaumes");
 
 		final String label;
 
@@ -73,6 +73,7 @@ public class RpgMenuScreen extends Screen {
 	private final ShopTab shop = new ShopTab();
 	private final QuestsTab quests = new QuestsTab();
 	private final TitlesTab titles = new TitlesTab();
+	private final KingdomsTab kingdoms = new KingdomsTab();
 
 	void panelPublic(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, String title) {
 		panel(g, x1, y1, x2, y2, title);
@@ -117,7 +118,7 @@ public class RpgMenuScreen extends Screen {
 		// Onglets.
 		int tx = left + 8;
 		for (Tab t : Tab.values()) {
-			int w = font.width(t.label) + 10;
+			int w = font.width(t.label) + 6;
 			addRenderableWidget(Button.builder(Component.literal(t.label), b -> {
 				tab = t;
 				rebuildWidgets();
@@ -133,6 +134,8 @@ public class RpgMenuScreen extends Screen {
 			case MARCHAND -> shop.init(left, top, p, this::addRenderableWidget, this::rebuildWidgets);
 			case QUETES -> quests.init(left, top, W, H, p, this::addRenderableWidget, this::rebuildWidgets);
 			case TITRES -> titles.init(left, top, p, this::addRenderableWidget, this::rebuildWidgets);
+			case ROYAUMES -> {
+			}
 		}
 	}
 
@@ -258,6 +261,7 @@ public class RpgMenuScreen extends Screen {
 			case MARCHAND -> shop.drawBackground(this, g, font, left, top, W, H, p, mouseX, mouseY);
 			case QUETES -> quests.drawBackground(this, g, font, left, top, W, H, p, mouseX, mouseY);
 			case TITRES -> titles.drawBackground(this, g, font, left, top, W, H, p);
+			case ROYAUMES -> kingdoms.draw(this, g, font, left, top, W, H, p);
 		}
 	}
 
@@ -296,7 +300,7 @@ public class RpgMenuScreen extends Screen {
 	private void highlightTabs(GuiGraphicsExtractor g) {
 		int tx = left + 8;
 		for (Tab t : Tab.values()) {
-			int w = font.width(t.label) + 10;
+			int w = font.width(t.label) + 6;
 			if (t == tab) g.fill(tx, top - 2, tx + w, top, GOLD);
 			tx += w + 2;
 		}

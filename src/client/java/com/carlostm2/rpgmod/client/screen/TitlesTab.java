@@ -18,11 +18,11 @@ import java.util.function.Consumer;
 
 /** Onglet Titres : collection (secrets cachés), bonus, titre affiché. */
 final class TitlesTab {
-	private static final int ROW = 17, COL_W = 186, PER_COL = 12;
+	private static final int ROW = 15, COL_W = 122, PER_COL = 13;
 	private final List<Button> rows = new ArrayList<>();
 
 	private int[] pos(int left, int top, int i) {
-		return new int[]{left + 12 + (i / PER_COL) * (COL_W + 6), top + 44 + (i % PER_COL) * ROW};
+		return new int[]{left + 12 + (i / PER_COL) * (COL_W + 4), top + 42 + (i % PER_COL) * ROW};
 	}
 
 	void init(int left, int top, Player p, Consumer<Button> add, Runnable rebuild) {
@@ -60,7 +60,7 @@ final class TitlesTab {
 			String name = has || !t.hidden() ? t.name() : "???";
 			g.text(font, name, x + 6, y + 3, has ? color : 0xFF6B6455, false);
 			if (first) g.text(font, "★", x + COL_W - 10, y + 3, 0xFFFFD700, true);
-			if (shown) g.text(font, "affiché", x + COL_W - 52, y + 3, 0xFF7DCEA0, false);
+			if (shown) g.text(font, "✔", x + COL_W - 20, y + 3, 0xFF7DCEA0, false);
 			if (b.isHovered()) {
 				List<Component> tip = new ArrayList<>();
 				tip.add(Component.literal(name).withStyle(st -> st.withColor(t.rarity().color).withBold(true)));

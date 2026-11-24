@@ -248,6 +248,13 @@ public final class SelfTest {
 				if (n == 0) error("coffre vide : " + kind, new IllegalStateException());
 				i++;
 			}
+			var capK = com.carlostm2.rpgmod.kingdom.Kingdom.KHAZ_DURIM;
+			BlockPos cap = com.carlostm2.rpgmod.kingdom.Capital.build(level, base.offset(0, 0, 140), capK);
+			int npcs = level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(cap).inflate(30),
+					e -> e.entityTags().contains(com.carlostm2.rpgmod.kingdom.Kingdoms.NPC_TAG)).size();
+			RpgMod.LOGGER.info("SELFTEST capitale {} construite en {} avec {} PNJ ; capitales placées : {}", capK.name, cap, npcs,
+					com.carlostm2.rpgmod.kingdom.Kingdoms.capitals(level).size());
+			if (npcs < 8) error("capitale sans habitants", new IllegalStateException());
 			var gate = com.carlostm2.rpgmod.dungeon.Gates.create(level, base.offset(-30, 0, 40), 30, com.carlostm2.rpgmod.dungeon.Gates.Rank.D, true);
 			int out = com.carlostm2.rpgmod.dungeon.Gates.breach(level, gate);
 			RpgMod.LOGGER.info("SELFTEST portail rang {} niveau {} rouge={} : brèche de {} monstres", gate.rank, gate.level, gate.red, out);
