@@ -154,6 +154,11 @@ public final class Dungeons {
 	public static boolean start(ServerPlayer p, String id) {
 		Dungeon d = DEFS.get(id);
 		if (d == null) return false;
+		return start(p, d, null);
+	}
+
+	/** Lance une partie d'un donjon quelconque (aussi ceux des portails) ; {@code onWin} est appelé à la victoire. */
+	public static boolean start(ServerPlayer p, Dungeon d, Runnable onWin) {
 		if (instanceOf(p) != null) {
 			p.sendOverlayMessage(Component.literal("Tu es déjà dans un donjon.").withStyle(ChatFormatting.RED));
 			return false;
@@ -175,6 +180,7 @@ public final class Dungeons {
 		int slot = nextSlot++ % 64;
 		BlockPos origin = own ? new BlockPos(slot * 400, 64, 0) : new BlockPos(BASE + slot * 400, Y, BASE);
 		DungeonInstance inst = new DungeonInstance(d, dim, origin);
+		inst.onWin = onWin;
 		inst.build();
 		inst.enter(group);
 		RUNNING.add(inst);

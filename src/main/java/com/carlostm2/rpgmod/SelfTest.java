@@ -248,6 +248,12 @@ public final class SelfTest {
 				if (n == 0) error("coffre vide : " + kind, new IllegalStateException());
 				i++;
 			}
+			var gate = com.carlostm2.rpgmod.dungeon.Gates.create(level, base.offset(-30, 0, 40), 30, com.carlostm2.rpgmod.dungeon.Gates.Rank.D, true);
+			int out = com.carlostm2.rpgmod.dungeon.Gates.breach(level, gate);
+			RpgMod.LOGGER.info("SELFTEST portail rang {} niveau {} rouge={} : brèche de {} monstres", gate.rank, gate.level, gate.red, out);
+			if (out < 5) error("brèche trop petite", new IllegalStateException());
+			for (var m : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(base.offset(-30, 0, 40)).inflate(12),
+					e -> e.entityTags().contains(com.carlostm2.rpgmod.dungeon.Gates.BREACH_TAG))) m.discard();
 			for (var t : List.of(com.carlostm2.rpgmod.mob.Monsters.CHEVALIER_DECHU, com.carlostm2.rpgmod.mob.Monsters.CULTISTE_DU_NEANT,
 					com.carlostm2.rpgmod.mob.Monsters.SORCIERE_DES_MARAIS, com.carlostm2.rpgmod.mob.Monsters.BETE_DES_BADLANDS,
 					com.carlostm2.rpgmod.mob.Monsters.VASE_TOXIQUE, com.carlostm2.rpgmod.mob.Monsters.ESPRIT_DE_BRAISE,

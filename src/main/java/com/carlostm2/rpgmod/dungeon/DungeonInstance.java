@@ -63,6 +63,7 @@ public final class DungeonInstance {
 	private ServerBossEvent eliteBar;
 	private int age, closing = -1, empty;
 	boolean finished;
+	Runnable onWin;
 
 	record Return(ServerLevel level, double x, double y, double z) {
 	}
@@ -335,10 +336,15 @@ public final class DungeonInstance {
 			} else prize = RpgItems.create(com.carlostm2.rpgmod.prof.Recipes.classWeapon(p), lvl, rarity, r);
 			p.sendSystemMessage(Component.literal("Récompense : ").withStyle(ChatFormatting.GRAY).append(prize.getHoverName()));
 			if (!p.getInventory().add(prize) && !prize.isEmpty()) p.spawnAtLocation(level, prize);
+			if (def.id().startsWith("portail")) {
+				com.carlostm2.rpgmod.title.Titles.count(p, "portails", 1);
+				continue;
+			}
 			Quests.onDungeon(p, def.id());
 			com.carlostm2.rpgmod.title.Titles.count(p, "donjons", 1);
 			com.carlostm2.rpgmod.title.Titles.count(p, "donjon_" + def.id(), 1);
 		}
+		if (onWin != null) onWin.run();
 		level.playSound(null, new BlockPos(roomMinX(def.rooms()) + BOSS_ROOM / 2, origin.getY() + 1, origin.getZ()),
 				SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, 1f);
 	}
