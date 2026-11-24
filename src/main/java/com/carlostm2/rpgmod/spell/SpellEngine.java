@@ -73,7 +73,26 @@ public final class SpellEngine {
 			return;
 		}
 		Spell.Result r = s.action().cast(new Caster(p, s));
-		if (r == Spell.Result.CAST) charge(p, s);
+		if (r == Spell.Result.CAST) {
+			charge(p, s);
+			animate(p, s);
+		}
+	}
+
+	/** Envoie l'animation du sort au lanceur et aux joueurs qui le voient. */
+	public static void animate(ServerPlayer p, Spell s) {
+		int anim;
+		if (s.ultimate()) anim = com.carlostm2.rpgmod.net.CastAnimPayload.RAISE;
+		else if (s.id().equals("guerrier/tourbillon") || s.id().equals("faucheur/fauche") || s.id().equals("moine/balayage")) anim = com.carlostm2.rpgmod.net.CastAnimPayload.SPIN;
+		else if (s.clazz() == com.carlostm2.rpgmod.rpg.RpgClass.CHASSEUR) anim = com.carlostm2.rpgmod.net.CastAnimPayload.BOW;
+		else if (s.clazz() == com.carlostm2.rpgmod.rpg.RpgClass.LANCIER) anim = com.carlostm2.rpgmod.net.CastAnimPayload.THRUST;
+		else if (s.magic()) anim = com.carlostm2.rpgmod.net.CastAnimPayload.CAST;
+		else anim = com.carlostm2.rpgmod.net.CastAnimPayload.SWING;
+		var payload = new com.carlostm2.rpgmod.net.CastAnimPayload(p.getId(), anim);
+		if (p.connection != null) net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, payload);
+		for (ServerPlayer other : net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(p)) {
+			if (other != p) net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(other, payload);
+		}
 	}
 
 	/** Applique le coût en mana et la recharge d'un sort. */

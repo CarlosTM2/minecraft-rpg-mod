@@ -22,6 +22,7 @@ public final class RpgNetwork {
 		PayloadTypeRegistry.serverboundPlay().register(CastSpellPayload.TYPE, CastSpellPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SetSlotPayload.TYPE, SetSlotPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(UnequipJewelPayload.TYPE, UnequipJewelPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(CastAnimPayload.TYPE, CastAnimPayload.CODEC);
 
 		ServerPlayNetworking.registerGlobalReceiver(ChooseClassPayload.TYPE, (payload, ctx) -> chooseClass(ctx.player(), payload.classId()));
 		ServerPlayNetworking.registerGlobalReceiver(AllocateStatPayload.TYPE, (payload, ctx) -> allocate(ctx.player(), payload.stat(), payload.amount()));
