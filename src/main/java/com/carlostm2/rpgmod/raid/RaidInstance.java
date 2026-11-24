@@ -1,0 +1,358 @@
+package com.carlostm2.rpgmod.raid;
+
+import com.carlostm2.rpgmod.dungeon.DungeonInstance;
+import com.carlostm2.rpgmod.dungeon.Dungeons;
+import com.carlostm2.rpgmod.item.Economy;
+import com.carlostm2.rpgmod.item.Equipment;
+import com.carlostm2.rpgmod.item.ItemRarity;
+import com.carlostm2.rpgmod.item.Loot;
+import com.carlostm2.rpgmod.item.RpgItems;
+import com.carlostm2.rpgmod.mob.Bosses;
+import com.carlostm2.rpgmod.rpg.Progression;
+import com.carlostm2.rpgmod.world.MobLevels;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Une partie de raid : arène ronde (rayon 18) avec un mur et des piliers lumineux. Vagues successives
+ * (5 s de répit entre chaque), puis les deux boss ensemble. Mort : retour au bord de l'arène.
+ */
+public final class RaidInstance {
+	static final int RADIUS = 18, WALL = 6;
+	private static final int FLAGS = 2 | 16;
+	public static final String MOB_TAG = Dungeons.MOB_TAG;
+
+	final Raid def;
+	final ServerLevel level;
+	final BlockPos center;
+	final List<UUID> party = new ArrayList<>();
+	private final Map<UUID, DungeonReturn> returns = new HashMap<>();
+	private final Map<UUID, ServerPlayer> refs = new HashMap<>();
+	private final List<Mob> alive = new ArrayList<>();
+	private final List<Mob> bosses = new ArrayList<>();
+	private final List<ServerBossEvent> eliteBars = new ArrayList<>();
+	/** -1 : avant la première vague ; de 0 à waves-1 : vagues ; waves : boss. */
+	private int wave = -1, pause = 60, age, closing = -1, empty;
+	boolean finished;
+
+	record DungeonReturn(ServerLevel level, double x, double y, double z) {
+	}
+
+	RaidInstance(Raid def, ServerLevel level, BlockPos center) {
+		this.def = def;
+		this.level = level;
+		this.center = center;
+	}
+
+	public ServerLevel level() {
+		return level;
+	}
+
+	public boolean isFinished() {
+		return finished;
+	}
+
+	public List<Mob> aliveMobs() {
+		return List.copyOf(alive);
+	}
+
+	public int wave() {
+		return wave;
+	}
+
+	public double[] entrance() {
+		return new double[]{center.getX() - RADIUS + 3.5, center.getY() + 1, center.getZ() + 0.5};
+	}
+
+	boolean contains(net.minecraft.world.entity.Entity e) {
+		double dx = e.getX() - center.getX() - 0.5, dz = e.getZ() - center.getZ() - 0.5;
+		return e.level() == level && dx * dx + dz * dz < (RADIUS + 6) * (RADIUS + 6) && e.getY() > center.getY() - 8;
+	}
+
+	// ------------------------------------------------------------------ construction
+
+	private void set(int x, int y, int z, Block b) {
+		level.setBlock(new BlockPos(x, y, z), b.defaultBlockState(), FLAGS);
+	}
+
+	void build() {
+		Raid.Arena a = def.arena();
+		int cx = center.getX(), cy = center.getY(), cz = center.getZ();
+		int r2 = RADIUS * RADIUS, outer = (RADIUS + 1) * (RADIUS + 1);
+		for (int x = -RADIUS - 2; x <= RADIUS + 2; x++) {
+			for (int z = -RADIUS - 2; z <= RADIUS + 2; z++) {
+				int d = x * x + z * z;
+				if (d > outer + RADIUS) continue;
+				boolean wall = d > r2;
+				// Sol : anneaux concentriques et motif au centre.
+				int ring = (int) Math.sqrt(d);
+				set(cx + x, cy, cz + z, ring % 5 == 0 || (Math.abs(x) == Math.abs(z) && ring < 6) ? a.pattern() : a.floor());
+				set(cx + x, cy - 1, cz + z, a.wall());
+				for (int y = 1; y <= WALL + 2; y++) set(cx + x, cy + y, cz + z, wall && y <= WALL ? a.wall() : Blocks.AIR);
+				// Créneaux.
+				if (wall && (x + z) % 2 == 0) set(cx + x, cy + WALL + 1, cz + z, a.wall());
+			}
+		}
+		// Piliers lumineux tout autour.
+		for (int k = 0; k < 8; k++) {
+			double ang = k * Math.PI / 4;
+			int px = cx + (int) Math.round(Math.cos(ang) * (RADIUS - 2)), pz = cz + (int) Math.round(Math.sin(ang) * (RADIUS - 2));
+			for (int y = 1; y <= 3; y++) set(px, cy + y, pz, a.wall());
+			set(px, cy + 4, pz, a.light());
+		}
+		set(cx, cy, cz, a.light() == Blocks.END_ROD ? Blocks.CRYING_OBSIDIAN : a.light());
+	}
+
+	// ------------------------------------------------------------------ déroulement
+
+	void enter(List<ServerPlayer> players) {
+		double[] e = entrance();
+		for (ServerPlayer p : players) {
+			party.add(p.getUUID());
+			refs.put(p.getUUID(), p);
+			returns.put(p.getUUID(), new DungeonReturn(p.level(), p.getX(), p.getY(), p.getZ()));
+			DungeonInstance.tp(p, level, e[0], e[1], e[2]);
+			p.sendSystemMessage(Component.literal("⚔ RAID : " + def.name() + " — niveau " + def.level()).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+			p.sendSystemMessage(Component.literal(def.lore()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+			p.sendSystemMessage(Component.literal(def.waves() + " vagues, puis deux boss. Première vague dans 3 secondes.").withStyle(ChatFormatting.GOLD));
+			p.sendSystemMessage(leaveButton());
+		}
+	}
+
+	private List<ServerPlayer> players() {
+		List<ServerPlayer> out = new ArrayList<>();
+		for (UUID id : party) {
+			ServerPlayer p = refs.get(id);
+			if (p != null && !p.isRemoved() && !p.hasDisconnected() && p.isAlive() && contains(p)) out.add(p);
+		}
+		return out;
+	}
+
+	private BlockPos randomSpot(RandomSource r, double minR, double maxR) {
+		double ang = r.nextDouble() * Math.PI * 2, d = minR + r.nextDouble() * (maxR - minR);
+		return new BlockPos(center.getX() + (int) Math.round(Math.cos(ang) * d), center.getY() + 1, center.getZ() + (int) Math.round(Math.sin(ang) * d));
+	}
+
+	private void prepare(Mob m, int lvl) {
+		lvl = Math.min(MobLevels.V1_MAX_LEVEL, lvl);
+		((AttachmentTarget) m).setAttached(MobLevels.LEVEL, lvl);
+		MobLevels.apply(m, lvl);
+		m.setHealth(m.getMaxHealth());
+		m.setPersistenceRequired();
+		m.addTag(MOB_TAG);
+		List<ServerPlayer> ps = players();
+		if (!ps.isEmpty()) m.setTarget(ps.get(level.getRandom().nextInt(ps.size())));
+	}
+
+	private void spawnWave(int w) {
+		wave = w;
+		alive.clear();
+		RandomSource r = level.getRandom();
+		int n = Math.max(1, players().size());
+		int count = 5 + w * 2 + n * 3;
+		for (int k = 0; k < count; k++) {
+			EntityType<? extends Mob> type = def.mobs().get(r.nextInt(def.mobs().size())).get();
+			Mob m = type.create(level, EntitySpawnReason.MOB_SUMMONED);
+			if (m == null) continue;
+			BlockPos p = randomSpot(r, 6, RADIUS - 3);
+			m.setPos(p.getX() + 0.5, p.getY(), p.getZ() + 0.5);
+			prepare(m, def.level() - 2 + w);
+			level.addFreshEntity(m);
+			alive.add(m);
+			level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, m.getX(), m.getY() + 0.5, m.getZ(), 10, 0.3, 0.5, 0.3, 0.02);
+		}
+		level.playSound(null, center, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 2f, 1f);
+		for (ServerPlayer p : players()) {
+			p.sendOverlayMessage(Component.literal("Vague " + (w + 1) + " / " + def.waves() + " — " + alive.size() + " ennemis").withStyle(ChatFormatting.RED));
+		}
+	}
+
+	private void spawnBosses() {
+		wave = def.waves();
+		alive.clear();
+		int n = Math.max(1, players().size());
+		for (int i = 0; i < def.bosses().size(); i++) {
+			Mob b = def.bosses().get(i).get().create(level, EntitySpawnReason.MOB_SUMMONED);
+			if (b == null) continue;
+			b.setPos(center.getX() + 0.5 + (i == 0 ? -5 : 5), center.getY() + 1, center.getZ() + 0.5);
+			prepare(b, def.level() + 2);
+			// Boss de raid : bien plus solides qu'en donjon, et un peu plus par joueur.
+			double hp = (b instanceof Bosses.Boss ? 2.0 : 10.0) + 1.0 * (n - 1);
+			add(b, Attributes.MAX_HEALTH, hp, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+			add(b, Attributes.ATTACK_DAMAGE, 0.4, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+			add(b, Attributes.KNOCKBACK_RESISTANCE, 0.8, AttributeModifier.Operation.ADD_VALUE);
+			String name = def.bossNames().get(i);
+			if (name != null) b.setCustomName(Component.literal(name));
+			if (!(b instanceof Bosses.Boss)) {
+				add(b, Attributes.SCALE, 1.4, AttributeModifier.Operation.ADD_VALUE);
+				b.addTag(Dungeons.ELITE_TAG);
+				b.setGlowingTag(true);
+				ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), b.getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10);
+				eliteBars.add(bar);
+				b.addTag("rpgmod_raidbar_" + (eliteBars.size() - 1));
+			}
+			b.setHealth(b.getMaxHealth());
+			level.addFreshEntity(b);
+			bosses.add(b);
+			alive.add(b);
+			level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, b.getX(), b.getY() + 1, b.getZ(), 1, 0, 0, 0, 0);
+		}
+		level.playSound(null, center, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 1.5f, 0.6f);
+		for (ServerPlayer p : players()) {
+			p.sendSystemMessage(Component.literal("☠ Les seigneurs du raid entrent dans l'arène !").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+		}
+	}
+
+	private static void add(Mob m, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> a, double v, AttributeModifier.Operation op) {
+		AttributeInstance inst = m.getAttribute(a);
+		if (inst != null) inst.addOrUpdateTransientModifier(new AttributeModifier(Identifier.fromNamespaceAndPath("rpgmod", "raid_boss"), v, op));
+	}
+
+	/** Appelé toutes les 10 ticks. Renvoie false quand la partie est terminée. */
+	boolean tick() {
+		age += 10;
+		List<ServerPlayer> ps = players();
+		if (closing >= 0) {
+			closing -= 10;
+			if (closing <= 0) {
+				close();
+				return false;
+			}
+			return true;
+		}
+		empty = ps.isEmpty() ? empty + 10 : 0;
+		if (empty > 600 || age > 20 * 60 * 40) {
+			close();
+			return false;
+		}
+		// Barres des boss « élites ».
+		int bi = 0;
+		for (Mob b : bosses) {
+			if (b instanceof Bosses.Boss) continue;
+			if (bi >= eliteBars.size()) break;
+			ServerBossEvent bar = eliteBars.get(bi++);
+			bar.setProgress(b.isAlive() ? Math.max(0, b.getHealth() / b.getMaxHealth()) : 0);
+			if (!b.isAlive()) bar.removeAllPlayers();
+			else for (ServerPlayer p : ps) if (!bar.getPlayers().contains(p)) bar.addPlayer(p);
+		}
+		alive.removeIf(m -> !m.isAlive() || m.isRemoved());
+		// Un monstre ne doit pas rester sans cible, ni sortir de l'arène.
+		for (Mob m : alive) {
+			if (m.getTarget() == null && !ps.isEmpty()) m.setTarget(ps.get(level.getRandom().nextInt(ps.size())));
+			if (!contains(m)) m.teleportTo(center.getX() + 0.5, center.getY() + 1, center.getZ() + 0.5);
+		}
+		if (wave >= def.waves()) {
+			if (alive.isEmpty()) victory(ps);
+			return true;
+		}
+		if (alive.isEmpty()) {
+			if (pause > 0) {
+				if (pause == 100 && wave >= 0) {
+					for (ServerPlayer p : ps) p.sendOverlayMessage(Component.literal(wave + 1 < def.waves()
+							? "Vague repoussée ! La suivante arrive dans 5 secondes…" : "Dernière vague repoussée… le sol tremble.").withStyle(ChatFormatting.GREEN));
+				}
+				pause -= 10;
+				return true;
+			}
+			pause = 100;
+			if (wave + 1 >= def.waves()) spawnBosses();
+			else spawnWave(wave + 1);
+		}
+		return true;
+	}
+
+	private void victory(List<ServerPlayer> ps) {
+		finished = true;
+		closing = 200;
+		for (ServerBossEvent bar : eliteBars) bar.removeAllPlayers();
+		RandomSource r = level.getRandom();
+		for (ServerPlayer p : ps) {
+			p.sendSystemMessage(Component.literal("✔ RAID " + def.name() + " réussi ! Retour dans 10 secondes.").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+			Progression.addXp(p, 4 * Progression.xpToNext(Math.min(Progression.MAX_LEVEL - 1, def.level())));
+			Economy.give(p, def.level() * def.level() * 10 + 500);
+			int lvl = Math.min(100, def.level() + 3);
+			for (int k = 0; k < 2; k++) {
+				ItemRarity rarity = Loot.rollRarity(r, lvl, 120);
+				if (rarity.ordinal() < ItemRarity.EPIQUE.ordinal()) rarity = ItemRarity.EPIQUE;
+				if (rarity.ordinal() > ItemRarity.MYTHIQUE.ordinal()) rarity = ItemRarity.MYTHIQUE;
+				ItemStack prize;
+				float f = r.nextFloat();
+				if (f < 0.35f) prize = Equipment.createSetJewel(Loot.randomSet(lvl, r, s -> s.jewelCount() > 0), r.nextInt(4), lvl, rarity, r);
+				else if (f < 0.7f) {
+					var set = Loot.randomSet(lvl, r, s -> !s.armorPieces().isEmpty());
+					var pcs = set.armorPieces();
+					prize = Equipment.createArmor(set, pcs.get(r.nextInt(pcs.size())), lvl, rarity, r);
+				} else prize = RpgItems.create(com.carlostm2.rpgmod.prof.Recipes.classWeapon(p), lvl, rarity, r);
+				p.sendSystemMessage(Component.literal("Récompense : ").withStyle(ChatFormatting.GRAY).append(prize.getHoverName()));
+				if (!p.getInventory().add(prize) && !prize.isEmpty()) p.spawnAtLocation(level, prize);
+			}
+			com.carlostm2.rpgmod.title.Titles.count(p, "raids", 1);
+			com.carlostm2.rpgmod.title.Titles.count(p, "raid_" + def.id(), 1);
+		}
+		level.playSound(null, center, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.5f, 1f);
+	}
+
+	static Component leaveButton() {
+		return Component.literal("[Quitter le raid]").withStyle(st -> st.withColor(ChatFormatting.RED).withUnderlined(true)
+				.withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/rpg quitter"))
+				.withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(Component.literal("Retour à ton point de départ (aussi : /rpg quitter)"))))
+				.append(Component.literal("  (ou /rpg quitter)").withStyle(ChatFormatting.DARK_GRAY));
+	}
+
+	boolean respawn(ServerPlayer p) {
+		if (!party.contains(p.getUUID()) || finished) return false;
+		refs.put(p.getUUID(), p);
+		double[] e = entrance();
+		DungeonInstance.tp(p, level, e[0], e[1], e[2]);
+		p.sendSystemMessage(Component.literal("Tu reviens au bord de l'arène.").withStyle(ChatFormatting.GRAY));
+		p.sendSystemMessage(leaveButton());
+		return true;
+	}
+
+	void leave(ServerPlayer p) {
+		DungeonReturn ret = returns.get(p.getUUID());
+		party.remove(p.getUUID());
+		for (ServerBossEvent bar : eliteBars) bar.removePlayer(p);
+		if (ret != null) DungeonInstance.tp(p, ret.level(), ret.x(), ret.y(), ret.z());
+	}
+
+	void close() {
+		for (ServerBossEvent bar : eliteBars) bar.removeAllPlayers();
+		for (Mob m : alive) if (!m.isRemoved()) m.discard();
+		for (Mob m : level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(center).inflate(RADIUS + 8),
+				m -> m.entityTags().contains(MOB_TAG))) {
+			m.discard();
+		}
+		for (UUID id : party) {
+			ServerPlayer p = refs.get(id);
+			DungeonReturn ret = returns.get(id);
+			if (p != null && ret != null && contains(p)) DungeonInstance.tp(p, ret.level(), ret.x(), ret.y(), ret.z());
+		}
+	}
+}

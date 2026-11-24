@@ -103,12 +103,12 @@ public final class MobLevels {
 		if (fresh) mob.setHealth(mob.getMaxHealth());
 	}
 
-	/** PV +10 % par niveau, dégâts +5 % par niveau, un peu d'armure. */
+	/** PV +8 % par niveau, dégâts +3 % par niveau, un peu d'armure (équilibrage v2 : moins punitif). */
 	public static void apply(LivingEntity mob, int level) {
 		int l = Math.max(0, level - 1);
-		set(mob, Attributes.MAX_HEALTH, HEALTH, 0.10 * l, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-		set(mob, Attributes.ATTACK_DAMAGE, DAMAGE, 0.05 * l, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-		set(mob, Attributes.ARMOR, ARMOR, 0.15 * l, AttributeModifier.Operation.ADD_VALUE);
+		set(mob, Attributes.MAX_HEALTH, HEALTH, 0.08 * l, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		set(mob, Attributes.ATTACK_DAMAGE, DAMAGE, 0.03 * l, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		set(mob, Attributes.ARMOR, ARMOR, 0.10 * l, AttributeModifier.Operation.ADD_VALUE);
 	}
 
 	private static void set(LivingEntity e, Holder<net.minecraft.world.entity.ai.attributes.Attribute> a, Identifier id, double v, AttributeModifier.Operation op) {

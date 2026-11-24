@@ -26,6 +26,8 @@ public class RpgMod implements ModInitializer {
 		com.carlostm2.rpgmod.item.Economy.init();
 		com.carlostm2.rpgmod.rpg.ElementStats.init();
 		com.carlostm2.rpgmod.dungeon.Dungeons.init();
+		com.carlostm2.rpgmod.raid.Raids.init();
+		com.carlostm2.rpgmod.world.RpgDims.init();
 		com.carlostm2.rpgmod.quest.Quests.init();
 		com.carlostm2.rpgmod.title.Titles.init();
 		com.carlostm2.rpgmod.prof.Professions.init();

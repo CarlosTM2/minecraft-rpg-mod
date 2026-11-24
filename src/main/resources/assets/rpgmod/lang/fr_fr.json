@@ -293,5 +293,8 @@
   "item.rpgmod.cle_caverne_de_cristal": "Clé : Caverne de cristal",
   "item.rpgmod.cle_temple_englouti": "Clé : Temple englouti",
   "item.rpgmod.pierre_de_reharmonisation": "Pierre de réharmonisation",
-  "item.rpgmod.sceau_de_renaissance": "Sceau de renaissance"
+  "item.rpgmod.sceau_de_renaissance": "Sceau de renaissance",
+  "item.rpgmod.sceau_raid_assaut_des_fletris": "Sceau de raid : L'Assaut des Flétris",
+  "item.rpgmod.sceau_raid_coeur_gele": "Sceau de raid : Le Cœur gelé",
+  "item.rpgmod.sceau_raid_eclipse_du_neant": "Sceau de raid : L'Éclipse du Néant"
 }

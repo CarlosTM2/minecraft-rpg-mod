@@ -293,5 +293,8 @@
   "item.rpgmod.cle_caverne_de_cristal": "Key: Caverne de cristal",
   "item.rpgmod.cle_temple_englouti": "Key: Temple englouti",
   "item.rpgmod.pierre_de_reharmonisation": "Reharmonization Stone",
-  "item.rpgmod.sceau_de_renaissance": "Rebirth Seal"
+  "item.rpgmod.sceau_de_renaissance": "Rebirth Seal",
+  "item.rpgmod.sceau_raid_assaut_des_fletris": "Raid seal: The Withered Assault",
+  "item.rpgmod.sceau_raid_coeur_gele": "Raid seal: The Frozen Heart",
+  "item.rpgmod.sceau_raid_eclipse_du_neant": "Raid seal: The Void Eclipse"
 }

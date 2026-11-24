@@ -33,7 +33,7 @@ public final class Loot {
 			}
 		}
 		double luck = Stats.total(killer, Stat.CHANCE);
-		double chance = 0.06 + 0.002 * mobLevel + 0.0005 * luck;
+		double chance = 0.04 + 0.001 * mobLevel + 0.0005 * luck;
 		if (r.nextDouble() >= chance) return;
 
 		// Objet unique (rare) : bonus fixes, toutes classes.
@@ -108,7 +108,7 @@ public final class Loot {
 	}
 
 	public static ItemRarity rollRarity(RandomSource r, int mobLevel, double luck) {
-		double boost = 1 + mobLevel / 50.0 + luck / 200.0;
+		double boost = 1 + mobLevel / 100.0 + luck / 200.0;
 		double total = 0;
 		double[] w = new double[ItemRarity.values().length];
 		for (ItemRarity ra : ItemRarity.values()) {

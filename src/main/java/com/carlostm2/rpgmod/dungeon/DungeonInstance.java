@@ -42,7 +42,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Une partie de donjon : construit loin de tout (vers x = 4 000 000, y = 290), une suite de salles séparées par
+ * Une partie de donjon : construite dans la dimension « rpgmod:donjons » (secours : x = 4 000 000, y = 290), une suite de salles séparées par
  * des grilles qui s'ouvrent quand la salle est vidée, puis la salle du boss. Le groupe est ramené à son point
  * de départ à la fin.
  */
@@ -71,6 +71,10 @@ public final class DungeonInstance {
 		this.def = def;
 		this.level = level;
 		this.origin = origin;
+	}
+
+	public ServerLevel level() {
+		return level;
 	}
 
 	public boolean isFinished() {

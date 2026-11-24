@@ -14,7 +14,7 @@ public final class Progression {
 
 	/** XP nécessaire pour passer du niveau donné au suivant. */
 	public static int xpToNext(int level) {
-		return 50 + 25 * level + 5 * level * level;
+		return 50 + 30 * level + 3 * level * level;
 	}
 
 	/** Points de stats gagnés en atteignant ce niveau : 3, plus 5 tous les 10 niveaux. */

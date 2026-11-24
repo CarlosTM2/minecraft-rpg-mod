@@ -76,6 +76,12 @@ public final class Shop {
 			OFFERS.add(new Offer("cle_" + d.id(), "Clé : " + d.name(), "Donjon de niveau " + d.level() + ". Entre avec les joueurs à 10 blocs.",
 					p -> price, p -> com.carlostm2.rpgmod.dungeon.Dungeons.keyStack(d.id()), (p, r) -> com.carlostm2.rpgmod.dungeon.Dungeons.keyStack(d.id())));
 		}
+		for (com.carlostm2.rpgmod.raid.Raid rd : com.carlostm2.rpgmod.raid.Raids.all()) {
+			int price = 2000 + rd.level() * rd.level() * 6;
+			OFFERS.add(new Offer("raid_" + rd.id(), "Sceau de raid : " + rd.name(), "Raid de niveau " + rd.level() + " : " + rd.waves()
+					+ " vagues puis deux boss. Entre avec les joueurs à 10 blocs.",
+					p -> price, p -> com.carlostm2.rpgmod.raid.Raids.keyStack(rd.id()), (p, r) -> com.carlostm2.rpgmod.raid.Raids.keyStack(rd.id())));
+		}
 		OFFERS.add(new Offer("pierre_element", "Pierre de réharmonisation", "Efface ton élément pour en choisir un autre.",
 				p -> 500, p -> new ItemStack(Economy.PIERRE_ELEMENT), (p, r) -> new ItemStack(Economy.PIERRE_ELEMENT)));
 		OFFERS.add(new Offer("sceau_renaissance", "Sceau de renaissance", "Change de classe en repartant au niveau 1 (tu gardes tes objets, quêtes, métiers et titres).",

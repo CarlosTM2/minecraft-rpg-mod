@@ -108,6 +108,7 @@ public final class RpgItems {
 			out.accept(new ItemStack(Economy.SCEAU_RENAISSANCE));
 			for (Item s : com.carlostm2.rpgmod.mob.Monsters.SCEAUX) out.accept(new ItemStack(s));
 			for (Item k : com.carlostm2.rpgmod.dungeon.Dungeons.keys()) out.accept(new ItemStack(k));
+			for (Item k : com.carlostm2.rpgmod.raid.Raids.keys()) out.accept(new ItemStack(k));
 		});
 	}
 

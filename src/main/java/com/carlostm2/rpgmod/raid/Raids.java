@@ -1,0 +1,141 @@
+package com.carlostm2.rpgmod.raid;
+
+import com.carlostm2.rpgmod.RpgMod;
+import com.carlostm2.rpgmod.item.ItemRarity;
+import com.carlostm2.rpgmod.mob.Monsters;
+import com.carlostm2.rpgmod.rpg.RpgAttachments;
+import com.carlostm2.rpgmod.world.RpgDims;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+/** Les raids : défis de groupe par vagues dans une arène, deux boss à la fin. */
+public final class Raids {
+	private static final Map<String, Raid> DEFS = new LinkedHashMap<>();
+	private static final Map<String, Item> KEYS = new LinkedHashMap<>();
+	private static final List<RaidInstance> RUNNING = new ArrayList<>();
+	private static int nextSlot;
+
+	private Raids() {
+	}
+
+	@SafeVarargs
+	private static List<Supplier<EntityType<? extends Mob>>> mobs(Supplier<EntityType<? extends Mob>>... m) {
+		return List.of(m);
+	}
+
+	private static void def(Raid r) {
+		DEFS.put(r.id(), r);
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, RpgMod.id("sceau_raid_" + r.id()));
+		KEYS.put(r.id(), Registry.register(BuiltInRegistries.ITEM, key, new RaidKeyItem(new Item.Properties().setId(key).stacksTo(16)
+				.component(DataComponents.TOOLTIP_STYLE, ItemRarity.MYTHIQUE.tooltipStyle()), r.id())));
+	}
+
+	public static void init() {
+		def(new Raid("assaut_des_fletris", "L'Assaut des Flétris", 40, 5,
+				new Raid.Arena(Blocks.MUD_BRICKS, Blocks.PACKED_MUD, Blocks.DEEPSLATE_BRICKS, Blocks.SOUL_LANTERN, 0x6B8E23),
+				mobs(() -> Monsters.GOULE_DES_MARAIS, () -> Monsters.MOMIE_DES_SABLES, () -> Monsters.BRIGAND_DES_STEPPES, () -> EntityTypes.SKELETON),
+				mobs(() -> Monsters.ROI_DES_GOULES, () -> Monsters.GARDIEN_DES_SABLES), Arrays.asList(null, null),
+				"Les morts des marais et les gardiens des sables marchent ensemble sur Aldoria. Tenez l'arène, puis abattez leurs deux chefs."));
+		def(new Raid("coeur_gele", "Le Cœur gelé", 75, 6,
+				new Raid.Arena(Blocks.PACKED_ICE, Blocks.BLUE_ICE, Blocks.POLISHED_DIORITE, Blocks.SEA_LANTERN, 0x5DADE2),
+				mobs(() -> Monsters.SPECTRE_DE_GIVRE, () -> Monsters.YETI, () -> EntityTypes.STRAY),
+				mobs(() -> Monsters.YETI_ALPHA, () -> Monsters.SPECTRE_DE_GIVRE), Arrays.asList(null, "La Liche de givre"),
+				"Au cœur du glacier bat quelque chose d'ancien. Ses gardiens ne laissent passer personne… ni repartir."));
+		def(new Raid("eclipse_du_neant", "L'Éclipse du Néant", 100, 7,
+				new Raid.Arena(Blocks.OBSIDIAN, Blocks.CRYING_OBSIDIAN, Blocks.BLACKSTONE, Blocks.END_ROD, 0x8E44AD),
+				mobs(() -> Monsters.SPECTRE_DE_GIVRE, () -> Monsters.ANCIEN_FORET_SOMBRE, () -> Monsters.RODEUR_DE_JUNGLE, () -> EntityTypes.ENDERMAN),
+				mobs(() -> Monsters.HERAUT_DU_NEANT, () -> Monsters.COLOSSE_DE_LA_FORET), Arrays.asList(null, "Le Colosse corrompu"),
+				"Le soleil s'éteint. Le Héraut ouvre la dernière porte, et ce qui en sort n'a plus de nom."));
+
+		ServerTickEvents.END_SERVER_TICK.register(Raids::tick);
+		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+			for (RaidInstance r : RUNNING) if (r.respawn(newPlayer)) return;
+		});
+	}
+
+	public static List<Raid> all() {
+		return List.copyOf(DEFS.values());
+	}
+
+	public static List<Item> keys() {
+		return List.copyOf(KEYS.values());
+	}
+
+	public static ItemStack keyStack(String id) {
+		Item k = KEYS.get(id);
+		return k == null ? ItemStack.EMPTY : new ItemStack(k);
+	}
+
+	public static RaidInstance partyOf(ServerPlayer p) {
+		for (RaidInstance r : RUNNING) if (r.party.contains(p.getUUID())) return r;
+		return null;
+	}
+
+	public static RaidInstance instanceOf(ServerPlayer p) {
+		for (RaidInstance r : RUNNING) if (r.party.contains(p.getUUID()) && r.contains(p)) return r;
+		return null;
+	}
+
+	/** Lance un raid pour le joueur et ses compagnons à moins de 10 blocs. */
+	public static boolean start(ServerPlayer p, String id) {
+		Raid def = DEFS.get(id);
+		if (def == null) return false;
+		if (instanceOf(p) != null || com.carlostm2.rpgmod.dungeon.Dungeons.instanceOf(p) != null) {
+			p.sendOverlayMessage(Component.literal("Tu es déjà dans une instance.").withStyle(ChatFormatting.RED));
+			return false;
+		}
+		if (RpgAttachments.get(p).level() < def.level() - 5) {
+			p.sendOverlayMessage(Component.literal("Niveau " + (def.level() - 5) + " requis pour ce raid.").withStyle(ChatFormatting.RED));
+			return false;
+		}
+		MinecraftServer server = p.level().getServer();
+		ServerLevel level = RpgDims.raids(server);
+		boolean own = level.dimension() == RpgDims.RAIDS;
+		List<ServerPlayer> group = new ArrayList<>();
+		group.add(p);
+		for (ServerPlayer o : p.level().players()) if (o != p && o.distanceToSqr(p) < 100 && instanceOf(o) == null) group.add(o);
+		int slot = nextSlot++ % 64;
+		BlockPos center = own ? new BlockPos(slot * 300, 64, 0) : new BlockPos(5_000_000 + slot * 300, 290, 5_000_000);
+		RaidInstance inst = new RaidInstance(def, level, center);
+		inst.build();
+		inst.enter(group);
+		RUNNING.add(inst);
+		return true;
+	}
+
+	private static void tick(MinecraftServer server) {
+		if (server.getTickCount() % 10 != 0) return;
+		RUNNING.removeIf(r -> !r.tick());
+	}
+
+	/** /rpg quitter dans un raid. Renvoie false si le joueur n'est dans aucun raid. */
+	public static boolean leave(ServerPlayer p) {
+		RaidInstance r = partyOf(p);
+		if (r == null) return false;
+		r.leave(p);
+		return true;
+	}
+}

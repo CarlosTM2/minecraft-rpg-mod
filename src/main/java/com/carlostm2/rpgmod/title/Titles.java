@@ -114,7 +114,10 @@ public final class Titles {
 		t("maitre_artisan", "Maître artisan", E, false, "Atteindre le niveau 50 dans un métier", b(Stat.SAGESSE, 3), p -> maxProfession(p) >= 50);
 		t("elementaliste", "Élémentaliste", E, false, "Choisir son élément", b(Stat.INTELLIGENCE, 3), p -> RpgAttachments.element(p).isPresent());
 		t("survivant", "Survivant", E, true, "Survivre à un coup avec moins de 5 % de PV", b(Stat.VITALITE, 3), p -> c(p, "survie") >= 1);
+		t("briseur_de_raids", "Briseur de raids", E, false, "Réussir un raid", b(Stat.VITALITE, 2, Stat.FORCE, 2), p -> c(p, "raids") >= 1);
 		// Légendaires
+		t("seigneur_des_raids", "Seigneur des raids", L, false, "Réussir les 3 raids",
+				b(Stat.FORCE, 4, Stat.VITALITE, 4), p -> c(p, "raid_assaut_des_fletris") >= 1 && c(p, "raid_coeur_gele") >= 1 && c(p, "raid_eclipse_du_neant") >= 1);
 		t("heros", "Héros d'Aldoria", L, false, "Terminer l'histoire principale", b(Stat.FORCE, 3, Stat.INTELLIGENCE, 3, Stat.VITALITE, 3),
 				p -> Quests.data(p).isDone("main_13"));
 		t("conquerant", "Conquérant", L, false, "Terminer les 10 donjons", b(Stat.FORCE, 5), p -> dungeonsDistinct(p) >= 10);

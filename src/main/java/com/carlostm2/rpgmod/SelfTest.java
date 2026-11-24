@@ -139,7 +139,8 @@ public final class SelfTest {
 			step += 300;
 		}
 		Tasks.later(60 + step + 20, () -> testDungeon(fp, level));
-		Tasks.later(60 + step + 700, () -> {
+		Tasks.later(60 + step + 720, () -> testRaid(fp));
+		Tasks.later(60 + step + 2300, () -> {
 			RpgMod.LOGGER.info("SELFTEST objets 3D de sorts créés : {}", com.carlostm2.rpgmod.spell.Visual.created);
 			if (com.carlostm2.rpgmod.spell.Visual.created < 20) error("trop peu d'objets 3D créés", new IllegalStateException());
 			RpgMod.LOGGER.info("SELFTEST FIN erreurs={}", errors);
@@ -154,7 +155,8 @@ public final class SelfTest {
 			com.carlostm2.rpgmod.spell.Effects.apply(fp, com.carlostm2.rpgmod.spell.Fx.INVULNERABLE, 3000);
 			boolean ok = com.carlostm2.rpgmod.dungeon.Dungeons.start(fp, "mine_abandonnee");
 			var inst = com.carlostm2.rpgmod.dungeon.Dungeons.instanceOf(fp);
-			RpgMod.LOGGER.info("SELFTEST donjon lancé={} instance={} position={}", ok, inst != null, fp.blockPosition());
+			RpgMod.LOGGER.info("SELFTEST donjon lancé={} instance={} position={} dimension={} (dédiée chargée={}) mode={}", ok, inst != null, fp.blockPosition(),
+					fp.level().dimension(), level.getServer().getLevel(com.carlostm2.rpgmod.world.RpgDims.DONJONS) != null, fp.gameMode());
 			if (!ok || inst == null) {
 				error("donjon non lancé", new IllegalStateException());
 				return;
@@ -162,9 +164,10 @@ public final class SelfTest {
 			// Le joueur factice ne charge pas les chunks : on le maintient dans la salle courante.
 			double[] pin = {fp.getX(), fp.getY(), fp.getZ()};
 			com.carlostm2.rpgmod.dungeon.DungeonInstance pinned = inst;
+			ServerLevel dl = inst.level();
 			Tasks.repeat(1, 700, i -> {
 				if (pinned.isFinished()) return false;
-				if (fp.distanceToSqr(pin[0], pin[1], pin[2]) > 2) com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(fp, level, pin[0], pin[1], pin[2]);
+				if (fp.distanceToSqr(pin[0], pin[1], pin[2]) > 2) com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(fp, dl, pin[0], pin[1], pin[2]);
 				return true;
 			});
 			Tasks.repeat(20, 30, i -> {
@@ -176,18 +179,58 @@ public final class SelfTest {
 				if (i == 29) error("donjon pas terminé", new IllegalStateException());
 				int killed = 0;
 				for (var m : in.aliveMobs()) {
-					m.hurtServer(level, fp.damageSources().playerAttack(fp), 1_000_000f);
+					m.hurtServer(dl, fp.damageSources().playerAttack(fp), 1_000_000f);
 					killed++;
 				}
 				fp.setHealth(fp.getMaxHealth());
 				int next = in.currentRoom() + 1;
 				RpgMod.LOGGER.info("SELFTEST donjon salle {} : {} monstres tués", in.currentRoom(), killed);
 				pin[0] = in.roomMinX(next) + 3.5;
-				com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(fp, level, pin[0], pin[1], pin[2]);
+				com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(fp, dl, pin[0], pin[1], pin[2]);
 				return true;
 			});
 		} catch (RuntimeException ex) {
 			error("donjon", ex);
+		}
+	}
+
+	/** Raid complet : vagues puis deux boss, dans la dimension des raids. */
+	private static void testRaid(FakePlayer fp) {
+		try {
+			fp.setHealth(fp.getMaxHealth());
+			com.carlostm2.rpgmod.spell.Effects.apply(fp, com.carlostm2.rpgmod.spell.Fx.INVULNERABLE, 3000);
+			boolean ok = com.carlostm2.rpgmod.raid.Raids.start(fp, "assaut_des_fletris");
+			var inst = com.carlostm2.rpgmod.raid.Raids.instanceOf(fp);
+			RpgMod.LOGGER.info("SELFTEST raid lancé={} instance={} position={} dimension={} mode={}", ok, inst != null, fp.blockPosition(),
+					fp.level().dimension(), fp.gameMode());
+			if (!ok || inst == null) {
+				error("raid non lancé", new IllegalStateException());
+				return;
+			}
+			double[] pin = inst.entrance();
+			ServerLevel rl = inst.level();
+			Tasks.repeat(1, 1400, i -> {
+				if (inst.isFinished()) return false;
+				if (fp.distanceToSqr(pin[0], pin[1], pin[2]) > 2) com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(fp, rl, pin[0], pin[1], pin[2]);
+				return true;
+			});
+			Tasks.repeat(20, 60, i -> {
+				if (inst.isFinished()) {
+					RpgMod.LOGGER.info("SELFTEST raid terminé=true après {} étapes", i);
+					return false;
+				}
+				if (i == 59) error("raid pas terminé (vague " + inst.wave() + ")", new IllegalStateException());
+				int killed = 0;
+				for (var m : inst.aliveMobs()) {
+					m.hurtServer(rl, fp.damageSources().playerAttack(fp), 1_000_000f);
+					killed++;
+				}
+				fp.setHealth(fp.getMaxHealth());
+				if (killed > 0) RpgMod.LOGGER.info("SELFTEST raid vague {} : {} monstres tués", inst.wave(), killed);
+				return true;
+			});
+		} catch (RuntimeException ex) {
+			error("raid", ex);
 		}
 	}
 

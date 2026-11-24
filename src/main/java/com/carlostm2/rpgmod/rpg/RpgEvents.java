@@ -101,7 +101,15 @@ public final class RpgEvents {
 	}
 
 	/** XP selon la robustesse du monstre (2 XP par PV max). */
+	/**
+	 * XP selon le niveau du monstre (≈ 10 à 25 monstres de son niveau par niveau gagné), multipliée pour les
+	 * monstres plus solides que la normale (élites, boss : jusqu'à ×30).
+	 */
 	public static int xpFor(LivingEntity entity) {
-		return Math.max(1, Math.round(entity.getMaxHealth() * 2f));
+		int l = Math.max(1, com.carlostm2.rpgmod.world.MobLevels.get(entity));
+		double base = 10 + 3 * l + l * l / 10.0;
+		double expected = 20 * (1 + 0.08 * (l - 1));
+		double tough = Math.max(0.5, Math.min(30, entity.getMaxHealth() / expected));
+		return (int) Math.max(1, Math.round(base * tough));
 	}
 }

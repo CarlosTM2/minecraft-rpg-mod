@@ -162,12 +162,19 @@ public final class Dungeons {
 			p.sendOverlayMessage(Component.literal("Niveau " + (d.level() - 5) + " requis pour ce donjon.").withStyle(ChatFormatting.RED));
 			return false;
 		}
-		ServerLevel overworld = p.level().getServer().overworld();
+		if (com.carlostm2.rpgmod.raid.Raids.instanceOf(p) != null) {
+			p.sendOverlayMessage(Component.literal("Tu es déjà dans un raid.").withStyle(ChatFormatting.RED));
+			return false;
+		}
+		// Dimension dédiée « rpgmod:donjons » ; en secours, loin dans l'overworld.
+		ServerLevel dim = com.carlostm2.rpgmod.world.RpgDims.donjons(p.level().getServer());
+		boolean own = dim.dimension() == com.carlostm2.rpgmod.world.RpgDims.DONJONS;
 		List<ServerPlayer> group = new ArrayList<>();
 		group.add(p);
 		for (ServerPlayer o : p.level().players()) if (o != p && o.distanceToSqr(p) < 100 && instanceOf(o) == null) group.add(o);
-		BlockPos origin = new BlockPos(BASE + (nextSlot++ % 64) * 400, Y, BASE);
-		DungeonInstance inst = new DungeonInstance(d, overworld, origin);
+		int slot = nextSlot++ % 64;
+		BlockPos origin = own ? new BlockPos(slot * 400, 64, 0) : new BlockPos(BASE + slot * 400, Y, BASE);
+		DungeonInstance inst = new DungeonInstance(d, dim, origin);
 		inst.build();
 		inst.enter(group);
 		RUNNING.add(inst);
@@ -181,8 +188,10 @@ public final class Dungeons {
 
 	/** Un joueur qui se reconnecte dans la zone des donjons (partie perdue) est ramené au point d'apparition. */
 	private static void rescue(ServerPlayer p) {
-		if (p.getX() < BASE - 100 || p.getY() < Y - 20) return;
+		boolean inDim = com.carlostm2.rpgmod.world.RpgDims.isInstanceDim(p.level());
+		if (!inDim && (p.getX() < BASE - 100 || p.getY() < Y - 20)) return;
 		for (DungeonInstance d : RUNNING) if (d.party.contains(p.getUUID())) return;
+		if (com.carlostm2.rpgmod.raid.Raids.partyOf(p) != null) return;
 		ServerLevel ow = p.level().getServer().overworld();
 		BlockPos spawn = ow.getRespawnData().pos();
 		DungeonInstance.tp(p, ow, spawn.getX() + 0.5, spawn.getY() + 1, spawn.getZ() + 0.5);
@@ -191,7 +200,12 @@ public final class Dungeons {
 	/** Commande /rpg quitter : sortir d'un donjon (le groupe garde la partie). */
 	public static void leave(ServerPlayer p) {
 		DungeonInstance d = partyOf(p);
+		if (d == null && com.carlostm2.rpgmod.raid.Raids.leave(p)) return;
 		if (d == null) {
+			if (com.carlostm2.rpgmod.world.RpgDims.isInstanceDim(p.level())) {
+				rescue(p);
+				return;
+			}
 			p.sendOverlayMessage(Component.literal("Tu n'es pas dans un donjon.").withStyle(ChatFormatting.GRAY));
 			return;
 		}
