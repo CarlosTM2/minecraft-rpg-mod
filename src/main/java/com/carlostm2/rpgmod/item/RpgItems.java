@@ -92,13 +92,14 @@ public final class RpgItems {
 		tab("materiaux", "RPG — Matériaux", () -> new ItemStack(Materials.item(Material.CRISTAL_ELEMENTAIRE)), out -> {
 			for (Item m : Materials.all()) out.accept(new ItemStack(m));
 		});
-		tab("potions", "RPG — Potions et pièces", () -> new ItemStack(com.carlostm2.rpgmod.prof.Recipes.POTIONS.isEmpty()
+		tab("potions", "RPG — Consommables, sceaux et clés", () -> new ItemStack(com.carlostm2.rpgmod.prof.Recipes.POTIONS.isEmpty()
 				? net.minecraft.world.item.Items.POTION : com.carlostm2.rpgmod.prof.Recipes.POTIONS.get(0)), out -> {
 			for (Item m : com.carlostm2.rpgmod.prof.Recipes.POTIONS) out.accept(new ItemStack(m));
 			out.accept(new ItemStack(Economy.CUIVRE));
 			out.accept(new ItemStack(Economy.ARGENT));
 			out.accept(new ItemStack(Economy.OR));
 			for (Item s : com.carlostm2.rpgmod.mob.Monsters.SCEAUX) out.accept(new ItemStack(s));
+			for (Item k : com.carlostm2.rpgmod.dungeon.Dungeons.keys()) out.accept(new ItemStack(k));
 		});
 	}
 

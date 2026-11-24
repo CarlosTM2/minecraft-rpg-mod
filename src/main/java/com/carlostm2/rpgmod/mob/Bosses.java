@@ -313,4 +313,114 @@ public final class Bosses {
 			return new Material[]{Material.CORNE_DE_YETI, Material.FOURRURE_DE_YETI};
 		}
 	}
+
+	// ------------------------------------------------------------------ Gardien des sables (tombeau)
+
+	public static class GardienDesSables extends Boss {
+		public GardienDesSables(EntityType<? extends Zombie> type, Level level) {
+			super(type, level, BossEvent.BossBarColor.YELLOW);
+		}
+
+		@Override
+		public void onHit(LivingEntity target) {
+			RpgMob.effect(target, MobEffects.HUNGER, 120, 1);
+		}
+
+		/** Tempête de sable : aveugle et blesse autour de lui. */
+		@Override
+		protected void abilityA(LivingEntity target) {
+			for (Player p : playersAround(8)) {
+				hit(p, dmg(0.5f), 0.6, 0.3);
+				RpgMob.effect(p, MobEffects.BLINDNESS, enraged ? 80 : 50, 0);
+			}
+			sl().sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xE1C16E, 2.5f), getX(), getY() + 1.5, getZ(), 200, 6, 1.5, 6, 0);
+			sl().playSound(null, getX(), getY(), getZ(), SoundEvents.PHANTOM_FLAP, SoundSource.HOSTILE, 2f, 0.4f);
+		}
+
+		/** Réveille des momies autour de lui. */
+		@Override
+		protected void abilityB(LivingEntity target) {
+			int n = enraged ? 4 : 2;
+			for (int i = 0; i < n; i++) {
+				Mob m = Monsters.MOMIE_DES_SABLES.create(level(), EntitySpawnReason.MOB_SUMMONED);
+				if (m == null) continue;
+				double a = Math.PI * 2 * i / n;
+				m.setPos(getX() + Math.cos(a) * 4, getY(), getZ() + Math.sin(a) * 4);
+				m.setTarget(target);
+				m.addTag(com.carlostm2.rpgmod.dungeon.Dungeons.MOB_TAG);
+				level().addFreshEntity(m);
+				sl().sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, m.getX(), m.getY() + 0.3, m.getZ(), 10, 0.4, 0.2, 0.4, 0.02);
+			}
+		}
+
+		@Override
+		protected Material[] signatureMaterials() {
+			return new Material[]{Material.AMULETTE_DES_SABLES, Material.BANDELETTES};
+		}
+	}
+
+	// ------------------------------------------------------------------ Héraut du Néant (boss final)
+
+	public static class HerautDuNeant extends Boss {
+		public HerautDuNeant(EntityType<? extends Zombie> type, Level level) {
+			super(type, level, BossEvent.BossBarColor.PURPLE);
+		}
+
+		@Override
+		public void onHit(LivingEntity target) {
+			RpgMob.effect(target, MobEffects.WITHER, 60, 1);
+		}
+
+		/** Pas du vide : réapparaît derrière sa cible et frappe. */
+		@Override
+		protected void abilityA(LivingEntity target) {
+			sl().sendParticles(ParticleTypes.PORTAL, getX(), getY() + 1.5, getZ(), 60, 0.6, 1, 0.6, 0.5);
+			Vec3 back = target.getLookAngle().multiply(1, 0, 1).normalize().scale(-2.5);
+			teleportTo(target.getX() + back.x, target.getY(), target.getZ() + back.z);
+			if (target instanceof Player p) hit(p, dmg(1.2f), 1.2, 0.4);
+			sl().sendParticles(ParticleTypes.REVERSE_PORTAL, getX(), getY() + 1.5, getZ(), 60, 0.6, 1, 0.6, 0.3);
+			sl().playSound(null, getX(), getY(), getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 1.5f, 0.5f);
+		}
+
+		/** Orbes du Néant : des zones marquées au sol explosent après un instant. */
+		@Override
+		protected void abilityB(LivingEntity target) {
+			int n = enraged ? 7 : 4;
+			RandomSource r = getRandom();
+			for (int i = 0; i < n; i++) {
+				Vec3 at = (i == 0 ? target.position() : position()).add(r.nextDouble() * 10 - 5, 0, r.nextDouble() * 10 - 5);
+				com.carlostm2.rpgmod.spell.Tasks.repeat(5, 6, k -> {
+					for (int a = 0; a < 16; a++) {
+						double ang = Math.PI * 2 * a / 16;
+						sl().sendParticles(ParticleTypes.WITCH, at.x + Math.cos(ang) * 2, at.y + 0.2, at.z + Math.sin(ang) * 2, 1, 0, 0, 0, 0);
+					}
+					return true;
+				});
+				com.carlostm2.rpgmod.spell.Tasks.later(32, () -> {
+					sl().sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.5, at.z, 2, 0.5, 0.2, 0.5, 0);
+					sl().sendParticles(ParticleTypes.SQUID_INK, at.x, at.y + 0.5, at.z, 40, 1, 0.5, 1, 0.02);
+					for (Player p : level().getEntitiesOfClass(Player.class, new net.minecraft.world.phys.AABB(at, at).inflate(2.2, 2, 2.2))) hit(p, dmg(1f), 0.8, 0.6);
+				});
+			}
+			sl().playSound(null, getX(), getY(), getZ(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.HOSTILE, 2f, 0.4f);
+		}
+
+		@Override
+		protected void onEnrage() {
+			super.onEnrage();
+			for (int i = 0; i < 3; i++) {
+				Mob m = Monsters.SPECTRE_DE_GIVRE.create(level(), EntitySpawnReason.MOB_SUMMONED);
+				if (m == null) continue;
+				m.setPos(getX() + i - 1, getY(), getZ() + 2);
+				m.setTarget(getTarget());
+				m.addTag(com.carlostm2.rpgmod.dungeon.Dungeons.MOB_TAG);
+				level().addFreshEntity(m);
+			}
+		}
+
+		@Override
+		protected Material[] signatureMaterials() {
+			return new Material[]{Material.ETOILE_DU_NEANT, Material.FRAGMENT_ABYSSAL};
+		}
+	}
 }

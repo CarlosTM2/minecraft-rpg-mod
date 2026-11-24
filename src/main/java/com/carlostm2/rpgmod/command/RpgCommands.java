@@ -27,6 +27,10 @@ public final class RpgCommands {
 											+ " | Points : " + d.points()), false);
 							return 1;
 						}))
+						.then(Commands.literal("quitter").executes(ctx -> {
+							com.carlostm2.rpgmod.dungeon.Dungeons.leave(ctx.getSource().getPlayerOrException());
+							return 1;
+						}))
 						.then(Commands.literal("bourse").executes(ctx -> {
 							ServerPlayer p = ctx.getSource().getPlayerOrException();
 							ctx.getSource().sendSuccess(() -> Component.literal("Bourse : " + com.carlostm2.rpgmod.item.Economy.format(

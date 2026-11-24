@@ -1,0 +1,400 @@
+package com.carlostm2.rpgmod.quest;
+
+import com.carlostm2.rpgmod.RpgMod;
+import com.carlostm2.rpgmod.dungeon.Dungeons;
+import com.carlostm2.rpgmod.item.Economy;
+import com.carlostm2.rpgmod.item.Equipment;
+import com.carlostm2.rpgmod.item.ItemRarity;
+import com.carlostm2.rpgmod.item.Material;
+import com.carlostm2.rpgmod.item.Materials;
+import com.carlostm2.rpgmod.item.Shop;
+import com.carlostm2.rpgmod.mob.Bosses;
+import com.carlostm2.rpgmod.mob.Monsters;
+import com.carlostm2.rpgmod.prof.Crafting;
+import com.carlostm2.rpgmod.prof.Recipes;
+import com.carlostm2.rpgmod.rpg.Progression;
+import com.carlostm2.rpgmod.rpg.RpgAttachments;
+import com.carlostm2.rpgmod.world.MobLevels;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+
+/**
+ * L'histoire d'Aldoria et les quêtes. Le Cœur d'Aldoria, cristal qui tenait le monde en équilibre, a éclaté
+ * en sept éclats élémentaires quand le Néant a tenté de s'en emparer. La Flétrissure qui en suinte rend les
+ * monstres plus forts à mesure qu'on s'éloigne des villages. Les Éveillés (les joueurs) canalisent les
+ * éléments et partent reprendre les éclats aux gardiens corrompus.
+ */
+public final class Quests {
+	public static final AttachmentType<QuestData> DATA = AttachmentRegistry.create(RpgMod.id("quetes"), b -> b
+			.persistent(QuestData.CODEC)
+			.initializer(() -> QuestData.EMPTY)
+			.copyOnDeath()
+			.syncWith(QuestData.STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
+
+	private static final Map<String, Quest> ALL = new LinkedHashMap<>();
+
+	private Quests() {
+	}
+
+	public static List<Quest> all() {
+		return List.copyOf(ALL.values());
+	}
+
+	public static Quest get(String id) {
+		return ALL.get(id);
+	}
+
+	public static QuestData data(Player p) {
+		return ((AttachmentTarget) p).getAttachedOrCreate(DATA);
+	}
+
+	private static void set(Player p, QuestData d) {
+		((AttachmentTarget) p).setAttached(DATA, d);
+	}
+
+	// ------------------------------------------------------------------ filtres de victimes
+
+	@SafeVarargs
+	private static Predicate<LivingEntity> types(EntityType<?>... types) {
+		Set<EntityType<?>> s = Set.of(types);
+		return e -> s.contains(e.getType());
+	}
+
+	private static Predicate<LivingEntity> anyMonster(int minLevel) {
+		return e -> e instanceof Enemy && MobLevels.get(e) >= minLevel;
+	}
+
+	private static final Predicate<LivingEntity> BOSS = e -> e instanceof Bosses.Boss || e.entityTags().contains(Dungeons.ELITE_TAG);
+
+	private static Supplier<Item> mat(Material m) {
+		return () -> Materials.item(m);
+	}
+
+	private static void q(String id, String title, boolean main, int chapter, int level, String prereq, String giver,
+						  String intro, String done, List<Quest.Objective> obj, int xp, int copper, Supplier<ItemStack> reward, String rewardText) {
+		ALL.put(id, new Quest(id, title, main, chapter, level, prereq, giver, intro, done, obj, xp, copper, reward, rewardText));
+	}
+
+	public static void init() {
+		// ============================================================ Histoire principale
+		q("main_1", "L'Éveil", true, 1, 1, null, "Maëlis, l'Ancienne du village",
+				"« Tu as senti l'appel, n'est-ce pas ? Les éléments répondent à ta main. Il y a des siècles, le Cœur d'Aldoria "
+						+ "tenait ce monde en équilibre. Le Néant a voulu s'en emparer et le Cœur a éclaté en sept éclats. Depuis, la "
+						+ "Flétrissure suinte de la terre et les bêtes deviennent folles. Montre-moi ce que vaut un Éveillé : "
+						+ "repousse les monstres qui rôdent autour du village. »",
+				"« Bien. Tu as la force… Il te faudra aussi de la patience. Reviens me voir quand tu seras prêt. »",
+				List.of(Quest.Objective.kill("Tuer des monstres", 5, anyMonster(0))),
+				150, 50, () -> new ItemStack(Recipes.POTIONS.get(0), 3), "3 Potions de soin mineures");
+		q("main_2", "La Flétrissure", true, 1, 5, "main_1", "Maëlis, l'Ancienne du village",
+				"« Les morts ne restent plus dans leurs tombes, et les araignées tissent des toiles noires. C'est la Flétrissure. "
+						+ "Rapporte-moi de leur soie : je veux comprendre ce qui les ronge. »",
+				"« Cette soie est imprégnée d'ombre… Les marais. C'est de là que vient la corruption. Prends cette clé : elle "
+						+ "ouvre la Crypte des marais, où dort un roi qui n'aurait jamais dû se relever. »",
+				List.of(Quest.Objective.kill("Tuer des zombies ou des goules", 8, types(EntityTypes.ZOMBIE, Monsters.GOULE_DES_MARAIS)),
+						Quest.Objective.collect("Rapporter de la Soie tisseuse", 3, mat(Material.SOIE_TISSEUSE))),
+				400, 120, () -> Dungeons.keyStack("crypte_des_marais"), "Clé : Crypte des marais");
+		q("main_3", "Le Roi sous les marais", true, 1, 15, "main_2", "Maëlis, l'Ancienne du village",
+				"« Le Roi des goules garde le premier éclat, l'Éclat d'Ombre. Sa couronne s'en nourrit. Descends dans la "
+						+ "crypte, traverse ses salles, et brise son règne. Emmène des amis si tu le peux. »",
+				"« Tu l'as fait ! L'Éclat d'Ombre pulse dans ta main… Mais il est fendu : quelqu'un en a déjà arraché un "
+						+ "morceau. Des marchands parlent de brigands qui vendent d'étranges pierres dans les steppes. »",
+				List.of(Quest.Objective.dungeon("Terminer la Crypte des marais", "crypte_des_marais")),
+				1500, 600, () -> new ItemStack(Materials.item(Material.CRISTAL_ELEMENTAIRE)), "Cristal élémentaire");
+		q("main_4", "Pierres volées", true, 2, 22, "main_3", "Un marchand des steppes",
+				"« Les brigands ? Ils ont pillé une caravane et emporté des pierres qui brillaient comme ton éclat. "
+						+ "Depuis, ils sont plus forts, plus nombreux. Prends-leur leurs insignes, qu'on sache qui commande. »",
+				"« Ces insignes portent la marque d'un chef : Varek le Borgne. Son repaire est caché dans les collines. "
+						+ "Voici de quoi y entrer. »",
+				List.of(Quest.Objective.kill("Tuer des brigands des steppes", 10, types(Monsters.BRIGAND_DES_STEPPES)),
+						Quest.Objective.collect("Rapporter des Insignes de brigand", 3, mat(Material.INSIGNE_DE_BRIGAND))),
+				2500, 1000, () -> Dungeons.keyStack("repaire_des_brigands"), "Clé : Repaire des brigands");
+		q("main_5", "Varek le Borgne", true, 2, 28, "main_4", "Un marchand des steppes",
+				"« Varek garde le fragment d'éclat dans son repaire. Il dit qu'une voix lui parle la nuit, une voix qui "
+						+ "vient d'en dessous. Reprends-lui ce qu'il a volé. »",
+				"« Le fragment… Il vibre quand tu l'approches de ton Éclat d'Ombre. Ils se cherchent. Les vieux contes disent "
+						+ "que l'Éclat de Terre dort dans la forêt sombre, au pied d'un arbre plus vieux que les montagnes. »",
+				List.of(Quest.Objective.dungeon("Terminer le Repaire des brigands", "repaire_des_brigands")),
+				5000, 2000, () -> new ItemStack(Recipes.POTIONS.get(2), 2), "2 Élixirs de force");
+		q("main_6", "La Forêt qui pleure", true, 3, 40, "main_5", "Sylve, la gardienne des bois",
+				"« La forêt pleure de la sève noire. Les rôdeurs sont devenus enragés et les Anciens, nos protecteurs, se "
+						+ "retournent contre nous. Calme les rôdeurs et rapporte-moi l'écorce d'un Ancien : je lirai la Flétrissure dedans. »",
+				"« L'écorce dit la vérité : l'Éclat de Terre est tombé dans les racines du plus vieil Ancien. Il est devenu un "
+						+ "colosse. Voici la clé des Racines. »",
+				List.of(Quest.Objective.kill("Tuer des rôdeurs de jungle", 8, types(Monsters.RODEUR_DE_JUNGLE)),
+						Quest.Objective.collect("Rapporter de l'Écorce ancienne", 2, mat(Material.ECORCE_ANCIENNE))),
+				9000, 3000, () -> Dungeons.keyStack("racines_de_l_ancien"), "Clé : Racines de l'Ancien");
+		q("main_7", "Les Racines de l'Ancien", true, 3, 45, "main_6", "Sylve, la gardienne des bois",
+				"« Le Colosse de la forêt ne te reconnaîtra pas. Pour lui tu n'es qu'un parasite. Descends dans les racines, "
+						+ "et libère l'Éclat de Terre. »",
+				"« La forêt respire à nouveau… Merci. Quand tu auras atteint ta pleine puissance, choisis ton élément : les "
+						+ "éclats que tu portes t'y aideront. Le prochain se trouve sous les sables, dans un tombeau sans nom. »",
+				List.of(Quest.Objective.dungeon("Terminer les Racines de l'Ancien", "racines_de_l_ancien")),
+				20000, 6000, () -> Equipment.createSetJewel(com.carlostm2.rpgmod.item.ArmorSet.SAGE, 0, 50, ItemRarity.EPIQUE, null),
+				"Collier du Sage (épique)");
+		q("main_8", "Les Sables oubliés", true, 4, 60, "main_7", "Nour, l'archiviste du désert",
+				"« Les momies se lèvent par centaines. Elles portent des amulettes gravées du même symbole que tes éclats. "
+						+ "Rapporte-m'en, je déchiffrerai le chemin du tombeau. »",
+				"« Le symbole est une carte ! Le tombeau est là, sous la grande dune. Son gardien a juré de protéger l'Éclat de "
+						+ "Feu jusqu'à la fin des temps… et la Flétrissure l'a rendu fou. »",
+				List.of(Quest.Objective.kill("Tuer des momies des sables", 12, types(Monsters.MOMIE_DES_SABLES)),
+						Quest.Objective.collect("Rapporter des Amulettes des sables", 2, mat(Material.AMULETTE_DES_SABLES))),
+				40000, 12000, () -> Dungeons.keyStack("tombeau_des_sables"), "Clé : Tombeau des sables");
+		q("main_9", "Le Tombeau sans nom", true, 4, 65, "main_8", "Nour, l'archiviste du désert",
+				"« Le Gardien des sables ne dort jamais. Il commande au vent et aux morts. Reprends l'Éclat de Feu. »",
+				"« Trois éclats… Tu deviens une légende, Éveillé. Les montagnes du nord grondent : le Yéti alpha s'est "
+						+ "installé dans un glacier qui hurle la nuit. Ce n'est pas un hasard. »",
+				List.of(Quest.Objective.dungeon("Terminer le Tombeau des sables", "tombeau_des_sables")),
+				70000, 20000, () -> new ItemStack(Materials.item(Material.CRISTAL_ELEMENTAIRE), 2), "2 Cristaux élémentaires");
+		q("main_10", "Le Toit du monde", true, 5, 80, "main_9", "Bjorn, le dernier guide",
+				"« Le froid marche, maintenant. Des spectres de givre et des yétis descendent des cimes. Fais-les reculer et "
+						+ "rapporte leur essence : il faut savoir ce qui les pousse. »",
+				"« L'essence est glacée… et elle chuchote. L'Éclat d'Eau est dans le Glacier hurlant. Voici la clé. »",
+				List.of(Quest.Objective.kill("Tuer des yétis ou des spectres de givre", 10, types(Monsters.YETI, Monsters.SPECTRE_DE_GIVRE)),
+						Quest.Objective.collect("Rapporter de l'Essence de givre", 3, mat(Material.ESSENCE_DE_GIVRE))),
+				110000, 30000, () -> Dungeons.keyStack("glacier_hurlant"), "Clé : Glacier hurlant");
+		q("main_11", "Le Glacier hurlant", true, 5, 85, "main_10", "Bjorn, le dernier guide",
+				"« Le Yéti alpha garde l'Éclat d'Eau comme une proie. Sois rapide : le blizzard tue plus sûrement que ses griffes. »",
+				"« Quatre éclats ! Ils brillent ensemble et montrent une seule direction : le Seuil du Néant. "
+						+ "Là où tout a commencé. »",
+				List.of(Quest.Objective.dungeon("Terminer le Glacier hurlant", "glacier_hurlant")),
+				150000, 40000, () -> new ItemStack(Materials.item(Material.ETOILE_DU_NEANT)), "Étoile du néant");
+		q("main_12", "Le Seuil du Néant", true, 6, 95, "main_11", "Maëlis, l'Ancienne du village",
+				"« Je t'attendais. Le Héraut du Néant a rassemblé les derniers éclats dans sa citadelle. Pour ouvrir sa porte, "
+						+ "il te faut des fragments abyssaux et prouver ta valeur face aux plus terribles créatures. »",
+				"« Voici la clé de la Citadelle. Je l'ai gardée toute ma vie… J'étais là, Éveillé, le jour où le Cœur a éclaté. "
+						+ "Finis ce que nous n'avons pas su finir. »",
+				List.of(Quest.Objective.kill("Tuer des monstres de niveau 90 ou plus", 20, anyMonster(90)),
+						Quest.Objective.collect("Rapporter des Fragments abyssaux", 5, mat(Material.FRAGMENT_ABYSSAL))),
+				200000, 60000, () -> Dungeons.keyStack("citadelle_du_neant"), "Clé : Citadelle du Néant");
+		q("main_13", "La Citadelle du Néant", true, 6, 98, "main_12", "Maëlis, l'Ancienne du village",
+				"« Le Héraut parle avec la voix du Néant lui-même. Ne l'écoute pas. Brise-le et reprends les éclats. "
+						+ "Le Cœur d'Aldoria doit battre à nouveau. »",
+				"« Le Cœur bat… Je le sens jusque dans mes os. La Flétrissure recule, Éveillé. Le monde ne sera jamais "
+						+ "tout à fait guéri, mais grâce à toi il a un avenir. Le Néant reviendra un jour. Ce jour-là, nous serons prêts. »",
+				List.of(Quest.Objective.dungeon("Terminer la Citadelle du Néant", "citadelle_du_neant")),
+				400000, 150000, () -> Equipment.createSetJewel(com.carlostm2.rpgmod.item.ArmorSet.ROYAL, 0, 100, ItemRarity.MYTHIQUE, null),
+				"Collier royal (mythique)");
+
+		// ============================================================ Quêtes secondaires
+		q("side_bois", "Du bois pour l'hiver", false, 0, 1, null, "Un bûcheron",
+				"« L'hiver sera rude et mes bras ne suivent plus. Ramène-moi du bois ancien, celui qui brûle longtemps. »",
+				"« Merci ! Prends ça, et passe à la forge si tu veux le travailler. »",
+				List.of(Quest.Objective.collect("Rapporter du Bois ancien", 3, mat(Material.BOIS_ANCIEN))),
+				120, 80, null, null);
+		q("side_herbes", "Herbes de soin", false, 0, 3, null, "Une herboriste",
+				"« Les blessés s'entassent depuis que la Flétrissure s'étend. Il me faut des herbes médicinales. »",
+				"« Parfait. Voici quelques potions, en remerciement. »",
+				List.of(Quest.Objective.collect("Rapporter de l'Herbe médicinale", 5, mat(Material.HERBE_MEDICINALE))),
+				200, 60, () -> new ItemStack(Recipes.POTIONS.get(0), 2), "2 Potions de soin mineures");
+		q("side_araignees", "Toiles dans la grange", false, 0, 8, null, "Un fermier",
+				"« Des araignées ont envahi ma grange ! Débarrasse-m'en, je t'en prie. »",
+				"« Ouf ! Mes bêtes vont pouvoir rentrer. Tiens, pour ta peine. »",
+				List.of(Quest.Objective.kill("Tuer des araignées", 8, types(EntityTypes.SPIDER, Monsters.ARAIGNEE_TISSEUSE))),
+				600, 300, null, null);
+		q("side_mine", "La Mine abandonnée", false, 0, 12, null, "Un vieux mineur",
+				"« Ma mine a été envahie de bêtes et de champignons qui explosent. Quelque chose de gros vit tout au fond. "
+						+ "Voici la clé. Si tu la nettoies, tout ce que tu trouveras est à toi. »",
+				"« Tu en es revenu ! Je vais pouvoir rouvrir les galeries. »",
+				List.of(Quest.Objective.dungeon("Terminer la Mine abandonnée", "mine_abandonnee")),
+				1200, 500, null, null);
+		q("side_mithril", "Le Filon de mithril", false, 0, 18, null, "Un forgeron",
+				"« On dit que les minerais de fer cachent parfois du mithril. Rapporte-m'en, je t'apprendrai ce qu'il vaut. »",
+				"« Magnifique ! Avec ça on forge des lames qui ne s'émoussent jamais. »",
+				List.of(Quest.Objective.collect("Rapporter du Minerai de mithril", 3, mat(Material.MINERAI_DE_MITHRIL))),
+				1500, 800, null, null);
+		q("side_spores", "Spores explosives", false, 0, 20, null, "Une alchimiste",
+				"« Les champignons explosifs prolifèrent. J'ai besoin qu'on les réduise… et de leurs spores pour mes élixirs. »",
+				"« Excellent. Voici un élixir de ma fabrication. »",
+				List.of(Quest.Objective.kill("Tuer des champignons explosifs ou des creepers", 6, types(EntityTypes.CREEPER, Monsters.CHAMPIGNON_EXPLOSIF)),
+						Quest.Objective.collect("Rapporter des Spores explosives", 3, mat(Material.SPORE_EXPLOSIVE))),
+				2000, 800, () -> new ItemStack(Recipes.POTIONS.get(2)), "Élixir de force");
+		q("side_chasseur", "Chasseur de boss", false, 0, 30, null, "La guilde des aventuriers",
+				"« La guilde paie bien ceux qui abattent les plus grandes menaces. Tue un boss, n'importe lequel, et reviens. »",
+				"« Impressionnant. La guilde se souviendra de ton nom. »",
+				List.of(Quest.Objective.kill("Vaincre un boss", 1, BOSS)),
+				6000, 3000, null, null);
+		q("side_jungle", "Les Ruines de la jungle", false, 0, 45, null, "Un explorateur",
+				"« J'ai trouvé l'entrée de ruines au cœur de la jungle, mais les rôdeurs y sont légion. Ouvre-moi la voie. »",
+				"« Les ruines sont libres ! Je vais enfin pouvoir les étudier. »",
+				List.of(Quest.Objective.dungeon("Terminer les Ruines de la jungle", "ruines_de_la_jungle")),
+				15000, 5000, null, null);
+		q("side_cristal", "La Caverne de cristal", false, 0, 60, null, "Une joaillière",
+				"« Une caverne entière de cristal ! Mais le froid y garde des spectres. Fais-la ouvrir pour moi. »",
+				"« Ces cristaux sont parfaits. Voici ta part. »",
+				List.of(Quest.Objective.dungeon("Terminer la Caverne de cristal", "caverne_de_cristal")),
+				40000, 15000, () -> new ItemStack(Materials.item(Material.GEMME_BRUTE), 3), "3 Gemmes brutes");
+		q("side_spectres", "Le Froid qui marche", false, 0, 62, null, "Une sentinelle du nord",
+				"« Les spectres de givre gèlent nos sentinelles sur place. Repousse-les. »",
+				"« Le col est de nouveau sûr. Merci, Éveillé. »",
+				List.of(Quest.Objective.kill("Tuer des spectres de givre", 10, types(Monsters.SPECTRE_DE_GIVRE))),
+				45000, 15000, null, null);
+		q("side_gemmes", "Gemmes brutes", false, 0, 70, null, "Une joaillière",
+				"« Pour mes plus beaux bijoux, il me faut des gemmes brutes, tirées des minerais les plus précieux. »",
+				"« Elles sont superbes. Tiens, un bijou de ma collection. »",
+				List.of(Quest.Objective.collect("Rapporter des Gemmes brutes", 3, mat(Material.GEMME_BRUTE))),
+				60000, 20000, () -> Equipment.createSetJewel(com.carlostm2.rpgmod.item.ArmorSet.SAGE, 1, 70, ItemRarity.LEGENDAIRE, null),
+				"Anneau du Sage (légendaire)");
+		q("side_temple", "Le Temple englouti", false, 0, 75, null, "Un prêtre noyé",
+				"« Mon temple a sombré, et ce qui l'habite n'a plus rien de sacré. Rends-lui la paix. »",
+				"« Le temple peut dormir à nouveau. Que les éléments te gardent. »",
+				List.of(Quest.Objective.dungeon("Terminer le Temple englouti", "temple_englouti")),
+				90000, 30000, null, null);
+	}
+
+	// ------------------------------------------------------------------ état d'une quête
+
+	public static boolean unlocked(Player p, Quest q) {
+		QuestData d = data(p);
+		return !d.isDone(q.id()) && !d.isActive(q.id()) && (q.prereq() == null || d.isDone(q.prereq()));
+	}
+
+	public static int progress(Player p, Quest q, int i) {
+		Quest.Objective o = q.objectives().get(i);
+		if (o.type() == Quest.Type.COLLECT) return Math.min(o.count(), Crafting.count(p, o.item().get()));
+		return Math.min(o.count(), data(p).progress(q.id(), i));
+	}
+
+	public static boolean complete(Player p, Quest q) {
+		for (int i = 0; i < q.objectives().size(); i++) if (progress(p, q, i) < q.objectives().get(i).count()) return false;
+		return true;
+	}
+
+	// ------------------------------------------------------------------ actions
+
+	private static void say(ServerPlayer p, String msg, ChatFormatting... style) {
+		p.sendSystemMessage(Component.literal(msg).withStyle(style));
+	}
+
+	public static void action(ServerPlayer p, String action, String id) {
+		Quest q = get(id);
+		if (q == null) return;
+		QuestData d = data(p);
+		switch (action) {
+			case "track" -> set(p, d.track(id));
+			case "abandon" -> {
+				if (d.isActive(id)) {
+					set(p, d.abandon(id));
+					say(p, "Quête abandonnée : " + q.title(), ChatFormatting.GRAY);
+				}
+			}
+			case "accept" -> {
+				if (!unlocked(p, q)) return;
+				if (!Shop.nearMerchant(p)) {
+					p.sendOverlayMessage(Component.literal("Parle à un villageois pour accepter une quête.").withStyle(ChatFormatting.RED));
+					return;
+				}
+				if (RpgAttachments.get(p).level() < q.level()) {
+					p.sendOverlayMessage(Component.literal("Niveau " + q.level() + " requis.").withStyle(ChatFormatting.RED));
+					return;
+				}
+				set(p, d.accept(id));
+				say(p, (q.main() ? "✦ Quête principale : " : "Nouvelle quête : ") + q.title(), ChatFormatting.GOLD, ChatFormatting.BOLD);
+				say(p, q.giver() + " : " + q.intro(), ChatFormatting.YELLOW);
+				// Les quêtes de donjon donnent leur clé tout de suite.
+				for (Quest.Objective o : q.objectives()) {
+					if (o.type() == Quest.Type.DUNGEON && Crafting.count(p, Dungeons.keyStack(o.dungeon()).getItem()) == 0) {
+						give(p, Dungeons.keyStack(o.dungeon()));
+					}
+				}
+				p.level().playSound(null, p.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1f, 1f);
+			}
+			case "turnin" -> {
+				if (!d.isActive(id) || !complete(p, q)) return;
+				if (!Shop.nearMerchant(p)) {
+					p.sendOverlayMessage(Component.literal("Retourne voir un villageois pour rendre la quête.").withStyle(ChatFormatting.RED));
+					return;
+				}
+				for (Quest.Objective o : q.objectives()) if (o.type() == Quest.Type.COLLECT) take(p, o.item().get(), o.count());
+				set(p, data(p).finish(id));
+				say(p, "✔ Quête terminée : " + q.title(), ChatFormatting.GREEN, ChatFormatting.BOLD);
+				say(p, q.giver() + " : " + q.done(), ChatFormatting.YELLOW);
+				Progression.addXp(p, q.xp());
+				if (q.copper() > 0) Economy.give(p, q.copper());
+				if (q.reward() != null) give(p, q.reward().get());
+				p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1f, 1.2f);
+			}
+			default -> {
+			}
+		}
+	}
+
+	private static void give(ServerPlayer p, ItemStack st) {
+		if (st == null || st.isEmpty()) return;
+		if (!p.getInventory().add(st) && !st.isEmpty()) p.spawnAtLocation(p.level(), st);
+	}
+
+	private static void take(Player p, Item item, int count) {
+		Inventory inv = p.getInventory();
+		for (int i = 0; i < inv.getContainerSize() && count > 0; i++) {
+			ItemStack st = inv.getItem(i);
+			if (!st.is(item)) continue;
+			int n = Math.min(count, st.getCount());
+			st.shrink(n);
+			count -= n;
+		}
+	}
+
+	// ------------------------------------------------------------------ progression
+
+	/** Un monstre meurt : le tueur et les joueurs proches (24 blocs) avancent leurs quêtes. */
+	public static void onKill(ServerPlayer killer, LivingEntity victim) {
+		List<ServerPlayer> party = new ArrayList<>();
+		for (ServerPlayer o : killer.level().players()) if (o == killer || o.distanceToSqr(killer) < 24 * 24) party.add(o);
+		for (ServerPlayer p : party) {
+			QuestData d = data(p);
+			for (String id : d.active()) {
+				Quest q = get(id);
+				if (q == null) continue;
+				for (int i = 0; i < q.objectives().size(); i++) {
+					Quest.Objective o = q.objectives().get(i);
+					if (o.type() != Quest.Type.KILL || !o.victim().test(victim)) continue;
+					int cur = d.progress(id, i);
+					if (cur >= o.count()) continue;
+					d = d.withProgress(id, i, cur + 1);
+					p.sendOverlayMessage(Component.literal(q.title() + " — " + o.label() + " : " + (cur + 1) + "/" + o.count())
+							.withStyle(ChatFormatting.YELLOW));
+				}
+			}
+			set(p, d);
+		}
+	}
+
+	public static void onDungeon(ServerPlayer p, String dungeonId) {
+		QuestData d = data(p);
+		for (String id : d.active()) {
+			Quest q = get(id);
+			if (q == null) continue;
+			for (int i = 0; i < q.objectives().size(); i++) {
+				Quest.Objective o = q.objectives().get(i);
+				if (o.type() == Quest.Type.DUNGEON && dungeonId.equals(o.dungeon())) {
+					d = d.withProgress(id, i, 1);
+					say(p, "Objectif rempli : " + o.label() + " (rends la quête à un villageois)", ChatFormatting.GREEN);
+				}
+			}
+		}
+		set(p, d);
+	}
+}

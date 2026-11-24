@@ -26,6 +26,7 @@ public final class RpgEvents {
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (source.getEntity() instanceof ServerPlayer killer && !(entity instanceof Player)) {
 				Passives.onKill(killer, entity);
+				com.carlostm2.rpgmod.quest.Quests.onKill(killer, entity);
 				int mobLevel = com.carlostm2.rpgmod.world.MobLevels.get(entity);
 				int xp = xpFor(entity);
 				// Peu d'XP sur les monstres bien plus faibles que soi.

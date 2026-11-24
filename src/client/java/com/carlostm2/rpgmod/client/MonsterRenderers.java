@@ -61,6 +61,8 @@ public final class MonsterRenderers {
 		zombie(Monsters.ROI_DES_GOULES, "roi_des_goules", 2.15f);
 		zombie(Monsters.COLOSSE_DE_LA_FORET, "colosse_de_la_foret", 3f);
 		zombie(Monsters.YETI_ALPHA, "yeti_alpha", 2.5f);
+		zombie(Monsters.GARDIEN_DES_SABLES, "gardien_des_sables", 2.25f);
+		zombie(Monsters.HERAUT_DU_NEANT, "heraut_du_neant", 2.65f);
 		skeleton(Monsters.BRIGAND_DES_STEPPES, "brigand_des_steppes");
 		skeleton(Monsters.ARCHER_SYLVESTRE, "archer_sylvestre");
 		skeleton(Monsters.SPECTRE_DE_GIVRE, "spectre_de_givre");

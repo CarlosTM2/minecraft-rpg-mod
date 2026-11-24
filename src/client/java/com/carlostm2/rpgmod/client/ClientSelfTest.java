@@ -143,8 +143,8 @@ public final class ClientSelfTest {
 			case 26 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.EQUIPEMENT));
 			case 32 -> shot(mc, "04_menu_equipement");
 			case 30 -> server(mc, sp -> sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL));
-			case 33 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.MARCHAND));
-			case 40 -> shot(mc, "04b_marchand");
+			case 33 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.QUETES));
+			case 40 -> shot(mc, "04b_quetes");
 			case 48 -> {
 				RpgMod.LOGGER.info("CLIENTTEST classe reçue : {}", RpgAttachments.get(mc.player).rpgClass());
 				mc.gui.setScreen(null);
@@ -155,18 +155,8 @@ public final class ClientSelfTest {
 			case 58 -> cast(mc, 5); // Lame du jugement
 			case 60 -> shot(mc, "05_lame_du_jugement_grandit");
 			case 70 -> shot(mc, "06_lame_du_jugement_frappe");
-			case 72 -> server(mc, sp -> {
-				Vec3 look = sp.getLookAngle();
-				Vec3 at = sp.position().add(new Vec3(look.x, 0, look.z).normalize().scale(9));
-				net.minecraft.world.entity.Mob boss = com.carlostm2.rpgmod.mob.Monsters.COLOSSE_DE_LA_FORET.create(sp.level(), EntitySpawnReason.COMMAND);
-				if (boss != null) {
-					boss.setPos(at.x, sp.getY(), at.z);
-					boss.setNoAi(true);
-					boss.setYRot((float) Math.toDegrees(Math.atan2(-look.x, look.z)) + 180);
-					sp.level().addFreshEntity(boss);
-				}
-			});
-			case 80 -> shot(mc, "07_boss_colosse");
+			case 72 -> server(mc, sp -> com.carlostm2.rpgmod.dungeon.Dungeons.start(sp, "crypte_des_marais"));
+			case 80 -> shot(mc, "07_donjon_crypte");
 			case 82 -> becomeClass(mc, RpgClass.MAGE);
 			case 84 -> server(mc, sp -> {
 				SpellEngine.setSlot(sp, 2, "mage/mur_arcanique");

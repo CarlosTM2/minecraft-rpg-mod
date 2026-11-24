@@ -46,6 +46,8 @@ public final class Monsters {
 	public static EntityType<Bosses.RoiDesGoules> ROI_DES_GOULES;
 	public static EntityType<Bosses.ColosseDeLaForet> COLOSSE_DE_LA_FORET;
 	public static EntityType<Bosses.YetiAlpha> YETI_ALPHA;
+	public static EntityType<Bosses.GardienDesSables> GARDIEN_DES_SABLES;
+	public static EntityType<Bosses.HerautDuNeant> HERAUT_DU_NEANT;
 
 	/** Biomes de départ : les seuls où les monstres vanilla apparaissent encore. */
 	@SuppressWarnings("unchecked")
@@ -107,6 +109,10 @@ public final class Monsters {
 				() -> zombie(900, 14, 0.22).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 10));
 		YETI_ALPHA = reg("yeti_alpha", Bosses.YetiAlpha::new, 1.5f, 4.8f,
 				() -> zombie(1400, 18, 0.27).get().add(Attributes.KNOCKBACK_RESISTANCE, 0.9).add(Attributes.ARMOR, 12));
+		GARDIEN_DES_SABLES = reg("gardien_des_sables", Bosses.GardienDesSables::new, 1.4f, 4.4f,
+				() -> zombie(1100, 16, 0.25).get().add(Attributes.KNOCKBACK_RESISTANCE, 0.9).add(Attributes.ARMOR, 10));
+		HERAUT_DU_NEANT = reg("heraut_du_neant", Bosses.HerautDuNeant::new, 1.4f, 5.2f,
+				() -> zombie(2400, 24, 0.28).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 16));
 		SCEAUX.add(seal("sceau_roi_des_goules", () -> ROI_DES_GOULES, 15, "le Roi des goules"));
 		SCEAUX.add(seal("sceau_colosse_de_la_foret", () -> COLOSSE_DE_LA_FORET, 45, "le Colosse de la forêt"));
 		SCEAUX.add(seal("sceau_yeti_alpha", () -> YETI_ALPHA, 80, "le Yéti alpha"));

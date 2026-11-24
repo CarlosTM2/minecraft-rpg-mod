@@ -1,0 +1,334 @@
+package com.carlostm2.rpgmod.dungeon;
+
+import com.carlostm2.rpgmod.item.Equipment;
+import com.carlostm2.rpgmod.item.Economy;
+import com.carlostm2.rpgmod.item.ItemRarity;
+import com.carlostm2.rpgmod.item.Loot;
+import com.carlostm2.rpgmod.item.RpgItems;
+import com.carlostm2.rpgmod.item.WeaponKind;
+import com.carlostm2.rpgmod.mob.Bosses;
+import com.carlostm2.rpgmod.quest.Quests;
+import com.carlostm2.rpgmod.rpg.Progression;
+import com.carlostm2.rpgmod.world.MobLevels;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Une partie de donjon : construit loin de tout (vers x = 4 000 000, y = 290), une suite de salles séparées par
+ * des grilles qui s'ouvrent quand la salle est vidée, puis la salle du boss. Le groupe est ramené à son point
+ * de départ à la fin.
+ */
+public final class DungeonInstance {
+	static final int ROOM = 15, BOSS_ROOM = 23, STEP = 20, H = 6, BOSS_H = 9;
+	private static final int FLAGS = 2 | 16;
+
+	final Dungeon def;
+	final ServerLevel level;
+	final BlockPos origin;
+	final List<UUID> party = new ArrayList<>();
+	final Map<UUID, Return> returns = new HashMap<>();
+	private final List<Mob> alive = new ArrayList<>();
+	private int room = -1;
+	private boolean waiting;
+	private Mob boss;
+	private ServerBossEvent eliteBar;
+	private int age, closing = -1;
+	boolean finished;
+
+	record Return(ServerLevel level, double x, double y, double z) {
+	}
+
+	DungeonInstance(Dungeon def, ServerLevel level, BlockPos origin) {
+		this.def = def;
+		this.level = level;
+		this.origin = origin;
+	}
+
+	int roomMinX(int i) {
+		return origin.getX() + i * STEP;
+	}
+
+	int size(int i) {
+		return i >= def.rooms() ? BOSS_ROOM : ROOM;
+	}
+
+	int height(int i) {
+		return i >= def.rooms() ? BOSS_H : H;
+	}
+
+	boolean contains(net.minecraft.world.entity.Entity e) {
+		return e.level() == level && e.getX() >= origin.getX() - 4 && e.getX() <= roomMinX(def.rooms()) + BOSS_ROOM + 4
+				&& Math.abs(e.getZ() - origin.getZ()) < 16 && e.getY() > origin.getY() - 6;
+	}
+
+	// ------------------------------------------------------------------ construction
+
+	private void set(int x, int y, int z, Block b) {
+		level.setBlock(new BlockPos(x, y, z), b.defaultBlockState(), FLAGS);
+	}
+
+	private void set(int x, int y, int z, BlockState s) {
+		level.setBlock(new BlockPos(x, y, z), s, FLAGS);
+	}
+
+	void build() {
+		Dungeon.Theme t = def.theme();
+		RandomSource r = level.getRandom();
+		int oy = origin.getY(), oz = origin.getZ();
+		for (int i = 0; i <= def.rooms(); i++) {
+			int x0 = roomMinX(i), s = size(i), h = height(i), half = s / 2;
+			for (int x = x0 - 1; x <= x0 + s; x++) {
+				for (int z = oz - half - 1; z <= oz + half + 1; z++) {
+					boolean edge = x == x0 - 1 || x == x0 + s || z == oz - half - 1 || z == oz + half + 1;
+					set(x, oy, z, (x + z) % 7 == 0 ? t.pillar() : t.floor());
+					set(x, oy + h + 1, z, (x - x0) % 4 == 2 && (z - oz) % 4 == 0 && !edge ? t.light() : t.ceiling());
+					for (int y = oy + 1; y <= oy + h; y++) set(x, y, z, edge ? ((y == oy + 1 || y == oy + h) ? t.pillar() : t.wall()) : Blocks.AIR);
+				}
+			}
+			// Piliers dans les coins et décor au sol.
+			for (int[] c : new int[][]{{x0 + 1, oz - half + 1}, {x0 + s - 2, oz - half + 1}, {x0 + 1, oz + half - 1}, {x0 + s - 2, oz + half - 1}}) {
+				for (int y = oy + 1; y <= oy + h; y++) set(c[0], y, c[1], t.pillar());
+				set(c[0], oy + h - 1, c[1] + (c[1] < oz ? 1 : -1), t.light());
+			}
+			if (t.deco() != null) {
+				for (int k = 0; k < s; k++) {
+					int x = x0 + 1 + r.nextInt(s - 2), z = oz - half + 1 + r.nextInt(s - 2);
+					if (Math.abs(z - oz) > 2) set(x, oy + 1, z, t.deco());
+				}
+			}
+			// Couloir vers la salle suivante, fermé par une grille.
+			if (i < def.rooms()) {
+				for (int x = x0 + s; x < roomMinX(i + 1); x++) {
+					for (int z = oz - 2; z <= oz + 2; z++) {
+						set(x, oy, z, t.floor());
+						set(x, oy + 4, z, t.ceiling());
+						for (int y = oy + 1; y <= oy + 3; y++) set(x, y, z, Math.abs(z - oz) == 2 ? t.wall() : Blocks.AIR);
+					}
+				}
+				gate(i, true);
+			}
+		}
+		// Entrée : une petite lumière.
+		set(roomMinX(0) + 1, origin.getY() + 1, oz, Blocks.LANTERN);
+	}
+
+	/** Grille entre la salle i et la suivante. */
+	private void gate(int i, boolean closed) {
+		int x = roomMinX(i) + ROOM + 2;
+		for (int z = origin.getZ() - 1; z <= origin.getZ() + 1; z++) {
+			for (int y = origin.getY() + 1; y <= origin.getY() + 3; y++) set(x, y, z, closed ? Blocks.IRON_BARS : Blocks.AIR);
+		}
+	}
+
+	// ------------------------------------------------------------------ déroulement
+
+	void enter(List<ServerPlayer> players) {
+		for (ServerPlayer p : players) {
+			party.add(p.getUUID());
+			returns.put(p.getUUID(), new Return(p.level(), p.getX(), p.getY(), p.getZ()));
+			p.teleportTo(level, roomMinX(0) + 2.5, origin.getY() + 1, origin.getZ() + 0.5, Set.of(), -90f, 0f, true);
+			p.sendSystemMessage(Component.literal("⚔ " + def.name() + " — niveau " + def.level()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+			p.sendSystemMessage(Component.literal(def.lore()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+		}
+		spawnRoom(0);
+	}
+
+	private List<ServerPlayer> players() {
+		List<ServerPlayer> out = new ArrayList<>();
+		for (UUID id : party) {
+			ServerPlayer p = level.getServer().getPlayerList().getPlayer(id);
+			if (p != null && p.isAlive() && contains(p)) out.add(p);
+		}
+		return out;
+	}
+
+	private void spawnRoom(int i) {
+		room = i;
+		waiting = false;
+		alive.clear();
+		RandomSource r = level.getRandom();
+		int n = players().size();
+		int x0 = roomMinX(i), half = size(i) / 2;
+		if (i >= def.rooms()) {
+			spawnBoss();
+			return;
+		}
+		int count = 3 + i + n * 2;
+		for (int k = 0; k < count; k++) {
+			EntityType<? extends Mob> type = def.mobs().get(r.nextInt(def.mobs().size())).get();
+			Mob m = type.create(level, EntitySpawnReason.MOB_SUMMONED);
+			if (m == null) continue;
+			m.setPos(x0 + 3 + r.nextInt(ROOM - 5) + 0.5, origin.getY() + 1, origin.getZ() - half + 2 + r.nextInt(ROOM - 4) + 0.5);
+			prepare(m, def.level() + i);
+			level.addFreshEntity(m);
+			alive.add(m);
+			level.sendParticles(ParticleTypes.LARGE_SMOKE, m.getX(), m.getY() + 0.5, m.getZ(), 6, 0.3, 0.4, 0.3, 0.02);
+		}
+		for (ServerPlayer p : players()) {
+			p.sendOverlayMessage(Component.literal("Salle " + (i + 1) + " / " + def.rooms() + " — " + alive.size() + " ennemis").withStyle(ChatFormatting.RED));
+		}
+	}
+
+	private void prepare(Mob m, int lvl) {
+		((AttachmentTarget) m).setAttached(MobLevels.LEVEL, lvl);
+		MobLevels.apply(m, lvl);
+		m.setHealth(m.getMaxHealth());
+		m.setPersistenceRequired();
+		m.addTag(Dungeons.MOB_TAG);
+		List<ServerPlayer> ps = players();
+		if (!ps.isEmpty()) m.setTarget(ps.get(level.getRandom().nextInt(ps.size())));
+	}
+
+	private void spawnBoss() {
+		Mob b = def.boss().get().create(level, EntitySpawnReason.MOB_SUMMONED);
+		if (b == null) return;
+		int cx = roomMinX(def.rooms()) + BOSS_ROOM / 2;
+		b.setPos(cx + 0.5, origin.getY() + 1, origin.getZ() + 0.5);
+		prepare(b, def.level() + 2);
+		if (!(b instanceof Bosses.Boss)) {
+			// Boss « élite » des donjons indépendants : un monstre géant, bien plus solide.
+			add(b, Attributes.SCALE, 1.3, AttributeModifier.Operation.ADD_VALUE);
+			add(b, Attributes.MAX_HEALTH, 11, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+			add(b, Attributes.ATTACK_DAMAGE, 0.7, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+			add(b, Attributes.KNOCKBACK_RESISTANCE, 0.8, AttributeModifier.Operation.ADD_VALUE);
+			b.setHealth(b.getMaxHealth());
+			b.addTag(Dungeons.ELITE_TAG);
+			b.setGlowingTag(true);
+			eliteBar = new ServerBossEvent(UUID.randomUUID(), Component.literal(def.bossName()), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
+		}
+		b.setCustomName(Component.literal(def.bossName()));
+		level.addFreshEntity(b);
+		boss = b;
+		alive.add(b);
+		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, b.getX(), b.getY() + 1, b.getZ(), 1, 0, 0, 0, 0);
+		level.playSound(null, b.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 1f, 0.7f);
+		for (ServerPlayer p : players()) {
+			p.sendSystemMessage(Component.literal("☠ " + def.bossName() + " se dresse devant vous !").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+		}
+	}
+
+	private static void add(Mob m, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> a, double v, AttributeModifier.Operation op) {
+		AttributeInstance inst = m.getAttribute(a);
+		if (inst != null) inst.addOrUpdateTransientModifier(new AttributeModifier(Identifier.fromNamespaceAndPath("rpgmod", "donjon_elite"), v, op));
+	}
+
+	/** Appelé toutes les 10 ticks. Renvoie false quand la partie est terminée. */
+	boolean tick() {
+		age += 10;
+		List<ServerPlayer> ps = players();
+		if (closing >= 0) {
+			closing -= 10;
+			if (closing <= 0) {
+				close();
+				return false;
+			}
+			return true;
+		}
+		if (ps.isEmpty() || age > 20 * 60 * 30) {
+			close();
+			return false;
+		}
+		if (eliteBar != null && boss != null) {
+			eliteBar.setProgress(Math.max(0, boss.getHealth() / boss.getMaxHealth()));
+			for (ServerPlayer p : ps) if (!eliteBar.getPlayers().contains(p)) eliteBar.addPlayer(p);
+		}
+		alive.removeIf(m -> !m.isAlive() || m.isRemoved());
+		// Un monstre ne doit pas rester sans cible.
+		for (Mob m : alive) if (m.getTarget() == null && !ps.isEmpty()) m.setTarget(ps.get(0));
+		if (room >= def.rooms()) {
+			if (boss != null && !boss.isAlive()) victory(ps);
+			return true;
+		}
+		if (!waiting && alive.isEmpty()) {
+			waiting = true;
+			gate(room, false);
+			for (ServerPlayer p : ps) {
+				p.sendOverlayMessage(Component.literal(room + 1 < def.rooms() ? "La grille s'ouvre…" : "La grille s'ouvre… le boss vous attend.")
+						.withStyle(ChatFormatting.GREEN));
+			}
+			level.playSound(null, new BlockPos(roomMinX(room) + ROOM + 2, origin.getY() + 1, origin.getZ()), SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1f, 0.8f);
+		}
+		if (waiting) {
+			int next = room + 1;
+			for (ServerPlayer p : ps) {
+				if (p.getX() >= roomMinX(next) + 1) {
+					spawnRoom(next);
+					break;
+				}
+			}
+		}
+		return true;
+	}
+
+	private void victory(List<ServerPlayer> ps) {
+		finished = true;
+		closing = 200;
+		if (eliteBar != null) eliteBar.removeAllPlayers();
+		RandomSource r = level.getRandom();
+		for (ServerPlayer p : ps) {
+			p.sendSystemMessage(Component.literal("✔ " + def.name() + " terminé ! Retour dans 10 secondes.").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD));
+			Progression.addXp(p, 2 * Progression.xpToNext(Math.min(Progression.MAX_LEVEL - 1, def.level())));
+			Economy.give(p, def.level() * def.level() * 4 + 100);
+			int lvl = Math.min(100, def.level() + 2);
+			ItemRarity rarity = Loot.rollRarity(r, lvl, 60);
+			if (rarity.ordinal() < ItemRarity.RARE.ordinal()) rarity = ItemRarity.RARE;
+			ItemStack prize;
+			float k = r.nextFloat();
+			if (k < 0.35f) prize = Equipment.createSetJewel(Loot.randomSet(lvl, r, s -> s.jewelCount() > 0), r.nextInt(4), lvl, rarity, r);
+			else if (k < 0.7f) {
+				var set = Loot.randomSet(lvl, r, s -> !s.armorPieces().isEmpty());
+				var pcs = set.armorPieces();
+				prize = Equipment.createArmor(set, pcs.get(r.nextInt(pcs.size())), lvl, rarity, r);
+			} else prize = RpgItems.create(com.carlostm2.rpgmod.prof.Recipes.classWeapon(p), lvl, rarity, r);
+			p.sendSystemMessage(Component.literal("Récompense : ").withStyle(ChatFormatting.GRAY).append(prize.getHoverName()));
+			if (!p.getInventory().add(prize) && !prize.isEmpty()) p.spawnAtLocation(level, prize);
+			Quests.onDungeon(p, def.id());
+		}
+		level.playSound(null, new BlockPos(roomMinX(def.rooms()) + BOSS_ROOM / 2, origin.getY() + 1, origin.getZ()),
+				SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, 1f);
+	}
+
+	/** Ramène le groupe et retire les monstres restants. */
+	void close() {
+		if (eliteBar != null) eliteBar.removeAllPlayers();
+		for (Mob m : alive) if (!m.isRemoved()) m.discard();
+		for (net.minecraft.world.entity.Entity e : level.getEntitiesOfClass(Mob.class,
+				new net.minecraft.world.phys.AABB(origin.getX() - 4, origin.getY() - 4, origin.getZ() - 16,
+						roomMinX(def.rooms()) + BOSS_ROOM + 4, origin.getY() + 14, origin.getZ() + 16), m -> m.entityTags().contains(Dungeons.MOB_TAG))) {
+			e.discard();
+		}
+		for (UUID id : party) {
+			ServerPlayer p = level.getServer().getPlayerList().getPlayer(id);
+			Return ret = returns.get(id);
+			if (p != null && ret != null && contains(p)) p.teleportTo(ret.level(), ret.x(), ret.y(), ret.z(), Set.of(), p.getYRot(), p.getXRot(), true);
+		}
+	}
+}

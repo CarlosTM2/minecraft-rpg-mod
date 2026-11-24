@@ -279,5 +279,17 @@
   "entity.rpgmod.yeti_alpha": "Alpha Yeti",
   "item.rpgmod.sceau_roi_des_goules": "Seal: Ghoul King",
   "item.rpgmod.sceau_colosse_de_la_foret": "Seal: Forest Colossus",
-  "item.rpgmod.sceau_yeti_alpha": "Seal: Alpha Yeti"
+  "item.rpgmod.sceau_yeti_alpha": "Seal: Alpha Yeti",
+  "entity.rpgmod.gardien_des_sables": "Sand Warden",
+  "entity.rpgmod.heraut_du_neant": "Herald of the Void",
+  "item.rpgmod.cle_crypte_des_marais": "Key: Crypte des marais",
+  "item.rpgmod.cle_racines_de_l_ancien": "Key: Racines de l'Ancien",
+  "item.rpgmod.cle_tombeau_des_sables": "Key: Tombeau des sables",
+  "item.rpgmod.cle_glacier_hurlant": "Key: Glacier hurlant",
+  "item.rpgmod.cle_citadelle_du_neant": "Key: Citadelle du Néant",
+  "item.rpgmod.cle_mine_abandonnee": "Key: Mine abandonnée",
+  "item.rpgmod.cle_repaire_des_brigands": "Key: Repaire des brigands",
+  "item.rpgmod.cle_ruines_de_la_jungle": "Key: Ruines de la jungle",
+  "item.rpgmod.cle_caverne_de_cristal": "Key: Caverne de cristal",
+  "item.rpgmod.cle_temple_englouti": "Key: Temple englouti"
 }

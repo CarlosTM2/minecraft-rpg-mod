@@ -1,0 +1,188 @@
+package com.carlostm2.rpgmod.dungeon;
+
+import com.carlostm2.rpgmod.RpgMod;
+import com.carlostm2.rpgmod.item.ItemRarity;
+import com.carlostm2.rpgmod.mob.Monsters;
+import com.carlostm2.rpgmod.rpg.RpgAttachments;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Supplier;
+
+/**
+ * Les donjons : 5 liés à l'histoire (avec les grands boss) et 5 indépendants (avec un chef géant).
+ * Chaque partie est construite à la demande dans une zone isolée et nettoyée à la fin.
+ */
+public final class Dungeons {
+	public static final String MOB_TAG = "rpgmod_donjon";
+	public static final String ELITE_TAG = "rpgmod_elite";
+	private static final int BASE = 4_000_000, Y = 290;
+
+	private static final Map<String, Dungeon> DEFS = new LinkedHashMap<>();
+	private static final Map<String, Item> KEYS = new LinkedHashMap<>();
+	private static final List<DungeonInstance> RUNNING = new ArrayList<>();
+	private static int nextSlot;
+
+	private Dungeons() {
+	}
+
+	@SafeVarargs
+	private static List<Supplier<EntityType<? extends Mob>>> mobs(Supplier<EntityType<? extends Mob>>... m) {
+		return List.of(m);
+	}
+
+	private static void def(Dungeon d) {
+		DEFS.put(d.id(), d);
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, RpgMod.id("cle_" + d.id()));
+		KEYS.put(d.id(), Registry.register(BuiltInRegistries.ITEM, key, new DungeonKeyItem(new Item.Properties().setId(key).stacksTo(16)
+				.component(DataComponents.TOOLTIP_STYLE, (d.story() ? ItemRarity.LEGENDAIRE : ItemRarity.EPIQUE).tooltipStyle()), d.id())));
+	}
+
+	public static void init() {
+		// ---------------- Donjons de l'histoire
+		def(new Dungeon("crypte_des_marais", "Crypte des marais", 18, true,
+				new Dungeon.Theme(Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.MUD_BRICKS, Blocks.STONE_BRICKS, Blocks.SHROOMLIGHT, Blocks.COBWEB, 0x6B8E23),
+				3, mobs(() -> Monsters.GOULE_DES_MARAIS, () -> EntityTypes.ZOMBIE, () -> Monsters.ARAIGNEE_TISSEUSE),
+				() -> Monsters.ROI_DES_GOULES, "Le Roi des goules",
+				"L'air pue la vase et la mort. Quelque part en dessous, une couronne pulse d'une lueur noire."));
+		def(new Dungeon("racines_de_l_ancien", "Racines de l'Ancien", 46, true,
+				new Dungeon.Theme(Blocks.DARK_OAK_LOG, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.ROOTED_DIRT, Blocks.DARK_OAK_PLANKS, Blocks.OCHRE_FROGLIGHT, Blocks.FERN, 0x6E4B2A),
+				4, mobs(() -> Monsters.RODEUR_DE_JUNGLE, () -> Monsters.ANCIEN_FORET_SOMBRE, () -> Monsters.ARCHER_SYLVESTRE),
+				() -> Monsters.COLOSSE_DE_LA_FORET, "Le Colosse de la forêt",
+				"Les racines se tordent autour de vous comme des serpents. Le cœur de l'arbre bat lentement, très lentement."));
+		def(new Dungeon("tombeau_des_sables", "Tombeau des sables", 66, true,
+				new Dungeon.Theme(Blocks.CUT_SANDSTONE, Blocks.CHISELED_SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.SANDSTONE, Blocks.GLOWSTONE, Blocks.DEAD_BUSH, 0xE1C16E),
+				4, mobs(() -> Monsters.MOMIE_DES_SABLES, () -> Monsters.BRIGAND_DES_STEPPES, () -> EntityTypes.HUSK),
+				() -> Monsters.GARDIEN_DES_SABLES, "Le Gardien des sables",
+				"Des hiéroglyphes couvrent les murs. Ils racontent un serment : garder l'Éclat de Feu jusqu'à la fin des temps."));
+		def(new Dungeon("glacier_hurlant", "Glacier hurlant", 86, true,
+				new Dungeon.Theme(Blocks.PACKED_ICE, Blocks.BLUE_ICE, Blocks.SNOW_BLOCK, Blocks.PACKED_ICE, Blocks.SEA_LANTERN, Blocks.SNOW, 0x9BD7F0),
+				4, mobs(() -> Monsters.YETI, () -> Monsters.SPECTRE_DE_GIVRE, () -> EntityTypes.STRAY),
+				() -> Monsters.YETI_ALPHA, "Le Yéti alpha",
+				"Le vent hurle entre les parois de glace. Chaque souffle vous gèle un peu plus les os."));
+		def(new Dungeon("citadelle_du_neant", "Citadelle du Néant", 98, true,
+				new Dungeon.Theme(Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CRYING_OBSIDIAN, Blocks.OBSIDIAN, Blocks.BLACKSTONE, Blocks.END_ROD, Blocks.SCULK, 0x6C3483),
+				5, mobs(() -> Monsters.SPECTRE_DE_GIVRE, () -> Monsters.ANCIEN_FORET_SOMBRE, () -> EntityTypes.ENDERMAN, () -> Monsters.GOULE_DES_MARAIS),
+				() -> Monsters.HERAUT_DU_NEANT, "Le Héraut du Néant",
+				"Le silence est total. Les murs pleurent des larmes violettes. Une voix murmure votre nom."));
+		// ---------------- Donjons indépendants
+		def(new Dungeon("mine_abandonnee", "Mine abandonnée", 12, false,
+				new Dungeon.Theme(Blocks.DEEPSLATE_BRICKS, Blocks.OAK_LOG, Blocks.COBBLED_DEEPSLATE, Blocks.OAK_PLANKS, Blocks.LANTERN, Blocks.COBWEB, 0x7F8C8D),
+				3, mobs(() -> Monsters.ARAIGNEE_TISSEUSE, () -> Monsters.CHAMPIGNON_EXPLOSIF, () -> EntityTypes.SKELETON),
+				() -> Monsters.ARAIGNEE_TISSEUSE, "La Reine tisseuse",
+				"Des rails rouillés s'enfoncent dans le noir. Partout, des toiles épaisses comme des draps."));
+		def(new Dungeon("repaire_des_brigands", "Repaire des brigands", 28, false,
+				new Dungeon.Theme(Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_LOG, Blocks.COARSE_DIRT, Blocks.SPRUCE_PLANKS, Blocks.LANTERN, Blocks.BARREL, 0x8B5A2B),
+				3, mobs(() -> Monsters.BRIGAND_DES_STEPPES, () -> Monsters.ARCHER_SYLVESTRE),
+				() -> Monsters.BRIGAND_DES_STEPPES, "Varek le Borgne",
+				"Des tonneaux de butin, des armes partout… et des rires qui se taisent quand vous entrez."));
+		def(new Dungeon("ruines_de_la_jungle", "Ruines de la jungle", 45, false,
+				new Dungeon.Theme(Blocks.MOSSY_COBBLESTONE, Blocks.CHISELED_STONE_BRICKS, Blocks.MOSS_BLOCK, Blocks.MOSSY_STONE_BRICKS, Blocks.GLOWSTONE, Blocks.FERN, 0x27AE60),
+				4, mobs(() -> Monsters.RODEUR_DE_JUNGLE, () -> Monsters.ARCHER_SYLVESTRE, () -> EntityTypes.SPIDER),
+				() -> Monsters.RODEUR_DE_JUNGLE, "Le Rôdeur alpha",
+				"La jungle a avalé le temple. Des yeux brillent entre les lianes."));
+		def(new Dungeon("caverne_de_cristal", "Caverne de cristal", 62, false,
+				new Dungeon.Theme(Blocks.CALCITE, Blocks.AMETHYST_BLOCK, Blocks.SMOOTH_BASALT, Blocks.CALCITE, Blocks.SEA_LANTERN, Blocks.AMETHYST_CLUSTER, 0xA569BD),
+				4, mobs(() -> Monsters.SPECTRE_DE_GIVRE, () -> EntityTypes.SKELETON, () -> Monsters.ARAIGNEE_TISSEUSE),
+				() -> Monsters.SPECTRE_DE_GIVRE, "Le Spectre de cristal",
+				"Les cristaux chantent quand on les frôle. Le froid, lui, ne chante pas."));
+		def(new Dungeon("temple_englouti", "Temple englouti", 76, false,
+				new Dungeon.Theme(Blocks.PRISMARINE_BRICKS, Blocks.DARK_PRISMARINE, Blocks.PRISMARINE, Blocks.PRISMARINE_BRICKS, Blocks.SEA_LANTERN, Blocks.SEA_PICKLE, 0x16A085),
+				4, mobs(() -> EntityTypes.DROWNED, () -> Monsters.GOULE_DES_MARAIS, () -> Monsters.SPECTRE_DE_GIVRE),
+				() -> Monsters.ROI_DES_GOULES, "Le Prêtre noyé",
+				"L'eau s'est retirée, mais l'odeur de la mer est restée. Les statues ont toutes les yeux ouverts."));
+
+		ServerTickEvents.END_SERVER_TICK.register(Dungeons::tick);
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> rescue(handler.getPlayer()));
+	}
+
+	public static List<Dungeon> all() {
+		return List.copyOf(DEFS.values());
+	}
+
+	public static Dungeon get(String id) {
+		return DEFS.get(id);
+	}
+
+	public static List<Item> keys() {
+		return List.copyOf(KEYS.values());
+	}
+
+	public static ItemStack keyStack(String id) {
+		Item k = KEYS.get(id);
+		return k == null ? ItemStack.EMPTY : new ItemStack(k);
+	}
+
+	public static DungeonInstance instanceOf(ServerPlayer p) {
+		for (DungeonInstance d : RUNNING) if (d.party.contains(p.getUUID()) && d.contains(p)) return d;
+		return null;
+	}
+
+	/** Lance une partie pour le joueur et ses compagnons à moins de 10 blocs. */
+	public static boolean start(ServerPlayer p, String id) {
+		Dungeon d = DEFS.get(id);
+		if (d == null) return false;
+		if (instanceOf(p) != null) {
+			p.sendOverlayMessage(Component.literal("Tu es déjà dans un donjon.").withStyle(ChatFormatting.RED));
+			return false;
+		}
+		if (RpgAttachments.get(p).level() < d.level() - 5) {
+			p.sendOverlayMessage(Component.literal("Niveau " + (d.level() - 5) + " requis pour ce donjon.").withStyle(ChatFormatting.RED));
+			return false;
+		}
+		ServerLevel overworld = p.level().getServer().overworld();
+		List<ServerPlayer> group = new ArrayList<>();
+		for (ServerPlayer o : p.level().players()) if (o == p || (o.distanceToSqr(p) < 100 && instanceOf(o) == null)) group.add(o);
+		BlockPos origin = new BlockPos(BASE + (nextSlot++ % 64) * 400, Y, BASE);
+		DungeonInstance inst = new DungeonInstance(d, overworld, origin);
+		inst.build();
+		inst.enter(group);
+		RUNNING.add(inst);
+		return true;
+	}
+
+	private static void tick(MinecraftServer server) {
+		if (server.getTickCount() % 10 != 0) return;
+		RUNNING.removeIf(d -> !d.tick());
+	}
+
+	/** Un joueur qui se reconnecte dans la zone des donjons (partie perdue) est ramené au point d'apparition. */
+	private static void rescue(ServerPlayer p) {
+		if (p.getX() < BASE - 100 || p.getY() < Y - 20) return;
+		for (DungeonInstance d : RUNNING) if (d.party.contains(p.getUUID())) return;
+		ServerLevel ow = p.level().getServer().overworld();
+		BlockPos spawn = ow.getRespawnData().pos();
+		p.teleportTo(ow, spawn.getX() + 0.5, spawn.getY() + 1, spawn.getZ() + 0.5, Set.of(), 0f, 0f, true);
+	}
+
+	/** Commande /rpg quitter : sortir d'un donjon (le groupe garde la partie). */
+	public static void leave(ServerPlayer p) {
+		DungeonInstance d = instanceOf(p);
+		if (d == null) return;
+		DungeonInstance.Return r = d.returns.get(p.getUUID());
+		d.party.remove(p.getUUID());
+		if (r != null) p.teleportTo(r.level(), r.x(), r.y(), r.z(), Set.of(), p.getYRot(), p.getXRot(), true);
+	}
+}

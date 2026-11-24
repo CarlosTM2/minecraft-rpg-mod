@@ -279,5 +279,17 @@
   "entity.rpgmod.yeti_alpha": "Yéti alpha",
   "item.rpgmod.sceau_roi_des_goules": "Sceau : Roi des goules",
   "item.rpgmod.sceau_colosse_de_la_foret": "Sceau : Colosse de la forêt",
-  "item.rpgmod.sceau_yeti_alpha": "Sceau : Yéti alpha"
+  "item.rpgmod.sceau_yeti_alpha": "Sceau : Yéti alpha",
+  "entity.rpgmod.gardien_des_sables": "Gardien des sables",
+  "entity.rpgmod.heraut_du_neant": "Héraut du Néant",
+  "item.rpgmod.cle_crypte_des_marais": "Clé : Crypte des marais",
+  "item.rpgmod.cle_racines_de_l_ancien": "Clé : Racines de l'Ancien",
+  "item.rpgmod.cle_tombeau_des_sables": "Clé : Tombeau des sables",
+  "item.rpgmod.cle_glacier_hurlant": "Clé : Glacier hurlant",
+  "item.rpgmod.cle_citadelle_du_neant": "Clé : Citadelle du Néant",
+  "item.rpgmod.cle_mine_abandonnee": "Clé : Mine abandonnée",
+  "item.rpgmod.cle_repaire_des_brigands": "Clé : Repaire des brigands",
+  "item.rpgmod.cle_ruines_de_la_jungle": "Clé : Ruines de la jungle",
+  "item.rpgmod.cle_caverne_de_cristal": "Clé : Caverne de cristal",
+  "item.rpgmod.cle_temple_englouti": "Clé : Temple englouti"
 }
