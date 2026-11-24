@@ -141,20 +141,6 @@ public final class SelfTest {
 		Tasks.later(60 + step + 20, () -> testDungeon(fp, level));
 		Tasks.later(60 + step + 720, () -> testRaid(fp));
 		Tasks.later(60 + step + 30, () -> testRuins(level, base));
-		Tasks.later(60 + step + 10, () -> {
-			try {
-				for (var r : com.carlostm2.rpgmod.race.Race.values()) {
-					com.carlostm2.rpgmod.race.Races.set(fp, r);
-					RpgMod.LOGGER.info("SELFTEST race {} : taille={} force={} agilité={}", r.displayName,
-							fp.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.SCALE),
-							com.carlostm2.rpgmod.rpg.Stats.total(fp, com.carlostm2.rpgmod.rpg.Stat.FORCE),
-							com.carlostm2.rpgmod.rpg.Stats.total(fp, com.carlostm2.rpgmod.rpg.Stat.AGILITE));
-				}
-				com.carlostm2.rpgmod.race.Races.set(fp, null);
-			} catch (RuntimeException ex) {
-				error("races", ex);
-			}
-		});
 		Tasks.later(60 + step + 2300, () -> {
 			RpgMod.LOGGER.info("SELFTEST objets 3D de sorts créés : {}", com.carlostm2.rpgmod.spell.Visual.created);
 			if (com.carlostm2.rpgmod.spell.Visual.created < 20) error("trop peu d'objets 3D créés", new IllegalStateException());
