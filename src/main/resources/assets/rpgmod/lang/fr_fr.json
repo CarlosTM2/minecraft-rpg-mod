@@ -238,5 +238,8 @@
   "item.rpgmod.potion_soin": "Potion de soin",
   "item.rpgmod.potion_mana": "Potion de mana",
   "item.rpgmod.potion_soin_majeure": "Potion de soin majeure",
-  "item.rpgmod.potion_mana_majeure": "Potion de mana majeure"
+  "item.rpgmod.potion_mana_majeure": "Potion de mana majeure",
+  "item.rpgmod.piece_cuivre": "Pièce de cuivre",
+  "item.rpgmod.piece_argent": "Pièce d'argent",
+  "item.rpgmod.piece_or": "Pièce d'or"
 }

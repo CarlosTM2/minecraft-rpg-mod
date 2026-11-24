@@ -90,26 +90,33 @@ public final class Recipes {
 		return best == ArmorSet.VAGABOND && level >= 15 ? ArmorSet.CHEVALIER : best;
 	}
 
+	/** Niveau tiré dans la tranche du palier (on peut tout avoir : 17, 23, 41…). */
+	static int band(net.minecraft.util.RandomSource r, int min, int max) {
+		return min + r.nextInt(max - min + 1);
+	}
+
 	static void init() {
 		for (int i = 0; i < TIERS.length; i++) {
 			int L = TIERS[i];
 			int ti = i;
+			int maxL = i + 1 < TIERS.length ? TIERS[i + 1] - 1 : 100;
 			int prof = Math.max(1, L / 2);
 			Object[] t = tier(i);
-			add(new Recipe("forge_" + L, Profession.FORGERON, "Arme niv. " + L, L, prof,
+			add(new Recipe("forge_" + L, Profession.FORGERON, "Arme niv. " + L + "-" + maxL, L, prof,
 					List.of(ing(t[0], 3), ing(t[1], 4), ing(t[3], 1)),
 					p -> RpgItems.create(classWeapon(p), L, ItemRarity.COMMUN, null),
-					(p, r) -> RpgItems.create(classWeapon(p), L, roll(r, L, p, Profession.FORGERON), r)));
-			add(new Recipe("armure_" + L, Profession.ARMURIER, "Armure niv. " + L, L, prof,
+					(p, r) -> { int lv = band(r, L, maxL); return RpgItems.create(classWeapon(p), lv, roll(r, lv, p, Profession.FORGERON), r); }));
+			add(new Recipe("armure_" + L, Profession.ARMURIER, "Armure niv. " + L + "-" + maxL, L, prof,
 					List.of(ing(t[0], 4), ing(t[1], 2), ing(t[2], 3)),
 					p -> new ItemStack(Equipment.armor(previewSet(L), 1)),
-					(p, r) -> Equipment.createArmor(setFor(L, r), r.nextInt(4), L, roll(r, L, p, Profession.ARMURIER), r)));
-			add(new Recipe("bijou_" + L, Profession.JOAILLIER, "Bijou niv. " + L, L, prof,
+					(p, r) -> { int lv = band(r, L, maxL); return Equipment.createArmor(setFor(lv, r), r.nextInt(4), lv, roll(r, lv, p, Profession.ARMURIER), r); }));
+			add(new Recipe("bijou_" + L, Profession.JOAILLIER, "Bijou niv. " + L + "-" + maxL, L, prof,
 					List.of(ing(Items.GOLD_INGOT, 2), ing(t[2], 2), ing(t[3], 1)),
 					p -> new ItemStack(Equipment.allJewels().get(ti * 2 % Equipment.allJewels().size())),
 					(p, r) -> {
 						List<Item> jewels = Equipment.allJewels();
-						return Equipment.createJewel(jewels.get(r.nextInt(jewels.size())), L, roll(r, L, p, Profession.JOAILLIER), r);
+						int lv = band(r, L, maxL);
+						return Equipment.createJewel(jewels.get(r.nextInt(jewels.size())), lv, roll(r, lv, p, Profession.JOAILLIER), r);
 					}));
 		}
 		potion("potion_soin_mineure", "Potion de soin mineure", RpgPotionItem.Kind.SOIN, 0.25f, "Rend 25 % des PV max", 1, 1, 2,

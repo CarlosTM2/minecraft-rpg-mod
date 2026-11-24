@@ -238,6 +238,8 @@ public class RpgMenuScreen extends Screen {
 		int classColor = c == null ? 0xFFFFFFFF : (c.color | 0xFF000000);
 		g.fillGradient(left + 2, top + 2, left + W - 2, top + 22, (classColor & 0x00FFFFFF) | 0xAA000000, 0x00000000);
 		g.text(font, (c == null ? "Sans classe" : c.displayName) + "  ·  Niveau " + d.level(), left + 10, top + 8, classColor, true);
+		String purse = "Bourse : " + com.carlostm2.rpgmod.item.Economy.format(com.carlostm2.rpgmod.item.Economy.purse(p));
+		g.text(font, purse, left + W / 2 - font.width(purse) / 2 + 30, top + 8, 0xFFF0C040, true);
 		if (tab != Tab.PERSONNAGE) g.text(font, tab.label, left + W - 10 - font.width(tab.label), top + 8, GOLD, true);
 		// Onglet actif souligné.
 		highlightTabs(g);
@@ -383,7 +385,10 @@ public class RpgMenuScreen extends Screen {
 						Component.literal((String) ELEMENTS[i][2]).withStyle(ChatFormatting.GRAY),
 						Component.literal(isChosen ? "Ton élément actuel" : open ? "Clique pour le choisir (tu peux en changer)" : "Se débloque au niveau 50")
 								.withStyle(isChosen ? ChatFormatting.GOLD : open ? ChatFormatting.GREEN : ChatFormatting.RED),
-						Component.literal("S'ajoute à tous tes sorts, et à 1 attaque de base sur 4.").withStyle(ChatFormatting.DARK_GRAY)), mx, my);
+						Component.literal("S'ajoute à tous tes sorts, et à 1 attaque de base sur 4.").withStyle(ChatFormatting.DARK_GRAY),
+						Component.literal("Ton équipement : +" + com.carlostm2.rpgmod.rpg.ElementStats.damage(player(), com.carlostm2.rpgmod.rpg.Element.values()[i])
+								+ " % de dégâts, +" + com.carlostm2.rpgmod.rpg.ElementStats.resist(player(), com.carlostm2.rpgmod.rpg.Element.values()[i]) + " % de résistance")
+								.withStyle(ChatFormatting.AQUA)), mx, my);
 			}
 		}
 	}

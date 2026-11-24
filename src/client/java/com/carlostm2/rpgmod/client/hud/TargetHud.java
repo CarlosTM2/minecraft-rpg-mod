@@ -30,5 +30,17 @@ public final class TargetHud {
 		float ratio = Math.max(0, Math.min(1, le.getHealth() / le.getMaxHealth()));
 		g.fill(x, y + 11, x + w, y + 17, 0xFF222222);
 		g.fill(x, y + 11, x + Math.round(w * ratio), y + 17, 0xFFC0392B);
+		// Faiblesses (rouge) et résistances (vert) élémentaires : icône + pourcentage.
+		java.util.Map<com.carlostm2.rpgmod.rpg.Element, Integer> res = com.carlostm2.rpgmod.rpg.ElementStats.mobResAll(le.getType());
+		if (!res.isEmpty()) {
+			int total = res.size() * 34;
+			int ix = sw / 2 - total / 2;
+			for (var en : res.entrySet()) {
+				g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, com.carlostm2.rpgmod.RpgMod.id("spell/" + en.getKey().icon), ix, y + 20, 10, 10);
+				String v = (en.getValue() > 0 ? "+" : "") + en.getValue() + "%";
+				g.text(mc.font, v, ix + 11, y + 21, en.getValue() < 0 ? 0xFFFF6B5B : 0xFF7DCEA0, true);
+				ix += 34;
+			}
+		}
 	}
 }

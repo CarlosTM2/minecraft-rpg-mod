@@ -88,6 +88,12 @@ public final class ItemTooltips {
 					lines.add(at++, Component.literal("+" + e.getValue() + " " + e.getKey().displayName).withStyle(ChatFormatting.BLUE)
 							.append(Component.literal(" [" + pct + "%]").withStyle(q)));
 				}
+				for (com.carlostm2.rpgmod.rpg.Element el : com.carlostm2.rpgmod.rpg.Element.values()) {
+					int dmg = data.affixes().getOrDefault(com.carlostm2.rpgmod.rpg.ElementStats.dmgKey(el), 0);
+					int res = data.affixes().getOrDefault(com.carlostm2.rpgmod.rpg.ElementStats.resKey(el), 0);
+					if (dmg != 0) lines.add(at++, Component.literal("✦ " + el.displayName + " : +" + dmg + " % de dégâts").withStyle(st -> st.withColor(el.color)));
+					if (res != 0) lines.add(at++, Component.literal("✚ " + el.displayName + " : +" + res + " % de résistance").withStyle(st -> st.withColor(el.color)));
+				}
 				if (kind != null && player != null && !Gear.usable(player, stack) && !data.affixes().isEmpty()) {
 					lines.add(at++, Component.literal("Bonus inactifs (classe ou niveau)").withStyle(ChatFormatting.DARK_RED));
 				}
@@ -102,7 +108,7 @@ public final class ItemTooltips {
 			}
 			int price = com.carlostm2.rpgmod.item.Economy.value(stack);
 			if (price > 0) {
-				lines.add(at++, Component.literal("Valeur : " + price + " émeraude" + (price > 1 ? "s" : "") + " (/rpg vendre)").withStyle(ChatFormatting.DARK_GREEN));
+				lines.add(at++, Component.literal("Valeur : " + com.carlostm2.rpgmod.item.Economy.format(price) + " (/rpg vendre)").withStyle(ChatFormatting.GOLD));
 			}
 			if (com.carlostm2.rpgmod.item.Equipment.jewelType(stack) != null) {
 				lines.add(at, Component.literal("Clic droit pour l'équiper (menu K > Équipement pour le retirer)").withStyle(ChatFormatting.DARK_AQUA));

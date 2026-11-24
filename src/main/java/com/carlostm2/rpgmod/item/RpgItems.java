@@ -69,20 +69,38 @@ public final class RpgItems {
 			KINDS.put(item, k);
 		}
 
-		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, RpgMod.id("armes"), FabricCreativeModeTab.builder()
-				.title(Component.literal("MMO RPG — Équipement"))
-				.icon(() -> new ItemStack(item(WeaponKind.EPEE)))
-				.displayItems((params, out) -> {
-					for (WeaponTier t : WeaponTier.values()) {
-						for (WeaponKind k : WeaponKind.values()) if (k.modItem) out.accept(create(k, t.minLevel, ItemRarity.COMMUN, null));
-					}
-					for (ArmorSet set : ArmorSet.values()) {
-						for (int i = 0; i < 4; i++) out.accept(Equipment.createArmor(set, i, Math.max(1, set.minLevel), ItemRarity.COMMUN, null));
-					}
-					for (Item m : Materials.all()) out.accept(new ItemStack(m));
-					for (Item m : com.carlostm2.rpgmod.prof.Recipes.POTIONS) out.accept(new ItemStack(m));
-					for (Item j : Equipment.allJewels()) out.accept(Equipment.createJewel(j, 1, ItemRarity.COMMUN, null));
-				})
+		tab("armes", "RPG — Armes", () -> new ItemStack(item(WeaponKind.EPEE)), out -> {
+			for (WeaponKind k : WeaponKind.values()) {
+				if (!k.modItem) continue;
+				for (WeaponTier t : WeaponTier.values()) out.accept(create(k, t.minLevel, ItemRarity.COMMUN, null));
+			}
+		});
+		tab("armures", "RPG — Armures", () -> new ItemStack(Equipment.armor(ArmorSet.CHEVALIER, 1)), out -> {
+			for (ArmorSet set : ArmorSet.values()) {
+				for (int i = 0; i < 4; i++) out.accept(Equipment.createArmor(set, i, Math.max(1, set.minLevel), ItemRarity.COMMUN, null));
+			}
+		});
+		tab("bijoux", "RPG — Bijoux", () -> new ItemStack(Equipment.allJewels().get(0)), out -> {
+			for (Item j : Equipment.allJewels()) out.accept(Equipment.createJewel(j, 1, ItemRarity.COMMUN, null));
+		});
+		tab("materiaux", "RPG — Matériaux", () -> new ItemStack(Materials.item(Material.CRISTAL_ELEMENTAIRE)), out -> {
+			for (Item m : Materials.all()) out.accept(new ItemStack(m));
+		});
+		tab("potions", "RPG — Potions et pièces", () -> new ItemStack(com.carlostm2.rpgmod.prof.Recipes.POTIONS.isEmpty()
+				? net.minecraft.world.item.Items.POTION : com.carlostm2.rpgmod.prof.Recipes.POTIONS.get(0)), out -> {
+			for (Item m : com.carlostm2.rpgmod.prof.Recipes.POTIONS) out.accept(new ItemStack(m));
+			out.accept(new ItemStack(Economy.CUIVRE));
+			out.accept(new ItemStack(Economy.ARGENT));
+			out.accept(new ItemStack(Economy.OR));
+		});
+	}
+
+	private static void tab(String id, String title, java.util.function.Supplier<ItemStack> icon,
+							java.util.function.Consumer<net.minecraft.world.item.CreativeModeTab.Output> items) {
+		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, RpgMod.id(id), FabricCreativeModeTab.builder()
+				.title(Component.literal(title))
+				.icon(icon)
+				.displayItems((params, out) -> items.accept(out))
 				.build());
 	}
 
@@ -122,6 +140,7 @@ public final class RpgItems {
 		Item it = k.modItem && TIERED.containsKey(k) ? TIERED.get(k).get(tier) : item(k);
 		ItemStack stack = new ItemStack(it);
 		Map<String, Integer> affixes = rollAffixes(level, rarity, random, null);
+		if (k.damage > 0 || k == WeaponKind.ARC || k == WeaponKind.ARBALETE) com.carlostm2.rpgmod.rpg.ElementStats.roll(affixes, level, rarity, random, 0.45f, 0f);
 		stack.set(DATA, new RpgItemData(rarity.name(), level, affixes));
 		if (k.damage > 0) stack.set(DataComponents.ATTRIBUTE_MODIFIERS, attributes(k, level, rarity));
 		stack.set(DataComponents.CUSTOM_NAME, Component.literal(k.displayName + (k.modItem ? tier.nameSuffix : ""))

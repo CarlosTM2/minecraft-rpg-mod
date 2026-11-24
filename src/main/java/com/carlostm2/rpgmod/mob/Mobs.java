@@ -190,7 +190,7 @@ public final class Mobs {
 
 		@Override
 		public void loot(RandomSource r, Consumer<ItemStack> drop) {
-			RpgMob.some(r, drop, Items.EMERALD, 1, 3);
+			RpgMob.some(r, drop, com.carlostm2.rpgmod.item.Economy.ARGENT, 1, 3);
 			RpgMob.some(r, drop, Items.OAK_SAPLING, 1, 2);
 			RpgMob.chance(r, drop, Items.GOLDEN_APPLE, 0.5f);
 		}

@@ -29,7 +29,7 @@ public final class Loot {
 		if (r.nextDouble() >= chance) return;
 
 		ItemRarity rarity = rollRarity(r, mobLevel, luck);
-		int level = Math.max(1, mobLevel + r.nextInt(3) - 1);
+		int level = Math.max(1, Math.min(100, mobLevel + r.nextInt(5) - 2));
 		float kind = r.nextFloat();
 		if (kind < 0.30f) {
 			// Pièce d'armure de panoplie.

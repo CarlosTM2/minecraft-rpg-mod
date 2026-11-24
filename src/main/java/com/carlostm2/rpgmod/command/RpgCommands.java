@@ -27,6 +27,12 @@ public final class RpgCommands {
 											+ " | Points : " + d.points()), false);
 							return 1;
 						}))
+						.then(Commands.literal("bourse").executes(ctx -> {
+							ServerPlayer p = ctx.getSource().getPlayerOrException();
+							ctx.getSource().sendSuccess(() -> Component.literal("Bourse : " + com.carlostm2.rpgmod.item.Economy.format(
+									com.carlostm2.rpgmod.item.Economy.purse(p))), false);
+							return 1;
+						}))
 						.then(Commands.literal("vendre").executes(ctx -> {
 							ServerPlayer p = ctx.getSource().getPlayerOrException();
 							net.minecraft.world.item.ItemStack held = p.getMainHandItem();
@@ -39,7 +45,7 @@ public final class RpgCommands {
 							p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
 							com.carlostm2.rpgmod.item.Economy.give(p, price);
 							ctx.getSource().sendSuccess(() -> Component.literal("Vendu ").append(name)
-									.append(Component.literal(" pour " + price + " émeraude" + (price > 1 ? "s" : ""))), false);
+									.append(Component.literal(" pour " + com.carlostm2.rpgmod.item.Economy.format(price))), false);
 							return 1;
 						}))
 						.then(Commands.literal("xp")

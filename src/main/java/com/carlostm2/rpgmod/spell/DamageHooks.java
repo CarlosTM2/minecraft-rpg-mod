@@ -84,9 +84,20 @@ public final class DamageHooks {
 			// Dégâts d'arme en fourchette (-15 % à +15 %), comme sur Wynncraft.
 			if (src.getDirectEntity() == sp) out *= 0.85f + sp.getRandom().nextFloat() * 0.3f;
 			// Élément sur les coups de mêlée (une fois sur quatre).
+			com.carlostm2.rpgmod.rpg.Element weaponEl = com.carlostm2.rpgmod.rpg.ElementStats.weaponElement(sp.getMainHandItem());
 			if (src.getDirectEntity() == sp && !Caster.SPELL_DAMAGE.get() && !Elements.busy() && out > 0) {
 				final float dealt = out;
-				Tasks.later(0, () -> Elements.onHit(new Caster(sp, null), victim, dealt, true));
+				Tasks.later(0, () -> Elements.onHit(new Caster(sp, null), victim, dealt, true, weaponEl));
+			}
+			// Dégâts élémentaires : bonus de l'équipement, puis résistance (ou faiblesse) de la victime.
+			com.carlostm2.rpgmod.rpg.Element el = Caster.SPELL_DAMAGE.get() || weaponEl == null
+					? RpgAttachments.element(sp).orElse(weaponEl) : weaponEl;
+			if (el != null && out > 0) {
+				out *= 1f + com.carlostm2.rpgmod.rpg.ElementStats.damage(sp, el) / 100f;
+				int res = victim instanceof net.minecraft.world.entity.player.Player vp2
+						? com.carlostm2.rpgmod.rpg.ElementStats.resist(vp2, el)
+						: com.carlostm2.rpgmod.rpg.ElementStats.mobRes(victim.getType(), el);
+				out *= 1f - Math.max(-100, Math.min(80, res)) / 100f;
 			}
 			out = Passives.attackBonus(sp, victim, src, out);
 			if (src.getDirectEntity() == sp && com.carlostm2.rpgmod.item.Equipment.fullSet(sp, com.carlostm2.rpgmod.item.ArmorSet.DRAGON)) out *= 1.1f;
@@ -94,6 +105,12 @@ public final class DamageHooks {
 				float leech = out * 0.05f;
 				Tasks.later(0, () -> sp.heal(leech));
 			}
+		}
+
+		// Attaque élémentaire d'un monstre contre un joueur : réduite par sa résistance.
+		if (attacker != null && !(attacker instanceof ServerPlayer) && victim instanceof ServerPlayer target && out > 0) {
+			com.carlostm2.rpgmod.rpg.Element mobEl = com.carlostm2.rpgmod.rpg.ElementStats.mobAttack(attacker.getType());
+			if (mobEl != null) out *= 1f - Math.max(-100, Math.min(80, com.carlostm2.rpgmod.rpg.ElementStats.resist(target, mobEl))) / 100f;
 		}
 
 		out *= 1f + (float) Effects.value(victim, Fx.VULNERABLE);

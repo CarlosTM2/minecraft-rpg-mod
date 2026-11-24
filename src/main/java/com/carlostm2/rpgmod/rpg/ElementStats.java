@@ -1,0 +1,133 @@
+package com.carlostm2.rpgmod.rpg;
+
+import com.carlostm2.rpgmod.item.Equipment;
+import com.carlostm2.rpgmod.item.ItemRarity;
+import com.carlostm2.rpgmod.item.RpgItemData;
+import com.carlostm2.rpgmod.item.RpgItems;
+import com.carlostm2.rpgmod.mob.Monsters;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Dégâts et résistances élémentaires, façon Wynncraft : les équipements portent des bonus « DEG_FEU » (+% de
+ * dégâts de feu) et « RES_EAU » (+% de résistance à l'eau). Les monstres ont un élément d'attaque et des
+ * faiblesses/résistances par espèce.
+ */
+public final class ElementStats {
+	private static final Map<EntityType<?>, Element> MOB_ATTACK = new HashMap<>();
+	private static final Map<EntityType<?>, Map<Element, Integer>> MOB_RES = new HashMap<>();
+
+	private ElementStats() {
+	}
+
+	public static String dmgKey(Element e) {
+		return "DEG_" + e.name();
+	}
+
+	public static String resKey(Element e) {
+		return "RES_" + e.name();
+	}
+
+	private static void mob(EntityType<?> t, Element attack, Object... res) {
+		if (attack != null) MOB_ATTACK.put(t, attack);
+		Map<Element, Integer> m = new EnumMap<>(Element.class);
+		for (int i = 0; i + 1 < res.length; i += 2) m.put((Element) res[i], (Integer) res[i + 1]);
+		MOB_RES.put(t, m);
+	}
+
+	public static void init() {
+		mob(Monsters.GOULE_DES_MARAIS, Element.OMBRE, Element.LUMIERE, -40, Element.OMBRE, 40);
+		mob(Monsters.BRIGAND_DES_STEPPES, null, Element.TERRE, 15);
+		mob(Monsters.ARAIGNEE_TISSEUSE, Element.OMBRE, Element.LUMIERE, -25, Element.OMBRE, 25);
+		mob(Monsters.CHAMPIGNON_EXPLOSIF, Element.FEU, Element.FEU, 30, Element.VENT, -25);
+		mob(Monsters.RODEUR_DE_JUNGLE, Element.VENT, Element.VENT, 25, Element.FOUDRE, -25);
+		mob(Monsters.ARCHER_SYLVESTRE, Element.VENT, Element.VENT, 30, Element.FEU, -25);
+		mob(Monsters.ANCIEN_FORET_SOMBRE, Element.TERRE, Element.TERRE, 40, Element.FEU, -40);
+		mob(Monsters.MOMIE_DES_SABLES, Element.TERRE, Element.TERRE, 30, Element.EAU, -30, Element.FEU, -15);
+		mob(Monsters.SPECTRE_DE_GIVRE, Element.EAU, Element.EAU, 50, Element.FEU, -40, Element.LUMIERE, -20);
+		mob(Monsters.YETI, Element.EAU, Element.EAU, 40, Element.FEU, -30);
+		mob(EntityTypes.ZOMBIE, null, Element.LUMIERE, -25);
+		mob(EntityTypes.SKELETON, null, Element.LUMIERE, -25, Element.VENT, 10);
+		mob(EntityTypes.CREEPER, Element.FEU, Element.FOUDRE, -30);
+		mob(EntityTypes.SPIDER, null, Element.LUMIERE, -15);
+		mob(EntityTypes.BLAZE, Element.FEU, Element.FEU, 60, Element.EAU, -50);
+		mob(EntityTypes.ENDERMAN, Element.OMBRE, Element.OMBRE, 30, Element.EAU, -40);
+	}
+
+	public static Element mobAttack(EntityType<?> t) {
+		return MOB_ATTACK.get(t);
+	}
+
+	/** Résistance d'une espèce (négatif = faiblesse). */
+	public static int mobRes(EntityType<?> t, Element e) {
+		Map<Element, Integer> m = MOB_RES.get(t);
+		return m == null ? 0 : m.getOrDefault(e, 0);
+	}
+
+	public static Map<Element, Integer> mobResAll(EntityType<?> t) {
+		return MOB_RES.getOrDefault(t, Map.of());
+	}
+
+	private static int sum(Player p, String key) {
+		int lvl = RpgAttachments.get(p).level();
+		int total = 0;
+		for (EquipmentSlot s : Equipment.ARMOR_SLOTS) total += of(p.getItemBySlot(s), key, lvl);
+		for (ItemStack j : Equipment.jewels(p).slots()) total += of(j, key, lvl);
+		total += of(p.getMainHandItem(), key, lvl);
+		return total;
+	}
+
+	private static int of(ItemStack st, String key, int playerLevel) {
+		if (st.isEmpty()) return 0;
+		RpgItemData d = st.get(RpgItems.DATA);
+		if (d == null || d.level() > playerLevel) return 0;
+		return d.affixes().getOrDefault(key, 0);
+	}
+
+	public static int damage(Player p, Element e) {
+		return sum(p, dmgKey(e));
+	}
+
+	public static int resist(Player p, Element e) {
+		return sum(p, resKey(e));
+	}
+
+	/** Élément d'une arme : son plus gros bonus de dégâts élémentaires. */
+	public static Element weaponElement(ItemStack st) {
+		RpgItemData d = st.get(RpgItems.DATA);
+		if (d == null) return null;
+		Element best = null;
+		int v = 0;
+		for (Element e : Element.values()) {
+			int x = d.affixes().getOrDefault(dmgKey(e), 0);
+			if (x > v) {
+				v = x;
+				best = e;
+			}
+		}
+		return best;
+	}
+
+	/** Ajoute des bonus élémentaires tirés au hasard. {@code dmgChance}, {@code resChance} : probabilités. */
+	public static void roll(Map<String, Integer> affixes, int level, ItemRarity rarity, RandomSource r, float dmgChance, float resChance) {
+		if (r == null) return;
+		Element[] els = Element.values();
+		float boost = rarity.ordinal() * 0.08f;
+		if (r.nextFloat() < dmgChance + boost) {
+			int v = Math.max(2, Math.round((5 + level / 5f) * rarity.power * (0.7f + r.nextFloat() * 0.6f)));
+			affixes.merge(dmgKey(els[r.nextInt(els.length)]), v, Integer::sum);
+		}
+		if (r.nextFloat() < resChance + boost) {
+			int v = Math.max(2, Math.round((4 + level / 6f) * rarity.power * (0.7f + r.nextFloat() * 0.6f)));
+			affixes.merge(resKey(els[r.nextInt(els.length)]), v, Integer::sum);
+		}
+	}
+}

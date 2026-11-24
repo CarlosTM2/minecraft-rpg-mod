@@ -240,14 +240,14 @@ public final class HighSpells {
 					return Spell.Result.CAST;
 				});
 		Spells.add(C, 80, "vol_a_la_tire", "Vol à la tire", 15, 14, 4, false,
-				"Frappe et vole un bonus : +15 % de dégâts pendant 8 secondes (et parfois des émeraudes).", c -> {
+				"Frappe et vole un bonus : +15 % de dégâts pendant 8 secondes, et quelques pièces.", c -> {
 					LivingEntity t = VoleurSpells.target(c, 5);
 					if (t == null) return Spell.Result.FAIL;
 					VoleurSpells.behind(c, t);
 					c.damage(t, 1f);
 					Effects.apply(c.p, Fx.DAMAGE_BUFF_2, 160, 0.15, c.p);
-					if (c.p.getRandom().nextFloat() < 0.3f) com.carlostm2.rpgmod.item.Economy.give(c.p, 1 + c.p.getRandom().nextInt(3));
-					c.flash(c.center(t).add(0, 0.6, 0), Items.EMERALD, 0.6f, true, 12);
+					com.carlostm2.rpgmod.item.Economy.give(c.p, 5 + c.p.getRandom().nextInt(10 + c.data().level() * 3));
+					c.flash(c.center(t).add(0, 0.6, 0), com.carlostm2.rpgmod.item.Economy.OR, 0.6f, true, 12);
 					c.sound(SoundEvents.ALLAY_ITEM_GIVEN, 1f, 1.2f);
 					return Spell.Result.CAST;
 				});

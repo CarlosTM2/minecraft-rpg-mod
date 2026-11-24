@@ -48,9 +48,14 @@ public final class Elements {
 
 	/** Un sort (ou une attaque de base si {@code basic}) vient de toucher. */
 	public static void onHit(Caster c, LivingEntity t, float amount, boolean basic) {
+		onHit(c, t, amount, basic, null);
+	}
+
+	/** {@code weapon} : élément de l'arme, utilisé pour les coups de mêlée si le joueur n'a pas encore choisi d'élément. */
+	public static void onHit(Caster c, LivingEntity t, float amount, boolean basic, Element weapon) {
 		if (BUSY.get() || c.p == null) return;
 		ServerPlayer p = c.p;
-		Element e = RpgAttachments.element(p).orElse(null);
+		Element e = RpgAttachments.element(p).orElse(weapon);
 		if (e == null) return;
 		if (basic && p.getRandom().nextFloat() >= 0.25f) return;
 		boolean ult = c.spell != null && c.spell.ultimate();

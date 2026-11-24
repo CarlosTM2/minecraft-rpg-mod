@@ -108,7 +108,7 @@ final class ProfessionsTab {
 			g.text(font, "Métier niv. " + r.professionLevel(), x + 26, y + 13, ok ? 0xFF7F8C8D : 0xFFE6735C, false);
 			if (mx >= x + 6 && mx < x + 22 && my >= y + 4 && my < y + 20) {
 				g.setComponentTooltipForNextFrame(font, List.of(Component.literal(r.name()).withStyle(ChatFormatting.GOLD),
-						Component.literal("Objet de niveau " + r.itemLevel() + ", rareté tirée au hasard").withStyle(ChatFormatting.GRAY),
+						Component.literal(r.profession() == Profession.ALCHIMISTE ? "Potion" : "Niveau et rareté tirés au hasard dans la tranche").withStyle(ChatFormatting.GRAY),
 						Component.literal("Ton niveau de métier améliore les chances de rareté.").withStyle(ChatFormatting.DARK_GRAY)), mx, my);
 			}
 			int ix = x + 114;

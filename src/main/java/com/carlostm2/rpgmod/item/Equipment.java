@@ -112,7 +112,9 @@ public final class Equipment {
 	/** Crée une pièce d'armure de panoplie avec rareté, niveau et bonus. */
 	public static ItemStack createArmor(ArmorSet set, int piece, int level, ItemRarity rarity, RandomSource random) {
 		ItemStack stack = new ItemStack(armor(set, piece));
-		stack.set(RpgItems.DATA, new RpgItemData(rarity.name(), level, RpgItems.rollAffixes(level, rarity, random, null)));
+		Map<String, Integer> armorAffixes = RpgItems.rollAffixes(level, rarity, random, null);
+		com.carlostm2.rpgmod.rpg.ElementStats.roll(armorAffixes, level, rarity, random, 0.12f, 0.35f);
+		stack.set(RpgItems.DATA, new RpgItemData(rarity.name(), level, armorAffixes));
 		// Comme sur Wynncraft, chaque pièce d'armure donne des PV.
 		net.minecraft.world.item.component.ItemAttributeModifiers mods = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,
 				net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY);
@@ -140,6 +142,7 @@ public final class Equipment {
 		Map<String, Integer> affixes = RpgItems.rollAffixes(level, rarity, random, null);
 		int main = Math.max(1, Math.round((2 + level / 3f) * rarity.power));
 		affixes.merge(gem.stat.name(), main, Integer::sum);
+		com.carlostm2.rpgmod.rpg.ElementStats.roll(affixes, level, rarity, random, 0.35f, 0.3f);
 		stack.set(RpgItems.DATA, new RpgItemData(rarity.name(), level, affixes));
 		stack.set(DataComponents.CUSTOM_NAME, Component.literal(type.displayName + " " + gem.suffix)
 				.withStyle(s -> s.withColor(rarity.color).withItalic(false)));
