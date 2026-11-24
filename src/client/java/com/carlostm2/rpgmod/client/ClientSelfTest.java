@@ -51,7 +51,7 @@ public final class ClientSelfTest {
 
 	private static void shot(Minecraft mc, String name) {
 		Screenshot.grab(mc, false);
-		RpgMod.LOGGER.info("CLIENTTEST capture {}", name);
+		RpgMod.LOGGER.info("CLIENTTEST capture {} (écran : {})", name, mc.gui.screen() == null ? "aucun" : mc.gui.screen().getClass().getSimpleName());
 	}
 
 	/** Exécute une action sur le serveur intégré, avec le joueur côté serveur. */
@@ -134,6 +134,7 @@ public final class ClientSelfTest {
 			case 25 -> shot(mc, "03_menu_sorts");
 			case 26 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.EQUIPEMENT));
 			case 32 -> shot(mc, "04_menu_equipement");
+			case 30 -> server(mc, sp -> sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL));
 			case 33 -> mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
 			case 39 -> shot(mc, "04b_inventaire_raccourcis");
 			case 48 -> {
