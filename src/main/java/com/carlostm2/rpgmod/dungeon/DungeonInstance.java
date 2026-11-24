@@ -61,7 +61,7 @@ public final class DungeonInstance {
 	private boolean waiting;
 	private Mob boss;
 	private ServerBossEvent eliteBar;
-	private int age, closing = -1;
+	private int age, closing = -1, empty;
 	boolean finished;
 
 	record Return(ServerLevel level, double x, double y, double z) {
@@ -171,6 +171,7 @@ public final class DungeonInstance {
 			tp(p, level, roomMinX(0) + 2.5, origin.getY() + 1, origin.getZ() + 0.5);
 			p.sendSystemMessage(Component.literal("⚔ " + def.name() + " — niveau " + def.level()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 			p.sendSystemMessage(Component.literal(def.lore()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+			p.sendSystemMessage(leaveButton());
 		}
 		spawnRoom(0);
 	}
@@ -266,7 +267,9 @@ public final class DungeonInstance {
 			}
 			return true;
 		}
-		if (ps.isEmpty() || age > 20 * 60 * 30) {
+		// Tout le groupe est mort : on attend 30 s qu'il réapparaisse à l'entrée.
+		empty = ps.isEmpty() ? empty + 10 : 0;
+		if (empty > 600 || age > 20 * 60 * 30) {
 			if (com.carlostm2.rpgmod.SelfTest.ACTIVE) {
 				for (ServerPlayer p : refs.values()) com.carlostm2.rpgmod.RpgMod.LOGGER.info("SELFTEST donjon fermeture : {} vivant={} retiré={} dedans={} pos={}",
 						p.getName().getString(), p.isAlive(), p.isRemoved(), contains(p), p.blockPosition());
@@ -334,6 +337,24 @@ public final class DungeonInstance {
 		}
 		level.playSound(null, new BlockPos(roomMinX(def.rooms()) + BOSS_ROOM / 2, origin.getY() + 1, origin.getZ()),
 				SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, 1f);
+	}
+
+	/** Message cliquable pour quitter le donjon. */
+	static Component leaveButton() {
+		return Component.literal("[Quitter le donjon]").withStyle(st -> st.withColor(ChatFormatting.RED).withUnderlined(true)
+				.withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/rpg quitter"))
+				.withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(Component.literal("Retour à ton point de départ (aussi : /rpg quitter)"))))
+				.append(Component.literal("  (ou /rpg quitter)").withStyle(ChatFormatting.DARK_GRAY));
+	}
+
+	/** Le joueur est réapparu après une mort dans le donjon : retour à l'entrée. */
+	boolean respawn(ServerPlayer p) {
+		if (!party.contains(p.getUUID()) || finished) return false;
+		refs.put(p.getUUID(), p);
+		tp(p, level, roomMinX(0) + 2.5, origin.getY() + 1, origin.getZ() + 0.5);
+		p.sendSystemMessage(Component.literal("Tu reviens à l'entrée du donjon.").withStyle(ChatFormatting.GRAY));
+		p.sendSystemMessage(leaveButton());
+		return true;
 	}
 
 	/** Téléporte un joueur (autre dimension possible), avec une méthode de secours dans la même dimension. */

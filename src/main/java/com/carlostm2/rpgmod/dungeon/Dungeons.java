@@ -116,6 +116,10 @@ public final class Dungeons {
 
 		ServerTickEvents.END_SERVER_TICK.register(Dungeons::tick);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> rescue(handler.getPlayer()));
+		// Mort dans un donjon : on réapparaît à son entrée.
+		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+			for (DungeonInstance d : RUNNING) if (d.respawn(newPlayer)) return;
+		});
 	}
 
 	public static List<Dungeon> all() {
@@ -133,6 +137,12 @@ public final class Dungeons {
 	public static ItemStack keyStack(String id) {
 		Item k = KEYS.get(id);
 		return k == null ? ItemStack.EMPTY : new ItemStack(k);
+	}
+
+	/** Partie dont le joueur fait partie (même s'il est mort ou ailleurs). */
+	public static DungeonInstance partyOf(ServerPlayer p) {
+		for (DungeonInstance d : RUNNING) if (d.party.contains(p.getUUID())) return d;
+		return null;
 	}
 
 	public static DungeonInstance instanceOf(ServerPlayer p) {
@@ -180,8 +190,11 @@ public final class Dungeons {
 
 	/** Commande /rpg quitter : sortir d'un donjon (le groupe garde la partie). */
 	public static void leave(ServerPlayer p) {
-		DungeonInstance d = instanceOf(p);
-		if (d == null) return;
+		DungeonInstance d = partyOf(p);
+		if (d == null) {
+			p.sendOverlayMessage(Component.literal("Tu n'es pas dans un donjon.").withStyle(ChatFormatting.GRAY));
+			return;
+		}
 		DungeonInstance.Return r = d.returns.get(p.getUUID());
 		d.party.remove(p.getUUID());
 		if (r != null) DungeonInstance.tp(p, r.level(), r.x(), r.y(), r.z());
