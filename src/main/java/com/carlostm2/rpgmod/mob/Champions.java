@@ -111,7 +111,8 @@ public final class Champions {
 
 	/** Appelé quand un monstre apparaît pour la première fois dans le monde. */
 	public static void maybePromote(Mob m, int level) {
-		if (m instanceof Bosses.Boss || m instanceof TurretEntity || level < 5) return;
+		if (!(m instanceof net.minecraft.world.entity.monster.Enemy) || m instanceof Bosses.Boss || m instanceof TurretEntity || level < 5) return;
+		if (m.entityTags().contains(com.carlostm2.rpgmod.kingdom.Kingdoms.NPC_TAG)) return;
 		if (m.level().getRandom().nextFloat() >= CHANCE) return;
 		promote(m, Affix.values()[m.level().getRandom().nextInt(Affix.values().length)]);
 	}
