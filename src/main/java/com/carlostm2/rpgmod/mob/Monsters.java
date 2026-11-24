@@ -42,6 +42,7 @@ public final class Monsters {
 	public static EntityType<Mobs.MomieDesSables> MOMIE_DES_SABLES;
 	public static EntityType<Mobs.SpectreDeGivre> SPECTRE_DE_GIVRE;
 	public static EntityType<Mobs.Yeti> YETI;
+	public static EntityType<TurretEntity> TOURELLE;
 
 	/** Biomes de départ : les seuls où les monstres vanilla apparaissent encore. */
 	@SuppressWarnings("unchecked")
@@ -67,6 +68,10 @@ public final class Monsters {
 	}
 
 	public static void init() {
+		ResourceKey<EntityType<?>> turretKey = ResourceKey.create(Registries.ENTITY_TYPE, RpgMod.id("tourelle"));
+		TOURELLE = Registry.register(BuiltInRegistries.ENTITY_TYPE, turretKey, FabricEntityType.Builder.createMob(TurretEntity::new, MobCategory.MISC,
+						b -> b.defaultAttributes(() -> Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 40).add(Attributes.ARMOR, 4)))
+				.sized(0.9f, 1.5f).clientTrackingRange(8).build(turretKey));
 		GOULE_DES_MARAIS = reg("goule_des_marais", Mobs.GouleDesMarais::new, 0.6f, 1.95f, zombie(24, 3, 0.23));
 		BRIGAND_DES_STEPPES = reg("brigand_des_steppes", Mobs.BrigandDesSteppes::new, 0.6f, 1.99f,
 				() -> AbstractSkeleton.createAttributes().add(Attributes.MAX_HEALTH, 22));

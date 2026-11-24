@@ -107,7 +107,7 @@ public final class Caster {
 	/** Cible acceptable pour un sort visé : tout sauf les joueurs, les animaux apprivoisés et les supports d'armure. */
 	public static boolean isValidTarget(LivingEntity e, Player caster) {
 		if (e == caster || !e.isAlive() || e.isRemoved()) return false;
-		if (e instanceof Player || e instanceof ArmorStand) return false;
+		if (e instanceof Player || e instanceof ArmorStand || e instanceof com.carlostm2.rpgmod.mob.TurretEntity) return false;
 		return !(e instanceof OwnableEntity o && o.getOwner() != null);
 	}
 

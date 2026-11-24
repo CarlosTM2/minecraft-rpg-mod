@@ -12,7 +12,7 @@ public final class FxItems {
 	public static Item ORBE_ARCANIQUE, ESPRIT, TOURELLE_BASE, TOURELLE_TETE, TOTEM_SOIN, TOTEM_ENTRAVE,
 			TOTEM_ANCESTRAL, PIEGE, MINE, GRENADE, BALLE, LAME_GEANTE,
 			DOME, BULLE, BOUCLIER_SPECTRAL, PICS_ROCHE, ONDE, MARQUE, AUREOLE,
-			METEORE, MUR, SCEAU, FILET, DRONE, FUMEE, JAVELOT;
+			METEORE, MUR, SCEAU, FILET, DRONE, FUMEE, JAVELOT, CHAINES, CHAINES_GLACE, MUR_HAUT;
 
 	private FxItems() {
 	}
@@ -49,5 +49,8 @@ public final class FxItems {
 		DRONE = reg("fx_drone");
 		FUMEE = reg("fx_fumee");
 		JAVELOT = reg("fx_javelot");
+		CHAINES = reg("fx_chaines");
+		CHAINES_GLACE = reg("fx_chaines_glace");
+		MUR_HAUT = reg("fx_mur_haut");
 	}
 }

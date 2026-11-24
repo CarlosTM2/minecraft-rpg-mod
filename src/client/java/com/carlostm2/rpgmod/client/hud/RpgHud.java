@@ -38,8 +38,13 @@ public final class RpgHud {
 		return mc.player != null && !mc.player.isCreative() && !mc.player.isSpectator();
 	}
 
-	/** Médaillon de classe en haut à gauche. */
+	/** Médaillon de classe (position réglable : menu K > Personnage > « Déplacer le HUD »). */
 	public static void extract(GuiGraphicsExtractor g, DeltaTracker delta) {
+		if (HudConfig.hidden) return;
+		drawBadge(g, false);
+	}
+
+	public static void drawBadge(GuiGraphicsExtractor g, boolean editing) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return;
 		RpgData d = RpgAttachments.get(mc.player);
@@ -47,13 +52,16 @@ public final class RpgHud {
 		String cls = d.clazz().map(c -> c.displayName).orElse("Sans classe");
 		int color = d.clazz().map(c -> c.color).orElse(0xFFFFFF) | 0xFF000000;
 		String lvl = "Niv. " + d.level();
-		int w = Math.max(font.width(cls), font.width(lvl)) + 14;
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, PANEL, 2, 2, w, 28);
-		g.text(font, cls, 9, 7, color, true);
-		g.text(font, lvl, 9, 17, 0xFFEDE6D6, true);
-		if (d.points() > 0) {
-			g.text(font, "+" + d.points() + " points à répartir (K)", w + 6, 7, 0xFFFFD700, true);
-		}
+		String pts = d.points() > 0 ? "+" + d.points() + " points (K)" : null;
+		int w = Math.max(Math.max(font.width(cls), font.width(lvl)), pts == null ? 0 : font.width(pts)) + 14;
+		int h = pts == null ? 28 : 38;
+		int[] pos = HudConfig.place(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(), w, h);
+		int x = pos[0], y = pos[1];
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, PANEL, x, y, w, h);
+		if (editing) g.outline(x - 1, y - 1, w + 2, h + 2, 0xFF7DCEA0);
+		g.text(font, cls, x + 7, y + 5, color, true);
+		g.text(font, lvl, x + 7, y + 15, 0xFFEDE6D6, true);
+		if (pts != null) g.text(font, pts, x + 7, y + 25, 0xFFFFD700, true);
 	}
 
 	/** Vie, mana, faim, niveau et XP au-dessus de la barre d'objets. */

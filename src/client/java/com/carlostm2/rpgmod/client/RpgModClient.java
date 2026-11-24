@@ -47,6 +47,7 @@ public class RpgModClient implements ClientModInitializer {
 		SpellAnimations.init();
 		ClientSelfTest.init();
 
+		com.carlostm2.rpgmod.client.hud.HudConfig.load();
 		com.carlostm2.rpgmod.client.screen.InventoryShortcuts.init();
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (statsKey.consumeClick()) {

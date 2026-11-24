@@ -31,7 +31,33 @@ public final class MecanicienSpells {
 
 	/** Une tourelle qui tire sur l'ennemi le plus proche (10 blocs). */
 	static Constructs.Placed turret(Caster c, String kind, Vec3 at, int life, int rate, boolean recycle) {
+		// Corps de la tourelle : des PV que les monstres peuvent faire tomber.
+		com.carlostm2.rpgmod.mob.TurretEntity body = com.carlostm2.rpgmod.mob.Monsters.TOURELLE.create(c.level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+		if (body != null) {
+			double hp = 30 + 4 * c.data().level();
+			var attr = body.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+			if (attr != null) attr.setBaseValue(hp);
+			body.setHealth((float) hp);
+			body.setPos(at.x, at.y, at.z);
+			body.setCustomName(net.minecraft.network.chat.Component.literal("Tourelle de " + c.p.getName().getString()));
+			c.level.addFreshEntity(body);
+		}
 		Constructs.Placed t = new Constructs.Placed(c, kind, at, life, (cc, self) -> {
+			if (body != null) {
+				if (!body.isAlive()) {
+					cc.burst(ParticleTypes.EXPLOSION, self.pos.add(0, 0.8, 0), 2, 0.3, 0);
+					cc.soundAt(self.pos, SoundEvents.GENERIC_EXPLODE, 0.6f, 1.6f);
+					self.kill();
+					return;
+				}
+				// Les monstres proches s'en prennent parfois à la tourelle plutôt qu'au joueur.
+				if (self.age % 20 == 0) {
+					for (net.minecraft.world.entity.Mob m : cc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
+							new net.minecraft.world.phys.AABB(self.pos, self.pos).inflate(10), m -> m instanceof net.minecraft.world.entity.monster.Enemy)) {
+						if ((m.getTarget() == null || m.getTarget() == cc.p) && cc.p.getRandom().nextFloat() < 0.35f) m.setTarget(body);
+					}
+				}
+			}
 			if (++self.timer < (Effects.has(cc.p, Fx.TURBO) ? rate * 2 / 3 : rate)) return;
 			LivingEntity target = null;
 			double best = 100;
@@ -62,13 +88,16 @@ public final class MecanicienSpells {
 			Constructs.add(shot);
 			cc.soundAt(gun, SoundEvents.DISPENSER_LAUNCH, 0.4f, 1.6f);
 		});
-		if (recycle) {
-			// Passif Recyclage : quand une tourelle disparaît, la recharge de Tourelle baisse de 30 %.
-			t.onExpire((cc, self) -> {
+		if (body != null) t.onRemove.add(() -> {
+			if (!body.isRemoved()) body.discard();
+		});
+		t.onExpire((cc, self) -> {
+			if (recycle) {
+				// Passif Recyclage : quand une tourelle disparaît, la recharge de Tourelle baisse de 30 %.
 				SpellEngine.reduceCooldown(cc.p, TURRET_SPELL, 0.3);
 				cc.burst(ParticleTypes.SMOKE, self.pos.add(0, 0.5, 0), 8, 0.2, 0.02);
-			});
-		}
+			}
+		});
 		// Modèle : un pied et une tête qui pivote.
 		t.attach(c.groundModel(at, com.carlostm2.rpgmod.item.FxItems.TOURELLE_BASE, 1f));
 		com.carlostm2.rpgmod.spell.Visual head = c.model(at.add(0, 0.95, 0), com.carlostm2.rpgmod.item.FxItems.TOURELLE_TETE, 0.9f, false);
@@ -167,7 +196,7 @@ public final class MecanicienSpells {
 				});
 
 		Spells.add(C, 50, "bouclier_deployable", "Bouclier déployable", 20, 20, 0, false,
-				"Une barrière mécanique de 4 blocs pendant 6 secondes : arrête les ennemis et leurs projectiles.",
+				"Une barrière mécanique de 4 blocs de large et 3 de haut pendant 6 secondes : arrête les ennemis et leurs projectiles.",
 				(Spell.Simple) c -> {
 					Vec3 dir = c.flatLook();
 					Vec3 center = c.feet().add(dir.scale(2));
@@ -176,9 +205,9 @@ public final class MecanicienSpells {
 						Vec3 a = center.subtract(side.scale(2));
 						Vec3 b = center.add(side.scale(2));
 						if (self.age % 4 == 0) {
-							for (double y = 0.2; y <= 2.4; y += 0.55) cc.line(STEEL, a.add(0, y, 0), b.add(0, y, 0), 0.35);
+							for (double y = 0.2; y <= 3.0; y += 0.55) cc.line(STEEL, a.add(0, y, 0), b.add(0, y, 0), 0.35);
 						}
-						AABB box = new AABB(a.add(0, 0, 0), b.add(0, 2.5, 0)).inflate(0.8, 0, 0.8);
+						AABB box = new AABB(a.add(0, 0, 0), b.add(0, 3.2, 0)).inflate(0.8, 0, 0.8);
 						for (LivingEntity e : cc.level.getEntitiesOfClass(LivingEntity.class, box, e -> Caster.isEnemy(e, cc.p))) {
 							Vec3 rel = e.position().subtract(center);
 							if (Math.abs(rel.dot(dir)) < 1.0 && Math.abs(rel.dot(side)) < 2.2) {
@@ -195,7 +224,7 @@ public final class MecanicienSpells {
 					}));
 					Constructs.Construct wall = Constructs.lastAdded();
 					for (int k = -2; k < 2; k++) {
-						for (int h = 0; h < 2; h++) {
+						for (int h = 0; h < 3; h++) {
 							Vec3 at = center.add(side.scale(k + 0.5)).add(0, h + 0.5, 0);
 							com.carlostm2.rpgmod.spell.Visual bar = c.model(at, net.minecraft.world.item.Items.IRON_BARS, 1f, false);
 							if (bar != null) bar.rotation(new org.joml.Quaternionf().rotationY((float) Math.atan2(dir.x, dir.z)), 0);

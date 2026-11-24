@@ -88,8 +88,9 @@ public final class MageSpells {
 					if (t == null) return Spell.Result.FAIL;
 					c.damage(t, 1f);
 					Effects.apply(t, Fx.CHAINED, 60, 1, c.p);
-					c.follow(t, net.minecraft.world.item.Items.IRON_CHAIN, 1.6f, new Vec3(0, t.getBbHeight() * 0.5, 0), 60,
-							() -> Effects.has(t, Fx.CHAINED), false, 12f, 0);
+					c.follow(t, com.carlostm2.rpgmod.item.FxItems.CHAINES, Math.max(1.3f, t.getBbWidth() * 1.8f), new Vec3(0, t.getBbHeight() * 0.5, 0), 60,
+							() -> Effects.has(t, Fx.CHAINED), true, 6f, 0);
+					c.line(new DustParticleOptions(0x9B59B6, 1f), c.eye(), c.center(t), 0.3);
 					c.line(ARCANE, c.eye().subtract(0, 0.3, 0), c.center(t), 0.3);
 					c.ring(new DustParticleOptions(0x9B59B6, 1.6f), t.position().add(0, 0.2, 0), 0.8, 12);
 					c.sound(SoundEvents.CHAIN_PLACE, 1f, 0.8f);

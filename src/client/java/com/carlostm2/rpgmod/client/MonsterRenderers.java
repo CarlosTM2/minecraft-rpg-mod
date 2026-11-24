@@ -62,6 +62,8 @@ public final class MonsterRenderers {
 		skeleton(Monsters.ARCHER_SYLVESTRE, "archer_sylvestre");
 		skeleton(Monsters.SPECTRE_DE_GIVRE, "spectre_de_givre");
 		Identifier spider = tex("araignee_tisseuse");
+		// Corps invisible des tourelles : le modèle visible est fait d'objets 3D côté serveur.
+		EntityRendererRegistry.register((EntityType) Monsters.TOURELLE, (EntityRendererProvider) net.minecraft.client.renderer.entity.NoopRenderer::new);
 		EntityRendererRegistry.register((EntityType) Monsters.ARAIGNEE_TISSEUSE, (EntityRendererProvider) ctx -> new SpiderRenderer(ctx) {
 			@Override
 			public Identifier getTextureLocation(LivingEntityRenderState state) {

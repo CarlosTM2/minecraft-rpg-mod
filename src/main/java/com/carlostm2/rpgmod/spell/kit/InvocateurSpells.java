@@ -7,6 +7,7 @@ import com.carlostm2.rpgmod.spell.Effects;
 import com.carlostm2.rpgmod.spell.Fx;
 import com.carlostm2.rpgmod.spell.Spell;
 import com.carlostm2.rpgmod.spell.Spells;
+import com.carlostm2.rpgmod.spell.Tasks;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,6 +20,7 @@ import java.util.List;
 
 public final class InvocateurSpells {
 	private static final RpgClass C = RpgClass.INVOCATEUR;
+	private static final java.util.Set<java.util.UUID> ENTRAVE_SHOWN = new java.util.HashSet<>();
 	private static final DustParticleOptions SPIRIT = new DustParticleOptions(0x1ABC9C, 1.3f);
 	private static final DustParticleOptions TOTEM = new DustParticleOptions(0x8B5A2B, 1.6f);
 
@@ -175,7 +177,18 @@ public final class InvocateurSpells {
 					Constructs.add(new Constructs.Placed(c, "totem_entrave", at, totemLife(c, 100), (cc, self) -> {
 						totem(cc, self, 1.4);
 						if (self.age % 10 == 0) {
-							for (LivingEntity e : cc.enemiesAround(self.pos.add(0, 0.5, 0), 5)) cc.slow(e, 20, 2);
+							for (LivingEntity e : cc.enemiesAround(self.pos.add(0, 0.5, 0), 5)) {
+								cc.slow(e, 20, 2);
+								// Chaînes d'entrave visibles sur chaque ennemi pris, reliées au totem.
+								if (!ENTRAVE_SHOWN.contains(e.getUUID())) {
+									ENTRAVE_SHOWN.add(e.getUUID());
+									java.util.UUID id = e.getUUID();
+									cc.follow(e, com.carlostm2.rpgmod.item.FxItems.CHAINES_GLACE, Math.max(1.2f, e.getBbWidth() * 1.7f),
+											new Vec3(0, 0.3, 0), 100, () -> self.age < self.life && e.distanceToSqr(self.pos) < 36, true, 4f, 0);
+									Tasks.later(100, () -> ENTRAVE_SHOWN.remove(id));
+								}
+								cc.line(ParticleTypes.SNOWFLAKE, self.pos.add(0, 1.2, 0), cc.center(e), 0.5);
+							}
 							cc.ring(ParticleTypes.SNOWFLAKE, self.pos.add(0, 0.2, 0), 5, 30);
 						}
 					}));

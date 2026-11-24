@@ -395,7 +395,7 @@ public final class HighSpells {
 					Vec3 side = new Vec3(-dir.z, 0, dir.x);
 					Vec3 center = ChasseurSpells.groundInFront(c, 4);
 					Constructs.add(new Constructs.Placed(c, "mur_arcanique", center, 100, (cc, self) -> {
-						AABB box = new AABB(center.add(side.scale(2.8)).add(dir.scale(0.6)), center.subtract(side.scale(2.8)).subtract(dir.scale(0.6)).add(0, 3, 0));
+						AABB box = new AABB(center.add(side.scale(2.6)).add(dir.scale(0.6)), center.subtract(side.scale(2.6)).subtract(dir.scale(0.6)).add(0, 3.2, 0));
 						for (LivingEntity e : cc.enemiesAround(center.add(0, 1, 0), 4)) {
 							if (e.getBoundingBox().intersects(box.inflate(0.6))) cc.push(e, cc.feet(), 0.8, 0.1);
 						}
@@ -407,12 +407,14 @@ public final class HighSpells {
 							}
 						}
 					}));
+					// 5 panneaux de 1 x 3 blocs, face au lanceur.
+					org.joml.Quaternionf facing = new org.joml.Quaternionf().rotationY((float) Math.atan2(dir.x, dir.z));
 					for (int i = -2; i <= 2; i++) {
-						Visual v = c.model(center.add(side.scale(i * 1.1)).add(0, 1.2, 0), FxItems.MUR, 1.2f, false);
+						Visual v = c.model(center.add(side.scale(i)).add(0, 1.5, 0), FxItems.MUR_HAUT, 1f, false);
 						if (v != null) {
-							v.glow().pointTo(dir, 0);
+							v.glow().rotation(facing, 0);
 							v.scale(0.1f, 0);
-							Tasks.later(1 + Math.abs(i), () -> v.scale(1.2f, 4));
+							Tasks.later(1 + Math.abs(i), () -> v.scale(1f, 4));
 							Constructs.lastAdded().attach(v);
 						}
 					}

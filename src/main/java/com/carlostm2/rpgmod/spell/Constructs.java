@@ -72,9 +72,14 @@ public final class Constructs {
 			return v;
 		}
 
+		/** Actions lancées quand l'objet disparaît, quelle qu'en soit la raison. */
+		public final List<Runnable> onRemove = new ArrayList<>();
+
 		void cleanup() {
 			for (Visual v : visuals) v.remove();
 			visuals.clear();
+			for (Runnable r : onRemove) r.run();
+			onRemove.clear();
 		}
 	}
 

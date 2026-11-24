@@ -155,6 +155,8 @@ public class RpgMenuScreen extends Screen {
 			statButtons.add(b1);
 			statButtons.add(b5);
 		}
+		addRenderableWidget(Button.builder(Component.literal("Déplacer le HUD"), b -> minecraft.gui.setScreen(new HudEditScreen(this)))
+				.bounds(left + W - 96, top + 4, 88, 16).build());
 		// Éléments : cliquables à partir du niveau 50.
 		elementButtons.clear();
 		com.carlostm2.rpgmod.rpg.Element[] els = com.carlostm2.rpgmod.rpg.Element.values();
@@ -203,10 +205,10 @@ public class RpgMenuScreen extends Screen {
 					ClientPlayNetworking.send(new SetSlotPayload(slot, selected.id()));
 					selected = null;
 				}
-			}).bounds(left + 268, top + 36 + i * 22, 104, 20).build());
+			}).bounds(left + 268, top + 45 + i * 21, 104, 20).build());
 			slotButtons.add(b);
 			addRenderableWidget(Button.builder(Component.literal("✕"), btn -> ClientPlayNetworking.send(new SetSlotPayload(slot, "")))
-					.bounds(left + 374, top + 36 + i * 22, 18, 20).build());
+					.bounds(left + 374, top + 45 + i * 21, 18, 20).build());
 		}
 	}
 
@@ -236,7 +238,7 @@ public class RpgMenuScreen extends Screen {
 		int classColor = c == null ? 0xFFFFFFFF : (c.color | 0xFF000000);
 		g.fillGradient(left + 2, top + 2, left + W - 2, top + 22, (classColor & 0x00FFFFFF) | 0xAA000000, 0x00000000);
 		g.text(font, (c == null ? "Sans classe" : c.displayName) + "  ·  Niveau " + d.level(), left + 10, top + 8, classColor, true);
-		g.text(font, tab.label, left + W - 10 - font.width(tab.label), top + 8, GOLD, true);
+		if (tab != Tab.PERSONNAGE) g.text(font, tab.label, left + W - 10 - font.width(tab.label), top + 8, GOLD, true);
 		// Onglet actif souligné.
 		highlightTabs(g);
 
@@ -415,7 +417,7 @@ public class RpgMenuScreen extends Screen {
 		panel(g, x, top + 28, left + W - 4, top + 168, "Emplacements");
 		Spell ult = Spells.get(sd.slot(SpellData.ULT_SLOT));
 		g.text(font, RpgModClient.spellKeyLabel(SpellData.ULT_SLOT) + "  ★ " + (ult == null ? "Ultime au niv. 50" : trim(ult.name(), 100)),
-				x + 6, top + 150, 0xFFF4D03F, true);
+				x + 6, top + 153, 0xFFF4D03F, true);
 
 		panel(g, x, top + 172, left + W - 4, top + H - 8, "Puissance");
 		g.text(font, "Force " + Stats.total(p, Stat.FORCE) + "  ·  Intel. " + Stats.total(p, Stat.INTELLIGENCE), x + 6, top + 188, TEXT, false);
