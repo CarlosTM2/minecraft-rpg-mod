@@ -12,17 +12,28 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /** Rareté, niveau et bonus de stats d'un objet (composant de données). */
-public record RpgItemData(String rarity, int level, Map<String, Integer> affixes) {
+public record RpgItemData(String rarity, int level, Map<String, Integer> affixes, String set) {
+	public RpgItemData(String rarity, int level, Map<String, Integer> affixes) {
+		this(rarity, level, affixes, "");
+	}
+
+	/** Copie avec une panoplie (bijoux et armes de panoplie). */
+	public RpgItemData withSet(String setId) {
+		return new RpgItemData(rarity, level, affixes, setId);
+	}
+
 	public static final Codec<RpgItemData> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.STRING.optionalFieldOf("rarity", "COMMUN").forGetter(RpgItemData::rarity),
 			Codec.INT.optionalFieldOf("level", 1).forGetter(RpgItemData::level),
-			Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("affixes", Map.of()).forGetter(RpgItemData::affixes)
+			Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("affixes", Map.of()).forGetter(RpgItemData::affixes),
+			Codec.STRING.optionalFieldOf("set", "").forGetter(RpgItemData::set)
 	).apply(i, RpgItemData::new));
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, RpgItemData> STREAM_CODEC = StreamCodec.composite(
 			ByteBufCodecs.STRING_UTF8, RpgItemData::rarity,
 			ByteBufCodecs.VAR_INT, RpgItemData::level,
 			ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_INT), RpgItemData::affixes,
+			ByteBufCodecs.STRING_UTF8, RpgItemData::set,
 			RpgItemData::new);
 
 	public ItemRarity rarityEnum() {

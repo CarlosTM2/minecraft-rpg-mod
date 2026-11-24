@@ -41,7 +41,8 @@ public final class Loot {
 		if (kind < 0.45f) {
 			// Bijou.
 			java.util.List<net.minecraft.world.item.Item> jewels = Equipment.allJewels();
-			drop(killer, victim, Equipment.createJewel(jewels.get(r.nextInt(jewels.size())), level, rarity, r), rarity);
+			if (r.nextFloat() < 0.3f) drop(killer, victim, Equipment.createSetJewel(randomSet(level, r), r.nextInt(4), level, rarity, r), rarity);
+			else drop(killer, victim, Equipment.createJewel(jewels.get(r.nextInt(jewels.size())), level, rarity, r), rarity);
 			return;
 		}
 		RpgClass own = RpgAttachments.get(killer).clazz().orElse(null);
@@ -56,6 +57,7 @@ public final class Loot {
 		if (pool.isEmpty()) for (WeaponKind k : WeaponKind.values()) pool.add(k);
 		WeaponKind weapon = pool.get(r.nextInt(pool.size()));
 		ItemStack stack = RpgItems.create(weapon, level, rarity, r);
+		if (weapon.modItem && r.nextFloat() < 0.2f) Equipment.makeSetPiece(stack, randomSet(level, r), weapon.displayName);
 		drop(killer, victim, stack, rarity);
 	}
 
@@ -72,6 +74,12 @@ public final class Loot {
 	}
 
 	/** Tirage de la rareté : les monstres de haut niveau et la Chance améliorent un peu les chances. */
+	static ArmorSet randomSet(int level, RandomSource r) {
+		List<ArmorSet> sets = new ArrayList<>();
+		for (ArmorSet s : ArmorSet.values()) if (s.minLevel <= level) sets.add(s);
+		return sets.get(r.nextInt(sets.size()));
+	}
+
 	public static ItemRarity rollRarity(RandomSource r, int mobLevel, double luck) {
 		double boost = 1 + mobLevel / 50.0 + luck / 200.0;
 		double total = 0;

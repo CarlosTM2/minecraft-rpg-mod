@@ -563,12 +563,20 @@ public class RpgMenuScreen extends Screen {
 			int n = com.carlostm2.rpgmod.item.Equipment.pieces(p, set);
 			if (n == 0) continue;
 			any = true;
-			g.text(font, set.displayName + " " + n + "/4", left + 208, y, set.color | 0xFF000000, true);
-			String b = (n >= 2 ? "+" + set.bonus2Value + " " + set.bonus2Stat.displayName : "") + (n >= 4 ? " · " + set.bonus4 : "");
+			g.text(font, set.displayName + " " + n + "/9", left + 208, y, set.color | 0xFF000000, true);
+			String b = (n >= 2 ? "+" + (n >= 6 ? 2 * set.bonus2Value : set.bonus2Value) + " " + set.bonus2Stat.displayName : "")
+					+ (n >= 4 ? " · " + set.bonus4 : "") + (n >= 9 ? " · Complète !" : "");
+			if (inside(mx, my, left + 208, y - 1, W - 220, 11)) {
+				g.setComponentTooltipForNextFrame(font, List.of(Component.literal("Panoplie " + set.of() + " — " + n + "/9").withStyle(s -> s.withColor(set.color)),
+						Component.literal("2 : +" + set.bonus2Value + " " + set.bonus2Stat.displayName).withStyle(n >= 2 ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY),
+						Component.literal("4 : " + set.bonus4).withStyle(n >= 4 ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY),
+						Component.literal("6 : +" + set.bonus2Value + " " + set.bonus2Stat.displayName + " de plus").withStyle(n >= 6 ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY),
+						Component.literal("9 : +15 % de dégâts, -10 % de dégâts reçus").withStyle(n >= 9 ? ChatFormatting.GOLD : ChatFormatting.DARK_GRAY)), mx, my);
+			}
 			g.text(font, trim(b.isEmpty() ? "2 pièces pour le 1er bonus" : b, W - 300), left + 290, y, n >= 2 ? 0xFF7DCEA0 : MUTED, false);
 			y += 12;
 		}
-		if (!any) g.textWithWordWrap(font, Component.literal("Porte 2 ou 4 pièces d'une même panoplie pour ses bonus."),
+		if (!any) g.textWithWordWrap(font, Component.literal("Une panoplie compte 9 pièces : 4 armures, 4 bijoux et l'arme. Bonus à 2, 4, 6 et 9 pièces."),
 				left + 208, y, W - 224, 0xFF8A8475);
 	}
 

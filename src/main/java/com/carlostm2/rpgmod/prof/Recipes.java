@@ -105,7 +105,9 @@ public final class Recipes {
 			add(new Recipe("forge_" + L, Profession.FORGERON, "Arme niv. " + L + "-" + maxL, L, prof,
 					List.of(ing(t[0], 3), ing(t[1], 4), ing(t[3], 1)),
 					p -> RpgItems.create(classWeapon(p), L, ItemRarity.COMMUN, null),
-					(p, r) -> { int lv = band(r, L, maxL); return RpgItems.create(classWeapon(p), lv, roll(r, lv, p, Profession.FORGERON), r); }));
+					(p, r) -> { int lv = band(r, L, maxL); ItemStack w = RpgItems.create(classWeapon(p), lv, roll(r, lv, p, Profession.FORGERON), r);
+						if (r.nextFloat() < 0.25f) Equipment.makeSetPiece(w, setFor(lv, r), classWeapon(p).displayName);
+						return w; }));
 			add(new Recipe("armure_" + L, Profession.ARMURIER, "Armure niv. " + L + "-" + maxL, L, prof,
 					List.of(ing(t[0], 4), ing(t[1], 2), ing(t[2], 3)),
 					p -> new ItemStack(Equipment.armor(previewSet(L), 1)),
@@ -116,6 +118,7 @@ public final class Recipes {
 					(p, r) -> {
 						List<Item> jewels = Equipment.allJewels();
 						int lv = band(r, L, maxL);
+						if (r.nextFloat() < 0.35f) return Equipment.createSetJewel(setFor(lv, r), r.nextInt(4), lv, roll(r, lv, p, Profession.JOAILLIER), r);
 						return Equipment.createJewel(jewels.get(r.nextInt(jewels.size())), lv, roll(r, lv, p, Profession.JOAILLIER), r);
 					}));
 		}

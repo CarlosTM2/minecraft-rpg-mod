@@ -81,8 +81,33 @@ public final class Equipment {
 		}
 	}
 
+	/** Panoplie d'un objet : armure de panoplie, ou bijou / arme marqués d'une panoplie. */
 	public static ArmorSet setOf(ItemStack stack) {
-		return stack.isEmpty() ? null : SET_OF.get(stack.getItem());
+		if (stack.isEmpty()) return null;
+		ArmorSet s = SET_OF.get(stack.getItem());
+		if (s != null) return s;
+		RpgItemData d = stack.get(RpgItems.DATA);
+		return d == null || d.set().isEmpty() ? null : ArmorSet.byId(d.set());
+	}
+
+	/** Transforme un bijou ou une arme en pièce de panoplie (nom et marque). */
+	public static ItemStack makeSetPiece(ItemStack stack, ArmorSet set, String baseName) {
+		RpgItemData d = stack.get(RpgItems.DATA);
+		if (d == null) return stack;
+		stack.set(RpgItems.DATA, d.withSet(set.id));
+		ItemRarity r = d.rarityEnum();
+		stack.set(DataComponents.CUSTOM_NAME, Component.literal(baseName + " " + set.of()).withStyle(st -> st.withColor(r.color).withItalic(false)));
+		return stack;
+	}
+
+	/** Bijou de panoplie. */
+	public static ItemStack createSetJewel(ArmorSet set, int typeIndex, int level, ItemRarity rarity, net.minecraft.util.RandomSource random) {
+		List<Item> all = allJewels();
+		List<Item> ofType = new ArrayList<>();
+		Jewel.Type wanted = Jewel.Type.values()[typeIndex % Jewel.Type.values().length];
+		for (Item j : all) if (JEWEL_TYPE.get(j) == wanted) ofType.add(j);
+		Item pick = ofType.isEmpty() ? all.get(0) : ofType.get(random == null ? 0 : random.nextInt(ofType.size()));
+		return makeSetPiece(createJewel(pick, level, rarity, random), set, wanted.displayName);
 	}
 
 	public static Jewel.Type jewelType(ItemStack stack) {
@@ -157,7 +182,10 @@ public final class Equipment {
 		for (ItemStack st : jewels(p).slots()) total += affix(p, st, s);
 		for (net.minecraft.world.entity.EquipmentSlot slot : ARMOR_SLOTS) total += affix(p, p.getItemBySlot(slot), s);
 		for (ArmorSet set : ArmorSet.values()) {
-			if (set.bonus2Stat == s && pieces(p, set) >= 2) total += set.bonus2Value;
+			if (set.bonus2Stat != s) continue;
+			int n = pieces(p, set);
+			if (n >= 2) total += set.bonus2Value;
+			if (n >= 6) total += set.bonus2Value;
 		}
 		return total;
 	}
@@ -174,10 +202,19 @@ public final class Equipment {
 			net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
 			net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
 
+	/** Pièces portées : 4 armures, 4 emplacements de bijoux et l'arme en main. */
 	public static int pieces(Player p, ArmorSet set) {
 		int n = 0;
 		for (net.minecraft.world.entity.EquipmentSlot slot : ARMOR_SLOTS) if (setOf(p.getItemBySlot(slot)) == set) n++;
+		for (ItemStack j : jewels(p).slots()) if (setOf(j) == set) n++;
+		if (setOf(p.getMainHandItem()) == set) n++;
 		return n;
+	}
+
+	/** Panoplie complète (9 pièces) portée, s'il y en a une. */
+	public static ArmorSet completeSet(Player p) {
+		for (ArmorSet s : ArmorSet.values()) if (pieces(p, s) >= ArmorSet.PIECES) return s;
+		return null;
 	}
 
 	public static boolean fullSet(Player p, ArmorSet set) {

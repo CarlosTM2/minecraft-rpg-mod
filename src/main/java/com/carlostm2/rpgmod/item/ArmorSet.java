@@ -42,6 +42,14 @@ public enum ArmorSet {
 		this.bonus4 = bonus4;
 	}
 
+	/** Nombre de pièces d'une panoplie complète : 4 armures, 4 bijoux et l'arme. */
+	public static final int PIECES = 9;
+
+	public static ArmorSet byId(String id) {
+		for (ArmorSet s : values()) if (s.id.equals(id)) return s;
+		return null;
+	}
+
 	/** Complément de nom : "du Chevalier", "de l'Ombre", "céleste"… */
 	public String of() {
 		return switch (this) {

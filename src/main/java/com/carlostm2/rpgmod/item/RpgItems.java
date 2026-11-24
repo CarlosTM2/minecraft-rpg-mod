@@ -75,9 +75,10 @@ public final class RpgItems {
 				for (WeaponTier t : WeaponTier.values()) out.accept(create(k, t.minLevel, ItemRarity.COMMUN, null));
 			}
 		});
-		tab("armures", "RPG — Armures", () -> new ItemStack(Equipment.armor(ArmorSet.CHEVALIER, 1)), out -> {
+		tab("armures", "RPG — Panoplies", () -> new ItemStack(Equipment.armor(ArmorSet.CHEVALIER, 1)), out -> {
 			for (ArmorSet set : ArmorSet.values()) {
 				for (int i = 0; i < 4; i++) out.accept(Equipment.createArmor(set, i, Math.max(1, set.minLevel), ItemRarity.COMMUN, null));
+				for (int i = 0; i < Jewel.Type.values().length; i++) out.accept(Equipment.createSetJewel(set, i, Math.max(1, set.minLevel), ItemRarity.COMMUN, null));
 			}
 		});
 		tab("bijoux", "RPG — Bijoux", () -> new ItemStack(Equipment.allJewels().get(0)), out -> {
