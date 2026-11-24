@@ -23,6 +23,7 @@ public final class Loot {
 	public static void onKill(ServerPlayer killer, LivingEntity victim, int mobLevel) {
 		RandomSource r = killer.getRandom();
 		Economy.dropOnKill(killer, victim, mobLevel);
+		Materials.onKill(killer, victim, mobLevel);
 		double luck = Stats.total(killer, Stat.CHANCE);
 		double chance = 0.06 + 0.002 * mobLevel + 0.0005 * luck;
 		if (r.nextDouble() >= chance) return;
@@ -32,8 +33,9 @@ public final class Loot {
 		float kind = r.nextFloat();
 		if (kind < 0.30f) {
 			// Pièce d'armure de panoplie.
-			ArmorSet[] sets = ArmorSet.values();
-			drop(killer, victim, Equipment.createArmor(sets[r.nextInt(sets.length)], r.nextInt(4), level, rarity, r), rarity);
+			List<ArmorSet> sets = new ArrayList<>();
+			for (ArmorSet s : ArmorSet.values()) if (s.minLevel <= level) sets.add(s);
+			drop(killer, victim, Equipment.createArmor(sets.get(r.nextInt(sets.size())), r.nextInt(4), level, rarity, r), rarity);
 			return;
 		}
 		if (kind < 0.45f) {
@@ -70,7 +72,7 @@ public final class Loot {
 	}
 
 	/** Tirage de la rareté : les monstres de haut niveau et la Chance améliorent un peu les chances. */
-	static ItemRarity rollRarity(RandomSource r, int mobLevel, double luck) {
+	public static ItemRarity rollRarity(RandomSource r, int mobLevel, double luck) {
 		double boost = 1 + mobLevel / 50.0 + luck / 200.0;
 		double total = 0;
 		double[] w = new double[ItemRarity.values().length];

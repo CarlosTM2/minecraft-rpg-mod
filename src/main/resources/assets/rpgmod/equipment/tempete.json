@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:tempete"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:tempete"
+   }
+  ]
+ }
+}

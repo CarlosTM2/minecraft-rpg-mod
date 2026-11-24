@@ -1,0 +1,166 @@
+package com.carlostm2.rpgmod.item;
+
+import com.carlostm2.rpgmod.RpgMod;
+import com.carlostm2.rpgmod.mob.Monsters;
+import com.carlostm2.rpgmod.prof.Profession;
+import com.carlostm2.rpgmod.prof.Professions;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Enregistrement des matériaux, butin des monstres et récoltes (minage, bûcheronnage, herboristerie). */
+public final class Materials {
+	private static final Map<Material, Item> ITEMS = new EnumMap<>(Material.class);
+	private static final Map<Item, Material> BY_ITEM = new IdentityHashMap<>();
+	/** Matériaux propres à chaque espèce : {commun, rare (ou null)}. */
+	private static final Map<EntityType<?>, Material[]> BY_MOB = new HashMap<>();
+
+	private Materials() {
+	}
+
+	public static void init() {
+		for (Material m : Material.values()) {
+			ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, RpgMod.id("mat_" + m.id));
+			Item item = Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key).stacksTo(64)
+					.component(DataComponents.TOOLTIP_STYLE, m.rarity.tooltipStyle())));
+			ITEMS.put(m, item);
+			BY_ITEM.put(item, m);
+		}
+		BY_MOB.put(Monsters.GOULE_DES_MARAIS, new Material[]{Material.CHAIR_PUTRIDE, Material.COEUR_DE_GOULE});
+		BY_MOB.put(Monsters.BRIGAND_DES_STEPPES, new Material[]{Material.INSIGNE_DE_BRIGAND, Material.LAME_EBRECHEE});
+		BY_MOB.put(Monsters.ARAIGNEE_TISSEUSE, new Material[]{Material.SOIE_TISSEUSE, Material.GLANDE_VENIMEUSE});
+		BY_MOB.put(Monsters.CHAMPIGNON_EXPLOSIF, new Material[]{Material.SPORE_EXPLOSIVE, null});
+		BY_MOB.put(Monsters.RODEUR_DE_JUNGLE, new Material[]{Material.CROC_DE_RODEUR, Material.PELAGE_TACHETE});
+		BY_MOB.put(Monsters.ARCHER_SYLVESTRE, new Material[]{Material.PLUME_SYLVESTRE, null});
+		BY_MOB.put(Monsters.ANCIEN_FORET_SOMBRE, new Material[]{Material.ECORCE_ANCIENNE, Material.COEUR_DE_L_ANCIEN});
+		BY_MOB.put(Monsters.MOMIE_DES_SABLES, new Material[]{Material.BANDELETTES, Material.AMULETTE_DES_SABLES});
+		BY_MOB.put(Monsters.SPECTRE_DE_GIVRE, new Material[]{Material.ESSENCE_DE_GIVRE, null});
+		BY_MOB.put(Monsters.YETI, new Material[]{Material.FOURRURE_DE_YETI, Material.CORNE_DE_YETI});
+		BY_MOB.put(EntityTypes.ZOMBIE, new Material[]{Material.BANDELETTES, null});
+		BY_MOB.put(EntityTypes.SKELETON, new Material[]{Material.PLUME_SYLVESTRE, null});
+		BY_MOB.put(EntityTypes.SPIDER, new Material[]{Material.SOIE_TISSEUSE, null});
+		BY_MOB.put(EntityTypes.CREEPER, new Material[]{Material.SPORE_EXPLOSIVE, null});
+
+		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, be) -> {
+			if (level instanceof ServerLevel sl && player instanceof ServerPlayer sp && !sp.isCreative()) onBreak(sl, sp, pos, state);
+		});
+	}
+
+	public static Item item(Material m) {
+		return ITEMS.get(m);
+	}
+
+	public static Material of(ItemStack stack) {
+		return BY_ITEM.get(stack.getItem());
+	}
+
+	public static List<Item> all() {
+		return List.copyOf(ITEMS.values());
+	}
+
+	// ------------------------------------------------------------------ monstres
+
+	public static void onKill(ServerPlayer killer, LivingEntity victim, int mobLevel) {
+		RandomSource r = killer.getRandom();
+		double luck = com.carlostm2.rpgmod.rpg.Stats.total(killer, com.carlostm2.rpgmod.rpg.Stat.CHANCE) / 300.0;
+		Material[] own = BY_MOB.get(victim.getType());
+		if (own != null) {
+			if (r.nextDouble() < 0.45 + luck) drop(killer, victim, own[0], 1 + r.nextInt(2));
+			if (own[1] != null && r.nextDouble() < 0.08 + luck) drop(killer, victim, own[1], 1);
+		}
+		if (r.nextDouble() < 0.04 + luck) drop(killer, victim, Material.FRAGMENT_D_AME, 1);
+		if (mobLevel >= 60 && r.nextDouble() < 0.10 + luck) drop(killer, victim, Material.ECLAT_RUNIQUE, 1);
+		if (mobLevel >= 75 && r.nextDouble() < 0.06 + luck) drop(killer, victim, Material.PLUME_CELESTE, 1);
+		if (mobLevel >= 90 && r.nextDouble() < 0.05 + luck) drop(killer, victim, Material.FRAGMENT_ABYSSAL, 1);
+		if (mobLevel >= 50 && r.nextDouble() < 0.006 + luck / 10) drop(killer, victim, Material.CRISTAL_ELEMENTAIRE, 1);
+		if (mobLevel >= 80 && r.nextDouble() < 0.0015 + luck / 20) drop(killer, victim, Material.ETOILE_DU_NEANT, 1);
+	}
+
+	private static void drop(ServerPlayer killer, LivingEntity victim, Material m, int count) {
+		spawn(victim.level(), victim.getX(), victim.getY() + 0.5, victim.getZ(), m, count);
+		announce(killer, m);
+	}
+
+	private static void spawn(Level level, double x, double y, double z, Material m, int count) {
+		ItemEntity e = new ItemEntity(level, x, y, z, new ItemStack(item(m), count));
+		e.setDefaultPickUpDelay();
+		level.addFreshEntity(e);
+	}
+
+	private static void announce(ServerPlayer p, Material m) {
+		if (m.rarity.ordinal() < ItemRarity.RARE.ordinal()) return;
+		p.sendOverlayMessage(Component.literal("Matériau " + m.rarity.displayName.toLowerCase() + " : ")
+				.withStyle(ChatFormatting.GRAY)
+				.append(Component.literal(m.displayName).withStyle(s -> s.withColor(m.rarity.color))));
+	}
+
+	// ------------------------------------------------------------------ récoltes
+
+	private static void onBreak(ServerLevel level, ServerPlayer p, BlockPos pos, BlockState state) {
+		RandomSource r = p.getRandom();
+		double x = pos.getX() + 0.5, y = pos.getY() + 0.5, z = pos.getZ() + 0.5;
+		if (state.is(BlockTags.LOGS)) {
+			double bonus = 1 + Professions.level(p, Profession.BUCHERON) / 50.0;
+			Professions.addXp(p, Profession.BUCHERON, 3);
+			if (r.nextDouble() < 0.06 * bonus) gather(p, level, x, y, z, Material.BOIS_ANCIEN, Profession.BUCHERON);
+			if (r.nextDouble() < 0.01 * bonus) gather(p, level, x, y, z, Material.SEVE_DOREE, Profession.BUCHERON);
+			return;
+		}
+		boolean ore = state.is(BlockTags.COAL_ORES) || state.is(BlockTags.IRON_ORES) || state.is(BlockTags.COPPER_ORES)
+				|| state.is(BlockTags.GOLD_ORES) || state.is(BlockTags.REDSTONE_ORES) || state.is(BlockTags.LAPIS_ORES)
+				|| state.is(BlockTags.DIAMOND_ORES) || state.is(BlockTags.EMERALD_ORES);
+		if (ore || state.is(Blocks.OBSIDIAN)) {
+			double bonus = 1 + Professions.level(p, Profession.MINEUR) / 50.0;
+			Professions.addXp(p, Profession.MINEUR, ore ? 6 : 4);
+			if (state.is(BlockTags.IRON_ORES) && r.nextDouble() < 0.10 * bonus) gather(p, level, x, y, z, Material.MINERAI_DE_MITHRIL, Profession.MINEUR);
+			if ((state.is(Blocks.OBSIDIAN) || (ore && pos.getY() < 0)) && r.nextDouble() < 0.08 * bonus)
+				gather(p, level, x, y, z, Material.ECLAT_D_OBSIDIENNE, Profession.MINEUR);
+			if ((state.is(BlockTags.DIAMOND_ORES) || state.is(BlockTags.EMERALD_ORES) || state.is(BlockTags.LAPIS_ORES) || state.is(BlockTags.REDSTONE_ORES))
+					&& r.nextDouble() < 0.12 * bonus) gather(p, level, x, y, z, Material.GEMME_BRUTE, Profession.MINEUR);
+			if (ore && r.nextDouble() < 0.004 * bonus) gather(p, level, x, y, z, Material.CRISTAL_DRACONIQUE, Profession.MINEUR);
+			return;
+		}
+		boolean herb = state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN) || state.is(Blocks.LARGE_FERN)
+				|| state.is(BlockTags.FLOWERS);
+		boolean shroom = state.is(Blocks.RED_MUSHROOM) || state.is(Blocks.BROWN_MUSHROOM) || state.is(Blocks.GLOW_LICHEN);
+		if (herb || shroom) {
+			double bonus = 1 + Professions.level(p, Profession.HERBORISTE) / 50.0;
+			Professions.addXp(p, Profession.HERBORISTE, 1);
+			if (herb && r.nextDouble() < 0.06 * bonus) gather(p, level, x, y, z, Material.HERBE_MEDICINALE, Profession.HERBORISTE);
+			if (state.is(BlockTags.FLOWERS) && r.nextDouble() < 0.03 * bonus) gather(p, level, x, y, z, Material.FLEUR_DE_LUNE, Profession.HERBORISTE);
+			if (shroom && r.nextDouble() < 0.25 * bonus) gather(p, level, x, y, z, Material.CHAMPIGNON_LUMINEUX, Profession.HERBORISTE);
+		}
+	}
+
+	private static void gather(ServerPlayer p, ServerLevel level, double x, double y, double z, Material m, Profession prof) {
+		spawn(level, x, y, z, m, 1);
+		Professions.addXp(p, prof, 8 + m.rarity.ordinal() * 12);
+		announce(p, m);
+		level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, x, y, z, 6, 0.3, 0.3, 0.3, 0);
+	}
+}

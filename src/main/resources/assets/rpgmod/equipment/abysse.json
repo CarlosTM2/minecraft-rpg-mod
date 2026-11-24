@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:abysse"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:abysse"
+   }
+  ]
+ }
+}

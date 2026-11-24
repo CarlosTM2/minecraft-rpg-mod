@@ -120,7 +120,7 @@ public final class Equipment {
 				new net.minecraft.world.entity.ai.attributes.AttributeModifier(com.carlostm2.rpgmod.RpgMod.id("armure_pv_" + piece),
 						armorHealth(level, rarity), net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),
 				net.minecraft.world.entity.EquipmentSlotGroup.bySlot(ARMOR_SLOTS[piece])));
-		stack.set(DataComponents.CUSTOM_NAME, Component.literal(PIECE_NAMES[piece] + " du " + set.displayName)
+		stack.set(DataComponents.CUSTOM_NAME, Component.literal(PIECE_NAMES[piece] + " " + set.of())
 				.withStyle(s -> s.withColor(rarity.color).withItalic(false)));
 		if (rarity.ordinal() >= ItemRarity.LEGENDAIRE.ordinal()) stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
 		stack.set(DataComponents.TOOLTIP_STYLE, rarity.tooltipStyle());

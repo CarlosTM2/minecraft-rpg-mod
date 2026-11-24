@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "rpgmod:item/hache_de_guerre_abyssal"
+  }
+}

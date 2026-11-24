@@ -38,6 +38,28 @@ public final class ItemTooltips {
 
 	public static void init() {
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+			com.carlostm2.rpgmod.item.Material mat = com.carlostm2.rpgmod.item.Materials.of(stack);
+			if (mat != null) {
+				if (!lines.isEmpty()) lines.set(0, Component.literal(mat.displayName).withStyle(st -> st.withColor(mat.rarity.color)));
+				int i = Math.min(1, lines.size());
+				lines.add(i++, Component.literal("Matériau " + mat.rarity.displayName.toLowerCase() + " · palier niv. " + mat.level)
+						.withStyle(st -> st.withColor(mat.rarity.color)));
+				lines.add(i++, Component.literal("Source : " + mat.source).withStyle(ChatFormatting.GRAY));
+				java.util.Set<String> uses = new java.util.LinkedHashSet<>();
+				for (com.carlostm2.rpgmod.prof.Profession pr : com.carlostm2.rpgmod.prof.Profession.values()) {
+					for (com.carlostm2.rpgmod.prof.Recipe r : com.carlostm2.rpgmod.prof.Recipes.of(pr)) {
+						for (com.carlostm2.rpgmod.prof.Recipe.Ingredient in : r.ingredients()) if (in.item() == stack.getItem()) uses.add(pr.displayName);
+					}
+				}
+				if (!uses.isEmpty()) lines.add(i, Component.literal("Sert aux métiers : " + String.join(", ", uses)).withStyle(ChatFormatting.DARK_AQUA));
+				return;
+			}
+			if (stack.getItem() instanceof com.carlostm2.rpgmod.item.RpgPotionItem pot) {
+				int i = Math.min(1, lines.size());
+				lines.add(i++, Component.literal(pot.effectText).withStyle(ChatFormatting.GREEN));
+				lines.add(i, Component.literal("Clic droit pour la boire · Alchimiste").withStyle(ChatFormatting.DARK_GRAY));
+				return;
+			}
 			WeaponKind kind = RpgItems.kindOf(stack);
 			RpgItemData data = stack.get(RpgItems.DATA);
 			if (kind == null && data == null && com.carlostm2.rpgmod.item.Equipment.setOf(stack) == null) return;
@@ -73,7 +95,7 @@ public final class ItemTooltips {
 			com.carlostm2.rpgmod.item.ArmorSet set = com.carlostm2.rpgmod.item.Equipment.setOf(stack);
 			if (set != null) {
 				int n = player == null ? 0 : com.carlostm2.rpgmod.item.Equipment.pieces(player, set);
-				lines.add(at++, Component.literal("Panoplie du " + set.displayName + " (" + n + "/4)").withStyle(s -> s.withColor(set.color)));
+				lines.add(at++, Component.literal("Panoplie " + set.of() + " (" + n + "/4)").withStyle(s -> s.withColor(set.color)));
 				lines.add(at++, Component.literal("  2 pièces : +" + set.bonus2Value + " " + set.bonus2Stat.displayName)
 						.withStyle(n >= 2 ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
 				lines.add(at++, Component.literal("  4 pièces : " + set.bonus4).withStyle(n >= 4 ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));

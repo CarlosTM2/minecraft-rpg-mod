@@ -57,7 +57,9 @@ public final class SpellIcons {
 	}
 
 	public static Identifier of(String id) {
-		String key = id.substring(id.indexOf('/') + 1);
+		// Chaque sort a sa propre icône : spell/s_<classe>_<sort>.
+		if (id.indexOf('/') > 0) return RpgMod.id("spell/s_" + id.replace('/', '_'));
+		String key = id;
 		return RpgMod.id("spell/" + ICON.getOrDefault(key, "burst"));
 	}
 

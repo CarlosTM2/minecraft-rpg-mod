@@ -37,7 +37,7 @@ import java.util.List;
  */
 public class RpgMenuScreen extends Screen {
 	public enum Tab {
-		PERSONNAGE("Personnage"), SORTS("Sorts"), EQUIPEMENT("Équipement");
+		PERSONNAGE("Personnage"), SORTS("Sorts"), EQUIPEMENT("Équipement"), METIERS("Métiers");
 
 		final String label;
 
@@ -67,6 +67,12 @@ public class RpgMenuScreen extends Screen {
 	static String slug(String name) {
 		String n = java.text.Normalizer.normalize(name.toLowerCase(java.util.Locale.ROOT), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "");
 		return n.replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
+	}
+
+	private final ProfessionsTab professions = new ProfessionsTab();
+
+	void panelPublic(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, String title) {
+		panel(g, x1, y1, x2, y2, title);
 	}
 
 	private Tab tab;
@@ -120,6 +126,7 @@ public class RpgMenuScreen extends Screen {
 			case PERSONNAGE -> initCharacter(d);
 			case SORTS -> initSpells(p, d);
 			case EQUIPEMENT -> initEquipment();
+			case METIERS -> professions.init(left, top, W, p, this::addRenderableWidget, this::rebuildWidgets);
 		}
 	}
 
@@ -237,6 +244,7 @@ public class RpgMenuScreen extends Screen {
 			case PERSONNAGE -> drawCharacter(g, p, d, c, mouseX, mouseY);
 			case SORTS -> drawSpells(g, p, d, c, mouseX, mouseY);
 			case EQUIPEMENT -> drawEquipment(g, p, d, mouseX, mouseY);
+			case METIERS -> professions.drawBackground(this, g, font, left, top, W, H, p, mouseX, mouseY);
 		}
 	}
 
@@ -250,6 +258,7 @@ public class RpgMenuScreen extends Screen {
 		}
 		super.extractRenderState(g, mouseX, mouseY, partialTick);
 		if (p != null && tab == Tab.EQUIPEMENT) drawJewelSlots(g, p, mouseX, mouseY);
+		if (p != null && tab == Tab.METIERS) professions.drawForeground(g, font, p, mouseX, mouseY);
 		if (p != null && tab == Tab.PERSONNAGE) drawElements(g, left + 204, top + 210, RpgAttachments.get(p), mouseX, mouseY);
 		if (p == null || tab != Tab.SORTS) return;
 		RpgData d = RpgAttachments.get(p);

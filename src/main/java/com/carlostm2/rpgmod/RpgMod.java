@@ -22,6 +22,8 @@ public class RpgMod implements ModInitializer {
 		com.carlostm2.rpgmod.item.FxItems.init();
 		com.carlostm2.rpgmod.item.Equipment.init();
 		com.carlostm2.rpgmod.mob.Monsters.init();
+		com.carlostm2.rpgmod.item.Materials.init();
+		com.carlostm2.rpgmod.prof.Professions.init();
 		RpgAttachments.init();
 		MobLevels.init();
 		SpellEngine.init();

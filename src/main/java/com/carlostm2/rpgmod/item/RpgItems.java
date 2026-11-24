@@ -77,8 +77,10 @@ public final class RpgItems {
 						for (WeaponKind k : WeaponKind.values()) if (k.modItem) out.accept(create(k, t.minLevel, ItemRarity.COMMUN, null));
 					}
 					for (ArmorSet set : ArmorSet.values()) {
-						for (int i = 0; i < 4; i++) out.accept(Equipment.createArmor(set, i, 1, ItemRarity.COMMUN, null));
+						for (int i = 0; i < 4; i++) out.accept(Equipment.createArmor(set, i, Math.max(1, set.minLevel), ItemRarity.COMMUN, null));
 					}
+					for (Item m : Materials.all()) out.accept(new ItemStack(m));
+					for (Item m : com.carlostm2.rpgmod.prof.Recipes.POTIONS) out.accept(new ItemStack(m));
 					for (Item j : Equipment.allJewels()) out.accept(Equipment.createJewel(j, 1, ItemRarity.COMMUN, null));
 				})
 				.build());

@@ -1,0 +1,94 @@
+package com.carlostm2.rpgmod.prof;
+
+import com.carlostm2.rpgmod.item.ItemRarity;
+import com.carlostm2.rpgmod.item.RpgItemData;
+import com.carlostm2.rpgmod.item.RpgItems;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** Fabrication côté serveur : vérifie le niveau de métier, l'atelier, les ingrédients, puis crée l'objet. */
+public final class Crafting {
+	private Crafting() {
+	}
+
+	public static int count(Player p, Item item) {
+		Inventory inv = p.getInventory();
+		int n = 0;
+		for (int i = 0; i < inv.getContainerSize(); i++) {
+			ItemStack st = inv.getItem(i);
+			if (st.is(item)) n += st.getCount();
+		}
+		return n;
+	}
+
+	public static boolean nearStation(Player p, Profession prof) {
+		if (prof.station == null) return true;
+		Level level = p.level();
+		BlockPos c = p.blockPosition();
+		for (BlockPos pos : BlockPos.betweenClosed(c.offset(-4, -2, -4), c.offset(4, 3, 4))) {
+			BlockState s = level.getBlockState(pos);
+			if (prof.station == Blocks.ANVIL ? s.is(BlockTags.ANVIL) : s.is(prof.station)) return true;
+		}
+		return false;
+	}
+
+	public static boolean hasAll(Player p, Recipe r) {
+		for (Recipe.Ingredient in : r.ingredients()) if (count(p, in.item()) < in.count()) return false;
+		return true;
+	}
+
+	public static void craft(ServerPlayer p, String id) {
+		Recipe r = Recipes.get(id);
+		if (r == null) return;
+		if (Professions.level(p, r.profession()) < r.professionLevel()) {
+			fail(p, r.profession().displayName + " niveau " + r.professionLevel() + " requis.");
+			return;
+		}
+		if (!nearStation(p, r.profession())) {
+			fail(p, "Il faut être près de l'atelier : " + r.profession().hint + ".");
+			return;
+		}
+		if (!hasAll(p, r)) {
+			fail(p, "Il manque des ingrédients.");
+			return;
+		}
+		Inventory inv = p.getInventory();
+		for (Recipe.Ingredient in : r.ingredients()) {
+			int left = in.count();
+			for (int i = 0; i < inv.getContainerSize() && left > 0; i++) {
+				ItemStack st = inv.getItem(i);
+				if (!st.is(in.item())) continue;
+				int take = Math.min(left, st.getCount());
+				st.shrink(take);
+				left -= take;
+			}
+		}
+		ItemStack out = r.result().make(p, p.getRandom());
+		Component name = out.getHoverName();
+		if (!inv.add(out) && !out.isEmpty()) p.spawnAtLocation(p.level(), out);
+		Professions.addXp(p, r.profession(), 25 + r.itemLevel() * 3);
+		RpgItemData data = out.get(RpgItems.DATA);
+		ItemRarity rarity = data == null ? null : data.rarityEnum();
+		p.sendSystemMessage(Component.literal("Fabriqué : ").withStyle(ChatFormatting.GRAY).append(name)
+				.append(rarity == null ? Component.empty() : Component.literal(" (" + rarity.displayName + ")").withStyle(s -> s.withColor(rarity.color))));
+		p.level().playSound(null, p.blockPosition(), r.profession() == Profession.ALCHIMISTE
+				? SoundEvents.BREWING_STAND_BREW : SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.8f, 1.1f);
+		p.level().sendParticles(net.minecraft.core.particles.ParticleTypes.ENCHANT, p.getX(), p.getY() + 1.2, p.getZ(), 30, 0.6, 0.6, 0.6, 0.5);
+	}
+
+	private static void fail(ServerPlayer p, String msg) {
+		p.sendOverlayMessage(Component.literal(msg).withStyle(ChatFormatting.RED));
+	}
+}

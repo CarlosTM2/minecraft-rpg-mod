@@ -27,6 +27,8 @@ public final class RpgHud {
 	static final Identifier HEART = Identifier.withDefaultNamespace("hud/heart/full");
 	static final Identifier FOOD_ICON = Identifier.withDefaultNamespace("hud/food_full");
 	static final Identifier MANA_ICON = RpgMod.id("spell/orb");
+	static final Identifier ARMOR_ICON = Identifier.withDefaultNamespace("hud/armor_full");
+	static final Identifier ARMOR_FILL = RpgMod.id("hud/fill_armor");
 	public static final int BAR_W = 80, BAR_H = 11;
 
 	private RpgHud() {
@@ -82,6 +84,16 @@ public final class RpgHud {
 		if (abs > 0) fillSprite(g, SHIELD, lx + 2, y + 2, BAR_W - 4, 2, Math.min(1f, abs / maxHp));
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, HEART, lx + 3, y + 1, 9, 9);
 		g.centeredText(font, Math.round(hp + abs) + " / " + Math.round(maxHp), lx + BAR_W / 2 + 5, y + 2, 0xFFFFFFFF);
+
+		// Armure : fine barre sous la vie + valeur à gauche.
+		int armor = mc.player.getArmorValue();
+		g.fill(lx + 2, y + BAR_H, lx + BAR_W - 2, y + BAR_H + 2, 0xFF101010);
+		fillSprite(g, ARMOR_FILL, lx + 2, y + BAR_H, BAR_W - 4, 2, Math.min(1f, armor / 30f));
+		if (armor > 0) {
+			String av = String.valueOf(armor);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, ARMOR_ICON, lx - 11, y + 1, 9, 9);
+			g.text(font, av, lx - 13 - font.width(av), y + 2, 0xFFD0D3D4, true);
+		}
 
 		// Mana.
 		float max = com.carlostm2.rpgmod.rpg.Stats.maxMana(mc.player);

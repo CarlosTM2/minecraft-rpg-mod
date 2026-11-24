@@ -89,6 +89,11 @@ public final class DamageHooks {
 				Tasks.later(0, () -> Elements.onHit(new Caster(sp, null), victim, dealt, true));
 			}
 			out = Passives.attackBonus(sp, victim, src, out);
+			if (src.getDirectEntity() == sp && com.carlostm2.rpgmod.item.Equipment.fullSet(sp, com.carlostm2.rpgmod.item.ArmorSet.DRAGON)) out *= 1.1f;
+			if (com.carlostm2.rpgmod.item.Equipment.fullSet(sp, com.carlostm2.rpgmod.item.ArmorSet.ABYSSE) && out > 0) {
+				float leech = out * 0.05f;
+				Tasks.later(0, () -> sp.heal(leech));
+			}
 		}
 
 		out *= 1f + (float) Effects.value(victim, Fx.VULNERABLE);

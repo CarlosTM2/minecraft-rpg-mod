@@ -25,6 +25,8 @@ public final class RpgNetwork {
 		PayloadTypeRegistry.clientboundPlay().register(CastAnimPayload.TYPE, CastAnimPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(BasicAttackPayload.TYPE, BasicAttackPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ChooseElementPayload.TYPE, ChooseElementPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(CraftPayload.TYPE, CraftPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(CraftPayload.TYPE, (payload, ctx) -> com.carlostm2.rpgmod.prof.Crafting.craft(ctx.player(), payload.recipeId()));
 		ServerPlayNetworking.registerGlobalReceiver(ChooseElementPayload.TYPE, (payload, ctx) -> chooseElement(ctx.player(), payload.elementId()));
 		ServerPlayNetworking.registerGlobalReceiver(BasicAttackPayload.TYPE, (payload, ctx) ->
 				com.carlostm2.rpgmod.spell.BasicAttacks.attack(ctx.player()));
