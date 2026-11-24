@@ -3,7 +3,9 @@ package com.carlostm2.rpgmod.kingdom;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -15,168 +17,551 @@ import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.resources.ResourceKey;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * Construction d'une capitale (49 × 49) : remparts et tours d'angle, quatre portes, routes, place centrale
- * avec statue, palais au nord, forge, taverne, maison du héraut, deux maisons, et leurs habitants.
+ * Capitale d'un royaume (57 × 57), construite selon les règles des bâtisseurs : profondeur (poteaux et poutres en
+ * saillie, étage en encorbellement), contraste (soubassement en pierre, colombages, enduit clair, toit sombre),
+ * toits à deux pans en escaliers avec débord, vraies portes, fenêtres à rebord, hauteurs variées (donjon, tours
+ * rondes à toit conique, remparts avec chemin de ronde et contreforts), routes texturées et fontaine.
  */
 public final class Capital {
-	public static final int HALF = 24;
+	public static final int HALF = 28;
 	private static final int FLAGS = 2;
 
-	private Capital() {
+	private final ServerLevel l;
+	private final Kingdom.Style s;
+	private final RandomSource r;
+	private final int cx, y, cz;
+	/** Blocs qui se raccordent à leurs voisins (vitres, barrières, murets) : mis à jour à la fin. */
+	private final List<BlockPos> connect = new ArrayList<>();
+
+	private Capital(ServerLevel l, Kingdom k, int cx, int y, int cz) {
+		this.l = l;
+		this.s = k.style;
+		this.r = RandomSource.create(cx * 31L + cz);
+		this.cx = cx;
+		this.y = y;
+		this.cz = cz;
 	}
 
-	private static void set(ServerLevel l, int x, int y, int z, Block b) {
-		l.setBlock(new BlockPos(x, y, z), b.defaultBlockState(), FLAGS);
+	// ------------------------------------------------------------------ outils
+
+	private void set(int x, int yy, int z, BlockState st) {
+		l.setBlock(new BlockPos(cx + x, y + yy, cz + z), st, FLAGS);
 	}
 
-	private static void set(ServerLevel l, int x, int y, int z, BlockState s) {
-		l.setBlock(new BlockPos(x, y, z), s, FLAGS);
+	private void set(int x, int yy, int z, Block b) {
+		set(x, yy, z, b.defaultBlockState());
 	}
 
-	/** Construit la capitale autour de {@code c} (y ignoré : sol nivelé). Renvoie le centre de la place. */
+	private void link(int x, int yy, int z, Block b) {
+		set(x, yy, z, b);
+		connect.add(new BlockPos(cx + x, y + yy, cz + z));
+	}
+
+	private Block base() {
+		return r.nextFloat() < 0.25f ? s.base2() : s.base();
+	}
+
+	private BlockState log(Direction.Axis axis) {
+		BlockState st = s.log().defaultBlockState();
+		return st.hasProperty(RotatedPillarBlock.AXIS) ? st.setValue(RotatedPillarBlock.AXIS, axis) : st;
+	}
+
+	private BlockState stair(Direction facing, boolean top) {
+		return s.roofStairs().defaultBlockState().setValue(StairBlock.FACING, facing).setValue(StairBlock.HALF, top ? Half.TOP : Half.BOTTOM);
+	}
+
+	private BlockState slab(boolean top) {
+		return s.roofSlab().defaultBlockState().setValue(SlabBlock.TYPE, top ? SlabType.TOP : SlabType.BOTTOM);
+	}
+
+	private BlockState lantern(boolean hanging) {
+		BlockState st = s.light().defaultBlockState();
+		return st.hasProperty(LanternBlock.HANGING) ? st.setValue(LanternBlock.HANGING, hanging) : st;
+	}
+
+	/** Porte en deux moitiés ; {@code facing} = côté vers lequel on sort. */
+	private void door(int x, int z, Direction facing) {
+		BlockState d = s.door().defaultBlockState().setValue(DoorBlock.FACING, facing).setValue(DoorBlock.HINGE, DoorHingeSide.LEFT);
+		set(x, 0, z, d.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
+		set(x, 1, z, d.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+	}
+
+	/** Volet / rebord de fenêtre : trappe fermée en haut du bloc, collée au mur. */
+	private void sill(int x, int yy, int z, Direction out) {
+		set(x, yy, z, s.trapdoor().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, out).setValue(TrapDoorBlock.HALF, Half.TOP)
+				.setValue(TrapDoorBlock.OPEN, false));
+	}
+
+	// ------------------------------------------------------------------ construction
+
+	/** Construit la capitale autour de {@code c} (sol nivelé). Renvoie le centre de la place. */
 	public static BlockPos build(ServerLevel l, BlockPos c, Kingdom k) {
-		Kingdom.Style s = k.style;
-		int cx = c.getX(), cz = c.getZ();
-		// Niveau du sol : médiane de 9 relevés, au-dessus de la mer.
 		int[] hs = new int[9];
 		int i = 0;
 		for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
-			hs[i++] = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx + dx * 18, cz + dz * 18);
+			hs[i++] = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getX() + dx * 20, c.getZ() + dz * 20);
 		java.util.Arrays.sort(hs);
 		int y = Math.max(hs[4], l.getSeaLevel() + 2);
-
-		// Terrassement : on remblaie dessous, on dégage au-dessus (arbres, relief).
-		for (int x = -HALF - 2; x <= HALF + 2; x++) {
-			for (int z = -HALF - 2; z <= HALF + 2; z++) {
-				for (int yy = y - 8; yy < y; yy++) {
-					BlockPos p = new BlockPos(cx + x, yy, cz + z);
-					if (l.getBlockState(p).canBeReplaced() || !l.getFluidState(p).isEmpty()) set(l, cx + x, yy, cz + z, Blocks.DIRT);
-				}
-				set(l, cx + x, y - 1, cz + z, Math.abs(x) > HALF ? Blocks.GRASS_BLOCK : s.floor());
-				for (int yy = y; yy < y + 28; yy++) {
-					if (!l.getBlockState(new BlockPos(cx + x, yy, cz + z)).isAir()) set(l, cx + x, yy, cz + z, Blocks.AIR);
-				}
-			}
-		}
-		// Herbe entre les bâtiments, routes en croix, place centrale.
-		for (int x = -HALF + 1; x < HALF; x++) {
-			for (int z = -HALF + 1; z < HALF; z++) {
-				boolean road = Math.abs(x) <= 1 || Math.abs(z) <= 1;
-				boolean plaza = Math.abs(x) <= 6 && Math.abs(z) <= 6;
-				set(l, cx + x, y - 1, cz + z, plaza ? ((x + z) % 2 == 0 ? s.floor() : s.trim()) : road ? s.floor() : Blocks.GRASS_BLOCK);
-			}
-		}
-		// Remparts (5 de haut, créneaux) et portes au milieu de chaque côté.
-		for (int t = -HALF; t <= HALF; t++) {
-			for (int[] w : new int[][]{{t, -HALF}, {t, HALF}, {-HALF, t}, {HALF, t}}) {
-				boolean gate = Math.abs(t) <= 1;
-				for (int yy = 0; yy < 5; yy++) {
-					if (gate && yy < 4) continue;
-					set(l, cx + w[0], y + yy, cz + w[1], yy == 4 ? s.trim() : s.wall());
-				}
-				if (Math.abs(t) % 2 == 0) set(l, cx + w[0], y + 5, cz + w[1], s.wall());
-			}
-		}
-		// Tours d'angle.
-		for (int[] corner : new int[][]{{-HALF, -HALF}, {HALF, -HALF}, {-HALF, HALF}, {HALF, HALF}}) {
-			for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) for (int yy = 0; yy < 9; yy++) {
-				boolean edge = Math.abs(x) == 2 || Math.abs(z) == 2;
-				if (edge || yy == 8) set(l, cx + corner[0] + x, y + yy, cz + corner[1] + z, yy == 8 ? s.trim() : s.wall());
-			}
-			set(l, cx + corner[0], y + 9, cz + corner[1], s.light());
-		}
-		// Lanternes le long des routes.
-		for (int t = 4; t < HALF - 1; t += 5) {
-			for (int[] d : new int[][]{{t, 3}, {-t, 3}, {t, -3}, {-t, -3}, {3, t}, {3, -t}, {-3, t}, {-3, -t}}) {
-				set(l, cx + d[0], y, cz + d[1], s.log());
-				set(l, cx + d[0], y + 1, cz + d[1], s.light());
-			}
-		}
-		// Statue au centre de la place.
-		for (int yy = 0; yy < 4; yy++) set(l, cx, y + yy, cz, yy == 0 ? s.trim() : yy == 3 ? s.treasure() : s.statue());
-		set(l, cx, y + 4, cz, s.light());
-		for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) set(l, cx + d[0], y, cz + d[1], s.trim());
-
-		// Bâtiments.
-		house(l, cx - 6, y, cz - 21, 13, 9, 7, s, Direction.SOUTH);   // palais (nord)
-		house(l, cx + 9, y, cz - 18, 9, 7, 5, s, Direction.WEST);     // forge
-		house(l, cx - 17, y, cz - 18, 9, 7, 5, s, Direction.EAST);    // taverne
-		house(l, cx + 9, y, cz + 10, 8, 7, 5, s, Direction.WEST);     // maison du héraut
-		house(l, cx - 16, y, cz + 10, 7, 7, 5, s, Direction.EAST);    // maison
-		house(l, cx - 4, y, cz + 14, 7, 6, 5, s, Direction.NORTH);    // maison
-		// Décor intérieur.
-		set(l, cx, y, cz - 18, s.treasure());                         // trône
-		set(l, cx, y + 1, cz - 18, s.statue());
-		set(l, cx + 12, y, cz - 16, Blocks.ANVIL);
-		set(l, cx + 14, y, cz - 16, Blocks.BLAST_FURNACE);
-		set(l, cx + 13, y, cz - 13, Blocks.SMITHING_TABLE);
-		set(l, cx - 15, y, cz - 16, Blocks.BARREL);
-		set(l, cx - 14, y, cz - 16, Blocks.BARREL);
-		set(l, cx - 12, y, cz - 14, Blocks.CRAFTING_TABLE);
-		set(l, cx + 12, y, cz + 13, Blocks.LECTERN);
-		set(l, cx - 3, y, cz - 19, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
-		set(l, cx + 3, y, cz - 19, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
-
-		// Habitants.
-		BlockPos center = new BlockPos(cx, y, cz);
-		npc(l, k, "souverain", k.ruler, cx + 0.5, y + 1, cz - 16.5, VillagerProfession.CLERIC, true);
-		npc(l, k, "heraut", "Héraut de " + k.name, cx + 3.5, y, cz + 3.5, VillagerProfession.LIBRARIAN, false);
-		npc(l, k, "marchand", "Marchand de " + k.name, cx - 3.5, y, cz + 3.5, VillagerProfession.CARTOGRAPHER, false);
-		npc(l, k, "forgeron", "Forgeron", cx + 12.5, y, cz - 14.5, VillagerProfession.WEAPONSMITH, false);
-		npc(l, k, "aubergiste", "Aubergiste", cx - 13.5, y, cz - 15.5, VillagerProfession.BUTCHER, false);
-		npc(l, k, "habitant", k.people.substring(0, k.people.length() - 1) + " de " + k.name, cx - 12.5, y, cz + 12.5, VillagerProfession.FARMER, false);
-		npc(l, k, "habitant", k.people.substring(0, k.people.length() - 1) + " de " + k.name, cx + 6.5, y, cz - 4.5, VillagerProfession.SHEPHERD, false);
-		for (int[] g : new int[][]{{-2, -HALF + 2}, {2, -HALF + 2}, {-2, HALF - 2}, {2, HALF - 2}}) guard(l, k, cx + g[0] + 0.5, y, cz + g[1] + 0.5);
-		return center;
+		Capital b = new Capital(l, k, c.getX(), y, c.getZ());
+		b.terrain();
+		b.streets();
+		b.fountain();
+		b.ramparts();
+		b.buildings();
+		b.decor();
+		b.finish();
+		b.people(k);
+		return new BlockPos(c.getX(), y, c.getZ());
 	}
 
-	/** Maison : murs, poteaux d'angle, fenêtres, toit plat débordant, porte côté {@code door}. */
-	private static void house(ServerLevel l, int x0, int y, int z0, int w, int d, int h, Kingdom.Style s, Direction door) {
-		for (int x = 0; x < w; x++) {
-			for (int z = 0; z < d; z++) {
-				set(l, x0 + x, y - 1, z0 + z, s.floor());
-				boolean edge = x == 0 || z == 0 || x == w - 1 || z == d - 1;
-				boolean corner = (x == 0 || x == w - 1) && (z == 0 || z == d - 1);
-				for (int yy = 0; yy < h; yy++) {
-					if (!edge) continue;
-					boolean window = yy == 2 && !corner && (x % 3 == 1 || z % 3 == 1);
-					set(l, x0 + x, y + yy, z0 + z, corner ? s.log() : window ? Blocks.GLASS_PANE : s.wall());
+	private void terrain() {
+		int R = HALF + 3;
+		for (int x = -R; x <= R; x++) {
+			for (int z = -R; z <= R; z++) {
+				for (int yy = -10; yy < -1; yy++) {
+					BlockPos p = new BlockPos(cx + x, y + yy, cz + z);
+					if (l.getBlockState(p).canBeReplaced() || !l.getFluidState(p).isEmpty()) set(x, yy, z, Blocks.DIRT);
+				}
+				set(x, -1, z, Blocks.GRASS_BLOCK);
+				for (int yy = 0; yy < 34; yy++) {
+					if (!l.getBlockState(new BlockPos(cx + x, y + yy, cz + z)).isAir()) set(x, yy, z, Blocks.AIR);
 				}
 			}
 		}
-		for (int x = -1; x <= w; x++) for (int z = -1; z <= d; z++) set(l, x0 + x, y + h, z0 + z, s.roof());
-		set(l, x0 + w / 2, y + h - 1, z0 + d / 2, s.light());
+	}
+
+	/** Routes en croix (3 de large, bordures, matériaux mélangés) et place pavée en anneaux. */
+	private void streets() {
+		for (int t = -HALF + 2; t <= HALF - 2; t++) {
+			for (int w = -2; w <= 2; w++) {
+				for (int[] p : new int[][]{{t, w}, {w, t}}) {
+					boolean edge = Math.abs(w) == 2;
+					Block b = edge ? s.base2() : r.nextFloat() < 0.3f ? s.path() : r.nextFloat() < 0.2f ? Blocks.COBBLESTONE : s.floor();
+					set(p[0], -1, p[1], b);
+				}
+			}
+		}
+		for (int x = -9; x <= 9; x++) {
+			for (int z = -9; z <= 9; z++) {
+				double d = Math.sqrt(x * x + z * z);
+				if (d > 9.4) continue;
+				int ring = (int) d;
+				set(x, -1, z, ring % 3 == 0 ? s.base() : (x + z) % 2 == 0 ? s.floor() : s.base2());
+			}
+		}
+	}
+
+	private void fountain() {
+		for (int x = -3; x <= 3; x++) {
+			for (int z = -3; z <= 3; z++) {
+				boolean rim = Math.abs(x) == 3 || Math.abs(z) == 3;
+				if (rim) {
+					set(x, -1, z, s.base());
+					set(x, 0, z, slab(false));
+				} else {
+					set(x, -2, z, s.base());
+					set(x, -1, z, Blocks.WATER);
+				}
+			}
+		}
+		for (int yy = -1; yy < 4; yy++) set(0, yy, 0, yy == 3 ? s.treasure() : s.statue());
+		set(0, 4, 0, lantern(false));
+		for (Direction d : Direction.Plane.HORIZONTAL) set(d.getStepX(), 0, d.getStepZ(), s.base());
+		// Bancs autour de la place.
+		for (int[] b : new int[][]{{-7, -4}, {-7, 4}, {7, -4}, {7, 4}}) {
+			for (int k = 0; k < 3; k++) set(b[0], 0, b[1] + (b[1] < 0 ? -k : k), stair(b[0] < 0 ? Direction.WEST : Direction.EAST, false));
+		}
+	}
+
+	/** Remparts : 2 d'épaisseur, 7 de haut, chemin de ronde, créneaux, contreforts, tours rondes, porches. */
+	private void ramparts() {
+		int H = 7;
+		for (int t = -HALF; t <= HALF; t++) {
+			for (int side = 0; side < 4; side++) {
+				for (int depth = 0; depth < 2; depth++) {
+					int a = HALF - depth;
+					int x = side == 0 ? t : side == 1 ? t : side == 2 ? -a : a;
+					int z = side == 0 ? -a : side == 1 ? a : t;
+					boolean gate = Math.abs(t) <= 2;
+					for (int yy = 0; yy < H; yy++) {
+						if (gate && yy < 5) {
+							set(x, yy, z, Blocks.AIR);
+							continue;
+						}
+						set(x, yy, z, yy == H - 1 && depth == 1 ? s.floor() : base());
+					}
+					if (depth == 0 && (t % 2 == 0)) set(x, H, z, base());
+				}
+				// Contreforts tous les 7 blocs, à l'extérieur.
+				if (Math.abs(t) > 4 && t % 7 == 0) {
+					int a = HALF + 1;
+					int x = side == 0 || side == 1 ? t : side == 2 ? -a : a;
+					int z = side == 0 ? -a : side == 1 ? a : t;
+					for (int yy = 0; yy < 5; yy++) set(x, yy, z, s.base2());
+					Direction out = side == 0 ? Direction.NORTH : side == 1 ? Direction.SOUTH : side == 2 ? Direction.WEST : Direction.EAST;
+					set(x, 5, z, stair(out.getOpposite(), false));
+				}
+			}
+		}
+		// Porches : linteau plus haut au-dessus de chaque porte, lanternes.
+		for (int side = 0; side < 4; side++) {
+			for (int t = -3; t <= 3; t++) {
+				for (int depth = -1; depth < 2; depth++) {
+					int a = HALF - depth;
+					int x = side < 2 ? t : side == 2 ? -a : a;
+					int z = side == 0 ? -a : side == 1 ? a : t;
+					for (int yy = 5; yy < 10; yy++) if (Math.abs(t) == 3 || yy >= 7) set(x, yy, z, yy == 9 && Math.abs(t) % 2 == 1 ? Blocks.AIR : base());
+					if (Math.abs(t) == 3) for (int yy = 0; yy < 5; yy++) set(x, yy, z, s.base2());
+				}
+			}
+			int a = HALF - 1;
+			int x = side < 2 ? 0 : side == 2 ? -a : a, z = side == 0 ? -a : side == 1 ? a : 0;
+			int px = side < 2 ? 1 : 0, pz = side < 2 ? 0 : 1;
+			set(x + px * 2, 4, z + pz * 2, lantern(true));
+			set(x - px * 2, 4, z - pz * 2, lantern(true));
+		}
+		for (int[] c : new int[][]{{-HALF, -HALF}, {HALF, -HALF}, {-HALF, HALF}, {HALF, HALF}}) roundTower(c[0], c[1], 4, 13);
+	}
+
+	/** Tour ronde creuse avec créneaux et toit conique en escaliers. */
+	private void roundTower(int tx, int tz, int rad, int height) {
+		for (int x = -rad - 1; x <= rad + 1; x++) {
+			for (int z = -rad - 1; z <= rad + 1; z++) {
+				double d = Math.sqrt(x * x + z * z);
+				if (d > rad + 0.5) continue;
+				boolean wall = d > rad - 0.7;
+				for (int yy = -1; yy < height; yy++) set(tx + x, yy, tz + z, wall || yy == -1 ? base() : Blocks.AIR);
+				if (wall && (x + z) % 2 == 0) set(tx + x, height, tz + z, base());
+				if (wall && height > 6 && (Math.abs(x) == 0 || Math.abs(z) == 0)) {
+					for (int yy : new int[]{4, 9}) if (yy < height - 1) link(tx + x, yy, tz + z, Blocks.IRON_BARS);
+				}
+			}
+		}
+		// Plancher en haut, puis cône en escaliers (débord d'un bloc).
+		for (int x = -rad; x <= rad; x++) for (int z = -rad; z <= rad; z++) if (x * x + z * z <= rad * rad) set(tx + x, height - 1, tz + z, s.planks());
+		int top = height + 1;
+		for (int k = 0; k <= rad + 1; k++) {
+			double rr = rad + 1 - k;
+			for (int x = -rad - 1; x <= rad + 1; x++) {
+				for (int z = -rad - 1; z <= rad + 1; z++) {
+					double d = Math.sqrt(x * x + z * z);
+					if (rr < 0.6) {
+						if (x == 0 && z == 0) set(tx, top + k, tz, s.planks());
+						continue;
+					}
+					if (d > rr + 0.5 || d <= rr - 0.5) continue;
+					Direction toCenter = Math.abs(x) >= Math.abs(z) ? (x > 0 ? Direction.WEST : Direction.EAST) : (z > 0 ? Direction.NORTH : Direction.SOUTH);
+					set(tx + x, top + k, tz + z, stair(toCenter, false));
+				}
+			}
+		}
+		set(tx, top + rad + 2, tz, s.log());
+		set(tx, top + rad + 3, tz, Blocks.LIGHTNING_ROD);
+	}
+
+	/**
+	 * Maison à colombages : soubassement en pierre (4 de haut), étage en encorbellement (débord d'1 bloc) avec
+	 * poteaux, poutres et enduit, fenêtres à rebord, toit à deux pans en escaliers le long du grand côté.
+	 *
+	 * @param floors 1 ou 2 étages au-dessus du rez-de-chaussée en pierre
+	 */
+	private void house(int x0, int z0, int w, int d, Direction doorSide, int floors, boolean stoneUpper, boolean chimney) {
+		int x1 = x0 + w - 1, z1 = z0 + d - 1;
+		// Rez-de-chaussée en pierre.
+		for (int x = x0; x <= x1; x++) {
+			for (int z = z0; z <= z1; z++) {
+				set(x, -1, z, s.planks());
+				boolean edge = x == x0 || x == x1 || z == z0 || z == z1;
+				boolean corner = (x == x0 || x == x1) && (z == z0 || z == z1);
+				for (int yy = 0; yy < 4; yy++) {
+					if (!edge) {
+						set(x, yy, z, Blocks.AIR);
+						continue;
+					}
+					set(x, yy, z, corner ? log(Direction.Axis.Y) : yy == 0 ? s.base2() : base());
+				}
+			}
+		}
+		// Fenêtres du rez-de-chaussée (vitre + rebord dehors).
+		windows(x0, z0, x1, z1, 1, doorSide, 0);
+		// Étages en encorbellement.
+		int ex0 = x0 - 1, ez0 = z0 - 1, ex1 = x1 + 1, ez1 = z1 + 1;
+		int topY = 4;
+		for (int f = 0; f < floors; f++) {
+			int fy = 4 + f * 4;
+			// Plancher et poutres (horizontales, dans le bon sens).
+			for (int x = ex0; x <= ex1; x++) {
+				for (int z = ez0; z <= ez1; z++) {
+					boolean edge = x == ex0 || x == ex1 || z == ez0 || z == ez1;
+					if (!edge) set(x, fy, z, s.planks());
+					else if (x == ex0 || x == ex1) set(x, fy, z, (z == ez0 || z == ez1) ? log(Direction.Axis.Y) : log(Direction.Axis.Z));
+					else set(x, fy, z, log(Direction.Axis.X));
+				}
+			}
+			// Murs de l'étage : poteaux tous les 3 blocs, enduit (ou pierre), poutre haute.
+			for (int x = ex0; x <= ex1; x++) {
+				for (int z = ez0; z <= ez1; z++) {
+					boolean edge = x == ex0 || x == ex1 || z == ez0 || z == ez1;
+					for (int yy = fy + 1; yy <= fy + 3; yy++) {
+						if (!edge) {
+							set(x, yy, z, Blocks.AIR);
+							continue;
+						}
+						boolean post = (x == ex0 || x == ex1) && ((z - ez0) % 3 == 0 || z == ez1) || (z == ez0 || z == ez1) && ((x - ex0) % 3 == 0 || x == ex1);
+						if (yy == fy + 3) set(x, yy, z, (x == ex0 || x == ex1) && !(z == ez0 || z == ez1) ? log(Direction.Axis.Z)
+								: (z == ez0 || z == ez1) && !(x == ex0 || x == ex1) ? log(Direction.Axis.X) : log(Direction.Axis.Y));
+						else set(x, yy, z, post ? log(Direction.Axis.Y) : stoneUpper ? base() : s.daub());
+					}
+				}
+			}
+			windows(ex0, ez0, ex1, ez1, fy + 2, null, 1);
+			// Consoles sous l'encorbellement (escaliers à l'envers) aux poteaux d'angle.
+			if (f == 0) {
+				for (int[] c : new int[][]{{x0, z0}, {x1, z0}, {x0, z1}, {x1, z1}}) {
+					Direction ox = c[0] == x0 ? Direction.EAST : Direction.WEST, oz = c[1] == z0 ? Direction.SOUTH : Direction.NORTH;
+					set(c[0] + (c[0] == x0 ? -1 : 1), 3, c[1], stair(ox, true));
+					set(c[0], 3, c[1] + (c[1] == z0 ? -1 : 1), stair(oz, true));
+				}
+			}
+			topY = fy + 4;
+		}
+		// Toit à deux pans le long du grand côté, avec débord d'1 bloc.
+		boolean alongX = (ex1 - ex0) >= (ez1 - ez0);
+		int a0 = (alongX ? ez0 : ex0) - 1, a1 = (alongX ? ez1 : ex1) + 1;
+		int l0 = (alongX ? ex0 : ez0) - 1, l1 = (alongX ? ex1 : ez1) + 1;
+		for (int k = 0; a0 + k <= a1 - k; k++) {
+			int ry = topY + k;
+			for (int t = l0; t <= l1; t++) {
+				int p = a0 + k, q = a1 - k;
+				if (p == q) {
+					put(alongX, t, ry, p, slab(false));
+					put(alongX, t, ry - 1, p, s.planks().defaultBlockState());
+					continue;
+				}
+				put(alongX, t, ry, p, stair(alongX ? Direction.SOUTH : Direction.EAST, false));
+				put(alongX, t, ry, q, stair(alongX ? Direction.NORTH : Direction.WEST, false));
+				// Pignons : remplissage sous le toit aux deux bouts (pas sur le débord).
+				if (t == l0 + 1 || t == l1 - 1) for (int m = p + 1; m < q; m++) put(alongX, t, ry, m, k % 2 == 0 ? s.planks().defaultBlockState() : s.daub().defaultBlockState());
+			}
+			if (a0 + k + 1 > a1 - k - 1 && a0 + k != a1 - k) {
+				// Faîtage quand les deux pans se rejoignent.
+				for (int t = l0; t <= l1; t++) put(alongX, t, ry + 1, a0 + k, slab(false));
+				for (int t = l0; t <= l1; t++) put(alongX, t, ry + 1, a1 - k, slab(false));
+			}
+		}
+		// Porte (2 de haut) au milieu du côté choisi, lanterne suspendue à côté.
 		int dx, dz;
-		switch (door) {
+		switch (doorSide) {
 			case NORTH -> {
-				dx = x0 + w / 2;
+				dx = (x0 + x1) / 2;
 				dz = z0;
 			}
 			case SOUTH -> {
-				dx = x0 + w / 2;
-				dz = z0 + d - 1;
+				dx = (x0 + x1) / 2;
+				dz = z1;
 			}
-			case EAST -> {
-				dx = x0 + w - 1;
-				dz = z0 + d / 2;
+			case WEST -> {
+				dx = x0;
+				dz = (z0 + z1) / 2;
 			}
 			default -> {
-				dx = x0;
-				dz = z0 + d / 2;
+				dx = x1;
+				dz = (z0 + z1) / 2;
 			}
 		}
-		set(l, dx, y, dz, Blocks.AIR);
-		set(l, dx, y + 1, dz, Blocks.AIR);
-		if (w >= 11) {
-			set(l, dx + 1, y, dz, Blocks.AIR);
-			set(l, dx + 1, y + 1, dz, Blocks.AIR);
-			set(l, dx - 1, y, dz, Blocks.AIR);
-			set(l, dx - 1, y + 1, dz, Blocks.AIR);
+		door(dx, dz, doorSide);
+		set(dx, 2, dz, base());
+		set(dx + doorSide.getStepX(), 3, dz + doorSide.getStepZ(), lantern(true));
+		set(dx + doorSide.getStepX(), -1, dz + doorSide.getStepZ(), s.path());
+		set(dx + doorSide.getStepX() * 2, -1, dz + doorSide.getStepZ() * 2, s.path());
+		// Cheminée en pierre qui dépasse du toit, avec fumée.
+		if (chimney) {
+			int chx = x1 - 1, chz = z0 + 1;
+			for (int yy = 0; yy < topY + (Math.max(w, d) / 2) + 3; yy++) set(chx, yy, chz, s.base2());
+			set(chx, topY + (Math.max(w, d) / 2) + 3, chz, Blocks.CAMPFIRE);
+		}
+		// Intérieur : lumière.
+		set((x0 + x1) / 2, 3, (z0 + z1) / 2, lantern(true));
+	}
+
+	private void put(boolean alongX, int t, int yy, int a, BlockState st) {
+		if (alongX) set(t, yy, a, st);
+		else set(a, yy, t, st);
+	}
+
+	/** Fenêtres régulières sur les murs (en évitant les poteaux, les angles et la porte), rebord à l'extérieur. */
+	private void windows(int x0, int z0, int x1, int z1, int wy, Direction doorSide, int offset) {
+		for (int x = x0 + 2; x <= x1 - 2; x += 3) {
+			if (doorSide != Direction.NORTH || Math.abs(x - (x0 + x1) / 2) > 1) window(x, wy, z0, Direction.NORTH);
+			if (doorSide != Direction.SOUTH || Math.abs(x - (x0 + x1) / 2) > 1) window(x, wy, z1, Direction.SOUTH);
+		}
+		for (int z = z0 + 2; z <= z1 - 2; z += 3) {
+			if (doorSide != Direction.WEST || Math.abs(z - (z0 + z1) / 2) > 1) window(x0, wy, z, Direction.WEST);
+			if (doorSide != Direction.EAST || Math.abs(z - (z0 + z1) / 2) > 1) window(x1, wy, z, Direction.EAST);
+		}
+	}
+
+	private void window(int x, int wy, int z, Direction out) {
+		link(x, wy, z, Blocks.GLASS_PANE);
+		if (wy + 1 <= 3 || wy % 4 != 3) link(x, wy + 1, z, Blocks.GLASS_PANE);
+		sill(x + out.getStepX(), wy - 1, z + out.getStepZ(), out);
+	}
+
+	/** Donjon du souverain : grand bâtiment en pierre sur deux étages et tour carrée centrale. */
+	private void palace() {
+		int x0 = -9, z0 = -24, w = 19, d = 11;
+		house(x0, z0, w, d, Direction.SOUTH, 2, true, false);
+		// Portail plus large.
+		for (int t = -1; t <= 1; t++) for (int yy = 0; yy < 3; yy++) set(t, yy, z0 + d - 1, Blocks.AIR);
+		door(-1, z0 + d - 1, Direction.SOUTH);
+		door(1, z0 + d - 1, Direction.SOUTH);
+		set(1, 0, z0 + d - 1, l.getBlockState(new BlockPos(cx + 1, y, cz + z0 + d - 1)).setValue(DoorBlock.HINGE, DoorHingeSide.RIGHT));
+		set(1, 1, z0 + d - 1, l.getBlockState(new BlockPos(cx + 1, y + 1, cz + z0 + d - 1)).setValue(DoorBlock.HINGE, DoorHingeSide.RIGHT));
+		set(0, 0, z0 + d - 1, log(Direction.Axis.Y));
+		set(0, 1, z0 + d - 1, log(Direction.Axis.Y));
+		// Tour carrée centrale qui dépasse tout.
+		int tx0 = -3, tz0 = z0 + 2, tw = 7;
+		int top = 24;
+		for (int x = tx0; x < tx0 + tw; x++) {
+			for (int z = tz0; z < tz0 + tw; z++) {
+				boolean edge = x == tx0 || x == tx0 + tw - 1 || z == tz0 || z == tz0 + tw - 1;
+				boolean corner = (x == tx0 || x == tx0 + tw - 1) && (z == tz0 || z == tz0 + tw - 1);
+				for (int yy = 12; yy < top; yy++) set(x, yy, z, edge ? (corner ? s.base2().defaultBlockState() : base().defaultBlockState()) : Blocks.AIR.defaultBlockState());
+				if (edge && (x + z) % 2 == 0) set(x, top, z, base());
+				if (edge && !corner && (x == tx0 + 3 || z == tz0 + 3)) for (int yy = 15; yy < top - 2; yy += 4) {
+					link(x, yy, z, Blocks.GLASS_PANE);
+					link(x, yy + 1, z, Blocks.GLASS_PANE);
+				}
+			}
+		}
+		// Toit pyramidal de la tour.
+		for (int k = 0; k <= 4; k++) {
+			int a = tx0 - 1 + k, b = tx0 + tw - k, c = tz0 - 1 + k, e = tz0 + tw - k;
+			if (a > b) break;
+			for (int x = a; x <= b; x++) {
+				set(x, top + 1 + k, c, stair(Direction.SOUTH, false));
+				set(x, top + 1 + k, e, stair(Direction.NORTH, false));
+			}
+			for (int z = c + 1; z < e; z++) {
+				set(a, top + 1 + k, z, stair(Direction.EAST, false));
+				set(b, top + 1 + k, z, stair(Direction.WEST, false));
+			}
+		}
+		set(0, top + 6, tz0 + 3, s.treasure());
+		set(0, top + 7, tz0 + 3, Blocks.LIGHTNING_ROD);
+		// Trône et colonnes intérieures.
+		set(0, 0, z0 + 2, s.treasure());
+		set(0, 1, z0 + 2, stair(Direction.SOUTH, false));
+		for (int z = z0 + 3; z < z0 + d - 2; z += 3) {
+			for (int yy = 0; yy < 4; yy++) {
+				set(-4, yy, z, log(Direction.Axis.Y));
+				set(4, yy, z, log(Direction.Axis.Y));
+			}
+		}
+		set(-3, 0, z0 + 1, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
+		set(3, 0, z0 + 1, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
+	}
+
+	private void buildings() {
+		palace();
+		house(13, -13, 9, 7, Direction.SOUTH, 1, false, true);   // forge
+		house(-24, -14, 11, 8, Direction.SOUTH, 2, false, true); // taverne (deux étages)
+		house(14, -24, 8, 6, Direction.SOUTH, 1, false, false);
+		house(-22, -24, 8, 6, Direction.SOUTH, 1, false, true);
+		house(11, 6, 8, 7, Direction.NORTH, 1, false, false);    // héraut
+		house(-19, 6, 7, 7, Direction.NORTH, 2, false, true);
+		house(-19, 17, 7, 6, Direction.EAST, 1, false, false);
+		house(12, 17, 8, 6, Direction.WEST, 2, false, true);
+		// Forge : enclume, haut fourneau, établi, bassin de lave sous verre.
+		set(15, 0, -11, Blocks.ANVIL);
+		set(19, 0, -11, Blocks.BLAST_FURNACE.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH));
+		set(17, 0, -11, Blocks.SMITHING_TABLE);
+		// Taverne : tonneaux et tables.
+		for (int x = -22; x <= -16; x += 3) {
+			link(x, 0, -11, s.fence());
+			set(x, 1, -11, Blocks.OAK_PRESSURE_PLATE);
+		}
+		set(-23, 0, -13, Blocks.BARREL);
+		set(-23, 1, -13, Blocks.BARREL);
+		set(-15, 0, -13, Blocks.BARREL);
+		set(13, 0, 8, Blocks.LECTERN.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
+		set(17, 0, 8, Blocks.BOOKSHELF);
+		set(17, 1, 8, Blocks.BOOKSHELF);
+	}
+
+	/** Étals du marché, lampadaires, jardinières, arbres. */
+	private void decor() {
+		for (int[] st : new int[][]{{-7, -8}, {5, -8}}) {
+			for (int x = 0; x < 3; x++) {
+				link(st[0] + x * 1, 0, st[1], x == 1 ? s.planks() : s.fence());
+				for (int yy = 1; yy < 3; yy++) if (x != 1) link(st[0] + x, yy, st[1], s.fence());
+				set(st[0] + x, 3, st[1], slab(false));
+				set(st[0] + x, 3, st[1] + 1, slab(false));
+			}
+			set(st[0] + 1, 1, st[1], Blocks.BARREL);
+		}
+		// Lampadaires le long des routes.
+		for (int t = 11; t < HALF - 3; t += 6) {
+			for (int[] p : new int[][]{{t, 3}, {-t, -3}, {3, t}, {-3, -t}}) {
+				for (int yy = 0; yy < 3; yy++) link(p[0], yy, p[1], s.fence());
+				set(p[0], 3, p[1], s.planks());
+				set(p[0], 4, p[1], lantern(false));
+			}
+		}
+		// Petits arbres et buissons dans les jardins.
+		for (int[] t : new int[][]{{-6, 14}, {6, 14}, {23, 6}, {-23, 5}, {23, 14}, {-24, 14}, {24, -4}, {-24, -4}}) {
+			for (int yy = 0; yy < 4; yy++) set(t[0], yy, t[1], log(Direction.Axis.Y));
+			for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) for (int yy = 3; yy <= 5; yy++) {
+				if (Math.abs(x) + Math.abs(z) + Math.max(0, yy - 4) * 2 <= 3 && !(x == 0 && z == 0 && yy < 4)) {
+					BlockPos p = new BlockPos(cx + t[0] + x, y + yy, cz + t[1] + z);
+					Block leaf = s.statue() == Blocks.FLOWERING_AZALEA_LEAVES ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.OAK_LEAVES;
+					if (l.getBlockState(p).isAir()) set(t[0] + x, yy, t[1] + z, leaf.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
+				}
+			}
+		}
+	}
+
+	/** Raccorde vitres, barrières et barreaux à leurs voisins. */
+	private void finish() {
+		for (BlockPos p : connect) {
+			BlockState st = l.getBlockState(p);
+			BlockState up = Block.updateFromNeighbourShapes(st, l, p);
+			if (up != st) l.setBlock(p, up, FLAGS);
+		}
+	}
+
+	// ------------------------------------------------------------------ habitants
+
+	private void people(Kingdom k) {
+		npc(l, k, "souverain", k.ruler, cx + 0.5, y, cz - 21.5, VillagerProfession.CLERIC, true);
+		npc(l, k, "heraut", "Héraut de " + k.name, cx + 14.5, y, cz + 4.5, VillagerProfession.LIBRARIAN, false);
+		npc(l, k, "marchand", "Marchand de " + k.name, cx - 5.5, y, cz - 6.5, VillagerProfession.CARTOGRAPHER, false);
+		npc(l, k, "forgeron", "Forgeron", cx + 17.5, y, cz - 9.5, VillagerProfession.WEAPONSMITH, false);
+		npc(l, k, "aubergiste", "Aubergiste", cx - 19.5, y, cz - 9.5, VillagerProfession.BUTCHER, false);
+		String one = k.people.substring(0, k.people.length() - 1);
+		npc(l, k, "habitant", one + " de " + k.name, cx - 4.5, y, cz + 12.5, VillagerProfession.FARMER, false);
+		npc(l, k, "habitant", one + " de " + k.name, cx + 9.5, y, cz - 3.5, VillagerProfession.SHEPHERD, false);
+		npc(l, k, "habitant", one + " de " + k.name, cx - 10.5, y, cz + 3.5, VillagerProfession.FLETCHER, false);
+		for (int[] g : new int[][]{{-3, -HALF + 4}, {3, -HALF + 4}, {-3, HALF - 4}, {3, HALF - 4}, {-HALF + 4, 3}, {HALF - 4, -3}}) {
+			guard(l, k, cx + g[0] + 0.5, y, cz + g[1] + 0.5);
 		}
 	}
 

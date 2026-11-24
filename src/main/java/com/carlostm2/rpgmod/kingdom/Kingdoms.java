@@ -199,7 +199,8 @@ public final class Kingdoms {
 	static void tryBuild(ServerLevel ow) {
 		Map<String, Boolean> built = ((AttachmentTarget) ow).getAttachedOrCreate(BUILT);
 		for (Kingdom k : Kingdom.values()) {
-			if (built.getOrDefault(k.id, false)) continue;
+			// « v2_ » : capitales refaites (bâtiments détaillés). Une ancienne capitale est reconstruite au même endroit.
+			if (built.getOrDefault("v2_" + k.id, false)) continue;
 			BlockPos c = capital(ow, k);
 			if (c == null) continue;
 			boolean near = false;
@@ -208,9 +209,14 @@ public final class Kingdoms {
 			int r = Capital.HALF + 2;
 			if (!ow.hasChunk((c.getX() - r) >> 4, (c.getZ() - r) >> 4) || !ow.hasChunk((c.getX() + r) >> 4, (c.getZ() + r) >> 4)
 					|| !ow.hasChunk((c.getX() - r) >> 4, (c.getZ() + r) >> 4) || !ow.hasChunk((c.getX() + r) >> 4, (c.getZ() - r) >> 4)) continue;
+			if (built.getOrDefault(k.id, false)) {
+				for (var e : ow.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(c).inflate(45, 40, 45),
+						e -> e.entityTags().contains("rpgmod_royaume_" + k.id))) e.discard();
+			}
 			BlockPos at = Capital.build(ow, c, k);
 			Map<String, Boolean> nb = new HashMap<>(built);
 			nb.put(k.id, true);
+			nb.put("v2_" + k.id, true);
 			((AttachmentTarget) ow).setAttached(BUILT, nb);
 			Map<String, Long> caps = new HashMap<>(capitals(ow));
 			caps.put(k.id, at.asLong());

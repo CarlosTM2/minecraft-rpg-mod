@@ -27,19 +27,7 @@ public final class VoleurSpells {
 	}
 
 	public static void register() {
-		Spells.add(C, 1, "invisibilite", "Invisibilité", 15, 12, 0, false,
-				"Invisible pendant 4 secondes, et la prochaine attaque est un coup critique.", (Spell.Simple) c -> {
-					c.p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 80, 0, false, false));
-					com.carlostm2.rpgmod.spell.Stealth.hide(c.p, 80);
-					Effects.apply(c.p, Fx.NEXT_CRIT, 200);
-					for (Mob m : c.level.getEntitiesOfClass(Mob.class, new AABB(c.feet(), c.feet()).inflate(24), m -> m.getTarget() == c.p)) {
-						m.setTarget(null);
-					}
-					c.burst(ParticleTypes.LARGE_SMOKE, c.feet().add(0, 1, 0), 20, 0.4, 0.02);
-					c.sound(SoundEvents.ILLUSIONER_MIRROR_MOVE, 1f, 1.2f);
-				});
-
-		Spells.add(C, 10, "coup_sournois", "Coup sournois", 10, 5, 6, false,
+		Spells.add(C, 1, "coup_sournois", "Coup sournois", 10, 5, 6, false,
 				"Double les dégâts quand il frappe dans le dos.", c -> {
 					LivingEntity t = target(c, 4);
 					if (t == null) return Spell.Result.FAIL;
@@ -50,6 +38,18 @@ public final class VoleurSpells {
 					c.burst(behind ? ParticleTypes.DAMAGE_INDICATOR : ParticleTypes.CRIT, c.center(t), behind ? 12 : 6, 0.3, 0.1);
 					c.sound(SoundEvents.PLAYER_ATTACK_CRIT, 1f, behind ? 0.7f : 1.2f);
 					return Spell.Result.CAST;
+				});
+
+		Spells.add(C, 10, "invisibilite", "Invisibilité", 15, 12, 0, false,
+				"Invisible pendant 4 secondes, et la prochaine attaque est un coup critique.", (Spell.Simple) c -> {
+					c.p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 80, 0, false, false));
+					com.carlostm2.rpgmod.spell.Stealth.hide(c.p, 80);
+					Effects.apply(c.p, Fx.NEXT_CRIT, 200);
+					for (Mob m : c.level.getEntitiesOfClass(Mob.class, new AABB(c.feet(), c.feet()).inflate(24), m -> m.getTarget() == c.p)) {
+						m.setTarget(null);
+					}
+					c.burst(ParticleTypes.LARGE_SMOKE, c.feet().add(0, 1, 0), 20, 0.4, 0.02);
+					c.sound(SoundEvents.ILLUSIONER_MIRROR_MOVE, 1f, 1.2f);
 				});
 
 		Spells.add(C, 20, "roulade", "Roulade", 10, 6, 0, false,
