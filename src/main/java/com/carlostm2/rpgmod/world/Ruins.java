@@ -154,11 +154,11 @@ public final class Ruins {
 				set(l, bx + 4, by, bz + 4, Blocks.CAMPFIRE);
 				for (int[] t : new int[][]{{1, 1}, {5, 1}}) {
 					for (int dz = 0; dz < 3; dz++) {
-						set(l, bx + t[0], by, bz + t[1] + dz, Blocks.BROWN_WOOL);
-						set(l, bx + t[0] + 2, by, bz + t[1] + dz, Blocks.BROWN_WOOL);
-						set(l, bx + t[0], by + 1, bz + t[1] + dz, Blocks.BROWN_WOOL);
-						set(l, bx + t[0] + 2, by + 1, bz + t[1] + dz, Blocks.BROWN_WOOL);
-						set(l, bx + t[0] + 1, by + 2, bz + t[1] + dz, Blocks.WHITE_WOOL);
+						set(l, bx + t[0], by, bz + t[1] + dz, Blocks.SPRUCE_PLANKS);
+						set(l, bx + t[0] + 2, by, bz + t[1] + dz, Blocks.SPRUCE_PLANKS);
+						set(l, bx + t[0], by + 1, bz + t[1] + dz, Blocks.SPRUCE_PLANKS);
+						set(l, bx + t[0] + 2, by + 1, bz + t[1] + dz, Blocks.SPRUCE_PLANKS);
+						set(l, bx + t[0] + 1, by + 2, bz + t[1] + dz, Blocks.BIRCH_PLANKS);
 					}
 				}
 				set(l, bx + 2, by, bz + 6, s.log());
