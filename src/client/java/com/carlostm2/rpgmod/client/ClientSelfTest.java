@@ -52,6 +52,14 @@ public final class ClientSelfTest {
 	private static void shot(Minecraft mc, String name) {
 		Screenshot.grab(mc, false);
 		RpgMod.LOGGER.info("CLIENTTEST capture {} (écran : {})", name, mc.gui.screen() == null ? "aucun" : mc.gui.screen().getClass().getSimpleName());
+		if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> cs) {
+			var a = (com.carlostm2.rpgmod.mixin.ContainerScreenAccessor) cs;
+			StringBuilder sb = new StringBuilder();
+			for (var w : net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(cs)) {
+				sb.append(w.getMessage().getString()).append('@').append(w.getX()).append(',').append(w.getY()).append(w.visible ? "" : "(caché)").append(' ');
+			}
+			RpgMod.LOGGER.info("CLIENTTEST inventaire left={} top={} écran={}x{} boutons : {}", a.rpgmod$left(), a.rpgmod$top(), cs.width, cs.height, sb);
+		}
 	}
 
 	/** Exécute une action sur le serveur intégré, avec le joueur côté serveur. */
