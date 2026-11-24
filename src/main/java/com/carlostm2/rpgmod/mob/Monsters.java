@@ -85,7 +85,7 @@ public final class Monsters {
 		// Les monstres vanilla ne restent que dans les biomes de départ.
 		BiomeModifications.create(RpgMod.id("monstres_vanilla_depart")).add(ModificationPhase.REMOVALS,
 				BiomeSelectors.foundInOverworld().and(BiomeSelectors.excludeByKey(STARTING)), ctx -> {
-					var spawns = ctx.getSpawnSettings();
+					var spawns = ctx.getMobSpawnSettings();
 					for (EntityType<?> t : new EntityType<?>[]{EntityTypes.ZOMBIE, EntityTypes.ZOMBIE_VILLAGER, EntityTypes.SKELETON,
 							EntityTypes.SPIDER, EntityTypes.CREEPER, EntityTypes.WITCH, EntityTypes.HUSK, EntityTypes.STRAY, EntityTypes.BOGGED}) {
 						spawns.removeSpawnsOfEntityType(t);

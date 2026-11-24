@@ -271,7 +271,7 @@ public final class Mobs {
 		public void loot(RandomSource r, Consumer<ItemStack> drop) {
 			RpgMob.some(r, drop, Items.LEATHER, 1, 3);
 			RpgMob.some(r, drop, Items.SNOWBALL, 1, 4);
-			RpgMob.chance(r, drop, Items.WHITE_WOOL, 0.5f);
+			RpgMob.chance(r, drop, Items.STRING, 0.5f);
 		}
 	}
 }
