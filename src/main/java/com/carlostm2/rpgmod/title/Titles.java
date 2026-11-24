@@ -121,6 +121,9 @@ public final class Titles {
 			t("champion_" + k.id, "Champion de " + k.name, L, false, "Être Exalté auprès de " + k.name, b(Stat.VITALITE, 3, Stat.CHANCE, 2),
 					p -> c(p, "exalte_" + k.id) >= 1);
 		}
+		t("disciplines", "Discipliné", E, false, "Finir les quêtes quotidiennes 7 jours d'affilée", b(Stat.SAGESSE, 3, Stat.VITALITE, 2), p -> c(p, "serie_7") >= 1);
+		t("enfant_lune_de_sang", "Enfant de la lune de sang", E, true, "Abattre 100 monstres pendant des lunes de sang", b(Stat.FORCE, 3, Stat.CHANCE, 2), p -> c(p, "lune_de_sang") >= 100);
+		t("tueur_de_titans", "Tueur de titans", L, false, "Participer à la chute d'un boss mondial", b(Stat.FORCE, 4, Stat.VITALITE, 4), p -> c(p, "boss_mondiaux") >= 1);
 		t("briseur_de_raids", "Briseur de raids", E, false, "Réussir un raid", b(Stat.VITALITE, 2, Stat.FORCE, 2), p -> c(p, "raids") >= 1);
 		// Légendaires
 		t("seigneur_des_raids", "Seigneur des raids", L, false, "Réussir les 3 raids",
@@ -163,6 +166,7 @@ public final class Titles {
 
 	public static void count(ServerPlayer p, String key, int amount) {
 		set(p, data(p).add(key, amount));
+		com.carlostm2.rpgmod.event.Daily.onCount(p, key, amount);
 	}
 
 	public static void show(ServerPlayer p, String id) {

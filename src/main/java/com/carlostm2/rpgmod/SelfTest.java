@@ -255,6 +255,12 @@ public final class SelfTest {
 			RpgMod.LOGGER.info("SELFTEST capitale {} construite en {} avec {} PNJ ; capitales placées : {}", capK.name, cap, npcs,
 					com.carlostm2.rpgmod.kingdom.Kingdoms.capitals(level).size());
 			if (npcs < 8) error("capitale sans habitants", new IllegalStateException());
+			com.carlostm2.rpgmod.event.WorldEvents.startBloodMoon(level);
+			var wb = com.carlostm2.rpgmod.event.WorldEvents.spawnWorldBossAt(level, base.offset(60, 0, -60));
+			RpgMod.LOGGER.info("SELFTEST lune de sang={} boss mondial {} PV={}", com.carlostm2.rpgmod.event.WorldEvents.bloodMoon(),
+					wb == null ? "aucun" : wb.getDisplayName().getString(), wb == null ? 0 : wb.getMaxHealth());
+			if (wb == null) error("boss mondial non créé", new IllegalStateException());
+			else wb.discard();
 			var gate = com.carlostm2.rpgmod.dungeon.Gates.create(level, base.offset(-30, 0, 40), 30, com.carlostm2.rpgmod.dungeon.Gates.Rank.D, true);
 			int out = com.carlostm2.rpgmod.dungeon.Gates.breach(level, gate);
 			RpgMod.LOGGER.info("SELFTEST portail rang {} niveau {} rouge={} : brèche de {} monstres", gate.rank, gate.level, gate.red, out);

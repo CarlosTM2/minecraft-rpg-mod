@@ -32,7 +32,8 @@ public final class Loot {
 				killer.sendSystemMessage(Component.literal("Un monstre a lâché une clé : " + d.name() + " !").withStyle(ChatFormatting.LIGHT_PURPLE));
 			}
 		}
-		double luck = Stats.total(killer, Stat.CHANCE) + (killer.hasEffect(net.minecraft.world.effect.MobEffects.LUCK) ? 30 : 0);
+		double luck = Stats.total(killer, Stat.CHANCE) + (killer.hasEffect(net.minecraft.world.effect.MobEffects.LUCK) ? 30 : 0)
+				+ com.carlostm2.rpgmod.event.WorldEvents.luckBonus();
 		double chance = 0.04 + 0.001 * mobLevel + 0.0005 * luck;
 		if (r.nextDouble() >= chance) return;
 

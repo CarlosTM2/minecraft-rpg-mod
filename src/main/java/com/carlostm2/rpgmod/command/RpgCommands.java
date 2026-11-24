@@ -31,6 +31,16 @@ public final class RpgCommands {
 							com.carlostm2.rpgmod.dungeon.Dungeons.leave(ctx.getSource().getPlayerOrException());
 							return 1;
 						}))
+						.then(Commands.literal("mystere").then(Commands.argument("offre", IntegerArgumentType.integer(1, 9)).executes(ctx -> {
+							com.carlostm2.rpgmod.event.MysteryMerchant.buy(ctx.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(ctx, "offre"));
+							return 1;
+						})))
+						.then(Commands.literal("quotidien").executes(ctx -> {
+							ServerPlayer p = ctx.getSource().getPlayerOrException();
+							com.carlostm2.rpgmod.event.Daily.ensure(p);
+							com.carlostm2.rpgmod.event.Daily.window(p, com.carlostm2.rpgmod.event.Daily.data(p));
+							return 1;
+						}))
 						.then(Commands.literal("bourse").executes(ctx -> {
 							ServerPlayer p = ctx.getSource().getPlayerOrException();
 							ctx.getSource().sendSuccess(() -> Component.literal("Bourse : " + com.carlostm2.rpgmod.item.Economy.format(

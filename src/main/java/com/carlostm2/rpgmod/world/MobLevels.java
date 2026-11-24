@@ -96,7 +96,8 @@ public final class MobLevels {
 		Integer lvl = t.getAttached(LEVEL);
 		boolean fresh = lvl == null;
 		if (fresh) {
-			lvl = zoneLevel(level, entity.blockPosition());
+			lvl = Math.min(V1_MAX_LEVEL, zoneLevel(level, entity.blockPosition())
+					+ (level.dimension() == Level.OVERWORLD ? com.carlostm2.rpgmod.event.WorldEvents.levelBonus() : 0));
 			t.setAttached(LEVEL, lvl);
 		}
 		apply(mob, lvl);

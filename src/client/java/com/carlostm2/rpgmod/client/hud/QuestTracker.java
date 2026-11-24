@@ -16,10 +16,40 @@ public final class QuestTracker {
 	public static void extract(GuiGraphicsExtractor g, DeltaTracker delta) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return;
+		int bottom = quest(g, mc);
+		daily(g, mc, bottom + 4);
+	}
+
+	/** Quêtes quotidiennes du Système, sous la quête suivie (tant qu'elles ne sont pas finies). */
+	private static void daily(GuiGraphicsExtractor g, Minecraft mc, int y) {
+		var d = com.carlostm2.rpgmod.event.Daily.data(mc.player);
+		if (d.tasks().isEmpty() || d.claimed()) return;
+		Font font = mc.font;
+		int sw = mc.getWindow().getGuiScaledWidth();
+		int w = 170, h = 14 + d.tasks().size() * 10;
+		int x = sw - w - 4;
+		g.fill(x, y, x + w, y + h, 0xAA0A1A2A);
+		g.fill(x, y, x + w, y + 1, 0xFF5DADE2);
+		g.fill(x, y + h - 1, x + w, y + h, 0xFF5DADE2);
+		g.text(font, "[ SYSTÈME ] Quêtes du jour", x + 5, y + 3, 0xFF8FD3FF, true);
+		int yy = y + 14;
+		for (int i = 0; i < d.tasks().size(); i++) {
+			var t = com.carlostm2.rpgmod.event.Daily.Task.byId(d.tasks().get(i));
+			int prog = d.progress().get(i), goal = d.goals().get(i);
+			boolean ok = prog >= goal;
+			String label = t.text(goal);
+			while (font.width("□ " + label + " 00/00") > w - 8 && label.length() > 4) label = label.substring(0, label.length() - 2);
+			g.text(font, (ok ? "✔ " : "□ ") + label + " " + prog + "/" + goal, x + 5, yy, ok ? 0xFF7DCEA0 : 0xFFB8D8EE, false);
+			yy += 10;
+		}
+	}
+
+	/** Dessine la quête suivie ; renvoie le bas du cadre (ou 0). */
+	private static int quest(GuiGraphicsExtractor g, Minecraft mc) {
 		QuestData d = Quests.data(mc.player);
-		if (d.tracked().isEmpty() || !d.isActive(d.tracked())) return;
+		if (d.tracked().isEmpty() || !d.isActive(d.tracked())) return 0;
 		Quest q = Quests.get(d.tracked());
-		if (q == null) return;
+		if (q == null) return 0;
 		Font font = mc.font;
 		int sw = mc.getWindow().getGuiScaledWidth();
 		int w = font.width(q.title()) + 12;
@@ -44,5 +74,6 @@ public final class QuestTracker {
 			yy += 10;
 		}
 		if (Quests.complete(mc.player, q)) g.text(font, "→ Rends-la à un villageois", x + 6, yy, 0xFF7DCEA0, false);
+		return y + h;
 	}
 }

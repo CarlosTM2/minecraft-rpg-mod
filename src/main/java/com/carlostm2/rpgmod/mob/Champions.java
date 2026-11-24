@@ -113,7 +113,7 @@ public final class Champions {
 	public static void maybePromote(Mob m, int level) {
 		if (!(m instanceof net.minecraft.world.entity.monster.Enemy) || m instanceof Bosses.Boss || m instanceof TurretEntity || level < 5) return;
 		if (m.entityTags().contains(com.carlostm2.rpgmod.kingdom.Kingdoms.NPC_TAG)) return;
-		if (m.level().getRandom().nextFloat() >= CHANCE) return;
+		if (m.level().getRandom().nextFloat() >= CHANCE * com.carlostm2.rpgmod.event.WorldEvents.championFactor()) return;
 		promote(m, Affix.values()[m.level().getRandom().nextInt(Affix.values().length)]);
 	}
 

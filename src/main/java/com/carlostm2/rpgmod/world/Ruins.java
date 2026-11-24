@@ -49,6 +49,11 @@ public final class Ruins {
 	}
 
 	private static final Deque<long[]> QUEUE = new ArrayDeque<>();
+	/** Sur l'Overworld : coffres de bâtiments pas encore ouverts (pour les quêtes quotidiennes). */
+	public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<java.util.List<Long>> CHESTS =
+			net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(RpgMod.id("coffres_batiments"), b -> b
+					.persistent(com.mojang.serialization.Codec.LONG.listOf())
+					.initializer(java.util.ArrayList::new));
 	private static final int CHANCE = 45;
 	public static int built;
 
@@ -64,6 +69,21 @@ public final class Ruins {
 			QUEUE.add(new long[]{cp.x(), cp.z(), h});
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Ruins::tick);
+		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			if (level.isClientSide() || !(player instanceof net.minecraft.server.level.ServerPlayer sp) || level.dimension() != Level.OVERWORLD) {
+				return net.minecraft.world.InteractionResult.PASS;
+			}
+			var target = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) level;
+			java.util.List<Long> list = target.getAttached(CHESTS);
+			long key = hit.getBlockPos().asLong();
+			if (list != null && list.contains(key)) {
+				java.util.List<Long> nl = new java.util.ArrayList<>(list);
+				nl.remove(Long.valueOf(key));
+				target.setAttached(CHESTS, nl);
+				com.carlostm2.rpgmod.title.Titles.count(sp, "coffres", 1);
+			}
+			return net.minecraft.world.InteractionResult.PASS;
+		});
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -244,6 +264,13 @@ public final class Ruins {
 		}
 		set(l, chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
 		fill(l, chest, MobLevels.zoneLevel(l, chest), r);
+		if (l.dimension() == Level.OVERWORLD) {
+			var target = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) l;
+			java.util.List<Long> nl = new java.util.ArrayList<>(target.getAttachedOrCreate(CHESTS));
+			nl.add(chest.asLong());
+			if (nl.size() > 5000) nl.remove(0);
+			target.setAttached(CHESTS, nl);
+		}
 		built++;
 		return chest;
 	}

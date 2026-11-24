@@ -243,6 +243,10 @@ public final class Kingdoms {
 	}
 
 	static void talk(ServerPlayer p, Entity npc) {
+		if (npc.entityTags().contains(com.carlostm2.rpgmod.event.MysteryMerchant.TAG)) {
+			com.carlostm2.rpgmod.event.MysteryMerchant.talk(p, npc);
+			return;
+		}
 		Kingdom k = kingdomOf(npc);
 		if (k == null) return;
 		ReputationData d = data(p);

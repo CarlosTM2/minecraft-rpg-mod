@@ -159,6 +159,16 @@ public final class FreeGear {
 				"Il murmure. Il promet. Il ment.");
 	}
 
+	/** Objet unique non royal, de rareté au moins {@code min}, proche de ce niveau (sans tirage de rareté), ou vide. */
+	public static ItemStack randomUniqueAtLeast(int level, ItemRarity min, RandomSource r) {
+		List<Unique> ok = new ArrayList<>();
+		for (Unique u : UNIQUES.values()) {
+			if (!u.id().startsWith("royal_") && u.rarity().ordinal() >= min.ordinal() && u.rarity().ordinal() <= ItemRarity.LEGENDAIRE.ordinal()
+					&& u.level() <= level + 5 && u.level() >= level - 20) ok.add(u);
+		}
+		return ok.isEmpty() ? ItemStack.EMPTY : unique(ok.get(r.nextInt(ok.size())));
+	}
+
 	public static Unique byId(String id) {
 		return UNIQUES.get(id);
 	}
