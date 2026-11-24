@@ -22,14 +22,21 @@ public final class TargetHud {
 		if (level <= 0) return;
 		int sw = mc.getWindow().getGuiScaledWidth();
 		int w = 120, x = sw / 2 - w / 2, y = 20;
+		// Boss et élites de donjon ont déjà leur barre de boss en haut : on n'affiche que les résistances, juste dessous.
+		boolean boss = le instanceof com.carlostm2.rpgmod.mob.Bosses.Boss
+				|| le.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.SCALE) >= 2.0;
 		int diff = level - RpgAttachments.get(mc.player).level();
 		int color = diff >= 10 ? 0xFFE74C3C : diff >= 4 ? 0xFFF39C12 : diff <= -10 ? 0xFF95A5A6 : 0xFFFFFFFF;
 		String name = le.getName().getString() + "  Niv. " + level;
-		g.fill(x - 2, y - 2, x + w + 2, y + 20, 0x88000000);
-		g.centeredText(mc.font, name, sw / 2, y, color);
-		float ratio = Math.max(0, Math.min(1, le.getHealth() / le.getMaxHealth()));
-		g.fill(x, y + 11, x + w, y + 17, 0xFF222222);
-		g.fill(x, y + 11, x + Math.round(w * ratio), y + 17, 0xFFC0392B);
+		if (!boss) {
+			g.fill(x - 2, y - 2, x + w + 2, y + 20, 0x88000000);
+			g.centeredText(mc.font, name, sw / 2, y, color);
+			float ratio = Math.max(0, Math.min(1, le.getHealth() / le.getMaxHealth()));
+			g.fill(x, y + 11, x + w, y + 17, 0xFF222222);
+			g.fill(x, y + 11, x + Math.round(w * ratio), y + 17, 0xFFC0392B);
+		} else {
+			y = 0; // barre de boss vanilla : nom à y=3, barre à y=12..17
+		}
 		// Faiblesses (rouge) et résistances (vert) élémentaires : icône + pourcentage.
 		java.util.Map<com.carlostm2.rpgmod.rpg.Element, Integer> res = com.carlostm2.rpgmod.rpg.ElementStats.mobResAll(le.getType());
 		if (!res.isEmpty()) {

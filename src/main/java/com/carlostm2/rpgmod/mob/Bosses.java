@@ -137,6 +137,16 @@ public final class Bosses {
 			if (s != null) s.setBaseValue(s.getBaseValue() * 1.25);
 		}
 
+		/** Renfort appelé par le boss : même niveau que lui (et pas celui de la zone). */
+		protected void summon(Mob m) {
+			int lvl = Math.max(1, MobLevels.get(this));
+			((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) m).setAttached(MobLevels.LEVEL, lvl);
+			MobLevels.apply(m, lvl);
+			m.setHealth(m.getMaxHealth());
+			if (entityTags().contains(com.carlostm2.rpgmod.dungeon.Dungeons.MOB_TAG)) m.addTag(com.carlostm2.rpgmod.dungeon.Dungeons.MOB_TAG);
+			level().addFreshEntity(m);
+		}
+
 		protected abstract void abilityA(LivingEntity target);
 
 		protected abstract void abilityB(LivingEntity target);
@@ -208,7 +218,7 @@ public final class Bosses {
 				double a = Math.PI * 2 * i / n;
 				g.setPos(getX() + Math.cos(a) * 3, getY(), getZ() + Math.sin(a) * 3);
 				g.setTarget(target);
-				level().addFreshEntity(g);
+				summon(g);
 				sl().sendParticles(ParticleTypes.LARGE_SMOKE, g.getX(), g.getY() + 0.5, g.getZ(), 8, 0.3, 0.5, 0.3, 0.02);
 			}
 			sl().playSound(null, getX(), getY(), getZ(), SoundEvents.EVOKER_PREPARE_WOLOLO, SoundSource.HOSTILE, 1.5f, 0.6f);
@@ -348,7 +358,7 @@ public final class Bosses {
 				m.setPos(getX() + Math.cos(a) * 4, getY(), getZ() + Math.sin(a) * 4);
 				m.setTarget(target);
 				m.addTag(com.carlostm2.rpgmod.dungeon.Dungeons.MOB_TAG);
-				level().addFreshEntity(m);
+				summon(m);
 				sl().sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, m.getX(), m.getY() + 0.3, m.getZ(), 10, 0.4, 0.2, 0.4, 0.02);
 			}
 		}
@@ -414,7 +424,7 @@ public final class Bosses {
 				m.setPos(getX() + i - 1, getY(), getZ() + 2);
 				m.setTarget(getTarget());
 				m.addTag(com.carlostm2.rpgmod.dungeon.Dungeons.MOB_TAG);
-				level().addFreshEntity(m);
+				summon(m);
 			}
 		}
 
