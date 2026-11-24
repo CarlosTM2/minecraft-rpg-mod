@@ -75,7 +75,7 @@ public final class InventoryShortcuts {
 
 	private static void open(Minecraft mc, RpgMenuScreen.Tab tab) {
 		if (mc.player == null) return;
-		if (RpgAttachments.get(mc.player).clazz().isEmpty()) {
+		if (ClassSelectScreen.needed(mc.player)) {
 			mc.gui.setScreen(new ClassSelectScreen());
 			return;
 		}

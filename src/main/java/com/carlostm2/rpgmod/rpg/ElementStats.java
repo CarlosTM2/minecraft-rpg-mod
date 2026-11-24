@@ -105,11 +105,11 @@ public final class ElementStats {
 	}
 
 	public static int damage(Player p, Element e) {
-		return sum(p, dmgKey(e));
+		return sum(p, dmgKey(e)) + com.carlostm2.rpgmod.race.Races.elementDamage(p, e);
 	}
 
 	public static int resist(Player p, Element e) {
-		return sum(p, resKey(e));
+		return sum(p, resKey(e)) + com.carlostm2.rpgmod.race.Races.elementResist(p, e);
 	}
 
 	/** Élément d'une arme : son plus gros bonus de dégâts élémentaires. */

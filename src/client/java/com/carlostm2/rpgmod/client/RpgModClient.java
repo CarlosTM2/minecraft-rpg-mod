@@ -53,7 +53,7 @@ public class RpgModClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (statsKey.consumeClick()) {
 				if (mc.player == null) continue;
-				if (RpgAttachments.get(mc.player).hasClass()) {
+				if (!ClassSelectScreen.needed(mc.player)) {
 					mc.gui.setScreen(new RpgMenuScreen());
 				} else {
 					mc.gui.setScreen(new ClassSelectScreen());

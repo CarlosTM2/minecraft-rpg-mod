@@ -121,6 +121,7 @@ public final class ClientSelfTest {
 			case 5 -> shot(mc, "01_choix_classe");
 			case 6 -> {
 				mc.gui.setScreen(null);
+				ClientPlayNetworking.send(new com.carlostm2.rpgmod.net.ChooseRacePayload("nain"));
 				ClientPlayNetworking.send(new ChooseClassPayload("guerrier"));
 				becomeClass(mc, RpgClass.GUERRIER);
 				server(mc, sp -> {

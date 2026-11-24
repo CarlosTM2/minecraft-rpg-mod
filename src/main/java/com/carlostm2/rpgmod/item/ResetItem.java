@@ -52,10 +52,11 @@ public class ResetItem extends Item {
 			}
 			RpgAttachments.set(p, RpgData.DEFAULT);
 			RpgAttachments.setElement(p, null);
+			com.carlostm2.rpgmod.race.Races.set(p, null);
 			SpellEngine.reset(p);
 			StatEffects.apply(p);
 			p.setHealth(p.getMaxHealth());
-			p.sendSystemMessage(Component.literal("Tu renais… Niveau 1. Appuie sur K pour choisir ta nouvelle classe.")
+			p.sendSystemMessage(Component.literal("Tu renais… Niveau 1. Appuie sur K pour choisir ta nouvelle race et ta nouvelle classe.")
 					.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 			sl.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, p.getX(), p.getY() + 1, p.getZ(), 80, 0.6, 1, 0.6, 0.4);
 		}
