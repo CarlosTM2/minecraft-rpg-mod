@@ -28,8 +28,7 @@ public final class RpgEvents {
 				Passives.onKill(killer, entity);
 				com.carlostm2.rpgmod.quest.Quests.onKill(killer, entity);
 				com.carlostm2.rpgmod.title.Titles.count(killer, "kills", 1);
-				long day = killer.level().getDayTime() % 24000;
-				if (day > 13000 && day < 23000) com.carlostm2.rpgmod.title.Titles.count(killer, "kills_nuit", 1);
+				if (killer.level().isDarkOutside()) com.carlostm2.rpgmod.title.Titles.count(killer, "kills_nuit", 1);
 				if (entity instanceof com.carlostm2.rpgmod.mob.Bosses.Boss || entity.entityTags().contains(com.carlostm2.rpgmod.dungeon.Dungeons.ELITE_TAG)) {
 					for (ServerPlayer o : killer.level().players()) {
 						if (o == killer || o.distanceToSqr(killer) < 32 * 32) {

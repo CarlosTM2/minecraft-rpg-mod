@@ -24,6 +24,14 @@ public final class Loot {
 		RandomSource r = killer.getRandom();
 		Economy.dropOnKill(killer, victim, mobLevel);
 		Materials.onKill(killer, victim, mobLevel);
+		// Clés des donjons indépendants de ce niveau (rare).
+		for (com.carlostm2.rpgmod.dungeon.Dungeon d : com.carlostm2.rpgmod.dungeon.Dungeons.all()) {
+			if (d.story() || mobLevel < d.level() - 5 || mobLevel > d.level() + 12) continue;
+			if (killer.getRandom().nextFloat() < 0.005f) {
+				drop(killer, victim, com.carlostm2.rpgmod.dungeon.Dungeons.keyStack(d.id()), ItemRarity.EPIQUE);
+				killer.sendSystemMessage(Component.literal("Un monstre a lâché une clé : " + d.name() + " !").withStyle(ChatFormatting.LIGHT_PURPLE));
+			}
+		}
 		double luck = Stats.total(killer, Stat.CHANCE);
 		double chance = 0.06 + 0.002 * mobLevel + 0.0005 * luck;
 		if (r.nextDouble() >= chance) return;

@@ -70,6 +70,12 @@ public final class Shop {
 			OFFERS.add(new Offer("sceau_" + i, bosses[i], "Invoque un boss à ton niveau (minimum " + ((SummonSealItem) seal).minLevel + ").",
 					p -> price, p -> new ItemStack(seal), (p, r) -> new ItemStack(seal)));
 		}
+		for (com.carlostm2.rpgmod.dungeon.Dungeon d : com.carlostm2.rpgmod.dungeon.Dungeons.all()) {
+			if (d.story()) continue;
+			int price = 200 + d.level() * d.level() * 2;
+			OFFERS.add(new Offer("cle_" + d.id(), "Clé : " + d.name(), "Donjon de niveau " + d.level() + ". Entre avec les joueurs à 10 blocs.",
+					p -> price, p -> com.carlostm2.rpgmod.dungeon.Dungeons.keyStack(d.id()), (p, r) -> com.carlostm2.rpgmod.dungeon.Dungeons.keyStack(d.id())));
+		}
 		OFFERS.add(new Offer("sacoche", "Sacoche d'aventurier", "Une arme, une armure ou un bijou de ton niveau, rareté au hasard.",
 				p -> 50 + RpgAttachments.get(p).level() * RpgAttachments.get(p).level() / 2 * 3,
 				p -> new ItemStack(Items.BUNDLE),

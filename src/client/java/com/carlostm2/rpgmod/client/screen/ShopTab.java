@@ -20,15 +20,30 @@ import java.util.function.Consumer;
 final class ShopTab {
 	private static final int ROW = 19, COL_W = 188;
 	private final List<Button> buy = new ArrayList<>();
+	private static int page;
+	private static final int PER_PAGE = 18;
 
 	private int[] pos(int left, int top, int i) {
 		int perCol = 9;
 		return new int[]{left + 10 + (i / perCol) * (COL_W + 6), top + 46 + (i % perCol) * ROW};
 	}
 
-	void init(int left, int top, Player p, Consumer<Button> add) {
+	private static List<Shop.Offer> visible() {
+		List<Shop.Offer> all = Shop.offers();
+		int pages = Math.max(1, (all.size() + PER_PAGE - 1) / PER_PAGE);
+		page = Math.floorMod(page, pages);
+		return all.subList(page * PER_PAGE, Math.min(all.size(), (page + 1) * PER_PAGE));
+	}
+
+	void init(int left, int top, Player p, Consumer<Button> add, Runnable rebuild) {
 		buy.clear();
-		List<Shop.Offer> offers = Shop.offers();
+		List<Shop.Offer> offers = visible();
+		if (Shop.offers().size() > PER_PAGE) {
+			add.accept(Button.builder(Component.literal("Page " + (page + 1) + " →"), btn -> {
+				page++;
+				rebuild.run();
+			}).bounds(left + 176, top + 224, 66, 18).build());
+		}
 		int purse = Economy.purse(p);
 		boolean near = Shop.nearMerchant(p);
 		for (int i = 0; i < offers.size() && i < 18; i++) {
@@ -48,7 +63,7 @@ final class ShopTab {
 
 	/** Met à jour les boutons (bourse et proximité changent pendant que le menu est ouvert). */
 	void refresh(Player p) {
-		List<Shop.Offer> offers = Shop.offers();
+		List<Shop.Offer> offers = visible();
 		boolean near = Shop.nearMerchant(p);
 		int purse = Economy.purse(p);
 		for (int i = 0; i < buy.size(); i++) buy.get(i).active = near && purse >= offers.get(i).price().applyAsInt(p);
@@ -57,7 +72,7 @@ final class ShopTab {
 	void drawBackground(RpgMenuScreen s, GuiGraphicsExtractor g, Font font, int left, int top, int w, int h, Player p, int mx, int my) {
 		boolean near = Shop.nearMerchant(p);
 		s.panelPublic(g, left + 8, top + 28, left + w - 8, top + h - 8, "Marchand");
-		List<Shop.Offer> offers = Shop.offers();
+		List<Shop.Offer> offers = visible();
 		for (int i = 0; i < offers.size() && i < 18; i++) {
 			Shop.Offer o = offers.get(i);
 			int[] xy = pos(left, top, i);
@@ -79,7 +94,7 @@ final class ShopTab {
 				g.setComponentTooltipForNextFrame(font, tip, mx, my);
 			}
 		}
-		g.text(font, near ? "Marchand à proximité ✔" : "Approche-toi d'un villageois",
+		g.text(font, near ? "Marchand ✔" : "Va près d'un villageois",
 				left + 14, top + 229, near ? 0xFF7DCEA0 : 0xFFE6735C, false);
 		int v = Economy.value(p.getMainHandItem());
 		if (v > 0) g.text(font, "Prix de rachat : " + Economy.format(v), left + 250, top + 212, 0xFFF0C040, false);

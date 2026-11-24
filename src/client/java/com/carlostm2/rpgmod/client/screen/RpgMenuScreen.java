@@ -130,7 +130,7 @@ public class RpgMenuScreen extends Screen {
 			case SORTS -> initSpells(p, d);
 			case EQUIPEMENT -> initEquipment();
 			case METIERS -> professions.init(left, top, W, p, this::addRenderableWidget, this::rebuildWidgets);
-			case MARCHAND -> shop.init(left, top, p, this::addRenderableWidget);
+			case MARCHAND -> shop.init(left, top, p, this::addRenderableWidget, this::rebuildWidgets);
 			case QUETES -> quests.init(left, top, W, H, p, this::addRenderableWidget, this::rebuildWidgets);
 			case TITRES -> titles.init(left, top, p, this::addRenderableWidget, this::rebuildWidgets);
 		}
