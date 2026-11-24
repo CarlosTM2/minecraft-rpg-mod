@@ -37,9 +37,13 @@ public final class Economy {
 		int rest = amount % 9;
 		while (blocks > 0) {
 			int n = Math.min(64, blocks);
-			p.getInventory().placeItemBackInInventory(new ItemStack(Items.EMERALD_BLOCK, n));
+			add(p, new ItemStack(Items.EMERALD_BLOCK, n));
 			blocks -= n;
 		}
-		if (rest > 0) p.getInventory().placeItemBackInInventory(new ItemStack(Items.EMERALD, rest));
+		if (rest > 0) add(p, new ItemStack(Items.EMERALD, rest));
+	}
+
+	private static void add(ServerPlayer p, ItemStack st) {
+		if (!p.getInventory().add(st) && !st.isEmpty()) p.spawnAtLocation(p.level(), st);
 	}
 }
