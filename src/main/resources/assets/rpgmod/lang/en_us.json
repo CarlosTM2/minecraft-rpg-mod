@@ -124,5 +124,15 @@
   "item.rpgmod.fx_mine": "Effet de sort",
   "item.rpgmod.fx_grenade": "Effet de sort",
   "item.rpgmod.fx_balle": "Effet de sort",
-  "item.rpgmod.fx_lame_geante": "Effet de sort"
+  "item.rpgmod.fx_lame_geante": "Effet de sort",
+  "entity.rpgmod.goule_des_marais": "Goule des marais",
+  "entity.rpgmod.brigand_des_steppes": "Brigand des steppes",
+  "entity.rpgmod.araignee_tisseuse": "Araignée tisseuse",
+  "entity.rpgmod.champignon_explosif": "Champignon explosif",
+  "entity.rpgmod.rodeur_de_jungle": "Rôdeur de jungle",
+  "entity.rpgmod.archer_sylvestre": "Archer sylvestre",
+  "entity.rpgmod.ancien_foret_sombre": "Ancien de la forêt sombre",
+  "entity.rpgmod.momie_des_sables": "Momie des sables",
+  "entity.rpgmod.spectre_de_givre": "Spectre de givre",
+  "entity.rpgmod.yeti": "Yéti"
 }

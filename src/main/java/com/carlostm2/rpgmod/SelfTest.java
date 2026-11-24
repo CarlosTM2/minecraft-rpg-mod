@@ -105,6 +105,33 @@ public final class SelfTest {
 			error("équipement", e);
 		}
 
+		// Monstres du mod : chacun doit apparaître, recevoir un niveau et donner du butin.
+		try {
+			for (net.minecraft.world.entity.EntityType<?> t : new net.minecraft.world.entity.EntityType<?>[]{
+					com.carlostm2.rpgmod.mob.Monsters.GOULE_DES_MARAIS, com.carlostm2.rpgmod.mob.Monsters.BRIGAND_DES_STEPPES,
+					com.carlostm2.rpgmod.mob.Monsters.ARAIGNEE_TISSEUSE, com.carlostm2.rpgmod.mob.Monsters.CHAMPIGNON_EXPLOSIF,
+					com.carlostm2.rpgmod.mob.Monsters.RODEUR_DE_JUNGLE, com.carlostm2.rpgmod.mob.Monsters.ARCHER_SYLVESTRE,
+					com.carlostm2.rpgmod.mob.Monsters.ANCIEN_FORET_SOMBRE, com.carlostm2.rpgmod.mob.Monsters.MOMIE_DES_SABLES,
+					com.carlostm2.rpgmod.mob.Monsters.SPECTRE_DE_GIVRE, com.carlostm2.rpgmod.mob.Monsters.YETI}) {
+				net.minecraft.world.entity.Entity e = t.create(level, EntitySpawnReason.COMMAND);
+				if (e == null) {
+					error("monstre " + t, new IllegalStateException());
+					continue;
+				}
+				e.setPos(base.getX() + 0.5, base.getY(), base.getZ() + 6.5);
+				level.addFreshEntity(e);
+				int lvl = MobLevels.get(e);
+				float hp = e instanceof LivingEntity le ? le.getMaxHealth() : 0;
+				int[] drops = {0};
+				if (e instanceof com.carlostm2.rpgmod.mob.RpgMob rm) rm.loot(level.getRandom(), st -> drops[0] += st.getCount());
+				RpgMod.LOGGER.info("SELFTEST monstre {} : niveau {}, PV {}, butin {}", t.toShortString(), lvl, Math.round(hp), drops[0]);
+				if (lvl <= 0 || hp <= 0) error("monstre " + t, new IllegalStateException());
+				e.discard();
+			}
+		} catch (RuntimeException ex) {
+			error("monstres", ex);
+		}
+
 		List<RpgClass> classes = List.of(RpgClass.values());
 		int step = 0;
 		for (RpgClass c : classes) {

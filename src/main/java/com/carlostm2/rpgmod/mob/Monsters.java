@@ -1,0 +1,124 @@
+package com.carlostm2.rpgmod.mob;
+
+import com.carlostm2.rpgmod.RpgMod;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityType;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
+import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+import java.util.function.Supplier;
+
+/**
+ * Monstres du mod et leurs zones. Les monstres vanilla ne restent que dans les biomes de départ (palier 1) ;
+ * ailleurs dans l'Overworld, ce sont les monstres du mod. Les Endermen restent partout (perles de l'Ender).
+ */
+public final class Monsters {
+	public static EntityType<Mobs.GouleDesMarais> GOULE_DES_MARAIS;
+	public static EntityType<Mobs.BrigandDesSteppes> BRIGAND_DES_STEPPES;
+	public static EntityType<Mobs.AraigneeTisseuse> ARAIGNEE_TISSEUSE;
+	public static EntityType<Mobs.ChampignonExplosif> CHAMPIGNON_EXPLOSIF;
+	public static EntityType<Mobs.RodeurDeJungle> RODEUR_DE_JUNGLE;
+	public static EntityType<Mobs.ArcherSylvestre> ARCHER_SYLVESTRE;
+	public static EntityType<Mobs.AncienForetSombre> ANCIEN_FORET_SOMBRE;
+	public static EntityType<Mobs.MomieDesSables> MOMIE_DES_SABLES;
+	public static EntityType<Mobs.SpectreDeGivre> SPECTRE_DE_GIVRE;
+	public static EntityType<Mobs.Yeti> YETI;
+
+	/** Biomes de départ : les seuls où les monstres vanilla apparaissent encore. */
+	@SuppressWarnings("unchecked")
+	static final ResourceKey<Biome>[] STARTING = new ResourceKey[]{Biomes.PLAINS, Biomes.SUNFLOWER_PLAINS, Biomes.FOREST, Biomes.FLOWER_FOREST,
+			Biomes.BEACH, Biomes.SNOWY_BEACH, Biomes.STONY_SHORE, Biomes.RIVER, Biomes.FROZEN_RIVER, Biomes.OCEAN, Biomes.LUKEWARM_OCEAN,
+			Biomes.WARM_OCEAN, Biomes.COLD_OCEAN};
+
+	private Monsters() {
+	}
+
+	private static <T extends Mob> EntityType<T> reg(String id, EntityType.EntityFactory<T> factory, float w, float h,
+														  Supplier<AttributeSupplier.Builder> attributes) {
+		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, RpgMod.id(id));
+		EntityType<T> type = FabricEntityType.Builder.createMob(factory, MobCategory.MONSTER, b -> b
+						.spawnPlacement(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules)
+						.defaultAttributes(attributes))
+				.sized(w, h).clientTrackingRange(8).build(key);
+		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, type);
+	}
+
+	private static Supplier<AttributeSupplier.Builder> zombie(double hp, double dmg, double speed) {
+		return () -> Zombie.createAttributes().add(Attributes.MAX_HEALTH, hp).add(Attributes.ATTACK_DAMAGE, dmg).add(Attributes.MOVEMENT_SPEED, speed);
+	}
+
+	public static void init() {
+		GOULE_DES_MARAIS = reg("goule_des_marais", Mobs.GouleDesMarais::new, 0.6f, 1.95f, zombie(24, 3, 0.23));
+		BRIGAND_DES_STEPPES = reg("brigand_des_steppes", Mobs.BrigandDesSteppes::new, 0.6f, 1.99f,
+				() -> AbstractSkeleton.createAttributes().add(Attributes.MAX_HEALTH, 22));
+		ARAIGNEE_TISSEUSE = reg("araignee_tisseuse", Mobs.AraigneeTisseuse::new, 1.4f, 0.9f,
+				() -> Spider.createAttributes().add(Attributes.MAX_HEALTH, 18));
+		CHAMPIGNON_EXPLOSIF = reg("champignon_explosif", Mobs.ChampignonExplosif::new, 0.6f, 1.7f, Creeper::createAttributes);
+		RODEUR_DE_JUNGLE = reg("rodeur_de_jungle", Mobs.RodeurDeJungle::new, 0.6f, 1.95f, zombie(26, 4, 0.30));
+		ARCHER_SYLVESTRE = reg("archer_sylvestre", Mobs.ArcherSylvestre::new, 0.6f, 1.99f,
+				() -> AbstractSkeleton.createAttributes().add(Attributes.MAX_HEALTH, 26));
+		ANCIEN_FORET_SOMBRE = reg("ancien_foret_sombre", Mobs.AncienForetSombre::new, 1.1f, 3.5f, zombie(90, 7, 0.22));
+		MOMIE_DES_SABLES = reg("momie_des_sables", Mobs.MomieDesSables::new, 0.6f, 1.95f, zombie(30, 4, 0.21));
+		SPECTRE_DE_GIVRE = reg("spectre_de_givre", Mobs.SpectreDeGivre::new, 0.6f, 1.99f,
+				() -> AbstractSkeleton.createAttributes().add(Attributes.MAX_HEALTH, 28));
+		YETI = reg("yeti", Mobs.Yeti::new, 0.85f, 2.7f, zombie(50, 6, 0.24));
+
+		// Les monstres vanilla ne restent que dans les biomes de départ.
+		BiomeModifications.create(RpgMod.id("monstres_vanilla_depart")).add(ModificationPhase.REMOVALS,
+				BiomeSelectors.foundInOverworld().and(BiomeSelectors.excludeByKey(STARTING)), ctx -> {
+					var spawns = ctx.getSpawnSettings();
+					for (EntityType<?> t : new EntityType<?>[]{EntityTypes.ZOMBIE, EntityTypes.ZOMBIE_VILLAGER, EntityTypes.SKELETON,
+							EntityTypes.SPIDER, EntityTypes.CREEPER, EntityTypes.WITCH, EntityTypes.HUSK, EntityTypes.STRAY, EntityTypes.BOGGED}) {
+						spawns.removeSpawnsOfEntityType(t);
+					}
+				});
+
+		// Palier 2.
+		spawn(GOULE_DES_MARAIS, 100, 2, 4, Biomes.SWAMP, Biomes.TAIGA, Biomes.SNOWY_TAIGA, Biomes.OLD_GROWTH_PINE_TAIGA, Biomes.OLD_GROWTH_SPRUCE_TAIGA);
+		spawn(BRIGAND_DES_STEPPES, 90, 1, 3, Biomes.SAVANNA, Biomes.SAVANNA_PLATEAU, Biomes.MEADOW, Biomes.TAIGA, Biomes.BIRCH_FOREST,
+				Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.DAPPLED_FOREST);
+		spawn(ARAIGNEE_TISSEUSE, 80, 1, 2, Biomes.BIRCH_FOREST, Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.DAPPLED_FOREST, Biomes.SWAMP,
+				Biomes.SAVANNA, Biomes.DARK_FOREST, Biomes.JUNGLE);
+		spawn(CHAMPIGNON_EXPLOSIF, 70, 1, 1, Biomes.SAVANNA, Biomes.TAIGA, Biomes.SWAMP, Biomes.BIRCH_FOREST, Biomes.DAPPLED_FOREST,
+				Biomes.MEADOW, Biomes.JUNGLE, Biomes.DARK_FOREST, Biomes.PALE_GARDEN, Biomes.CHERRY_GROVE, Biomes.MANGROVE_SWAMP,
+				Biomes.MUSHROOM_FIELDS, Biomes.DESERT, Biomes.BADLANDS);
+		// Palier 3.
+		spawn(RODEUR_DE_JUNGLE, 100, 2, 3, Biomes.JUNGLE, Biomes.SPARSE_JUNGLE, Biomes.BAMBOO_JUNGLE, Biomes.MANGROVE_SWAMP,
+				Biomes.DARK_FOREST, Biomes.PALE_GARDEN, Biomes.CHERRY_GROVE, Biomes.LUSH_CAVES);
+		spawn(ARCHER_SYLVESTRE, 90, 1, 2, Biomes.JUNGLE, Biomes.BAMBOO_JUNGLE, Biomes.DARK_FOREST, Biomes.PALE_GARDEN, Biomes.CHERRY_GROVE);
+		spawn(ANCIEN_FORET_SOMBRE, 4, 1, 1, Biomes.DARK_FOREST, Biomes.PALE_GARDEN);
+		// Palier 4.
+		spawn(MOMIE_DES_SABLES, 110, 2, 4, Biomes.DESERT, Biomes.BADLANDS, Biomes.ERODED_BADLANDS, Biomes.WOODED_BADLANDS);
+		spawn(SPECTRE_DE_GIVRE, 100, 1, 3, Biomes.SNOWY_PLAINS, Biomes.ICE_SPIKES, Biomes.SNOWY_SLOPES, Biomes.GROVE,
+				Biomes.FROZEN_PEAKS, Biomes.DRIPSTONE_CAVES);
+		// Palier 5.
+		spawn(YETI, 60, 1, 2, Biomes.SNOWY_SLOPES, Biomes.GROVE, Biomes.FROZEN_PEAKS, Biomes.JAGGED_PEAKS, Biomes.STONY_PEAKS,
+				Biomes.WINDSWEPT_HILLS, Biomes.WINDSWEPT_GRAVELLY_HILLS, Biomes.WINDSWEPT_FOREST);
+		spawn(SPECTRE_DE_GIVRE, 60, 1, 2, Biomes.JAGGED_PEAKS, Biomes.STONY_PEAKS, Biomes.WINDSWEPT_HILLS);
+		spawn(GOULE_DES_MARAIS, 60, 1, 3, Biomes.DEEP_OCEAN, Biomes.MUSHROOM_FIELDS, Biomes.SULFUR_CAVES, Biomes.WINDSWEPT_SAVANNA);
+	}
+
+	@SafeVarargs
+	private static void spawn(EntityType<?> type, int weight, int min, int max, ResourceKey<Biome>... biomes) {
+		BiomeModifications.addSpawn(BiomeSelectors.includeByKey(biomes), MobCategory.MONSTER, type, weight, min, max);
+	}
+}

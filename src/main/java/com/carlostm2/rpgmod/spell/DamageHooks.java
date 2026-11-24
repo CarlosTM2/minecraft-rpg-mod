@@ -79,6 +79,7 @@ public final class DamageHooks {
 	public static float scale(LivingEntity victim, ServerLevel level, DamageSource src, float amount) {
 		LivingEntity attacker = attackerOf(victim, src);
 		float out = amount;
+		if (attacker instanceof com.carlostm2.rpgmod.mob.RpgMob rm && out > 0) rm.onHit(victim);
 		if (attacker instanceof ServerPlayer sp && RpgAttachments.get(sp).hasClass()) {
 			out = Passives.attackBonus(sp, victim, src, out);
 		}

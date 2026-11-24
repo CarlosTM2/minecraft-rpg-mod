@@ -32,6 +32,9 @@ public final class RpgEvents {
 				if (mobLevel > 0 && mobLevel < RpgAttachments.get(killer).level() - 10) xp = Math.max(1, xp / 4);
 				Progression.addXp(killer, xp);
 				if (mobLevel > 0) com.carlostm2.rpgmod.item.Loot.onKill(killer, entity, mobLevel);
+				if (entity instanceof com.carlostm2.rpgmod.mob.RpgMob rm) {
+					rm.loot(killer.getRandom(), st -> entity.spawnAtLocation(killer.level(), st));
+				}
 			}
 			Effects.clear(entity);
 		});
