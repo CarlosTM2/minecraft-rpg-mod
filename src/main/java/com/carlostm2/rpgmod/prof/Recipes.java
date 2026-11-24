@@ -140,6 +140,16 @@ public final class Recipes {
 				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.HERBE_MEDICINALE, 6), ing(Material.FLEUR_DE_LUNE, 2), ing(Material.COEUR_DE_GOULE, 1)));
 		potion("potion_mana_majeure", "Potion de mana majeure", RpgPotionItem.Kind.MANA, 0.8f, "Rend 80 % du mana max", 60, 30, 2,
 				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.CHAMPIGNON_LUMINEUX, 4), ing(Material.FLEUR_DE_LUNE, 2), ing(Material.ESSENCE_DE_GIVRE, 1)));
+		potion("potion_regeneration", "Potion de régénération", RpgPotionItem.Kind.REGEN, 1f, "Régénération II pendant 30 secondes", 25, 12, 2,
+				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.GELEE_TOXIQUE, 2), ing(Material.HERBE_MEDICINALE, 3)));
+		potion("elixir_de_chance", "Élixir de chance", RpgPotionItem.Kind.CHANCE, 1f, "Plus de butin pendant 5 minutes", 35, 18, 1,
+				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.MANDRAGORE, 1), ing(Material.FIOLE_TROUBLE, 2), ing(Material.FLEUR_DE_LUNE, 1)));
+		potion("elixir_de_protection", "Élixir de protection", RpgPotionItem.Kind.PROTECTION, 0f, "-20 % de dégâts subis pendant 3 minutes", 45, 22, 1,
+				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.ACIER_MAUDIT, 1), ing(Material.ECORCE_ANCIENNE, 1), ing(Material.HERBE_MEDICINALE, 2)));
+		potion("potion_soin_supreme", "Potion de soin suprême", RpgPotionItem.Kind.SOIN, 0.9f, "Rend 90 % des PV max", 85, 42, 2,
+				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.COEUR_DE_BRAISE, 1), ing(Material.FLEUR_DE_LUNE, 3), ing(Material.HERBE_MEDICINALE, 6)));
+		potion("potion_mana_supreme", "Potion de mana suprême", RpgPotionItem.Kind.MANA, 1f, "Rend tout le mana", 85, 42, 2,
+				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.OEIL_DU_NEANT, 1), ing(Material.CHAMPIGNON_LUMINEUX, 4)));
 	}
 
 	/** Enregistre l'objet potion (au démarrage, avec les autres objets) et sa recette. */

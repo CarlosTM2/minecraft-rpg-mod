@@ -4,21 +4,48 @@ import com.carlostm2.rpgmod.RpgMod;
 import com.carlostm2.rpgmod.mob.Monsters;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.renderer.entity.BlazeRenderer;
+import net.minecraft.client.renderer.entity.CaveSpiderRenderer;
 import net.minecraft.client.renderer.entity.CreeperRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.EvokerRenderer;
+import net.minecraft.client.renderer.entity.RavagerRenderer;
 import net.minecraft.client.renderer.entity.SkeletonRenderer;
+import net.minecraft.client.renderer.entity.SlimeRenderer;
 import net.minecraft.client.renderer.entity.SpiderRenderer;
+import net.minecraft.client.renderer.entity.VindicatorRenderer;
+import net.minecraft.client.renderer.entity.WitchRenderer;
 import net.minecraft.client.renderer.entity.ZombieRenderer;
+import net.minecraft.client.renderer.entity.layers.EyesLayer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.CreeperRenderState;
+import net.minecraft.client.renderer.entity.state.EvokerRenderState;
+import net.minecraft.client.renderer.entity.state.IllagerRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.entity.state.RavagerRenderState;
 import net.minecraft.client.renderer.entity.state.SkeletonRenderState;
+import net.minecraft.client.renderer.entity.state.SlimeRenderState;
+import net.minecraft.client.renderer.entity.state.WitchRenderState;
 import net.minecraft.client.renderer.entity.state.ZombieRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 
-/** Rendu des monstres du mod : modèles vanilla, textures du mod, tailles ajustées. */
+import java.util.Set;
+
+/**
+ * Rendu des monstres du mod : modèles vanilla variés, textures du mod, tailles ajustées, et une couche
+ * d'yeux lumineux (visible dans le noir) pour la plupart.
+ */
 @SuppressWarnings({"unchecked", "rawtypes"})
 public final class MonsterRenderers {
+	/** Monstres qui ont une texture « _yeux » (yeux qui brillent). */
+	private static final Set<String> EYES = Set.of("ancien_foret_sombre", "araignee_des_cavernes", "araignee_tisseuse", "archer_sylvestre",
+			"brigand_des_steppes", "chevalier_dechu", "colosse_de_la_foret", "cultiste_du_neant", "gardien_des_sables", "goule_des_marais",
+			"heraut_du_neant", "momie_des_sables", "rodeur_de_jungle", "roi_des_goules", "sorciere_des_marais", "spectre_de_givre",
+			"yeti_alpha", "yeti");
+
 	private MonsterRenderers() {
 	}
 
@@ -26,9 +53,26 @@ public final class MonsterRenderers {
 		return RpgMod.id("textures/entity/monstres/" + name + ".png");
 	}
 
+	/** Couche d'yeux lumineux, ou null si le monstre n'en a pas. */
+	static RenderLayer eyes(Object parent, String name) {
+		if (!EYES.contains(name)) return null;
+		RenderType type = RenderTypes.eyes(tex(name + "_yeux"));
+		return new EyesLayer((net.minecraft.client.renderer.entity.RenderLayerParent) parent) {
+			@Override
+			public RenderType renderType() {
+				return type;
+			}
+		};
+	}
+
 	private static void zombie(EntityType<?> type, String texture, float scale) {
 		Identifier t = tex(texture);
 		EntityRendererRegistry.register((EntityType) type, (EntityRendererProvider) ctx -> new ZombieRenderer(ctx) {
+			{
+				RenderLayer l = eyes(this, texture);
+				if (l != null) addLayer(l);
+			}
+
 			@Override
 			public Identifier getTextureLocation(ZombieRenderState state) {
 				return t;
@@ -45,6 +89,11 @@ public final class MonsterRenderers {
 	private static void skeleton(EntityType<?> type, String texture) {
 		Identifier t = tex(texture);
 		EntityRendererRegistry.register((EntityType) type, (EntityRendererProvider) ctx -> new SkeletonRenderer(ctx) {
+			{
+				RenderLayer l = eyes(this, texture);
+				if (l != null) addLayer(l);
+			}
+
 			@Override
 			public Identifier getTextureLocation(SkeletonRenderState state) {
 				return t;
@@ -66,13 +115,29 @@ public final class MonsterRenderers {
 		skeleton(Monsters.BRIGAND_DES_STEPPES, "brigand_des_steppes");
 		skeleton(Monsters.ARCHER_SYLVESTRE, "archer_sylvestre");
 		skeleton(Monsters.SPECTRE_DE_GIVRE, "spectre_de_givre");
-		Identifier spider = tex("araignee_tisseuse");
 		// Corps invisible des tourelles : le modèle visible est fait d'objets 3D côté serveur.
 		EntityRendererRegistry.register((EntityType) Monsters.TOURELLE, (EntityRendererProvider) net.minecraft.client.renderer.entity.NoopRenderer::new);
+
+		Identifier spider = tex("araignee_tisseuse");
 		EntityRendererRegistry.register((EntityType) Monsters.ARAIGNEE_TISSEUSE, (EntityRendererProvider) ctx -> new SpiderRenderer(ctx) {
+			{
+				addLayer(eyes(this, "araignee_tisseuse"));
+			}
+
 			@Override
 			public Identifier getTextureLocation(LivingEntityRenderState state) {
 				return spider;
+			}
+		});
+		Identifier cave = tex("araignee_des_cavernes");
+		EntityRendererRegistry.register((EntityType) Monsters.ARAIGNEE_DES_CAVERNES, (EntityRendererProvider) ctx -> new CaveSpiderRenderer(ctx) {
+			{
+				addLayer(eyes(this, "araignee_des_cavernes"));
+			}
+
+			@Override
+			public Identifier getTextureLocation(LivingEntityRenderState state) {
+				return cave;
 			}
 		});
 		Identifier creeper = tex("champignon_explosif");
@@ -80,6 +145,60 @@ public final class MonsterRenderers {
 			@Override
 			public Identifier getTextureLocation(CreeperRenderState state) {
 				return creeper;
+			}
+		});
+		Identifier knight = tex("chevalier_dechu");
+		EntityRendererRegistry.register((EntityType) Monsters.CHEVALIER_DECHU, (EntityRendererProvider) ctx -> new VindicatorRenderer(ctx) {
+			{
+				addLayer(eyes(this, "chevalier_dechu"));
+			}
+
+			@Override
+			public Identifier getTextureLocation(IllagerRenderState state) {
+				return knight;
+			}
+		});
+		Identifier cultist = tex("cultiste_du_neant");
+		EntityRendererRegistry.register((EntityType) Monsters.CULTISTE_DU_NEANT, (EntityRendererProvider) ctx -> new EvokerRenderer(ctx) {
+			{
+				addLayer(eyes(this, "cultiste_du_neant"));
+			}
+
+			@Override
+			public Identifier getTextureLocation(EvokerRenderState state) {
+				return cultist;
+			}
+		});
+		Identifier witch = tex("sorciere_des_marais");
+		EntityRendererRegistry.register((EntityType) Monsters.SORCIERE_DES_MARAIS, (EntityRendererProvider) ctx -> new WitchRenderer(ctx) {
+			{
+				addLayer(eyes(this, "sorciere_des_marais"));
+			}
+
+			@Override
+			public Identifier getTextureLocation(WitchRenderState state) {
+				return witch;
+			}
+		});
+		Identifier beast = tex("bete_des_badlands");
+		EntityRendererRegistry.register((EntityType) Monsters.BETE_DES_BADLANDS, (EntityRendererProvider) ctx -> new RavagerRenderer(ctx) {
+			@Override
+			public Identifier getTextureLocation(RavagerRenderState state) {
+				return beast;
+			}
+		});
+		Identifier slime = tex("vase_toxique");
+		EntityRendererRegistry.register((EntityType) Monsters.VASE_TOXIQUE, (EntityRendererProvider) ctx -> new SlimeRenderer(ctx) {
+			@Override
+			public Identifier getTextureLocation(SlimeRenderState state) {
+				return slime;
+			}
+		});
+		Identifier ember = tex("esprit_de_braise");
+		EntityRendererRegistry.register((EntityType) Monsters.ESPRIT_DE_BRAISE, (EntityRendererProvider) ctx -> new BlazeRenderer(ctx) {
+			@Override
+			public Identifier getTextureLocation(LivingEntityRenderState state) {
+				return ember;
 			}
 		});
 	}

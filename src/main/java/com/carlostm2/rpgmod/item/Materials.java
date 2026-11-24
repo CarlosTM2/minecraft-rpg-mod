@@ -70,6 +70,13 @@ public final class Materials {
 		BY_MOB.put(Monsters.MOMIE_DES_SABLES, new Material[]{Material.BANDELETTES, Material.AMULETTE_DES_SABLES});
 		BY_MOB.put(Monsters.SPECTRE_DE_GIVRE, new Material[]{Material.ESSENCE_DE_GIVRE, null});
 		BY_MOB.put(Monsters.YETI, new Material[]{Material.FOURRURE_DE_YETI, Material.CORNE_DE_YETI});
+		BY_MOB.put(Monsters.CHEVALIER_DECHU, new Material[]{Material.ECUSSON_DECHU, Material.ACIER_MAUDIT});
+		BY_MOB.put(Monsters.SORCIERE_DES_MARAIS, new Material[]{Material.FIOLE_TROUBLE, Material.MANDRAGORE});
+		BY_MOB.put(Monsters.VASE_TOXIQUE, new Material[]{Material.GELEE_TOXIQUE, null});
+		BY_MOB.put(Monsters.ARAIGNEE_DES_CAVERNES, new Material[]{Material.CROC_VENIMEUX, Material.GLANDE_VENIMEUSE});
+		BY_MOB.put(Monsters.ESPRIT_DE_BRAISE, new Material[]{Material.CENDRE_VIVE, Material.COEUR_DE_BRAISE});
+		BY_MOB.put(Monsters.BETE_DES_BADLANDS, new Material[]{Material.CUIR_DES_BADLANDS, Material.CORNE_DE_BETE});
+		BY_MOB.put(Monsters.CULTISTE_DU_NEANT, new Material[]{Material.PARCHEMIN_INTERDIT, Material.OEIL_DU_NEANT});
 		BY_MOB.put(EntityTypes.ZOMBIE, new Material[]{Material.BANDELETTES, null});
 		BY_MOB.put(EntityTypes.SKELETON, new Material[]{Material.PLUME_SYLVESTRE, null});
 		BY_MOB.put(EntityTypes.SPIDER, new Material[]{Material.SOIE_TISSEUSE, null});

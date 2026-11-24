@@ -19,7 +19,7 @@ import net.minecraft.world.level.Level;
 
 /** Potion d'alchimiste : effet immédiat au clic droit, comme sur Wynncraft. */
 public class RpgPotionItem extends Item {
-	public enum Kind { SOIN, MANA, FORCE, VITESSE }
+	public enum Kind { SOIN, MANA, FORCE, VITESSE, REGEN, PROTECTION, CHANCE }
 
 	public final Kind kind;
 	public final float power;
@@ -45,6 +45,9 @@ public class RpgPotionItem extends Item {
 				}
 				case FORCE -> Effects.apply(p, Fx.DAMAGE_BUFF_2, 3600, power, p);
 				case VITESSE -> p.addEffect(new MobEffectInstance(MobEffects.SPEED, 3600, (int) power, false, true, true));
+				case REGEN -> p.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 600, (int) power, false, true, true));
+				case PROTECTION -> p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 3600, (int) power, false, true, true));
+				case CHANCE -> p.addEffect(new MobEffectInstance(MobEffects.LUCK, 6000, 0, false, true, true));
 			}
 			sl.sendParticles(kind == Kind.MANA ? ParticleTypes.ENCHANT : kind == Kind.SOIN ? ParticleTypes.HEART : ParticleTypes.ANGRY_VILLAGER,
 					p.getX(), p.getY() + 1.2, p.getZ(), 10, 0.4, 0.5, 0.4, 0.05);

@@ -43,6 +43,13 @@ public final class Monsters {
 	public static EntityType<Mobs.SpectreDeGivre> SPECTRE_DE_GIVRE;
 	public static EntityType<Mobs.Yeti> YETI;
 	public static EntityType<TurretEntity> TOURELLE;
+	public static EntityType<NewMobs.ChevalierDechu> CHEVALIER_DECHU;
+	public static EntityType<NewMobs.CultisteDuNeant> CULTISTE_DU_NEANT;
+	public static EntityType<NewMobs.SorciereDesMarais> SORCIERE_DES_MARAIS;
+	public static EntityType<NewMobs.BeteDesBadlands> BETE_DES_BADLANDS;
+	public static EntityType<NewMobs.VaseToxique> VASE_TOXIQUE;
+	public static EntityType<NewMobs.EspritDeBraise> ESPRIT_DE_BRAISE;
+	public static EntityType<NewMobs.AraigneeDesCavernes> ARAIGNEE_DES_CAVERNES;
 	public static EntityType<Bosses.RoiDesGoules> ROI_DES_GOULES;
 	public static EntityType<Bosses.ColosseDeLaForet> COLOSSE_DE_LA_FORET;
 	public static EntityType<Bosses.YetiAlpha> YETI_ALPHA;
@@ -68,8 +75,43 @@ public final class Monsters {
 		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, type);
 	}
 
+	/** Variante avec une règle d'apparition au choix (les vases ne sont pas des « Monster »). */
+	private static <T extends Mob> EntityType<T> regRule(String id, EntityType.EntityFactory<T> factory, float w, float h,
+															  Supplier<AttributeSupplier.Builder> attributes, net.minecraft.world.entity.SpawnPlacements.SpawnPredicate<T> rule) {
+		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, RpgMod.id(id));
+		EntityType<T> type = FabricEntityType.Builder.createMob(factory, MobCategory.MONSTER, b -> b
+						.spawnPlacement(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, rule)
+						.defaultAttributes(attributes))
+				.sized(w, h).clientTrackingRange(8).build(key);
+		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, type);
+	}
+
 	private static Supplier<AttributeSupplier.Builder> zombie(double hp, double dmg, double speed) {
 		return () -> Zombie.createAttributes().add(Attributes.MAX_HEALTH, hp).add(Attributes.ATTACK_DAMAGE, dmg).add(Attributes.MOVEMENT_SPEED, speed);
+	}
+
+	/** Tenue des monstres à leur apparition (purement visuelle : rien n'est lâché à leur mort). */
+	public static void dress(Mob m) {
+		if (m.entityTags().contains("rpgmod_tenue")) return;
+		m.addTag("rpgmod_tenue");
+		EntityType<?> t = m.getType();
+		if (t == BRIGAND_DES_STEPPES) wear(m, net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.item.Items.LEATHER_HELMET);
+		else if (t == ARCHER_SYLVESTRE) wear(m, net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.item.Items.LEATHER_HELMET);
+		else if (t == CHEVALIER_DECHU) {
+			wear(m, net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.item.Items.IRON_HELMET);
+			wear(m, net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.item.Items.CHAINMAIL_CHESTPLATE);
+			wear(m, net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.Items.IRON_AXE);
+		} else if (t == GARDIEN_DES_SABLES) {
+			wear(m, net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.item.Items.GOLDEN_CHESTPLATE);
+		} else if (t == HERAUT_DU_NEANT) wear(m, net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.Items.END_ROD);
+		else if (t == ROI_DES_GOULES) wear(m, net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.Items.SOUL_TORCH);
+		else if (t == YETI_ALPHA) wear(m, net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.Items.BONE);
+	}
+
+	private static void wear(Mob m, net.minecraft.world.entity.EquipmentSlot slot, net.minecraft.world.item.Item item) {
+		if (!m.getItemBySlot(slot).isEmpty() && slot != net.minecraft.world.entity.EquipmentSlot.MAINHAND) return;
+		m.setItemSlot(slot, new net.minecraft.world.item.ItemStack(item));
+		m.setDropChance(slot, 0f);
 	}
 
 	/** Sceaux de convocation des boss (ordre : Roi des goules, Colosse, Yéti alpha). */
@@ -102,6 +144,22 @@ public final class Monsters {
 		SPECTRE_DE_GIVRE = reg("spectre_de_givre", Mobs.SpectreDeGivre::new, 0.6f, 1.99f,
 				() -> AbstractSkeleton.createAttributes().add(Attributes.MAX_HEALTH, 28));
 		YETI = reg("yeti", Mobs.Yeti::new, 0.85f, 2.7f, zombie(50, 6, 0.24));
+		// Nouveaux monstres (v2).
+		CHEVALIER_DECHU = reg("chevalier_dechu", NewMobs.ChevalierDechu::new, 0.6f, 1.95f,
+				() -> net.minecraft.world.entity.monster.illager.Vindicator.createAttributes().add(Attributes.MAX_HEALTH, 30).add(Attributes.ARMOR, 6));
+		CULTISTE_DU_NEANT = reg("cultiste_du_neant", NewMobs.CultisteDuNeant::new, 0.6f, 1.95f,
+				() -> net.minecraft.world.entity.monster.illager.Evoker.createAttributes().add(Attributes.MAX_HEALTH, 30));
+		SORCIERE_DES_MARAIS = reg("sorciere_des_marais", NewMobs.SorciereDesMarais::new, 0.6f, 1.95f,
+				() -> net.minecraft.world.entity.monster.Witch.createAttributes().add(Attributes.MAX_HEALTH, 26));
+		BETE_DES_BADLANDS = reg("bete_des_badlands", NewMobs.BeteDesBadlands::new, 1.95f, 2.2f,
+				() -> net.minecraft.world.entity.monster.Ravager.createAttributes().add(Attributes.MAX_HEALTH, 70));
+		VASE_TOXIQUE = regRule("vase_toxique", NewMobs.VaseToxique::new, 0.52f, 0.52f,
+				() -> Monster.createMonsterAttributes().add(Attributes.ATTACK_DAMAGE, 2),
+				(t, l, reason, pos, rnd) -> l.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL && Mob.checkMobSpawnRules(t, l, reason, pos, rnd));
+		ESPRIT_DE_BRAISE = reg("esprit_de_braise", NewMobs.EspritDeBraise::new, 0.6f, 1.8f,
+				() -> net.minecraft.world.entity.monster.Blaze.createAttributes().add(Attributes.MAX_HEALTH, 24));
+		ARAIGNEE_DES_CAVERNES = reg("araignee_des_cavernes", NewMobs.AraigneeDesCavernes::new, 0.7f, 0.5f,
+				() -> Spider.createAttributes().add(Attributes.MAX_HEALTH, 14).add(Attributes.MOVEMENT_SPEED, 0.33));
 		// Boss (invoqués avec un Sceau de convocation).
 		ROI_DES_GOULES = reg("roi_des_goules", Bosses.RoiDesGoules::new, 1.3f, 4.2f,
 				() -> zombie(400, 9, 0.25).get().add(Attributes.KNOCKBACK_RESISTANCE, 0.8).add(Attributes.ARMOR, 6));
@@ -149,6 +207,15 @@ public final class Monsters {
 		spawn(YETI, 60, 1, 2, Biomes.SNOWY_SLOPES, Biomes.GROVE, Biomes.FROZEN_PEAKS, Biomes.JAGGED_PEAKS, Biomes.STONY_PEAKS,
 				Biomes.WINDSWEPT_HILLS, Biomes.WINDSWEPT_GRAVELLY_HILLS, Biomes.WINDSWEPT_FOREST);
 		spawn(SPECTRE_DE_GIVRE, 60, 1, 2, Biomes.JAGGED_PEAKS, Biomes.STONY_PEAKS, Biomes.WINDSWEPT_HILLS);
+		// Nouveaux monstres.
+		spawn(CHEVALIER_DECHU, 50, 1, 2, Biomes.MEADOW, Biomes.BIRCH_FOREST, Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.DARK_FOREST, Biomes.CHERRY_GROVE);
+		spawn(SORCIERE_DES_MARAIS, 35, 1, 1, Biomes.SWAMP, Biomes.MANGROVE_SWAMP);
+		spawn(VASE_TOXIQUE, 50, 1, 3, Biomes.SWAMP, Biomes.MANGROVE_SWAMP, Biomes.LUSH_CAVES);
+		spawn(ARAIGNEE_DES_CAVERNES, 70, 1, 3, Biomes.DRIPSTONE_CAVES, Biomes.LUSH_CAVES, Biomes.WINDSWEPT_HILLS, Biomes.STONY_PEAKS);
+		spawn(ESPRIT_DE_BRAISE, 45, 1, 2, Biomes.DESERT, Biomes.BADLANDS, Biomes.ERODED_BADLANDS);
+		spawn(BETE_DES_BADLANDS, 15, 1, 1, Biomes.BADLANDS, Biomes.WOODED_BADLANDS, Biomes.ERODED_BADLANDS, Biomes.SAVANNA_PLATEAU);
+		spawn(CULTISTE_DU_NEANT, 25, 1, 1, Biomes.WINDSWEPT_HILLS, Biomes.WINDSWEPT_FOREST, Biomes.JAGGED_PEAKS, Biomes.STONY_PEAKS, Biomes.FROZEN_PEAKS,
+				Biomes.SULFUR_CAVES);
 		spawn(GOULE_DES_MARAIS, 60, 1, 3, Biomes.DEEP_OCEAN, Biomes.MUSHROOM_FIELDS, Biomes.SULFUR_CAVES, Biomes.WINDSWEPT_SAVANNA);
 	}
 

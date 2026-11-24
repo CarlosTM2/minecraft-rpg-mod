@@ -140,6 +140,7 @@ public final class SelfTest {
 		}
 		Tasks.later(60 + step + 20, () -> testDungeon(fp, level));
 		Tasks.later(60 + step + 720, () -> testRaid(fp));
+		Tasks.later(60 + step + 30, () -> testRuins(level, base));
 		Tasks.later(60 + step + 2300, () -> {
 			RpgMod.LOGGER.info("SELFTEST objets 3D de sorts créés : {}", com.carlostm2.rpgmod.spell.Visual.created);
 			if (com.carlostm2.rpgmod.spell.Visual.created < 20) error("trop peu d'objets 3D créés", new IllegalStateException());
@@ -231,6 +232,38 @@ public final class SelfTest {
 			});
 		} catch (RuntimeException ex) {
 			error("raid", ex);
+		}
+	}
+
+	/** Bâtiments : chaque type se construit et son coffre est rempli. Puis les nouveaux monstres apparaissent. */
+	private static void testRuins(ServerLevel level, BlockPos base) {
+		try {
+			int i = 0;
+			for (var kind : com.carlostm2.rpgmod.world.Ruins.Kind.values()) {
+				BlockPos at = base.offset(40 + i * 14, 0, 40);
+				BlockPos chest = com.carlostm2.rpgmod.world.Ruins.build(level, at, kind, level.getRandom());
+				int n = 0;
+				if (level.getBlockEntity(chest) instanceof net.minecraft.world.Container c) for (int k = 0; k < c.getContainerSize(); k++) if (!c.getItem(k).isEmpty()) n++;
+				RpgMod.LOGGER.info("SELFTEST bâtiment {} : coffre en {} avec {} piles", kind, chest, n);
+				if (n == 0) error("coffre vide : " + kind, new IllegalStateException());
+				i++;
+			}
+			for (var t : List.of(com.carlostm2.rpgmod.mob.Monsters.CHEVALIER_DECHU, com.carlostm2.rpgmod.mob.Monsters.CULTISTE_DU_NEANT,
+					com.carlostm2.rpgmod.mob.Monsters.SORCIERE_DES_MARAIS, com.carlostm2.rpgmod.mob.Monsters.BETE_DES_BADLANDS,
+					com.carlostm2.rpgmod.mob.Monsters.VASE_TOXIQUE, com.carlostm2.rpgmod.mob.Monsters.ESPRIT_DE_BRAISE,
+					com.carlostm2.rpgmod.mob.Monsters.ARAIGNEE_DES_CAVERNES)) {
+				var m = t.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+				if (m == null) {
+					error("monstre non créé : " + t, new IllegalStateException());
+					continue;
+				}
+				m.setPos(base.getX() + 0.5, base.getY() + 1, base.getZ() - 30.5);
+				level.addFreshEntity(m);
+				RpgMod.LOGGER.info("SELFTEST monstre {} niveau={} PV={}", t.getDescriptionId(), com.carlostm2.rpgmod.world.MobLevels.get(m), m.getMaxHealth());
+				m.discard();
+			}
+		} catch (RuntimeException ex) {
+			error("bâtiments", ex);
 		}
 	}
 

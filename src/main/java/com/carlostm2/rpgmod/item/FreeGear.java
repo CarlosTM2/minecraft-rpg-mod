@@ -120,6 +120,32 @@ public final class FreeGear {
 		u("plastron_de_l_ours", "Plastron de l'ours éternel", L, 60, 1, b(Stat.VITALITE, 14, Stat.FORCE, 8, res(Element.TERRE), 15), "Forgé autour du cœur d'un ours qui refusait de mourir.");
 		u("bottes_de_l_orage", "Bottes de l'orage", L, 70, 3, b(Stat.AGILITE, 14, Element.FOUDRE, 20), "Chaque pas fait un bruit de tonnerre.");
 		u("collier_du_dernier_roi", "Collier du dernier roi", L, 78, 4, b(Stat.CHANCE, 12, Stat.INTELLIGENCE, 10, res(Element.OMBRE), 15), "La couronne est perdue. Le collier est resté.");
+		// v2 : plus d'objets uniques à tous les niveaux.
+		u("bottes_du_pecheur", "Bottes du pêcheur", C, 2, 3, b(Stat.CHANCE, 1, Stat.AGILITE, 1), "Elles sentent encore la marée.");
+		u("bague_de_paille", "Bague de paille", C, 5, 5, b(Stat.SAGESSE, 2), "Promesse d'enfant, tenue d'adulte.");
+		u("casque_cabosse", "Casque cabossé", C, 10, 0, b(Stat.VITALITE, 3), "La bosse est sur le casque, pas sur la tête.");
+		u("bracelet_du_meunier", "Bracelet du meunier", C, 12, 6, b(Stat.FORCE, 2, Stat.VITALITE, 1), "Toujours un peu de farine dans les mailles.");
+		u("jambieres_de_patrouille", "Jambières de patrouille", C, 16, 2, b(Stat.AGILITE, 3, Stat.VITALITE, 1), "Le guet d'Aldoria ne s'arrête jamais.");
+		u("pendentif_de_l_ecureuil", "Pendentif de l'écureuil", R, 18, 4, b(Stat.AGILITE, 4, Stat.CHANCE, 2), "Une noisette sculptée, polie par des années de poche.");
+		u("bottes_des_marais", "Bottes des marais", R, 22, 3, b(Stat.VITALITE, 4, res(Element.EAU), 10), "Imperméables, pas imputrescibles.");
+		u("anneau_de_la_sorciere", "Anneau de la sorcière", R, 25, 5, b(Stat.INTELLIGENCE, 5, Element.OMBRE, 8), "Il change de couleur selon ton humeur. Surtout vers le vert.");
+		u("heaume_du_chevalier_dechu", "Heaume du chevalier déchu", R, 32, 0, b(Stat.FORCE, 5, Stat.VITALITE, 4, res(Element.LUMIERE), -5), "Son serment est rompu, pas son acier.");
+		u("plastron_de_mousse", "Plastron de mousse", R, 38, 1, b(Stat.VITALITE, 6, res(Element.TERRE), 12), "La forêt a poussé dessus. Puis dedans.");
+		u("collier_de_la_vase", "Collier de la vase", E, 40, 4, b(Stat.SAGESSE, 6, Element.EAU, 12), "Gluant au toucher. On s'y fait.");
+		u("bottes_du_rodeur", "Bottes du rôdeur", E, 46, 3, b(Stat.AGILITE, 9, Element.VENT, 10), "On n'entend jamais celui qui les porte.");
+		u("bracelet_des_lianes", "Bracelet des lianes", E, 48, 6, b(Stat.FORCE, 6, Stat.AGILITE, 5, Element.TERRE, 10), "Il serre un peu plus à chaque coup porté.");
+		u("casque_du_pharaon", "Masque du pharaon", E, 55, 0, b(Stat.INTELLIGENCE, 8, Stat.SAGESSE, 6, res(Element.FEU), 12), "Le sable ne l'a jamais terni.");
+		u("jambieres_de_braise", "Jambières de braise", E, 62, 2, b(Stat.FORCE, 9, Element.FEU, 15, res(Element.EAU), -10), "Elles fument encore.");
+		u("anneau_du_givre", "Anneau du givre éternel", E, 66, 5, b(Stat.INTELLIGENCE, 9, Element.EAU, 15, res(Element.FEU), -8), "Il gèle le doigt qui le porte, puis le cœur.");
+		u("plastron_de_la_bete", "Cuirasse de la bête", L, 68, 1, b(Stat.VITALITE, 14, Stat.FORCE, 6, Element.TERRE, 12), "Taillée dans le cuir d'une bête des badlands. Elle gronde parfois.");
+		u("collier_du_cultiste", "Collier du cultiste", L, 74, 4, b(Stat.INTELLIGENCE, 14, Element.OMBRE, 20, res(Element.LUMIERE), -10), "Un œil y est enchâssé. Il cligne.");
+		u("casque_du_yeti", "Heaume du yéti", L, 82, 0, b(Stat.VITALITE, 16, res(Element.EAU), 20, Element.EAU, 10), "Les cornes ne sont pas décoratives.");
+		u("bottes_du_vent_du_nord", "Bottes du vent du nord", L, 86, 3, b(Stat.AGILITE, 18, Element.VENT, 20), "Chaque pas laisse une trace de givre.");
+		u("bracelet_des_cimes", "Bracelet des cimes", L, 92, 6, b(Stat.FORCE, 12, Stat.AGILITE, 12, res(Element.VENT), 15), "Forgé là où l'air manque.");
+		u("plastron_du_heraut", "Plastron du Héraut", M, 97, 1, b(Stat.VITALITE, 22, Stat.INTELLIGENCE, 12, Element.OMBRE, 25, res(Element.OMBRE), 20),
+				"Arraché au Héraut du Néant. Le Néant le réclame chaque nuit.");
+		u("larme_d_aldoria", "Larme d'Aldoria", M, 100, 4, b(Stat.SAGESSE, 20, Stat.VITALITE, 15, Element.LUMIERE, 30, res(Element.OMBRE), 20),
+				"La dernière larme du Cœur, figée dans le cristal.");
 		u("couronne_d_aldoria", "Couronne d'Aldoria", M, 88, 0, b(Stat.FORCE, 12, Stat.AGILITE, 12, Stat.INTELLIGENCE, 12, Stat.VITALITE, 12, Stat.SAGESSE, 12, Stat.CHANCE, 12),
 				"Portée par les rois du temps où le Cœur battait encore.");
 		u("anneau_du_neant", "Anneau du Néant", M, 95, 5, b(Stat.INTELLIGENCE, 20, Element.OMBRE, 30, res(Element.LUMIERE), -20),
@@ -163,11 +189,18 @@ public final class FreeGear {
 	/** Objet unique de ce niveau (± 10), au hasard, ou vide. */
 	public static ItemStack randomUnique(int level, RandomSource r) {
 		List<Unique> ok = new ArrayList<>();
-		for (Unique u : UNIQUES.values()) if (Math.abs(u.level() - level) <= 10) ok.add(u);
+		for (Unique u : UNIQUES.values()) if (u.level() <= level + 3 && u.level() >= level - 12) ok.add(u);
 		if (ok.isEmpty()) return ItemStack.EMPTY;
 		Unique pick = ok.get(r.nextInt(ok.size()));
 		// Les plus rares sont plus difficiles à obtenir.
-		if (r.nextInt(pick.rarity().ordinal() + 1) != 0) return ItemStack.EMPTY;
+		double keep = switch (pick.rarity()) {
+			case COMMUN -> 1.0;
+			case RARE -> 0.5;
+			case EPIQUE -> 0.2;
+			case LEGENDAIRE -> 0.02;
+			default -> 0.002;
+		};
+		if (r.nextDouble() >= keep) return ItemStack.EMPTY;
 		return unique(pick);
 	}
 }

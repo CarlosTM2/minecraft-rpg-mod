@@ -32,7 +32,7 @@ public final class Loot {
 				killer.sendSystemMessage(Component.literal("Un monstre a lâché une clé : " + d.name() + " !").withStyle(ChatFormatting.LIGHT_PURPLE));
 			}
 		}
-		double luck = Stats.total(killer, Stat.CHANCE);
+		double luck = Stats.total(killer, Stat.CHANCE) + (killer.hasEffect(net.minecraft.world.effect.MobEffects.LUCK) ? 30 : 0);
 		double chance = 0.04 + 0.001 * mobLevel + 0.0005 * luck;
 		if (r.nextDouble() >= chance) return;
 
@@ -46,7 +46,8 @@ public final class Loot {
 			}
 		}
 		ItemRarity rarity = rollRarity(r, mobLevel, luck);
-		int level = Math.max(1, Math.min(100, mobLevel + r.nextInt(5) - 2));
+		// Niveau de l'objet ≈ niveau du monstre (de -2 à +1).
+		int level = Math.max(1, Math.min(100, mobLevel + r.nextInt(4) - 2));
 		float kind = r.nextFloat();
 		if (kind < 0.30f) {
 			// Pièce d'armure de panoplie.
@@ -102,7 +103,9 @@ public final class Loot {
 
 	public static ArmorSet randomSet(int level, RandomSource r, java.util.function.Predicate<ArmorSet> filter) {
 		List<ArmorSet> sets = new ArrayList<>();
-		for (ArmorSet s : ArmorSet.values()) if (s.minLevel <= level && filter.test(s)) sets.add(s);
+		// Panoplies de la tranche de niveau du monstre (au plus 20 niveaux en dessous), sinon les plus proches.
+		for (ArmorSet s : ArmorSet.values()) if (s.minLevel <= level && s.minLevel >= level - 20 && filter.test(s)) sets.add(s);
+		if (sets.isEmpty()) for (ArmorSet s : ArmorSet.values()) if (s.minLevel <= level && filter.test(s)) sets.add(s);
 		if (sets.isEmpty()) sets.add(ArmorSet.VAGABOND);
 		return sets.get(r.nextInt(sets.size()));
 	}
@@ -113,7 +116,8 @@ public final class Loot {
 		double[] w = new double[ItemRarity.values().length];
 		for (ItemRarity ra : ItemRarity.values()) {
 			double weight = ra.weight;
-			if (ra.ordinal() > 0) weight *= Math.pow(boost, ra.ordinal());
+			// Le niveau et la Chance aident jusqu'à Épique ; Légendaire et Mythique restent très rares partout.
+			if (ra.ordinal() > 0) weight *= Math.pow(boost, Math.min(ra.ordinal(), 2));
 			w[ra.ordinal()] = weight;
 			total += weight;
 		}

@@ -101,6 +101,7 @@ public final class MobLevels {
 		}
 		apply(mob, lvl);
 		if (fresh) mob.setHealth(mob.getMaxHealth());
+		com.carlostm2.rpgmod.mob.Monsters.dress(mob);
 	}
 
 	/** PV +8 % par niveau, dégâts +3 % par niveau, un peu d'armure (équilibrage v2 : moins punitif). */

@@ -162,7 +162,7 @@ public final class Bosses {
 		public void loot(RandomSource r, Consumer<ItemStack> drop) {
 			int lvl = Math.max(1, MobLevels.get(this));
 			for (int i = 0; i < 2; i++) {
-				ItemRarity rarity = r.nextFloat() < 0.3f ? ItemRarity.LEGENDAIRE : r.nextFloat() < 0.05f ? ItemRarity.MYTHIQUE : ItemRarity.EPIQUE;
+				ItemRarity rarity = r.nextFloat() < 0.01f ? ItemRarity.MYTHIQUE : r.nextFloat() < 0.08f ? ItemRarity.LEGENDAIRE : ItemRarity.EPIQUE;
 				float k = r.nextFloat();
 				if (k < 0.35f) drop.accept(Equipment.createSetJewel(Loot.randomSet(lvl, r, s -> s.jewelCount() > 0), r.nextInt(4), lvl, rarity, r));
 				else if (k < 0.7f) {

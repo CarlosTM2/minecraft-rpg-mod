@@ -93,7 +93,7 @@ public final class Economy {
 		}
 	}
 
-	private static java.util.List<ItemStack> coins(int copper) {
+	public static java.util.List<ItemStack> coins(int copper) {
 		java.util.List<ItemStack> out = new java.util.ArrayList<>();
 		int or = copper / 10000, ag = copper / 100 % 100, cu = copper % 100;
 		if (or > 0) out.add(new ItemStack(OR, Math.min(99, or)));
