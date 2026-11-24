@@ -96,15 +96,15 @@ public final class Recipes {
 			int ti = i;
 			int prof = Math.max(1, L / 2);
 			Object[] t = tier(i);
-			add(new Recipe("forge_" + L, Profession.FORGERON, "Arme de classe — niv. " + L, L, prof,
+			add(new Recipe("forge_" + L, Profession.FORGERON, "Arme niv. " + L, L, prof,
 					List.of(ing(t[0], 3), ing(t[1], 4), ing(t[3], 1)),
 					p -> RpgItems.create(classWeapon(p), L, ItemRarity.COMMUN, null),
 					(p, r) -> RpgItems.create(classWeapon(p), L, roll(r, L, p, Profession.FORGERON), r)));
-			add(new Recipe("armure_" + L, Profession.ARMURIER, "Pièce d'armure — niv. " + L, L, prof,
+			add(new Recipe("armure_" + L, Profession.ARMURIER, "Armure niv. " + L, L, prof,
 					List.of(ing(t[0], 4), ing(t[1], 2), ing(t[2], 3)),
 					p -> new ItemStack(Equipment.armor(previewSet(L), 1)),
 					(p, r) -> Equipment.createArmor(setFor(L, r), r.nextInt(4), L, roll(r, L, p, Profession.ARMURIER), r)));
-			add(new Recipe("bijou_" + L, Profession.JOAILLIER, "Bijou — niv. " + L, L, prof,
+			add(new Recipe("bijou_" + L, Profession.JOAILLIER, "Bijou niv. " + L, L, prof,
 					List.of(ing(Items.GOLD_INGOT, 2), ing(t[2], 2), ing(t[3], 1)),
 					p -> new ItemStack(Equipment.allJewels().get(ti * 2 % Equipment.allJewels().size())),
 					(p, r) -> {

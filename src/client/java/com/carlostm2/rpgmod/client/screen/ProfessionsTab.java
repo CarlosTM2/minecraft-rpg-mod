@@ -104,7 +104,7 @@ final class ProfessionsTab {
 			ItemStack prev = r.preview().apply(p);
 			g.item(prev, x + 6, y + 4);
 			boolean ok = lvl >= r.professionLevel();
-			g.text(font, trim(font, r.name(), 84), x + 26, y + 3, ok ? 0xFFEDE6D6 : 0xFF8C8577, false);
+			g.text(font, trim(font, r.name(), 86), x + 26, y + 3, ok ? 0xFFEDE6D6 : 0xFF8C8577, false);
 			g.text(font, "Métier niv. " + r.professionLevel(), x + 26, y + 13, ok ? 0xFF7F8C8D : 0xFFE6735C, false);
 			if (mx >= x + 6 && mx < x + 22 && my >= y + 4 && my < y + 20) {
 				g.setComponentTooltipForNextFrame(font, List.of(Component.literal(r.name()).withStyle(ChatFormatting.GOLD),
