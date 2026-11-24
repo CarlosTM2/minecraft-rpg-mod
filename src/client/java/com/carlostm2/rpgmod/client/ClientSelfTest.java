@@ -181,6 +181,7 @@ public final class ClientSelfTest {
 			case 78 -> shot(mc, "11_monstres");
 			case 80 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.ROYAUMES));
 			case 86 -> shot(mc, "12_royaumes");
+			case 87 -> mc.gui.setScreen(null);
 			case 88 -> RpgMod.LOGGER.info("CLIENTTEST FIN OK");
 			default -> {
 			}
