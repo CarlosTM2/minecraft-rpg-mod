@@ -557,6 +557,7 @@ public final class HighSpells {
 				"Devient spectral 2 secondes : les attaques le traversent.", (Spell.Simple) c -> {
 					Effects.apply(c.p, Fx.INVULNERABLE, 40);
 					c.p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 40, 0, false, false, true));
+					com.carlostm2.rpgmod.spell.Stealth.hide(c.p, 40);
 					Tasks.repeat(2, 20, i -> {
 						c.burst(ParticleTypes.SOUL, c.feet().add(0, 1, 0), 3, 0.3, 0.02);
 						return true;

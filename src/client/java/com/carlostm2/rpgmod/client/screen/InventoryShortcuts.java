@@ -17,18 +17,31 @@ import java.util.List;
 
 /** Trois onglets au-dessus de l'inventaire de base : Personnage, Sorts, Équipement. */
 public final class InventoryShortcuts {
-	private static final int W = 58, H = 18;
+	private static final int W = 50, H = 18;
 
 	private InventoryShortcuts() {
 	}
 
 	public static void init() {
 		ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
+			if (screen instanceof net.minecraft.client.gui.screens.inventory.CraftingScreen craft) {
+				// Établi : accès direct aux recettes des métiers (armes, armures, bijoux, potions).
+				Button b = Button.builder(Component.literal("Recettes RPG"), btn -> open(mc, RpgMenuScreen.Tab.METIERS))
+						.bounds(0, 0, 80, H)
+						.tooltip(Tooltip.create(Component.literal("Les recettes du mod se font avec les métiers (atelier + matériaux). Ouvre l'onglet Métiers.")))
+						.build();
+				Screens.getWidgets(screen).add(b);
+				ContainerScreenAccessor a = (ContainerScreenAccessor) craft;
+				b.setPosition(a.rpgmod$left() + 176 - 80, Math.max(0, a.rpgmod$top() - H - 2));
+				ScreenEvents.afterTick(screen).register(s2 -> b.setPosition(a.rpgmod$left() + 176 - 80, Math.max(0, a.rpgmod$top() - H - 2)));
+				return;
+			}
 			if (!(screen instanceof InventoryScreen) && !(screen instanceof CreativeModeInventoryScreen)) return;
 			AbstractContainerScreen<?> inv = (AbstractContainerScreen<?>) screen;
 			boolean side = screen instanceof CreativeModeInventoryScreen;
 			List<Button> buttons = new ArrayList<>();
-			RpgMenuScreen.Tab[] tabs = RpgMenuScreen.Tab.values();
+			RpgMenuScreen.Tab[] tabs = {RpgMenuScreen.Tab.PERSONNAGE, RpgMenuScreen.Tab.SORTS, RpgMenuScreen.Tab.EQUIPEMENT,
+					RpgMenuScreen.Tab.METIERS, RpgMenuScreen.Tab.QUETES};
 			for (RpgMenuScreen.Tab tab : tabs) {
 				Button b = Button.builder(Component.literal(tab.label), btn -> open(mc, tab))
 						.bounds(0, 0, W, H)

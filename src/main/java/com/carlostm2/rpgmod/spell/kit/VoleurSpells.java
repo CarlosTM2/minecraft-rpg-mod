@@ -30,6 +30,7 @@ public final class VoleurSpells {
 		Spells.add(C, 1, "invisibilite", "Invisibilité", 15, 12, 0, false,
 				"Invisible pendant 4 secondes, et la prochaine attaque est un coup critique.", (Spell.Simple) c -> {
 					c.p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 80, 0, false, false));
+					com.carlostm2.rpgmod.spell.Stealth.hide(c.p, 80);
 					Effects.apply(c.p, Fx.NEXT_CRIT, 200);
 					for (Mob m : c.level.getEntitiesOfClass(Mob.class, new AABB(c.feet(), c.feet()).inflate(24), m -> m.getTarget() == c.p)) {
 						m.setTarget(null);

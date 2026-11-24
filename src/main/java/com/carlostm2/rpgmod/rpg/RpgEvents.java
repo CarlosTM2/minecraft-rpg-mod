@@ -84,6 +84,7 @@ public final class RpgEvents {
 			Tasks.tick();
 			Constructs.tick(server);
 			com.carlostm2.rpgmod.item.Economy.tick(server);
+			com.carlostm2.rpgmod.spell.Stealth.tick(server);
 			Passives.tick(server);
 			if (++tick % 20 != 0) return;
 			for (ServerPlayer p : server.getPlayerList().getPlayers()) {

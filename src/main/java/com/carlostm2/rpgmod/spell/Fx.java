@@ -59,5 +59,7 @@ public enum Fx {
 	/** Surcharge du Mage (valeur = sorts restants) : +40 % de dégâts, mana x2, 3 % PV par sort. */
 	OVERCHARGE,
 	/** Turbo du Mécanicien : tourelles 50 % plus rapides. */
-	TURBO
+	TURBO,
+	/** Invisibilité totale des sorts (équipement caché aux autres joueurs). */
+	HIDDEN
 }
