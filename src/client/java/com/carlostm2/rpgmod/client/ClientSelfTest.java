@@ -129,11 +129,13 @@ public final class ClientSelfTest {
 				});
 			}
 			case 12 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.PERSONNAGE));
-			case 22 -> shot(mc, "02_menu_personnage");
-			case 24 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.SORTS));
-			case 34 -> shot(mc, "03_menu_sorts");
-			case 36 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.EQUIPEMENT));
-			case 46 -> shot(mc, "04_menu_equipement");
+			case 18 -> shot(mc, "02_menu_personnage");
+			case 19 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.SORTS));
+			case 25 -> shot(mc, "03_menu_sorts");
+			case 26 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.EQUIPEMENT));
+			case 32 -> shot(mc, "04_menu_equipement");
+			case 33 -> mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+			case 39 -> shot(mc, "04b_inventaire_raccourcis");
 			case 48 -> {
 				RpgMod.LOGGER.info("CLIENTTEST classe reçue : {}", RpgAttachments.get(mc.player).rpgClass());
 				mc.gui.setScreen(null);

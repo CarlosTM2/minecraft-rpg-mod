@@ -416,6 +416,28 @@ public class RpgMenuScreen extends Screen {
 		if (b.isHovered()) g.setComponentTooltipForNextFrame(font, tooltip(p, d, n, unlocked, equipped), mx, my);
 	}
 
+	/** Ce que chaque élément ajoute à ce sort précis (dans l'ordre de {@link #ELEMENTS}). */
+	private static String[] elementEffects(Spell s, double dmg) {
+		if (dmg > 0) {
+			return new String[]{
+					String.format("brûle %.1f dégâts/s pendant 3 s", dmg * 0.25),
+					"ralentit 2 s, gèle au 3e coup",
+					"repousse de " + (s.ultimate() ? 6 : 3) + " blocs, +20 % vitesse 3 s",
+					String.format("étourdit %.1f s, +10 %% défense", s.ultimate() ? 1.5 : 0.5),
+					String.format("rebondit sur 2 ennemis (%.1f dégâts)", dmg * 0.5),
+					String.format("soigne les alliés proches de %.1f PV", dmg * 0.3),
+					String.format("draine %.1f PV, -15 %% dégâts ennemis", dmg * 0.15)};
+		}
+		return new String[]{
+				"enflamme les ennemis qui te touchent pendant l'effet",
+				"retire les ralentissements et gels subis",
+				"+30 % vitesse de déplacement pendant l'effet",
+				"+20 % défense pendant l'effet",
+				"électrise un ennemi proche toutes les secondes",
+				"soigne aussi les alliés proches",
+				"les ennemis proches perdent 10 % de dégâts"};
+	}
+
 	private List<Component> tooltip(Player p, RpgData d, Node n, boolean unlocked, boolean equipped) {
 		List<Component> out = new ArrayList<>();
 		if (n.spell() == null) {
@@ -438,6 +460,14 @@ public class RpgMenuScreen extends Screen {
 		}
 		out.add(Component.literal(String.format("Mana : %d  ·  Recharge : %.1f s", s.mana(), s.cooldown() / 20.0)).withStyle(ChatFormatting.AQUA));
 		wrap(s.description(), 220).forEach(l -> out.add(Component.literal(l).withStyle(ChatFormatting.GRAY)));
+		out.add(Component.literal("Avec un élément (niveau 50) :").withStyle(ChatFormatting.DARK_AQUA));
+		double dmg = SpellMath.dealsDamage(s) ? SpellMath.damage(p, s, 1f) : 0;
+		String[] fx = elementEffects(s, dmg);
+		for (int i = 0; i < ELEMENTS.length; i++) {
+			int color = (int) ELEMENTS[i][1];
+			out.add(Component.literal(" " + ELEMENTS[i][0] + " : ").withStyle(st -> st.withColor(color & 0xFFFFFF))
+					.append(Component.literal(fx[i]).withStyle(ChatFormatting.GRAY)));
+		}
 		if (!unlocked) out.add(Component.literal("Débloqué au niveau " + s.level()).withStyle(ChatFormatting.RED));
 		else if (s.ultimate()) out.add(Component.literal("Toujours équipé sur la touche " + RpgModClient.spellKeyLabel(SpellData.ULT_SLOT)).withStyle(ChatFormatting.YELLOW));
 		else if (equipped) out.add(Component.literal("Équipé").withStyle(ChatFormatting.GREEN));
