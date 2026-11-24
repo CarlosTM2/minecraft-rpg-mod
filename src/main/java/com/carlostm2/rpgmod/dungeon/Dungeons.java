@@ -90,7 +90,7 @@ public final class Dungeons {
 		// ---------------- Donjons indépendants
 		def(new Dungeon("mine_abandonnee", "Mine abandonnée", 12, false,
 				new Dungeon.Theme(Blocks.DEEPSLATE_BRICKS, Blocks.OAK_LOG, Blocks.COBBLED_DEEPSLATE, Blocks.OAK_PLANKS, Blocks.LANTERN, Blocks.COBWEB, 0x7F8C8D),
-				3, mobs(() -> Monsters.ARAIGNEE_TISSEUSE, () -> Monsters.CHAMPIGNON_EXPLOSIF, () -> EntityTypes.SKELETON),
+				3, mobs(() -> Monsters.ARAIGNEE_TISSEUSE, () -> EntityTypes.SPIDER, () -> EntityTypes.SKELETON),
 				() -> Monsters.ARAIGNEE_TISSEUSE, "La Reine tisseuse",
 				"Des rails rouillés s'enfoncent dans le noir. Partout, des toiles épaisses comme des draps."));
 		def(new Dungeon("repaire_des_brigands", "Repaire des brigands", 28, false,
