@@ -79,6 +79,15 @@ public final class DamageHooks {
 	public static float scale(LivingEntity victim, ServerLevel level, DamageSource src, float amount) {
 		LivingEntity attacker = attackerOf(victim, src);
 		float out = amount;
+		// Endurance : monstres dont les PV dépassent le plafond de Minecraft (1024).
+		for (String t : victim.entityTags()) {
+			if (t.startsWith("rpgmod_endurance_")) {
+				try {
+					out /= Math.max(1f, Integer.parseInt(t.substring(17)) / 10f);
+				} catch (NumberFormatException ignored) {
+				}
+			}
+		}
 		if (attacker instanceof com.carlostm2.rpgmod.mob.RpgMob rm && out > 0) rm.onHit(victim);
 		if (attacker instanceof ServerPlayer sp && RpgAttachments.get(sp).hasClass()) {
 			// Dégâts d'arme en fourchette (-15 % à +15 %), comme sur Wynncraft.

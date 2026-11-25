@@ -166,7 +166,11 @@ public final class WorldEvents {
 		b.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
 		((AttachmentTarget) b).setAttached(MobLevels.LEVEL, level);
 		MobLevels.apply(b, level);
-		add(b, Attributes.MAX_HEALTH, 9.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		// PV ×10, mais Minecraft plafonne les PV à 1024 : le reste devient de l'« endurance » (dégâts reçus divisés).
+		double desired = b.getMaxHealth() * 10.0;
+		add(b, Attributes.MAX_HEALTH, Math.max(0, Math.min(9.0, 1024.0 / b.getMaxHealth() - 1.0)), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		double endurance = Math.max(1.0, desired / b.getMaxHealth());
+		if (endurance > 1.05) b.addTag("rpgmod_endurance_" + Math.round(endurance * 10));
 		add(b, Attributes.ATTACK_DAMAGE, 0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		add(b, Attributes.SCALE, 0.6, AttributeModifier.Operation.ADD_VALUE);
 		add(b, Attributes.KNOCKBACK_RESISTANCE, 1.0, AttributeModifier.Operation.ADD_VALUE);
