@@ -55,6 +55,9 @@ public final class Kingdoms {
 			.initializer(HashMap::new));
 
 	public static final String NPC_TAG = "rpgmod_pnj";
+	/** PNJ chargés, ramenés près de leur poste s'ils s'éloignent. */
+	private static final java.util.Set<net.minecraft.world.entity.PathfinderMob> NPCS =
+			java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 	/** Rayon des terres d'une capitale (en plus de ses biomes) pour la réputation et les réductions. */
 	public static final int CAPITAL_RADIUS = 96;
 
@@ -63,7 +66,16 @@ public final class Kingdoms {
 
 	public static void init() {
 		ServerLifecycleEvents.SERVER_STARTED.register(Kingdoms::locate);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((e, level) -> {
+			if (e instanceof net.minecraft.world.entity.PathfinderMob m && e.entityTags().contains(NPC_TAG)) {
+				// Anciens PNJ figés : ils retrouvent leurs mouvements, avec leur poste actuel comme point d'attache.
+				if (m.isNoAi() && !e.entityTags().contains(com.carlostm2.rpgmod.event.MysteryMerchant.TAG)) m.setNoAi(false);
+				if (home(m) == null) setHome(m, m.blockPosition(), roleOf(m).equals("souverain") ? 3 : roleOf(m).equals("garde") ? 18 : 8);
+				NPCS.add(m);
+			}
+		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTickCount() % 40 == 0) leash();
 			if (server.getTickCount() % 100 == 0) tryBuild(server.overworld());
 			if (server.getTickCount() % 200 == 0) syncCapitals(server);
 		});
@@ -199,8 +211,8 @@ public final class Kingdoms {
 	static void tryBuild(ServerLevel ow) {
 		Map<String, Boolean> built = ((AttachmentTarget) ow).getAttachedOrCreate(BUILT);
 		for (Kingdom k : Kingdom.values()) {
-			// « v2_ » : capitales refaites (bâtiments détaillés). Une ancienne capitale est reconstruite au même endroit.
-			if (built.getOrDefault("v2_" + k.id, false)) continue;
+			// « v3_ » : version actuelle des capitales. Une ancienne capitale est reconstruite au même endroit.
+			if (built.getOrDefault("v3_" + k.id, false)) continue;
 			BlockPos c = capital(ow, k);
 			if (c == null) continue;
 			boolean near = false;
@@ -216,7 +228,7 @@ public final class Kingdoms {
 			BlockPos at = Capital.build(ow, c, k);
 			Map<String, Boolean> nb = new HashMap<>(built);
 			nb.put(k.id, true);
-			nb.put("v2_" + k.id, true);
+			nb.put("v3_" + k.id, true);
 			((AttachmentTarget) ow).setAttached(BUILT, nb);
 			Map<String, Long> caps = new HashMap<>(capitals(ow));
 			caps.put(k.id, at.asLong());
@@ -333,6 +345,47 @@ public final class Kingdoms {
 		setData(p, d.withBounty(k.id, 0, goal));
 		p.sendSystemMessage(says(npc, "Prime du royaume : abats " + goal + " monstres sur les terres de " + k.name
 				+ " (les biomes du royaume ou les abords de la capitale), puis reviens me voir."));
+	}
+
+	/** Point d'attache d'un PNJ : il se promène autour, dans ce rayon. */
+	public static void setHome(net.minecraft.world.entity.LivingEntity e, BlockPos p, int radius) {
+		for (String t : new java.util.ArrayList<>(e.entityTags())) if (t.startsWith("rpgmod_poste_")) e.removeTag(t);
+		e.addTag("rpgmod_poste_" + p.getX() + "_" + p.getY() + "_" + p.getZ() + "_" + radius);
+		if (e instanceof net.minecraft.world.entity.PathfinderMob m) NPCS.add(m);
+	}
+
+	/** {x, y, z, rayon} ou null. */
+	static int[] home(Entity e) {
+		for (String t : e.entityTags()) {
+			if (!t.startsWith("rpgmod_poste_")) continue;
+			String[] p = t.substring(13).split("_");
+			try {
+				return new int[]{Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3])};
+			} catch (RuntimeException ex) {
+				return null;
+			}
+		}
+		return null;
+	}
+
+	/** Ramène vers leur poste les PNJ qui s'en éloignent (en marchant, ou par téléportation s'ils sont trop loin). */
+	private static void leash() {
+		for (var m : new java.util.ArrayList<>(NPCS)) {
+			if (m.isRemoved() || !m.isAlive()) {
+				NPCS.remove(m);
+				continue;
+			}
+			int[] h = home(m);
+			if (h == null) continue;
+			double dx = m.getX() - h[0] - 0.5, dz = m.getZ() - h[2] - 0.5, dy = m.getY() - h[1];
+			double d2 = dx * dx + dz * dz;
+			if (d2 > (h[3] + 16) * (h[3] + 16) || Math.abs(dy) > 12) {
+				m.teleportTo(h[0] + 0.5, h[1], h[2] + 0.5);
+				m.getNavigation().stop();
+			} else if (d2 > h[3] * h[3]) {
+				m.getNavigation().moveTo(h[0] + 0.5, h[1], h[2] + 0.5, 0.6);
+			}
+		}
 	}
 
 	/** Les PNJ d'une capitale, par rôle (pour la construction et les tests). */

@@ -99,7 +99,11 @@ public final class Capital {
 
 	/** Porte en deux moitiés ; {@code facing} = côté vers lequel on sort. */
 	private void door(int x, int z, Direction facing) {
-		BlockState d = s.door().defaultBlockState().setValue(DoorBlock.FACING, facing).setValue(DoorBlock.HINGE, DoorHingeSide.LEFT);
+		door(x, z, facing, DoorHingeSide.LEFT);
+	}
+
+	private void door(int x, int z, Direction facing, DoorHingeSide hinge) {
+		BlockState d = s.door().defaultBlockState().setValue(DoorBlock.FACING, facing).setValue(DoorBlock.HINGE, hinge).setValue(DoorBlock.OPEN, false);
 		set(x, 0, z, d.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
 		set(x, 1, z, d.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
 	}
@@ -267,7 +271,11 @@ public final class Capital {
 						if (x == 0 && z == 0) set(tx, top + k, tz, s.planks());
 						continue;
 					}
-					if (d > rr + 0.5 || d <= rr - 0.5) continue;
+					if (d > rr + 0.5) continue;
+					if (d <= rr - 0.5) {
+						set(tx + x, top + k, tz + z, s.roofSlab().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.DOUBLE));
+						continue;
+					}
 					Direction toCenter = Math.abs(x) >= Math.abs(z) ? (x > 0 ? Direction.WEST : Direction.EAST) : (z > 0 ? Direction.NORTH : Direction.SOUTH);
 					set(tx + x, top + k, tz + z, stair(toCenter, false));
 				}
@@ -325,14 +333,23 @@ public final class Capital {
 							set(x, yy, z, Blocks.AIR);
 							continue;
 						}
-						boolean post = (x == ex0 || x == ex1) && ((z - ez0) % 3 == 0 || z == ez1) || (z == ez0 || z == ez1) && ((x - ex0) % 3 == 0 || x == ex1);
+						int step = stoneUpper ? 6 : 3;
+						boolean post = (x == ex0 || x == ex1) && ((z - ez0) % step == 0 || z == ez1) || (z == ez0 || z == ez1) && ((x - ex0) % step == 0 || x == ex1);
 						if (yy == fy + 3) set(x, yy, z, (x == ex0 || x == ex1) && !(z == ez0 || z == ez1) ? log(Direction.Axis.Z)
 								: (z == ez0 || z == ez1) && !(x == ex0 || x == ex1) ? log(Direction.Axis.X) : log(Direction.Axis.Y));
 						else set(x, yy, z, post ? log(Direction.Axis.Y) : (stoneUpper ? base() : s.daub()).defaultBlockState());
 					}
 				}
 			}
-			windows(ex0, ez0, ex1, ez1, fy + 2, null, 1);
+			if (stoneUpper) {
+				// Bâtiment noble : fenêtres hautes et espacées, au milieu des travées.
+				for (int x = ex0 + 3; x <= ex1 - 3; x += 6) {
+					set(x, fy + 1, ez0, pane(Direction.NORTH));
+					set(x, fy + 2, ez0, pane(Direction.NORTH));
+					set(x, fy + 1, ez1, pane(Direction.SOUTH));
+					set(x, fy + 2, ez1, pane(Direction.SOUTH));
+				}
+			} else windows(ex0, ez0, ex1, ez1, fy + 2, null, 1);
 			// Consoles sous l'encorbellement (escaliers à l'envers) aux poteaux d'angle.
 			if (f == 0) {
 				for (int[] c : new int[][]{{x0, z0}, {x1, z0}, {x0, z1}, {x1, z1}}) {
@@ -420,9 +437,19 @@ public final class Capital {
 	}
 
 	private void window(int x, int wy, int z, Direction out) {
-		link(x, wy, z, Blocks.GLASS_PANE);
-		if (wy + 1 <= 3 || wy % 4 != 3) link(x, wy + 1, z, Blocks.GLASS_PANE);
-		sill(x + out.getStepX(), wy - 1, z + out.getStepZ(), out);
+		set(x, wy, z, pane(out));
+		if (wy + 1 <= 3) set(x, wy + 1, z, pane(out));
+		if (wy <= 3) sill(x + out.getStepX(), wy - 1, z + out.getStepZ(), out);
+	}
+
+	/** Vitre posée à plat dans le mur (raccordée sur les deux côtés du mur, pas en travers). */
+	private BlockState pane(Direction out) {
+		boolean alongX = out.getAxis() == Direction.Axis.Z;
+		return Blocks.GLASS_PANE.defaultBlockState()
+				.setValue(net.minecraft.world.level.block.CrossCollisionBlock.EAST, alongX)
+				.setValue(net.minecraft.world.level.block.CrossCollisionBlock.WEST, alongX)
+				.setValue(net.minecraft.world.level.block.CrossCollisionBlock.NORTH, !alongX)
+				.setValue(net.minecraft.world.level.block.CrossCollisionBlock.SOUTH, !alongX);
 	}
 
 	/** Donjon du souverain : grand bâtiment en pierre sur deux étages et tour carrée centrale. */
@@ -431,12 +458,13 @@ public final class Capital {
 		house(x0, z0, w, d, Direction.SOUTH, 2, true, false);
 		// Portail plus large.
 		for (int t = -1; t <= 1; t++) for (int yy = 0; yy < 3; yy++) set(t, yy, z0 + d - 1, Blocks.AIR);
-		door(-1, z0 + d - 1, Direction.SOUTH);
-		door(1, z0 + d - 1, Direction.SOUTH);
-		set(1, 0, z0 + d - 1, l.getBlockState(new BlockPos(cx + 1, y, cz + z0 + d - 1)).setValue(DoorBlock.HINGE, DoorHingeSide.RIGHT));
-		set(1, 1, z0 + d - 1, l.getBlockState(new BlockPos(cx + 1, y + 1, cz + z0 + d - 1)).setValue(DoorBlock.HINGE, DoorHingeSide.RIGHT));
-		set(0, 0, z0 + d - 1, log(Direction.Axis.Y));
-		set(0, 1, z0 + d - 1, log(Direction.Axis.Y));
+		// Porte double : deux battants fermés, charnières opposées.
+		door(-1, z0 + d - 1, Direction.SOUTH, DoorHingeSide.LEFT);
+		door(0, z0 + d - 1, Direction.SOUTH, DoorHingeSide.RIGHT);
+		set(1, 0, z0 + d - 1, log(Direction.Axis.Y));
+		set(1, 1, z0 + d - 1, log(Direction.Axis.Y));
+		set(-2, 2, z0 + d, stair(Direction.NORTH, true));
+		set(1, 2, z0 + d, stair(Direction.NORTH, true));
 		// Tour carrée centrale qui dépasse tout.
 		int tx0 = -3, tz0 = z0 + 2, tw = 7;
 		int top = 24;
@@ -468,8 +496,14 @@ public final class Capital {
 		set(0, top + 6, tz0 + 3, s.treasure());
 		set(0, top + 7, tz0 + 3, Blocks.END_ROD);
 		// Trône et colonnes intérieures.
-		set(0, 0, z0 + 2, s.treasure());
-		set(0, 1, z0 + 2, stair(Direction.SOUTH, false));
+		// Trône : siège tourné vers la porte (dossier au nord), accoudoirs, or derrière.
+		set(0, 0, z0 + 2, s.roofStairs().defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH));
+		set(-1, 0, z0 + 2, s.trapdoor().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.WEST).setValue(TrapDoorBlock.OPEN, true));
+		set(1, 0, z0 + 2, s.trapdoor().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST).setValue(TrapDoorBlock.OPEN, true));
+		set(0, 0, z0 + 1, s.treasure());
+		set(0, 1, z0 + 1, s.treasure());
+		set(-1, 1, z0 + 1, lantern(false));
+		set(1, 1, z0 + 1, lantern(false));
 		for (int z = z0 + 3; z < z0 + d - 2; z += 3) {
 			for (int yy = 0; yy < 4; yy++) {
 				set(-4, yy, z, log(Direction.Axis.Y));
@@ -521,9 +555,9 @@ public final class Capital {
 		// Lampadaires le long des routes.
 		for (int t = 11; t < HALF - 3; t += 6) {
 			for (int[] p : new int[][]{{t, 3}, {-t, -3}, {3, t}, {-3, -t}}) {
-				for (int yy = 0; yy < 3; yy++) link(p[0], yy, p[1], s.fence());
-				set(p[0], 3, p[1], s.planks());
-				set(p[0], 4, p[1], lantern(false));
+				set(p[0], 0, p[1], s.base2());
+				for (int yy = 1; yy < 3; yy++) set(p[0], yy, p[1], s.fence());
+				set(p[0], 3, p[1], lantern(false));
 			}
 		}
 		// Petits arbres et buissons dans les jardins.
@@ -551,7 +585,7 @@ public final class Capital {
 	// ------------------------------------------------------------------ habitants
 
 	private void people(Kingdom k) {
-		npc(l, k, "souverain", k.ruler, cx + 0.5, y, cz - 21.5, VillagerProfession.CLERIC, true);
+		npc(l, k, "souverain", k.ruler, cx + 0.5, y, cz - 19.5, VillagerProfession.CLERIC, true);
 		npc(l, k, "heraut", "Héraut de " + k.name, cx + 14.5, y, cz + 4.5, VillagerProfession.LIBRARIAN, false);
 		npc(l, k, "marchand", "Marchand de " + k.name, cx - 5.5, y, cz - 6.5, VillagerProfession.CARTOGRAPHER, false);
 		npc(l, k, "forgeron", "Forgeron", cx + 17.5, y, cz - 9.5, VillagerProfession.WEAPONSMITH, false);
@@ -570,8 +604,8 @@ public final class Capital {
 		if (v == null) return null;
 		v.setPos(x, y, z);
 		v.setVillagerData(v.getVillagerData().withType(l.registryAccess(), k.villager).withProfession(l.registryAccess(), prof));
-		v.setNoAi(true);
 		v.setPersistenceRequired();
+		Kingdoms.setHome(v, BlockPos.containing(x, y, z), role.equals("souverain") ? 3 : role.equals("habitant") ? 14 : 6);
 		v.setCustomName(Component.literal(name).withStyle(st -> st.withColor(k.color).withBold(bold)));
 		v.setCustomNameVisible(true);
 		scale(v, k.scale * (role.equals("souverain") ? 1.1 : 1.0));
@@ -586,6 +620,7 @@ public final class Capital {
 		g.setPos(x, y, z);
 		g.setPlayerCreated(true);
 		g.setPersistenceRequired();
+		Kingdoms.setHome(g, BlockPos.containing(x, y, z), 18);
 		g.setCustomName(Component.literal("Garde de " + k.name).withStyle(st -> st.withColor(k.color)));
 		Kingdoms.tagNpc(g, k, "garde");
 		l.addFreshEntity(g);
