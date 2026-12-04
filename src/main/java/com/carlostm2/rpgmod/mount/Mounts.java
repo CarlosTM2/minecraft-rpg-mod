@@ -181,6 +181,13 @@ public final class Mounts {
 	}
 
 	/** Récompense de fin de donjon, raid ou boss : une chance de sifflet. */
+	/** Variante pour les récompenses montrées par la machine à sous. */
+	public static void bonusDrop(ServerPlayer p, int level, double chance, List<ItemStack> out) {
+		if (p.getRandom().nextDouble() >= chance) return;
+		ItemStack w = randomWhistle(level, p.getRandom());
+		if (!w.isEmpty()) out.add(w);
+	}
+
 	public static void bonusDrop(ServerPlayer p, int level, double chance) {
 		if (p.getRandom().nextDouble() >= chance) return;
 		ItemStack w = randomWhistle(level, p.getRandom());

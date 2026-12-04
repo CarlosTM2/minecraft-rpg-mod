@@ -308,6 +308,7 @@ public final class RaidInstance {
 			Progression.addXp(p, 4 * Progression.xpToNext(Math.min(Progression.MAX_LEVEL - 1, def.level())));
 			Economy.give(p, def.level() * def.level() * 10 + 500);
 			int lvl = Math.min(100, def.level() + 3);
+			java.util.List<ItemStack> chest = new java.util.ArrayList<>();
 			for (int k = 0; k < 2; k++) {
 				ItemRarity rarity = Loot.rollRarity(r, lvl, 120);
 				if (rarity.ordinal() < ItemRarity.EPIQUE.ordinal()) rarity = ItemRarity.EPIQUE;
@@ -320,11 +321,11 @@ public final class RaidInstance {
 					var pcs = set.armorPieces();
 					prize = Equipment.createArmor(set, pcs.get(r.nextInt(pcs.size())), lvl, rarity, r);
 				} else prize = RpgItems.create(com.carlostm2.rpgmod.prof.Recipes.classWeapon(p), lvl, rarity, r);
-				p.sendSystemMessage(Component.literal("Récompense : ").withStyle(ChatFormatting.GRAY).append(prize.getHoverName()));
-				if (!p.getInventory().add(prize) && !prize.isEmpty()) p.spawnAtLocation(level, prize);
+				chest.add(prize);
 			}
-			com.carlostm2.rpgmod.mount.Mounts.bonusDrop(p, lvl, 0.12);
-			com.carlostm2.rpgmod.item.LootBags.give(p, r.nextFloat() < 0.1f ? com.carlostm2.rpgmod.item.LootBags.Tier.RELIQUAIRE : com.carlostm2.rpgmod.item.LootBags.Tier.COFFRET);
+			com.carlostm2.rpgmod.mount.Mounts.bonusDrop(p, lvl, 0.12, chest);
+			com.carlostm2.rpgmod.item.LootBags.addTo(chest, r.nextFloat() < 0.1f ? com.carlostm2.rpgmod.item.LootBags.Tier.RELIQUAIRE : com.carlostm2.rpgmod.item.LootBags.Tier.COFFRET);
+			com.carlostm2.rpgmod.item.SlotMachine.play(p, "Trésor du raid : " + def.name(), chest);
 			com.carlostm2.rpgmod.title.Titles.count(p, "raids", 1);
 			com.carlostm2.rpgmod.title.Titles.count(p, "raid_" + def.id(), 1);
 		}

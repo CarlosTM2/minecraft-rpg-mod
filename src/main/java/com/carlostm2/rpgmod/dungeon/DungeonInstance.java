@@ -346,10 +346,11 @@ public final class DungeonInstance {
 				var pcs = set.armorPieces();
 				prize = Equipment.createArmor(set, pcs.get(r.nextInt(pcs.size())), lvl, rarity, r);
 			} else prize = RpgItems.create(com.carlostm2.rpgmod.prof.Recipes.classWeapon(p), lvl, rarity, r);
-			p.sendSystemMessage(Component.literal("Récompense : ").withStyle(ChatFormatting.GRAY).append(prize.getHoverName()));
-			if (!p.getInventory().add(prize) && !prize.isEmpty()) p.spawnAtLocation(level, prize);
-			com.carlostm2.rpgmod.mount.Mounts.bonusDrop(p, lvl, 0.04);
-			LootBags.give(p, r.nextFloat() < 0.2f ? LootBags.Tier.COFFRET : LootBags.Tier.SAC);
+			java.util.List<ItemStack> chest = new java.util.ArrayList<>();
+			chest.add(prize);
+			com.carlostm2.rpgmod.mount.Mounts.bonusDrop(p, lvl, 0.04, chest);
+			LootBags.addTo(chest, r.nextFloat() < 0.2f ? LootBags.Tier.COFFRET : LootBags.Tier.SAC);
+			com.carlostm2.rpgmod.item.SlotMachine.play(p, "Trésor : " + def.name(), chest);
 			if (def.id().startsWith("portail")) {
 				com.carlostm2.rpgmod.title.Titles.count(p, "portails", 1);
 				continue;

@@ -89,6 +89,11 @@ public final class LootBags {
 	}
 
 	/** Donne un sac en récompense (inventaire, sinon au sol). */
+	/** Ajoute un sac à une liste de récompenses (montrée ensuite par la machine à sous). */
+	public static void addTo(List<ItemStack> out, Tier t) {
+		out.add(stack(t));
+	}
+
 	public static void give(ServerPlayer p, Tier t) {
 		ItemStack s = stack(t);
 		p.sendSystemMessage(Component.literal("Récompense : ").withStyle(ChatFormatting.GRAY).append(s.getHoverName()));
@@ -167,15 +172,7 @@ public final class LootBags {
 		public InteractionResult use(Level level, Player player, InteractionHand hand) {
 			ItemStack bag = player.getItemInHand(hand);
 			if (level instanceof ServerLevel sl && player instanceof ServerPlayer p) {
-				List<ItemStack> loot = open(p, tier, p.getRandom());
-				MutableComponent msg = Component.literal(tier.displayName + " ouvert : ").withStyle(st -> st.withColor(tier.rarity.color));
-				for (int i = 0; i < loot.size(); i++) {
-					ItemStack s = loot.get(i);
-					if (i > 0) msg.append(Component.literal(", ").withStyle(ChatFormatting.GRAY));
-					msg.append(s.getCount() > 1 ? Component.literal(s.getCount() + "× ").append(s.getHoverName()) : s.getHoverName());
-					if (!p.getInventory().add(s) && !s.isEmpty()) p.spawnAtLocation(sl, s);
-				}
-				p.sendSystemMessage(msg);
+				SlotMachine.play(p, tier.displayName, open(p, tier, p.getRandom()));
 				sl.sendParticles(tier.ordinal() >= 2 ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.HAPPY_VILLAGER,
 						p.getX(), p.getY() + 1.2, p.getZ(), 15 + tier.ordinal() * 10, 0.4, 0.5, 0.4, 0.2);
 				sl.playSound(null, p.blockPosition(), SoundEvents.BUNDLE_DROP_CONTENTS, SoundSource.PLAYERS, 1f, 1f);

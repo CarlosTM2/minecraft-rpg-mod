@@ -241,9 +241,11 @@ public final class WorldEvents {
 			} else prize = RpgItems.create(com.carlostm2.rpgmod.prof.Recipes.classWeapon(p), lvl, rarity, r);
 			p.sendSystemMessage(Component.literal("⚔ Boss mondial vaincu ! Ta part (" + Math.round(share * 100) + " % des dégâts) : ")
 					.withStyle(ChatFormatting.GOLD).append(prize.getHoverName()));
-			if (!p.getInventory().add(prize) && !prize.isEmpty()) p.spawnAtLocation(ow, prize);
-			com.carlostm2.rpgmod.mount.Mounts.bonusDrop(p, lvl, 0.08);
-			com.carlostm2.rpgmod.item.LootBags.give(p, com.carlostm2.rpgmod.item.LootBags.Tier.COFFRET);
+			java.util.List<ItemStack> chest = new java.util.ArrayList<>();
+			chest.add(prize);
+			com.carlostm2.rpgmod.mount.Mounts.bonusDrop(p, lvl, 0.08, chest);
+			com.carlostm2.rpgmod.item.LootBags.addTo(chest, com.carlostm2.rpgmod.item.LootBags.Tier.COFFRET);
+			com.carlostm2.rpgmod.item.SlotMachine.play(p, "Trésor du boss mondial", chest);
 			com.carlostm2.rpgmod.title.Titles.count(p, "boss_mondiaux", 1);
 			if (b.entityTags().contains("rpgmod_devoreur")) com.carlostm2.rpgmod.title.Titles.count(p, "devoreur", 1);
 		}

@@ -23,6 +23,7 @@ public final class RpgNetwork {
 		PayloadTypeRegistry.serverboundPlay().register(SetSlotPayload.TYPE, SetSlotPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(UnequipJewelPayload.TYPE, UnequipJewelPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CastAnimPayload.TYPE, CastAnimPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(SlotRollPayload.TYPE, SlotRollPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(BasicAttackPayload.TYPE, BasicAttackPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ChooseElementPayload.TYPE, ChooseElementPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(CraftPayload.TYPE, CraftPayload.CODEC);

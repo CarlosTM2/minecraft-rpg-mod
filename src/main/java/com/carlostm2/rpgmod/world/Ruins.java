@@ -50,6 +50,11 @@ public final class Ruins {
 
 	private static final Deque<long[]> QUEUE = new ArrayDeque<>();
 	/** Sur l'Overworld : coffres de bâtiments pas encore ouverts (pour les quêtes quotidiennes). */
+	/** Dans toutes les dimensions : coffres générés par le mod jamais ouverts (ouverture en machine à sous). */
+	public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<java.util.List<Long>> SEALED =
+			net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(RpgMod.id("coffres_scelles"), b -> b
+					.persistent(com.mojang.serialization.Codec.LONG.listOf())
+					.initializer(java.util.ArrayList::new));
 	public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<java.util.List<Long>> CHESTS =
 			net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(RpgMod.id("coffres_batiments"), b -> b
 					.persistent(com.mojang.serialization.Codec.LONG.listOf())
@@ -73,17 +78,43 @@ public final class Ruins {
 			QUEUE.clear();
 		});
 		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
-			if (level.isClientSide() || !(player instanceof net.minecraft.server.level.ServerPlayer sp) || level.dimension() != Level.OVERWORLD) {
+			if (level.isClientSide() || !(player instanceof net.minecraft.server.level.ServerPlayer sp) || sp.isSpectator()
+					|| !(level instanceof ServerLevel sl)) {
 				return net.minecraft.world.InteractionResult.PASS;
 			}
 			var target = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) level;
-			java.util.List<Long> list = target.getAttached(CHESTS);
 			long key = hit.getBlockPos().asLong();
+			boolean first = false;
+			java.util.List<Long> list = target.getAttached(CHESTS);
 			if (list != null && list.contains(key)) {
 				java.util.List<Long> nl = new java.util.ArrayList<>(list);
 				nl.remove(Long.valueOf(key));
 				target.setAttached(CHESTS, nl);
 				com.carlostm2.rpgmod.title.Titles.count(sp, "coffres", 1);
+				first = true;
+			}
+			java.util.List<Long> sealed = target.getAttached(SEALED);
+			if (sealed != null && sealed.contains(key)) {
+				java.util.List<Long> nl = new java.util.ArrayList<>(sealed);
+				nl.remove(Long.valueOf(key));
+				target.setAttached(SEALED, nl);
+				first = true;
+			}
+			// Premier coffre ouvert : son contenu passe par la machine à sous, puis le coffre reste vide.
+			if (first && level.getBlockEntity(hit.getBlockPos()) instanceof Container c) {
+				List<ItemStack> loot = new ArrayList<>();
+				for (int i = 0; i < c.getContainerSize(); i++) {
+					ItemStack s = c.getItem(i);
+					if (!s.isEmpty()) loot.add(s.copy());
+				}
+				c.clearContent();
+				if (!loot.isEmpty()) {
+					sl.sendParticles(net.minecraft.core.particles.ParticleTypes.WAX_OFF, hit.getBlockPos().getX() + 0.5, hit.getBlockPos().getY() + 1.1,
+							hit.getBlockPos().getZ() + 0.5, 20, 0.3, 0.2, 0.3, 0.05);
+					sl.playSound(null, hit.getBlockPos(), net.minecraft.sounds.SoundEvents.CHEST_OPEN, net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
+					com.carlostm2.rpgmod.item.SlotMachine.play(sp, "Coffre", loot);
+					return net.minecraft.world.InteractionResult.SUCCESS;
+				}
 			}
 			return net.minecraft.world.InteractionResult.PASS;
 		});
@@ -282,6 +313,11 @@ public final class Ruins {
 	public static void fill(ServerLevel l, BlockPos chest, int level, RandomSource r) {
 		BlockEntity be = l.getBlockEntity(chest);
 		if (!(be instanceof Container c)) return;
+		var sealedTarget = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) l;
+		java.util.List<Long> sealed = new java.util.ArrayList<>(sealedTarget.getAttachedOrCreate(SEALED));
+		if (!sealed.contains(chest.asLong())) sealed.add(chest.asLong());
+		if (sealed.size() > 8000) sealed.remove(0);
+		sealedTarget.setAttached(SEALED, sealed);
 		level = Math.max(1, Math.min(100, level));
 		List<ItemStack> loot = new ArrayList<>();
 		loot.addAll(Economy.coins(Math.round((20 + level * level / 2f) * (0.6f + r.nextFloat()))));
