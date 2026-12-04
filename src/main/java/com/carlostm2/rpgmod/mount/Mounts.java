@@ -221,29 +221,29 @@ public final class Mounts {
 	}
 
 	/** Appelle (ou renvoie) la monture de ce sifflet. */
-	public static void use(ServerPlayer p, Kind k) {
+	public static String use(ServerPlayer p, Kind k) {
 		Active cur = ACTIVE.get(p.getUUID());
 		if (cur != null) {
 			boolean same = cur.kind() == k;
 			dismiss(p, true);
-			if (same) return;
+			if (same) return "renvoyée";
 		}
 		if (RpgAttachments.get(p).level() < k.level) {
 			p.sendOverlayMessage(Component.literal("Niveau " + k.level + " requis pour cette monture.").withStyle(ChatFormatting.RED));
-			return;
+			return "niveau";
 		}
 		if (RpgDims.inInstance(p) || RpgDims.inLegacyArena(p)) {
 			p.sendOverlayMessage(Component.literal("Les montures n'entrent pas ici.").withStyle(ChatFormatting.RED));
-			return;
+			return "instance";
 		}
 		Long cd = COOLDOWN.get(p.getUUID());
 		if (cd != null && cd > tick) {
 			p.sendOverlayMessage(Component.literal("Ta monture se repose encore " + ((cd - tick) / 20 + 1) + " s.").withStyle(ChatFormatting.RED));
-			return;
+			return "repos";
 		}
 		if (p.isPassenger()) p.stopRiding();
 		ServerLevel level = (ServerLevel) p.level();
-		if (!(k.type.create(level, EntitySpawnReason.MOB_SUMMONED) instanceof AbstractHorse h)) return;
+		if (!(k.type.create(level, EntitySpawnReason.MOB_SUMMONED) instanceof AbstractHorse h)) return "type";
 		h.setPos(p.getX(), p.getY(), p.getZ());
 		h.setYRot(p.getYRot());
 		h.setTamed(true);
@@ -261,10 +261,11 @@ public final class Mounts {
 		h.setCustomName(Component.literal(k.displayName).withStyle(st -> st.withColor(k.rarity.color)));
 		level.addFreshEntity(h);
 		ACTIVE.put(p.getUUID(), new Active(h.getUUID(), level, k, new int[1]));
-		p.startRiding(h);
+		boolean rode = p.startRiding(h);
 		level.sendParticles(ParticleTypes.CLOUD, h.getX(), h.getY() + 1, h.getZ(), 20, 0.6, 0.6, 0.6, 0.02);
 		level.playSound(null, p.blockPosition(), SoundEvents.HORSE_AMBIENT, SoundSource.PLAYERS, 1f, 1f);
 		com.carlostm2.rpgmod.title.Titles.count(p, "montures", 1);
+		return rode ? null : "selle";
 	}
 
 	private static void tick(MinecraftServer server) {

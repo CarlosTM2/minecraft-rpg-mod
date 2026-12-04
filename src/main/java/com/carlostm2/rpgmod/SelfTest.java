@@ -159,7 +159,9 @@ public final class SelfTest {
 			fp.getInventory().clearContent();
 			RpgData saved = RpgAttachments.get(fp);
 			RpgAttachments.set(fp, saved.withProgress(40, 0, saved.points()));
-			com.carlostm2.rpgmod.mount.Mounts.use(fp, com.carlostm2.rpgmod.mount.Mounts.Kind.DESTRIER);
+			String why = com.carlostm2.rpgmod.mount.Mounts.use(fp, com.carlostm2.rpgmod.mount.Mounts.Kind.DESTRIER);
+			RpgMod.LOGGER.info("SELFTEST monture appel : {} (niveau {}, instance {}, arène {})", why, RpgAttachments.get(fp).level(),
+					com.carlostm2.rpgmod.world.RpgDims.inInstance(fp), com.carlostm2.rpgmod.world.RpgDims.inLegacyArena(fp));
 			net.minecraft.world.entity.Entity m = com.carlostm2.rpgmod.mount.Mounts.active(fp);
 			boolean riding = m != null && m.hasPassenger(fp);
 			double spd = m instanceof LivingEntity lm ? lm.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) : 0;
