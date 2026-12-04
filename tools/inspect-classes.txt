@@ -1,3 +1,4 @@
-net.minecraft.client.gui.GuiGraphicsExtractor
-net.minecraft.client.resources.sounds.SimpleSoundInstance
-net.minecraft.world.item.ItemStack
+asset:data/minecraft/worldgen/biome/cherry_grove.json
+asset:data/minecraft/worldgen/biome/the_end.json
+list:worldgen/noise_settings/
+asset:assets/minecraft/textures/entity/zombie/drowned.png
