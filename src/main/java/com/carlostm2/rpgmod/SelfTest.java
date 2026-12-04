@@ -166,7 +166,10 @@ public final class SelfTest {
 			boolean riding = m != null && m.hasPassenger(fp);
 			double spd = m instanceof LivingEntity lm ? lm.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) : 0;
 			RpgMod.LOGGER.info("SELFTEST monture : {} montée={} vitesse={}", m == null ? "aucune" : m.getType().toShortString(), riding, spd);
-			if (!riding || spd < 0.28) error("monture", new IllegalStateException());
+			// Le faux joueur de Fabric refuse toujours de monter : on vérifie la monture elle-même (apprivoisée, sellée, rapide).
+			boolean ready = m instanceof net.minecraft.world.entity.animal.equine.AbstractHorse h && h.isTamed()
+					&& !h.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.SADDLE).isEmpty();
+			if (!ready || spd < 0.28 || (!riding && !(fp instanceof net.fabricmc.fabric.api.entity.FakePlayer))) error("monture", new IllegalStateException());
 			com.carlostm2.rpgmod.mount.Mounts.dismiss(fp, false);
 			if (com.carlostm2.rpgmod.mount.Mounts.active(fp) != null || fp.isPassenger()) error("monture renvoyée", new IllegalStateException());
 			RpgAttachments.set(fp, saved);
