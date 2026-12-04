@@ -37,6 +37,7 @@ public class RpgMod implements ModInitializer {
 		com.carlostm2.rpgmod.event.Daily.init();
 		com.carlostm2.rpgmod.tower.Towers.init();
 		com.carlostm2.rpgmod.tower.Abysses.init();
+		com.carlostm2.rpgmod.world.Sites.init();
 		com.carlostm2.rpgmod.quest.Quests.init();
 		com.carlostm2.rpgmod.title.Titles.init();
 		com.carlostm2.rpgmod.prof.Professions.init();

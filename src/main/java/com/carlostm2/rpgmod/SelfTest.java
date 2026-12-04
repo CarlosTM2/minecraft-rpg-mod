@@ -262,6 +262,16 @@ public final class SelfTest {
 					wb == null ? "aucun" : wb.getDisplayName().getString(), wb == null ? 0 : wb.getMaxHealth());
 			if (wb == null) error("boss mondial non créé", new IllegalStateException());
 			else wb.discard();
+			for (var kind : com.carlostm2.rpgmod.world.Sites.Kind.values()) {
+				BlockPos sp = base.offset(kind == com.carlostm2.rpgmod.world.Sites.Kind.FORT ? -80 : -110, 0, -80);
+				com.carlostm2.rpgmod.world.Sites.build(level, sp, kind, level.getRandom());
+				int chests = 0;
+				for (int x = -12; x <= 12; x++) for (int z = -25; z <= 12; z++) for (int y = -14; y <= 10; y++) {
+					if (level.getBlockState(sp.offset(x, y, z)).is(net.minecraft.world.level.block.Blocks.CHEST)) chests++;
+				}
+				RpgMod.LOGGER.info("SELFTEST site {} construit en {} avec {} coffres", kind, sp, chests);
+				if (chests < 2) error("site sans coffres : " + kind, new IllegalStateException());
+			}
 			var gate = com.carlostm2.rpgmod.dungeon.Gates.create(level, base.offset(-30, 0, 40), 30, com.carlostm2.rpgmod.dungeon.Gates.Rank.D, true);
 			int out = com.carlostm2.rpgmod.dungeon.Gates.breach(level, gate);
 			RpgMod.LOGGER.info("SELFTEST portail rang {} niveau {} rouge={} : brèche de {} monstres", gate.rank, gate.level, gate.red, out);
@@ -317,6 +327,10 @@ public final class SelfTest {
 						RpgMod.LOGGER.info("SELFTEST abysses : dedans={} position={} niveau de zone={}", inside, fp.blockPosition(),
 								com.carlostm2.rpgmod.tower.Abysses.zoneLevel(fp.blockPosition()));
 						if (!inside) error("abysses inaccessibles", new IllegalStateException());
+						var dev = com.carlostm2.rpgmod.tower.Abysses.spawnDevourer((net.minecraft.server.level.ServerLevel) fp.level(), fp.blockPosition());
+						RpgMod.LOGGER.info("SELFTEST dévoreur des abysses : {} PV={} tags={}", dev != null, dev == null ? 0 : dev.getMaxHealth(), dev == null ? "" : dev.entityTags());
+						if (dev == null) error("dévoreur non créé", new IllegalStateException());
+						else dev.discard();
 						com.carlostm2.rpgmod.tower.Abysses.leave(fp);
 					});
 					return false;

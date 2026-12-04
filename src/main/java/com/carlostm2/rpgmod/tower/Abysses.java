@@ -34,8 +34,31 @@ public final class Abysses {
 	private Abysses() {
 	}
 
+	private static long nextBoss = -1;
+
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(Abysses::tick);
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTickCount() % 400 != 0) return;
+			ServerLevel ab = server.getLevel(RpgDims.ABYSSES);
+			if (ab == null) return;
+			long now = ab.getGameTime();
+			if (nextBoss < 0) nextBoss = now + 20L * 60 * (45 + ab.getRandom().nextInt(16));
+			if (now < nextBoss || ab.players().isEmpty() || com.carlostm2.rpgmod.event.WorldEvents.bossAlive()) return;
+			nextBoss = now + 20L * 60 * (45 + ab.getRandom().nextInt(16));
+			ServerPlayer p = ab.players().get(ab.getRandom().nextInt(ab.players().size()));
+			spawnDevourer(ab, p.blockPosition());
+		});
+	}
+
+	/** Le Dévoreur des Abysses : boss géant de niveau 100, PV ×20, près de cette position. */
+	public static Mob spawnDevourer(ServerLevel ab, BlockPos near) {
+		RandomSource r = ab.getRandom();
+		BlockPos spot = safeSpot(ab, near.getX() + (r.nextBoolean() ? 1 : -1) * (20 + r.nextInt(10)), near.getZ() + (r.nextBoolean() ? 1 : -1) * (20 + r.nextInt(10)));
+		Mob b = com.carlostm2.rpgmod.event.WorldEvents.spawnBossAt(ab, spot, Monsters.HERAUT_DU_NEANT, 100,
+				Component.literal("☠ Le Dévoreur des Abysses").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD), "BOSS DES ABYSSES", 20.0);
+		if (b != null) b.addTag("rpgmod_devoreur");
+		return b;
 	}
 
 	public static boolean in(net.minecraft.world.level.Level l) {

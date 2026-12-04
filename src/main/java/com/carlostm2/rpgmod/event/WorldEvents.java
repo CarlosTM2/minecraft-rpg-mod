@@ -75,6 +75,11 @@ public final class WorldEvents {
 		});
 	}
 
+	/** Un boss géant est-il déjà en vie quelque part ? */
+	public static boolean bossAlive() {
+		return worldBoss != null && worldBoss.isAlive() && !worldBoss.isRemoved();
+	}
+
 	public static boolean bloodMoon() {
 		return bloodMoon;
 	}
@@ -161,14 +166,21 @@ public final class WorldEvents {
 		List<EntityType<? extends Mob>> pool = List.of(Monsters.ROI_DES_GOULES, Monsters.COLOSSE_DE_LA_FORET, Monsters.YETI_ALPHA,
 				Monsters.GARDIEN_DES_SABLES, Monsters.HERAUT_DU_NEANT);
 		EntityType<? extends Mob> type = pool.get(Math.min(pool.size() - 1, level / 22));
+		String title = List.of("le Fléau", "l'Ancien", "le Dévoreur", "l'Immortel", "le Titan").get(ow.getRandom().nextInt(5));
+		Component name = Component.literal("⚔ ").append(type.getDescription().copy()).append(" " + title).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD);
+		return spawnBossAt(ow, pos, type, level, name, "BOSS MONDIAL", 10.0);
+	}
+
+	/** Boss géant partagé (boss mondial, Dévoreur des Abysses) : PV × {@code hpMult}, endurance au-delà de 1024 PV. */
+	public static Mob spawnBossAt(ServerLevel ow, BlockPos pos, EntityType<? extends Mob> type, int level, Component customName, String banner, double hpMult) {
 		Mob b = type.create(ow, EntitySpawnReason.EVENT);
 		if (b == null) return null;
 		b.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
 		((AttachmentTarget) b).setAttached(MobLevels.LEVEL, level);
 		MobLevels.apply(b, level);
 		// PV ×10, mais Minecraft plafonne les PV à 1024 : le reste devient de l'« endurance » (dégâts reçus divisés).
-		double desired = b.getMaxHealth() * 10.0;
-		add(b, Attributes.MAX_HEALTH, Math.max(0, Math.min(9.0, 1024.0 / b.getMaxHealth() - 1.0)), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		double desired = b.getMaxHealth() * hpMult;
+		add(b, Attributes.MAX_HEALTH, Math.max(0, Math.min(hpMult - 1, 1024.0 / b.getMaxHealth() - 1.0)), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		double endurance = Math.max(1.0, desired / b.getMaxHealth());
 		if (endurance > 1.05) b.addTag("rpgmod_endurance_" + Math.round(endurance * 10));
 		add(b, Attributes.ATTACK_DAMAGE, 0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
@@ -177,17 +189,16 @@ public final class WorldEvents {
 		b.setHealth(b.getMaxHealth());
 		b.setPersistenceRequired();
 		b.addTag(WORLD_BOSS_TAG);
-		String title = List.of("le Fléau", "l'Ancien", "le Dévoreur", "l'Immortel", "le Titan").get(ow.getRandom().nextInt(5));
-		b.setCustomName(Component.literal("⚔ ").append(b.getType().getDescription().copy()).append(" " + title).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+		b.setCustomName(customName);
 		ow.addFreshEntity(b);
 		worldBoss = b;
 		worldBossEnd = ow.getGameTime() + 20L * 60 * 30;
 		CONTRIB.clear();
 		ow.playSound(null, pos, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 4f, 0.6f);
 		for (ServerPlayer p : ow.players()) {
-			p.sendSystemMessage(Component.literal("⚔ BOSS MONDIAL : ").append(b.getDisplayName()).append(" (niv. " + level + ") est apparu en " + pos.getX() + " " + pos.getY() + " " + pos.getZ()
+			p.sendSystemMessage(Component.literal("⚔ " + banner + " : ").append(b.getDisplayName()).append(" (niv. " + level + ") est apparu en " + pos.getX() + " " + pos.getY() + " " + pos.getZ()
 					+ ". Il repartira dans 30 minutes. Tous ceux qui le blessent seront récompensés !").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-			p.connection.send(new ClientboundSetTitleTextPacket(Component.literal("BOSS MONDIAL").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
+			p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(banner).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
 			p.connection.send(new ClientboundSetSubtitleTextPacket(b.getDisplayName().copy().append(" — " + pos.getX() + " " + pos.getZ()).withStyle(ChatFormatting.YELLOW)));
 		}
 		RpgMod.LOGGER.info("Boss mondial {} niveau {} en {}", name(b), level, pos);
@@ -227,6 +238,7 @@ public final class WorldEvents {
 					.withStyle(ChatFormatting.GOLD).append(prize.getHoverName()));
 			if (!p.getInventory().add(prize) && !prize.isEmpty()) p.spawnAtLocation(ow, prize);
 			com.carlostm2.rpgmod.title.Titles.count(p, "boss_mondiaux", 1);
+			if (b.entityTags().contains("rpgmod_devoreur")) com.carlostm2.rpgmod.title.Titles.count(p, "devoreur", 1);
 		}
 		for (ServerPlayer p : ow.players()) {
 			p.sendSystemMessage(Component.literal("Le boss mondial ").append(b.getDisplayName()).append(" est tombé !").withStyle(ChatFormatting.GOLD));

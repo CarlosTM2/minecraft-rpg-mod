@@ -128,6 +128,8 @@ public final class Titles {
 		t("habitue_de_la_tour", "Habitué de la Tour", E, false, "Franchir le 25e étage de la Tour", b(Stat.AGILITE, 3, Stat.FORCE, 2), p -> com.carlostm2.rpgmod.tower.Towers.best(p) >= 25);
 		t("regard_des_abysses", "Celui qui a vu les Abysses", L, false, "Franchir le 50e étage de la Tour", b(Stat.VITALITE, 5, Stat.FORCE, 3), p -> com.carlostm2.rpgmod.tower.Towers.best(p) >= 50);
 		t("sommet_de_la_tour", "Celui qui a vu le sommet", M, false, "Franchir le 100e étage de la Tour", b(Stat.VITALITE, 8, Stat.FORCE, 5, Stat.AGILITE, 5), p -> com.carlostm2.rpgmod.tower.Towers.best(p) >= 100);
+		t("fleau_des_abysses", "Fléau des Abysses", M, false, "Abattre le Dévoreur des Abysses", b(Stat.FORCE, 6, Stat.VITALITE, 6, Stat.CHANCE, 4), p -> c(p, "devoreur") >= 1);
+		t("nettoyeur", "Nettoyeur", R, false, "Nettoyer 5 forts de brigands ou cryptes", b(Stat.FORCE, 2, Stat.VITALITE, 1), p -> c(p, "forts") + c(p, "cryptes") >= 5);
 		t("briseur_de_raids", "Briseur de raids", E, false, "Réussir un raid", b(Stat.VITALITE, 2, Stat.FORCE, 2), p -> c(p, "raids") >= 1);
 		// Légendaires
 		t("seigneur_des_raids", "Seigneur des raids", L, false, "Réussir les 3 raids",
