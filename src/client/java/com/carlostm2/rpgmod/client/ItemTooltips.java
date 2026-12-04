@@ -54,6 +54,24 @@ public final class ItemTooltips {
 				if (!uses.isEmpty()) lines.add(i, Component.literal("Sert aux métiers : " + String.join(", ", uses)).withStyle(ChatFormatting.DARK_AQUA));
 				return;
 			}
+			if (stack.getItem() instanceof com.carlostm2.rpgmod.item.MealItem meal) {
+				int i = Math.min(1, lines.size());
+				lines.add(i++, Component.literal(meal.effectText).withStyle(ChatFormatting.GREEN));
+				lines.add(i++, Component.literal("Un seul repas à la fois : le dernier remplace le précédent.").withStyle(ChatFormatting.GRAY));
+				lines.add(i, Component.literal("Clic droit pour le manger · Cuisinier").withStyle(ChatFormatting.DARK_GRAY));
+				return;
+			}
+			if (stack.getItem() instanceof com.carlostm2.rpgmod.mount.MountWhistleItem w) {
+				var k = w.kind;
+				int i = Math.min(1, lines.size());
+				lines.add(i++, Component.literal("Monture : " + k.displayName).withStyle(st -> st.withColor(k.rarity.color)));
+				lines.add(i++, Component.literal("Vitesse " + Math.round(k.speed / 0.1125 * 100) + " % · Saut " + String.format("%.1f", k.jump)
+						+ " · " + (int) k.health + " PV").withStyle(ChatFormatting.GRAY));
+				lines.add(i++, Component.literal("Niveau " + k.level + " requis").withStyle(ChatFormatting.GOLD));
+				lines.add(i++, Component.literal(k.text).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+				lines.add(i, Component.literal("Clic droit : appeler / renvoyer la monture").withStyle(ChatFormatting.DARK_GRAY));
+				return;
+			}
 			if (stack.getItem() instanceof com.carlostm2.rpgmod.item.RpgPotionItem pot) {
 				int i = Math.min(1, lines.size());
 				lines.add(i++, Component.literal(pot.effectText).withStyle(ChatFormatting.GREEN));

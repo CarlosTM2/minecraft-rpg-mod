@@ -323,6 +323,7 @@ public final class RaidInstance {
 				p.sendSystemMessage(Component.literal("Récompense : ").withStyle(ChatFormatting.GRAY).append(prize.getHoverName()));
 				if (!p.getInventory().add(prize) && !prize.isEmpty()) p.spawnAtLocation(level, prize);
 			}
+			com.carlostm2.rpgmod.mount.Mounts.bonusDrop(p, lvl, 0.12);
 			com.carlostm2.rpgmod.title.Titles.count(p, "raids", 1);
 			com.carlostm2.rpgmod.title.Titles.count(p, "raid_" + def.id(), 1);
 		}

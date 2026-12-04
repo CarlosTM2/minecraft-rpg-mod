@@ -3,15 +3,18 @@ package com.carlostm2.rpgmod.prof;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
-/** Métiers : 3 de récolte (montent en récoltant) et 4 d'artisanat (montent en fabriquant, près de leur atelier). */
+/** Métiers : 5 de récolte (montent en récoltant) et 5 d'artisanat (montent en fabriquant, près de leur atelier). */
 public enum Profession {
 	MINEUR("mineur", "Mineur", false, null, "Miner des minerais et de l'obsidienne"),
 	BUCHERON("bucheron", "Bûcheron", false, null, "Couper des bûches"),
 	HERBORISTE("herboriste", "Herboriste", false, null, "Cueillir herbes, fleurs et champignons"),
+	PECHEUR("pecheur", "Pêcheur", false, null, "Pêcher à la canne"),
+	FERMIER("fermier", "Fermier", false, null, "Récolter des cultures mûres"),
 	FORGERON("forgeron", "Forgeron", true, Blocks.ANVIL, "Armes — près d'une enclume"),
 	ARMURIER("armurier", "Armurier", true, Blocks.SMITHING_TABLE, "Armures — près d'une table de forgeron"),
 	JOAILLIER("joaillier", "Joaillier", true, Blocks.STONECUTTER, "Bijoux — près d'un tailleur de pierre"),
-	ALCHIMISTE("alchimiste", "Alchimiste", true, Blocks.BREWING_STAND, "Potions — près d'un alambic");
+	ALCHIMISTE("alchimiste", "Alchimiste", true, Blocks.BREWING_STAND, "Potions — près d'un alambic"),
+	CUISINIER("cuisinier", "Cuisinier", true, Blocks.SMOKER, "Repas — près d'un fumoir");
 
 	public static final int MAX_LEVEL = 100;
 

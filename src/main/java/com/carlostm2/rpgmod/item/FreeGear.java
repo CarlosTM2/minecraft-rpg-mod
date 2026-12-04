@@ -146,6 +146,35 @@ public final class FreeGear {
 				"Arraché au Héraut du Néant. Le Néant le réclame chaque nuit.");
 		u("larme_d_aldoria", "Larme d'Aldoria", M, 100, 4, b(Stat.SAGESSE, 20, Stat.VITALITE, 15, Element.LUMIERE, 30, res(Element.OMBRE), 20),
 				"La dernière larme du Cœur, figée dans le cristal.");
+		// v3 : encore plus d'objets uniques, dont des pièces liées aux métiers, aux montures et aux nouvelles régions.
+		u("tablier_du_cuisinier", "Tablier du cuisinier", C, 4, 1, b(Stat.VITALITE, 2, Stat.SAGESSE, 1), "Les taches racontent cent recettes.");
+		u("chapeau_de_paille", "Chapeau de paille", C, 7, 0, b(Stat.CHANCE, 2, Stat.VITALITE, 1), "Le soleil des champs ne l'a jamais vaincu.");
+		u("eperons_rouilles", "Éperons rouillés", C, 9, 3, b(Stat.AGILITE, 2, Stat.FORCE, 1), "Ils ont encore du mordant.");
+		u("bracelet_d_ecailles", "Bracelet d'écailles", C, 11, 6, b(Stat.SAGESSE, 2, res(Element.EAU), 5), "Des écailles irisées, cousues une à une.");
+		u("collier_de_dents_de_loup", "Collier de dents de loup", C, 14, 4, b(Stat.FORCE, 3, Stat.AGILITE, 1), "La meute s'en souvient.");
+		u("jambieres_du_fermier", "Jambières du fermier", C, 17, 2, b(Stat.VITALITE, 3, Stat.CHANCE, 2), "Raccommodées tant de fois qu'il ne reste rien de l'original.");
+		u("casque_du_guet", "Casque du guet", R, 19, 0, b(Stat.VITALITE, 4, Stat.FORCE, 2, res(Element.FOUDRE), 6), "Le guet ne dort jamais. Le casque, si.");
+		u("anneau_du_pecheur", "Anneau du pêcheur", R, 21, 5, b(Stat.CHANCE, 5, Element.EAU, 6), "On dit qu'il attire les gros poissons. Et les ennuis.");
+		u("bottes_de_cavalier", "Bottes de cavalier", R, 24, 3, b(Stat.AGILITE, 5, Stat.VITALITE, 2), "Les étriers ont laissé leur marque.");
+		u("bracelet_du_contrebandier", "Bracelet du contrebandier", R, 27, 6, b(Stat.AGILITE, 4, Stat.CHANCE, 4), "Il a un double fond.");
+		u("plastron_du_garde_royal", "Plastron du garde royal", R, 33, 1, b(Stat.VITALITE, 6, Stat.FORCE, 3, res(Element.LUMIERE), 8), "Aux couleurs d'Aldoria, un peu passées.");
+		u("pendentif_de_braise", "Pendentif de braise", R, 36, 4, b(Stat.INTELLIGENCE, 6, Element.FEU, 10), "Une braise qui ne s'éteint jamais, enfermée dans du verre.");
+		u("jambieres_du_crypte", "Jambières de la crypte", E, 39, 2, b(Stat.VITALITE, 7, Element.OMBRE, 10, res(Element.OMBRE), 8), "Retirées à un roi qui n'en avait plus besoin.");
+		u("anneau_de_perle", "Anneau à la perle des profondeurs", E, 44, 5, b(Stat.SAGESSE, 8, Stat.INTELLIGENCE, 4, Element.EAU, 10), "La perle luit faiblement dans le noir.");
+		u("casque_de_la_tour", "Casque de la Tour", E, 47, 0, b(Stat.FORCE, 7, Stat.VITALITE, 7), "Trouvé au 30e étage. Son ancien porteur n'est jamais redescendu.");
+		u("bottes_du_portail", "Bottes du portail", E, 52, 3, b(Stat.AGILITE, 10, Element.FOUDRE, 10), "Elles crépitent quand un portail s'ouvre.");
+		u("collier_du_chasseur_de_rangs", "Collier du chasseur de rangs", E, 57, 4, b(Stat.FORCE, 8, Stat.CHANCE, 6, Element.OMBRE, 10), "Une plaque par portail fermé. Il en manque une.");
+		u("plastron_d_ecorce", "Plastron d'écorce ancienne", E, 59, 1, b(Stat.VITALITE, 11, res(Element.TERRE), 12, res(Element.FEU), -8), "L'Ancien a donné son cœur. Et sa peau.");
+		u("bracelet_solaire", "Bracelet solaire", E, 64, 6, b(Stat.INTELLIGENCE, 8, Element.LUMIERE, 14), "Chaud même la nuit.");
+		u("jambieres_du_desert", "Jambières des dunes", L, 67, 2, b(Stat.AGILITE, 12, Stat.VITALITE, 8, res(Element.FEU), 15), "Le sable glisse dessus sans jamais entrer.");
+		u("anneau_du_roi_brigand", "Anneau du roi brigand", L, 72, 5, b(Stat.CHANCE, 14, Stat.FORCE, 8), "Volé. Revolé. Volé encore.");
+		u("casque_des_abysses", "Heaume des abysses", L, 80, 0, b(Stat.VITALITE, 15, Element.OMBRE, 15, res(Element.OMBRE), 15), "Il étouffe les murmures. Presque tous.");
+		u("bottes_spectrales", "Bottes spectrales", L, 84, 3, b(Stat.AGILITE, 16, Stat.SAGESSE, 8, Element.OMBRE, 12), "On ne t'entend plus marcher. On ne te voit presque plus.");
+		u("plastron_du_devoreur", "Carapace du Dévoreur", L, 90, 1, b(Stat.VITALITE, 20, Stat.FORCE, 10, res(Element.TERRE), 20), "Prise sur le Dévoreur des Abysses. Elle a encore faim.");
+		u("collier_de_la_tour", "Sceau du 100e étage", M, 98, 4, b(Stat.FORCE, 15, Stat.AGILITE, 15, Stat.INTELLIGENCE, 15, Element.FOUDRE, 25),
+				"Personne n'est censé atteindre le sommet. Toi, si.");
+		u("bracelet_du_monarque", "Bracelet du Monarque", M, 99, 6, b(Stat.FORCE, 18, Stat.VITALITE, 18, Element.OMBRE, 25, res(Element.LUMIERE), -15),
+				"« Lève-toi. » Et les ombres se levèrent.");
 		// Anneaux royaux : offerts par les souverains (réputation Révéré), jamais trouvés sur les monstres.
 		u("royal_aldoria", "Anneau royal d'Aldoria", E, 25, 5, b(Stat.VITALITE, 5, Stat.SAGESSE, 4, Element.LUMIERE, 10), "Le sceau de la Reine Elyndra. Les gardes s'inclinent sur ton passage.");
 		u("royal_sylvaelle", "Anneau de Sylvaëlle", E, 35, 5, b(Stat.AGILITE, 7, Stat.INTELLIGENCE, 4, Element.VENT, 12), "Une feuille d'argent qui ne fane jamais.");

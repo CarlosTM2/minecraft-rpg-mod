@@ -32,6 +32,11 @@ public final class Loot {
 				killer.sendSystemMessage(Component.literal("Un monstre a lâché une clé : " + d.name() + " !").withStyle(ChatFormatting.LIGHT_PURPLE));
 			}
 		}
+		// Très rarement, un sifflet de monture.
+		if (r.nextFloat() < 0.0006f) {
+			ItemStack w = com.carlostm2.rpgmod.mount.Mounts.randomWhistle(mobLevel, r);
+			if (!w.isEmpty()) drop(killer, victim, w, ItemRarity.EPIQUE);
+		}
 		double luck = Stats.total(killer, Stat.CHANCE) + (killer.hasEffect(net.minecraft.world.effect.MobEffects.LUCK) ? 30 : 0)
 				+ com.carlostm2.rpgmod.event.WorldEvents.luckBonus()
 				+ (com.carlostm2.rpgmod.tower.Abysses.in(killer.level()) ? 30 : 0);

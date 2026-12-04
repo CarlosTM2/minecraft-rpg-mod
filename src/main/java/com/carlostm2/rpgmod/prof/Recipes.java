@@ -6,6 +6,7 @@ import com.carlostm2.rpgmod.item.Equipment;
 import com.carlostm2.rpgmod.item.ItemRarity;
 import com.carlostm2.rpgmod.item.Loot;
 import com.carlostm2.rpgmod.item.Material;
+import com.carlostm2.rpgmod.item.MealItem;
 import com.carlostm2.rpgmod.item.Materials;
 import com.carlostm2.rpgmod.item.RpgItems;
 import com.carlostm2.rpgmod.item.RpgPotionItem;
@@ -150,6 +151,54 @@ public final class Recipes {
 				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.COEUR_DE_BRAISE, 1), ing(Material.FLEUR_DE_LUNE, 3), ing(Material.HERBE_MEDICINALE, 6)));
 		potion("potion_mana_supreme", "Potion de mana suprême", RpgPotionItem.Kind.MANA, 1f, "Rend tout le mana", 85, 42, 2,
 				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.OEIL_DU_NEANT, 1), ing(Material.CHAMPIGNON_LUMINEUX, 4)));
+		meals();
+	}
+
+	// ------------------------------------------------------------------ cuisine
+
+	private static MealItem.Buff fx(net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> e, int amp) {
+		return new MealItem.Buff(e, amp);
+	}
+
+	private static void meals() {
+		meal("brochettes_de_gibier", "Brochettes de gibier", 1, 1, 2, 6, 0.6f, 8, 0, 0, List.of(fx(net.minecraft.world.effect.MobEffects.REGENERATION, 0)),
+				"Régénération I pendant 8 min", List.of(ing(Material.VIANDE_DE_BETE, 2), ing(Items.CARROT, 1)));
+		meal("ragout_du_chasseur", "Ragoût du chasseur", 10, 8, 2, 8, 0.8f, 10, 0.08f, 0, List.of(),
+				"+8 % de dégâts pendant 10 min", List.of(ing(Material.VIANDE_DE_BETE, 3), ing(Items.POTATO, 2), ing(Material.BLE_DORE, 1)));
+		meal("soupe_des_marais", "Soupe des marais", 15, 12, 2, 6, 0.6f, 10, 0, 0, List.of(fx(net.minecraft.world.effect.MobEffects.RESISTANCE, 0)),
+				"-20 % de dégâts subis pendant 10 min", List.of(ing(Items.BOWL, 1), ing(Material.HERBE_MEDICINALE, 2), ing(Material.CHAMPIGNON_LUMINEUX, 2)));
+		meal("tourte_de_l_aventurier", "Tourte de l'aventurier", 25, 20, 2, 10, 1f, 15, 0, 0,
+				List.of(fx(net.minecraft.world.effect.MobEffects.SPEED, 0), fx(net.minecraft.world.effect.MobEffects.HASTE, 0)),
+				"Vitesse I et Célérité I pendant 15 min", List.of(ing(Material.BLE_DORE, 3), ing(Items.EGG, 1), ing(Material.VIANDE_DE_BETE, 2)));
+		meal("poisson_grille_aux_epices", "Poisson grillé aux épices", 30, 28, 2, 8, 0.8f, 12, 0.12f, 0, List.of(fx(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 0)),
+				"+12 % de dégâts et vision nocturne pendant 12 min", List.of(ing(Items.COD, 2), ing(Material.EPICE_SOLAIRE, 1), ing(Material.ECAILLE_IRISEE, 2)));
+		meal("bouillon_de_mana", "Bouillon de mana", 40, 35, 2, 6, 0.6f, 10, 0, 1f, List.of(fx(net.minecraft.world.effect.MobEffects.HASTE, 1)),
+				"Rend tout le mana, Célérité II pendant 10 min", List.of(ing(Items.BOWL, 1), ing(Material.POISSON_LUNE, 1), ing(Material.FLEUR_DE_LUNE, 1)));
+		meal("gateau_de_miel_dore", "Gâteau au miel doré", 55, 48, 2, 10, 1f, 15, 0, 0,
+				List.of(fx(net.minecraft.world.effect.MobEffects.ABSORPTION, 1), fx(net.minecraft.world.effect.MobEffects.REGENERATION, 0)),
+				"Absorption II et Régénération I pendant 15 min", List.of(ing(Material.MIEL_ROYAL, 1), ing(Material.BLE_DORE, 3), ing(Items.SUGAR, 2), ing(Items.EGG, 1)));
+		meal("festin_royal", "Festin royal", 70, 62, 1, 20, 1.2f, 20, 0.15f, 0,
+				List.of(fx(net.minecraft.world.effect.MobEffects.RESISTANCE, 0), fx(net.minecraft.world.effect.MobEffects.REGENERATION, 0)),
+				"+15 % de dégâts, -20 % de dégâts subis et Régénération I pendant 20 min",
+				List.of(ing(Material.VIANDE_DE_BETE, 4), ing(Material.EPICE_SOLAIRE, 2), ing(Material.MIEL_ROYAL, 1), ing(Material.RACINE_DE_SANG, 2)));
+		meal("sashimi_des_abysses", "Sashimi des abysses", 85, 78, 1, 12, 1.2f, 20, 0.20f, 0.3f,
+				List.of(fx(net.minecraft.world.effect.MobEffects.SPEED, 0), fx(net.minecraft.world.effect.MobEffects.WATER_BREATHING, 0),
+						fx(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 0)),
+				"+20 % de dégâts, Vitesse I, respiration aquatique pendant 20 min",
+				List.of(ing(Material.ANGUILLE_ABYSSALE, 1), ing(Material.PERLE_DES_PROFONDEURS, 1), ing(Material.EPICE_SOLAIRE, 2)));
+	}
+
+	public static final List<Item> MEALS = new ArrayList<>();
+
+	private static void meal(String id, String name, int level, int prof, int count, int food, float sat, int minutes, float dmg, float mana,
+							 List<MealItem.Buff> buffs, String text, List<Recipe.Ingredient> ingredients) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, RpgMod.id("repas_" + id));
+		Item item = Registry.register(BuiltInRegistries.ITEM, key, new MealItem(new Item.Properties().setId(key).stacksTo(16)
+				.component(DataComponents.TOOLTIP_STYLE, (level >= 55 ? ItemRarity.EPIQUE : level >= 25 ? ItemRarity.RARE : ItemRarity.COMMUN).tooltipStyle()),
+				food, sat, minutes * 1200, dmg, mana, buffs, text));
+		MEALS.add(item);
+		add(new Recipe("repas_" + id, Profession.CUISINIER, name + (count > 1 ? " (x" + count + ")" : ""), level, prof, ingredients,
+				p -> new ItemStack(item), (p, r) -> new ItemStack(item, count)));
 	}
 
 	/** Enregistre l'objet potion (au démarrage, avec les autres objets) et sa recette. */

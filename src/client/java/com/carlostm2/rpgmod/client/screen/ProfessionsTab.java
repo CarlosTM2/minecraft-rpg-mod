@@ -21,10 +21,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Onglet Métiers du menu : niveaux des 7 métiers à gauche, recettes du métier choisi à droite. */
+/** Onglet Métiers du menu : niveaux des 10 métiers à gauche, recettes du métier choisi à droite. */
 final class ProfessionsTab {
 	static Profession selected = Profession.FORGERON;
-	private static final int ROW = 24;
+	private static final int ROW = 24, PER_PAGE = 7, PROF_ROW = 19;
+	static int page = 0;
 
 	private final List<Button> profButtons = new ArrayList<>();
 	private final List<Button> craftButtons = new ArrayList<>();
@@ -39,6 +40,9 @@ final class ProfessionsTab {
 			case ARMURIER -> Items.SMITHING_TABLE;
 			case JOAILLIER -> Items.STONECUTTER;
 			case ALCHIMISTE -> Items.BREWING_STAND;
+			case PECHEUR -> Items.FISHING_ROD;
+			case FERMIER -> Items.IRON_HOE;
+			case CUISINIER -> Items.SMOKER;
 		});
 	}
 
@@ -50,13 +54,31 @@ final class ProfessionsTab {
 			Profession pr = all[i];
 			Button b = Button.builder(Component.literal(pr.displayName), btn -> {
 				selected = pr;
+				page = 0;
 				rebuild.run();
-			}).bounds(left + 12, top + 44 + i * 27, 124, 24).build();
+			}).bounds(left + 12, top + 44 + i * PROF_ROW, 124, PROF_ROW - 1).build();
 			add.accept(b);
 			profButtons.add(b);
 		}
-		recipes = Recipes.of(selected);
+		List<Recipe> all2 = Recipes.of(selected);
+		int pages = Math.max(1, (all2.size() + PER_PAGE - 1) / PER_PAGE);
+		page = Math.max(0, Math.min(page, pages - 1));
+		recipes = all2.subList(page * PER_PAGE, Math.min(all2.size(), (page + 1) * PER_PAGE));
 		int x = left + 146;
+		if (pages > 1) {
+			Button prev = Button.builder(Component.literal("◀"), btn -> {
+				page--;
+				rebuild.run();
+			}).bounds(left + w - 8 - 50, top + 250 - 8 - 22, 20, 16).build();
+			prev.active = page > 0;
+			Button next = Button.builder(Component.literal("▶"), btn -> {
+				page++;
+				rebuild.run();
+			}).bounds(left + w - 8 - 26, top + 250 - 8 - 22, 20, 16).build();
+			next.active = page < pages - 1;
+			add.accept(prev);
+			add.accept(next);
+		}
 		for (int i = 0; i < recipes.size(); i++) {
 			Recipe r = recipes.get(i);
 			Button b = Button.builder(Component.literal("Créer"), btn -> ClientPlayNetworking.send(new CraftPayload(r.id())))
@@ -75,7 +97,7 @@ final class ProfessionsTab {
 		if (!selected.crafting) {
 			int y = top + 46;
 			g.textWithWordWrap(font, Component.literal("Métier de récolte : il monte en niveau en récoltant. Plus il est haut, plus "
-					+ "tu trouves de matériaux rares."), x + 6, y, x2 - x - 12, 0xFFD5D0C4);
+					+ "tu trouves de matériaux rares" + (selected == Profession.PECHEUR ? " (et de beaux poissons)." : ".")), x + 6, y, x2 - x - 12, 0xFFD5D0C4);
 			g.text(font, "Comment : " + selected.hint + ".", x + 6, y + 40, 0xFF7DCEA0, false);
 			g.text(font, "Matériaux :", x + 6, y + 58, 0xFFD4AC0D, false);
 			int k = 0;
@@ -83,6 +105,8 @@ final class ProfessionsTab {
 				if (!m.source.toLowerCase().startsWith(switch (selected) {
 					case MINEUR -> "minage";
 					case BUCHERON -> "bûcheronnage";
+					case PECHEUR -> "pêche";
+					case FERMIER -> "récoltes";
 					default -> "herboristerie";
 				})) continue;
 				int ix = x + 6 + (k % 6) * 36, iy = y + 72 + (k / 6) * 26;
@@ -96,6 +120,11 @@ final class ProfessionsTab {
 		boolean station = Crafting.nearStation(p, selected);
 		g.text(font, station ? "Atelier à proximité ✔" : "Atelier requis : " + selected.hint.replaceFirst("^[^—]*— ", ""),
 				x + 6, top + h - 20, station ? 0xFF7DCEA0 : 0xFFE6735C, false);
+		int total = Recipes.of(selected).size();
+		if (total > PER_PAGE) {
+			String pg = (page + 1) + "/" + ((total + PER_PAGE - 1) / PER_PAGE);
+			g.text(font, pg, x2 - 56 - font.width(pg), top + h - 20, 0xFFB0A890, false);
+		}
 		int lvl = Professions.level(p, selected);
 		for (int i = 0; i < recipes.size(); i++) {
 			Recipe r = recipes.get(i);
@@ -108,7 +137,7 @@ final class ProfessionsTab {
 			g.text(font, "Métier niv. " + r.professionLevel(), x + 26, y + 13, ok ? 0xFF7F8C8D : 0xFFE6735C, false);
 			if (mx >= x + 6 && mx < x + 22 && my >= y + 4 && my < y + 20) {
 				g.setComponentTooltipForNextFrame(font, List.of(Component.literal(r.name()).withStyle(ChatFormatting.GOLD),
-						Component.literal(r.profession() == Profession.ALCHIMISTE ? "Potion" : "Niveau et rareté tirés au hasard dans la tranche").withStyle(ChatFormatting.GRAY),
+						Component.literal(r.profession() == Profession.ALCHIMISTE ? "Potion" : r.profession() == Profession.CUISINIER ? "Repas : bonus temporaires" : "Niveau et rareté tirés au hasard dans la tranche").withStyle(ChatFormatting.GRAY),
 						Component.literal("Ton niveau de métier améliore les chances de rareté.").withStyle(ChatFormatting.DARK_GRAY)), mx, my);
 			}
 			int ix = x + 114;
@@ -136,16 +165,17 @@ final class ProfessionsTab {
 			Profession pr = all[i];
 			int x = b.getX(), y = b.getY();
 			boolean sel = pr == selected;
-			g.fill(x, y, x + 124, y + 24, sel ? 0xFF3D3420 : 0xFF221D16);
-			g.outline(x, y, 124, 24, sel ? 0xFFD4AC0D : b.isHovered() ? 0xFF8C7A50 : 0xFF4A4438);
-			g.item(icon(pr), x + 3, y + 4);
+			int hh = PROF_ROW - 1;
+			g.fill(x, y, x + 124, y + hh, sel ? 0xFF3D3420 : 0xFF221D16);
+			g.outline(x, y, 124, hh, sel ? 0xFFD4AC0D : b.isHovered() ? 0xFF8C7A50 : 0xFF4A4438);
+			g.item(icon(pr), x + 3, y + 1);
 			int lvl = data.level(pr);
-			g.text(font, pr.displayName, x + 22, y + 3, pr.crafting ? 0xFFEDE6D6 : 0xFFB8D8A8, false);
+			g.text(font, pr.displayName, x + 22, y + 2, pr.crafting ? 0xFFEDE6D6 : 0xFFB8D8A8, false);
 			String lv = "Niv. " + lvl;
-			g.text(font, lv, x + 120 - font.width(lv), y + 3, 0xFFF7DC6F, false);
+			g.text(font, lv, x + 120 - font.width(lv), y + 2, 0xFFF7DC6F, false);
 			float ratio = lvl >= Profession.MAX_LEVEL ? 1f : data.progress(pr) / (float) Profession.xpToNext(lvl);
-			g.fill(x + 22, y + 16, x + 120, y + 19, 0xFF101010);
-			g.fill(x + 22, y + 16, x + 22 + Math.round(98 * ratio), y + 19, pr.crafting ? 0xFFD4AC0D : 0xFF58D68D);
+			g.fill(x + 22, y + 12, x + 120, y + 15, 0xFF101010);
+			g.fill(x + 22, y + 12, x + 22 + Math.round(98 * ratio), y + 15, pr.crafting ? 0xFFD4AC0D : 0xFF58D68D);
 			if (b.isHovered()) {
 				g.setComponentTooltipForNextFrame(font, List.of(Component.literal(pr.displayName + " — niveau " + lvl).withStyle(ChatFormatting.GOLD),
 						Component.literal(pr.hint).withStyle(ChatFormatting.GRAY),

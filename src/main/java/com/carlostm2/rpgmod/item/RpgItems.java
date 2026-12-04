@@ -101,6 +101,8 @@ public final class RpgItems {
 		tab("potions", "RPG — Consommables, sceaux et clés", () -> new ItemStack(com.carlostm2.rpgmod.prof.Recipes.POTIONS.isEmpty()
 				? net.minecraft.world.item.Items.POTION : com.carlostm2.rpgmod.prof.Recipes.POTIONS.get(0)), out -> {
 			for (Item m : com.carlostm2.rpgmod.prof.Recipes.POTIONS) out.accept(new ItemStack(m));
+			for (Item m : com.carlostm2.rpgmod.prof.Recipes.MEALS) out.accept(new ItemStack(m));
+			for (com.carlostm2.rpgmod.mount.Mounts.Kind k : com.carlostm2.rpgmod.mount.Mounts.Kind.values()) out.accept(com.carlostm2.rpgmod.mount.Mounts.whistle(k));
 			out.accept(new ItemStack(Economy.CUIVRE));
 			out.accept(new ItemStack(Economy.ARGENT));
 			out.accept(new ItemStack(Economy.OR));

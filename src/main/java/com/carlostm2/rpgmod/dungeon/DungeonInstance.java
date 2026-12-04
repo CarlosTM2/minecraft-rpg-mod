@@ -347,6 +347,7 @@ public final class DungeonInstance {
 			} else prize = RpgItems.create(com.carlostm2.rpgmod.prof.Recipes.classWeapon(p), lvl, rarity, r);
 			p.sendSystemMessage(Component.literal("Récompense : ").withStyle(ChatFormatting.GRAY).append(prize.getHoverName()));
 			if (!p.getInventory().add(prize) && !prize.isEmpty()) p.spawnAtLocation(level, prize);
+			com.carlostm2.rpgmod.mount.Mounts.bonusDrop(p, lvl, 0.04);
 			if (def.id().startsWith("portail")) {
 				com.carlostm2.rpgmod.title.Titles.count(p, "portails", 1);
 				continue;

@@ -110,6 +110,10 @@ public final class Materials {
 			if (own[1] != null && r.nextDouble() < 0.08 + luck) drop(killer, victim, own[1], 1);
 		}
 		if (r.nextDouble() < 0.04 + luck) drop(killer, victim, Material.FRAGMENT_D_AME, 1);
+		// Viande pour le Cuisinier : animaux et grosses bêtes.
+		boolean beast = victim instanceof net.minecraft.world.entity.animal.Animal || victim.getType() == Monsters.BETE_DES_BADLANDS
+				|| victim.getType() == Monsters.YETI || victim.getType() == Monsters.RODEUR_DE_JUNGLE;
+		if (beast && r.nextDouble() < 0.35 + luck) drop(killer, victim, Material.VIANDE_DE_BETE, 1 + r.nextInt(2));
 		if (mobLevel >= 60 && r.nextDouble() < 0.10 + luck) drop(killer, victim, Material.ECLAT_RUNIQUE, 1);
 		if (mobLevel >= 75 && r.nextDouble() < 0.06 + luck) drop(killer, victim, Material.PLUME_CELESTE, 1);
 		if (mobLevel >= 90 && r.nextDouble() < 0.05 + luck) drop(killer, victim, Material.FRAGMENT_ABYSSAL, 1);
@@ -145,6 +149,7 @@ public final class Materials {
 			Professions.addXp(p, Profession.BUCHERON, 3);
 			if (r.nextDouble() < 0.06 * bonus) gather(p, level, x, y, z, Material.BOIS_ANCIEN, Profession.BUCHERON);
 			if (r.nextDouble() < 0.01 * bonus) gather(p, level, x, y, z, Material.SEVE_DOREE, Profession.BUCHERON);
+			if (Professions.level(p, Profession.BUCHERON) >= 20 && r.nextDouble() < 0.012 * bonus) gather(p, level, x, y, z, Material.RESINE_AMBREE, Profession.BUCHERON);
 			return;
 		}
 		boolean ore = ORES.contains(state.getBlock());
@@ -157,6 +162,8 @@ public final class Materials {
 			if (GEM_ORES.contains(state.getBlock())
 					&& r.nextDouble() < 0.12 * bonus) gather(p, level, x, y, z, Material.GEMME_BRUTE, Profession.MINEUR);
 			if (ore && r.nextDouble() < 0.004 * bonus) gather(p, level, x, y, z, Material.CRISTAL_DRACONIQUE, Profession.MINEUR);
+			if (ore && pos.getY() < -20 && Professions.level(p, Profession.MINEUR) >= 40 && r.nextDouble() < 0.02 * bonus)
+				gather(p, level, x, y, z, Material.PEPITE_D_ASTRITE, Profession.MINEUR);
 			return;
 		}
 		boolean herb = state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN) || state.is(Blocks.LARGE_FERN)
@@ -168,7 +175,60 @@ public final class Materials {
 			if (herb && r.nextDouble() < 0.06 * bonus) gather(p, level, x, y, z, Material.HERBE_MEDICINALE, Profession.HERBORISTE);
 			if (state.is(BlockTags.FLOWERS) && r.nextDouble() < 0.03 * bonus) gather(p, level, x, y, z, Material.FLEUR_DE_LUNE, Profession.HERBORISTE);
 			if (shroom && r.nextDouble() < 0.25 * bonus) gather(p, level, x, y, z, Material.CHAMPIGNON_LUMINEUX, Profession.HERBORISTE);
+			if (state.is(BlockTags.FLOWERS) && pos.getY() > 110 && Professions.level(p, Profession.HERBORISTE) >= 40 && r.nextDouble() < 0.05 * bonus)
+				gather(p, level, x, y, z, Material.LOTUS_DES_CIMES, Profession.HERBORISTE);
+			return;
 		}
+		// Ferme : seules les cultures mûres comptent (pas de triche en cassant les jeunes pousses).
+		boolean crop = state.getBlock() instanceof net.minecraft.world.level.block.CropBlock c && c.isMaxAge(state);
+		boolean wart = state.is(Blocks.NETHER_WART) && state.getValue(net.minecraft.world.level.block.NetherWartBlock.AGE) >= 3;
+		boolean melon = state.is(Blocks.MELON) || state.is(Blocks.PUMPKIN);
+		if (crop || wart || melon) {
+			int lv = Professions.level(p, Profession.FERMIER);
+			double bonus = 1 + lv / 50.0;
+			Professions.addXp(p, Profession.FERMIER, melon ? 3 : 2);
+			if (r.nextDouble() < 0.10 * bonus) gather(p, level, x, y, z, Material.BLE_DORE, Profession.FERMIER);
+			if (lv >= 15 && r.nextDouble() < 0.025 * bonus) gather(p, level, x, y, z, Material.EPICE_SOLAIRE, Profession.FERMIER);
+			if ((wart || state.is(Blocks.BEETROOTS)) && r.nextDouble() < 0.05 * bonus) gather(p, level, x, y, z, Material.RACINE_DE_SANG, Profession.FERMIER);
+			if (lv >= 40 && r.nextDouble() < 0.006 * bonus) gather(p, level, x, y, z, Material.MIEL_ROYAL, Profession.FERMIER);
+			// Récolte abondante : un peu plus de nourriture selon le niveau.
+			if (r.nextDouble() < lv / 250.0) {
+				ItemStack extra = new ItemStack(state.getBlock().asItem());
+				if (crop && !extra.isEmpty()) {
+					ItemEntity e = new ItemEntity(level, x, y, z, extra);
+					e.setDefaultPickUpDelay();
+					level.addFreshEntity(e);
+				}
+			}
+		}
+	}
+
+	/** Pêche à la canne : XP de Pêcheur, poissons et trésors selon le niveau, la nuit et la dimension. */
+	public static void onFish(ServerPlayer p, double x, double y, double z) {
+		if (!(p.level() instanceof ServerLevel level)) return;
+		RandomSource r = p.getRandom();
+		int lv = Professions.level(p, Profession.PECHEUR);
+		double bonus = 1 + lv / 50.0 + (p.hasEffect(net.minecraft.world.effect.MobEffects.LUCK) ? 0.3 : 0);
+		Professions.addXp(p, Profession.PECHEUR, 6);
+		com.carlostm2.rpgmod.title.Titles.count(p, "poissons", 1);
+		boolean night = level.isDarkOutside();
+		if (r.nextDouble() < 0.30 * bonus) gather(p, level, x, y, z, Material.ECAILLE_IRISEE, Profession.PECHEUR);
+		if (night && r.nextDouble() < 0.08 * bonus) gather(p, level, x, y, z, Material.POISSON_LUNE, Profession.PECHEUR);
+		if (r.nextDouble() < 0.03 * bonus) gather(p, level, x, y, z, Material.PERLE_DES_PROFONDEURS, Profession.PECHEUR);
+		if (lv >= 50 && r.nextDouble() < 0.02 * bonus) gather(p, level, x, y, z, Material.ANGUILLE_ABYSSALE, Profession.PECHEUR);
+		// Trésors : un peu d'argent, et très rarement un sifflet de monture.
+		if (r.nextDouble() < 0.04 * bonus) Economy.give(p, 50 + r.nextInt(30 + lv * 5));
+		if (lv >= 30 && r.nextDouble() < 0.0015 * bonus) {
+			ItemStack w = com.carlostm2.rpgmod.mount.Mounts.whistle(com.carlostm2.rpgmod.mount.Mounts.Kind.DESTRIER);
+			spawnStack(level, x, y, z, w);
+			p.sendSystemMessage(Component.literal("Ta ligne a remonté un sifflet de monture !").withStyle(ChatFormatting.LIGHT_PURPLE));
+		}
+	}
+
+	private static void spawnStack(Level level, double x, double y, double z, ItemStack st) {
+		ItemEntity e = new ItemEntity(level, x, y, z, st);
+		e.setDefaultPickUpDelay();
+		level.addFreshEntity(e);
 	}
 
 	private static void gather(ServerPlayer p, ServerLevel level, double x, double y, double z, Material m, Profession prof) {

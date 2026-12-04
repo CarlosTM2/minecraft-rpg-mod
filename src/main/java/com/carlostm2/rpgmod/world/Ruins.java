@@ -295,6 +295,13 @@ public final class Ruins {
 		// Potions.
 		var pots = com.carlostm2.rpgmod.prof.Recipes.POTIONS;
 		if (!pots.isEmpty() && r.nextFloat() < 0.7f) loot.add(new ItemStack(pots.get(r.nextInt(Math.min(pots.size(), 2 + level / 15))), 1 + r.nextInt(2)));
+		// Repas (rarement) et, très rarement, un sifflet de monture.
+		var meals = com.carlostm2.rpgmod.prof.Recipes.MEALS;
+		if (!meals.isEmpty() && r.nextFloat() < 0.25f) loot.add(new ItemStack(meals.get(r.nextInt(Math.min(meals.size(), 1 + level / 12))), 1 + r.nextInt(2)));
+		if (r.nextFloat() < 0.02f) {
+			ItemStack w = com.carlostm2.rpgmod.mount.Mounts.randomWhistle(level, r);
+			if (!w.isEmpty()) loot.add(w);
+		}
 		// Équipement : un objet dans 60 % des coffres, deux parfois.
 		int gear = r.nextFloat() < 0.6f ? (r.nextFloat() < 0.2f ? 2 : 1) : 0;
 		for (int k = 0; k < gear; k++) {

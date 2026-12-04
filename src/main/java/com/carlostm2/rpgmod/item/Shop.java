@@ -84,6 +84,17 @@ public final class Shop {
 					+ " vagues puis deux boss. Entre avec les joueurs à 10 blocs.",
 					p -> price, p -> com.carlostm2.rpgmod.raid.Raids.keyStack(rd.id()), (p, r) -> com.carlostm2.rpgmod.raid.Raids.keyStack(rd.id())));
 		}
+		for (var k : new com.carlostm2.rpgmod.mount.Mounts.Kind[]{com.carlostm2.rpgmod.mount.Mounts.Kind.CHEVAL_DE_TRAIT,
+				com.carlostm2.rpgmod.mount.Mounts.Kind.CHAMEAU_DES_DUNES, com.carlostm2.rpgmod.mount.Mounts.Kind.DESTRIER}) {
+			int price = switch (k) {
+				case CHEVAL_DE_TRAIT -> 2000;
+				case CHAMEAU_DES_DUNES -> 8000;
+				default -> 30000;
+			};
+			OFFERS.add(new Offer("monture_" + k.id, "Sifflet : " + k.displayName, "Monture de niveau " + k.level + ". Les plus rapides se trouvent "
+					+ "dans les donjons, les raids et les ruines.", p -> price, p -> com.carlostm2.rpgmod.mount.Mounts.whistle(k),
+					(p, r) -> com.carlostm2.rpgmod.mount.Mounts.whistle(k)));
+		}
 		OFFERS.add(new Offer("pierre_element", "Pierre de réharmonisation", "Efface ton élément pour en choisir un autre.",
 				p -> 500, p -> new ItemStack(Economy.PIERRE_ELEMENT), (p, r) -> new ItemStack(Economy.PIERRE_ELEMENT)));
 		OFFERS.add(new Offer("sceau_renaissance", "Sceau de renaissance", "Change de classe en repartant au niveau 1 (tu gardes tes objets, quêtes, métiers et titres).",

@@ -100,6 +100,10 @@ public final class Titles {
 		t("chasseur_de_vermine", "Chasseur de vermine", C, false, "Vaincre 50 monstres", b(Stat.FORCE, 1), p -> c(p, "kills") >= 50);
 		t("apprenti", "Apprenti artisan", C, false, "Fabriquer 10 objets", b(Stat.SAGESSE, 1), p -> c(p, "crafts") >= 10);
 		t("cueilleur", "Cueilleur", C, false, "Récolter 50 matériaux", b(Stat.CHANCE, 1), p -> c(p, "recoltes") >= 50);
+		t("pecheur_du_dimanche", "Pêcheur du dimanche", C, false, "Pêcher 50 prises", b(Stat.CHANCE, 1), p -> c(p, "poissons") >= 50);
+		t("gourmet", "Gourmet", C, false, "Manger 25 repas de cuisinier", b(Stat.VITALITE, 1), p -> c(p, "repas") >= 25);
+		t("cavalier", "Cavalier", C, false, "Appeler une monture 20 fois", b(Stat.AGILITE, 1), p -> c(p, "montures") >= 20);
+		t("maitre_pecheur", "Maître pêcheur", R, false, "Pêcher 1 000 prises", b(Stat.CHANCE, 3, Stat.SAGESSE, 1), p -> c(p, "poissons") >= 1000);
 		t("maladroit", "Maladroit", C, true, "Mourir 10 fois", b(Stat.VITALITE, 1), p -> c(p, "morts") >= 10);
 		// Rares
 		t("aventurier", "Aventurier", R, false, "Atteindre le niveau 25", b(Stat.AGILITE, 2), p -> lvl(p) >= 25);

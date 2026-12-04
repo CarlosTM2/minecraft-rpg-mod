@@ -132,6 +132,49 @@ public final class SelfTest {
 			error("monstres", ex);
 		}
 
+		// Métiers v2 : pêche, cuisine (fumoir), montures, objets uniques.
+		try {
+			int before = com.carlostm2.rpgmod.prof.Professions.level(fp, com.carlostm2.rpgmod.prof.Profession.PECHEUR);
+			for (int i = 0; i < 120; i++) com.carlostm2.rpgmod.item.Materials.onFish(fp, fp.getX(), fp.getY(), fp.getZ());
+			int after = com.carlostm2.rpgmod.prof.Professions.level(fp, com.carlostm2.rpgmod.prof.Profession.PECHEUR);
+			RpgMod.LOGGER.info("SELFTEST pêche : Pêcheur {} -> {}", before, after);
+			if (after <= before) error("pêche", new IllegalStateException());
+			level.setBlockAndUpdate(fp.blockPosition().offset(2, 0, 0), net.minecraft.world.level.block.Blocks.SMOKER.defaultBlockState());
+			fp.getInventory().clearContent();
+			fp.getInventory().add(new ItemStack(com.carlostm2.rpgmod.item.Materials.item(com.carlostm2.rpgmod.item.Material.VIANDE_DE_BETE), 2));
+			fp.getInventory().add(new ItemStack(net.minecraft.world.item.Items.CARROT, 1));
+			com.carlostm2.rpgmod.prof.Crafting.craft(fp, "repas_brochettes_de_gibier");
+			ItemStack meal = ItemStack.EMPTY;
+			for (int i = 0; i < fp.getInventory().getContainerSize(); i++)
+				if (fp.getInventory().getItem(i).getItem() instanceof com.carlostm2.rpgmod.item.MealItem) meal = fp.getInventory().getItem(i);
+			RpgMod.LOGGER.info("SELFTEST cuisine : {} x{}, {} recettes de Cuisinier", meal.getHoverName().getString(), meal.getCount(),
+					com.carlostm2.rpgmod.prof.Recipes.of(com.carlostm2.rpgmod.prof.Profession.CUISINIER).size());
+			if (meal.getCount() != 2) error("cuisine", new IllegalStateException());
+			else {
+				fp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, meal.copy());
+				meal.getItem().use(level, fp, net.minecraft.world.InteractionHand.MAIN_HAND);
+				if (!fp.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION)) error("repas sans effet", new IllegalStateException());
+			}
+			level.setBlockAndUpdate(fp.blockPosition().offset(2, 0, 0), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+			fp.getInventory().clearContent();
+			RpgData saved = RpgAttachments.get(fp);
+			RpgAttachments.set(fp, saved.withProgress(40, 0, saved.points()));
+			com.carlostm2.rpgmod.mount.Mounts.use(fp, com.carlostm2.rpgmod.mount.Mounts.Kind.DESTRIER);
+			net.minecraft.world.entity.Entity m = com.carlostm2.rpgmod.mount.Mounts.active(fp);
+			boolean riding = m != null && m.hasPassenger(fp);
+			double spd = m instanceof LivingEntity lm ? lm.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) : 0;
+			RpgMod.LOGGER.info("SELFTEST monture : {} montée={} vitesse={}", m == null ? "aucune" : m.getType().toShortString(), riding, spd);
+			if (!riding || spd < 0.28) error("monture", new IllegalStateException());
+			com.carlostm2.rpgmod.mount.Mounts.dismiss(fp, false);
+			if (com.carlostm2.rpgmod.mount.Mounts.active(fp) != null || fp.isPassenger()) error("monture renvoyée", new IllegalStateException());
+			RpgAttachments.set(fp, saved);
+			int uniques = com.carlostm2.rpgmod.item.FreeGear.uniques().size();
+			RpgMod.LOGGER.info("SELFTEST objets uniques : {}", uniques);
+			if (uniques < 60) error("uniques", new IllegalStateException());
+		} catch (RuntimeException ex) {
+			error("métiers v2", ex);
+		}
+
 		List<RpgClass> classes = List.of(RpgClass.values());
 		int step = 0;
 		for (RpgClass c : classes) {
