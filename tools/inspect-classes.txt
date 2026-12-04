@@ -1,7 +1,1 @@
-net.minecraft.world.entity.projectile.FishingHook
-net.minecraft.world.entity.fishing.FishingHook
-list:FishingHook
-net.minecraft.world.level.block.CropBlock
-net.minecraft.world.entity.animal.equine.AbstractHorse
-list:(AbstractHorse|Camel|SkeletonHorse|ZombieHorse)\.class
-net.minecraft.world.food.FoodData
+net.minecraft.world.entity.Entity
