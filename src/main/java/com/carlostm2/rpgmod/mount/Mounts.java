@@ -265,7 +265,7 @@ public final class Mounts {
 			ACTIVE.remove(p.getUUID());
 			return "ajout";
 		}
-		boolean rode = p.startRiding(h);
+		boolean rode = p.startRiding(h, true, true);
 		level.sendParticles(ParticleTypes.CLOUD, h.getX(), h.getY() + 1, h.getZ(), 20, 0.6, 0.6, 0.6, 0.02);
 		level.playSound(null, p.blockPosition(), SoundEvents.HORSE_AMBIENT, SoundSource.PLAYERS, 1f, 1f);
 		com.carlostm2.rpgmod.title.Titles.count(p, "montures", 1);
