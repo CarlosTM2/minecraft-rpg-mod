@@ -259,8 +259,12 @@ public final class Mounts {
 		h.addTag(TAG);
 		h.addTag(TAG + "_" + p.getUUID());
 		h.setCustomName(Component.literal(k.displayName).withStyle(st -> st.withColor(k.rarity.color)));
-		level.addFreshEntity(h);
+		// Enregistrée avant l'ajout : sinon le nettoyage au chargement la prendrait pour une monture oubliée.
 		ACTIVE.put(p.getUUID(), new Active(h.getUUID(), level, k, new int[1]));
+		if (!level.addFreshEntity(h)) {
+			ACTIVE.remove(p.getUUID());
+			return "ajout";
+		}
 		boolean rode = p.startRiding(h);
 		level.sendParticles(ParticleTypes.CLOUD, h.getX(), h.getY() + 1, h.getZ(), 20, 0.6, 0.6, 0.6, 0.02);
 		level.playSound(null, p.blockPosition(), SoundEvents.HORSE_AMBIENT, SoundSource.PLAYERS, 1f, 1f);
