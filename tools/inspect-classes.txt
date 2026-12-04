@@ -1,4 +1,3 @@
-asset:data/minecraft/worldgen/biome/cherry_grove.json
-asset:data/minecraft/worldgen/biome/the_end.json
-list:worldgen/noise_settings/
-asset:assets/minecraft/textures/entity/zombie/drowned.png
+asset:data/minecraft/dimension_type/overworld.json
+asset:data/minecraft/worldgen/noise_settings/floating_islands.json
+list:worldgen/placed_feature/(flower|patch_grass)
