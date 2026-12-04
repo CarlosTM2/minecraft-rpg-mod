@@ -240,9 +240,9 @@ public final class Archipel {
 		int voids = 0;
 		for (int dx = -5; dx <= 5; dx += 5) for (int dz = -5; dz <= 5; dz += 5) {
 			int h = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx + dx, cz + dz);
-			if (h <= l.getMinY() + 8 || Math.abs(h - y) > 8) voids++;
+			if (h <= l.getMinY() + 8 || Math.abs(h - y) > 12) voids++;
 		}
-		if (voids > 4) return false;
+		if (voids > 7) return false;
 		BlockPos b = new BlockPos(cx, y, cz);
 		int H = 6;
 		for (int x = -H; x <= H; x++) for (int z = -H; z <= H; z++) {
