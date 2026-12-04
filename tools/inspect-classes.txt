@@ -1,8 +1,2 @@
-net.minecraft.world.level.block.StairBlock
-net.minecraft.world.level.block.DoorBlock
-net.minecraft.world.level.block.TrapDoorBlock
-net.minecraft.world.level.block.LanternBlock
-net.minecraft.world.level.block.SlabBlock
-net.minecraft.world.level.block.RotatedPillarBlock
-list:block/(Block|BlockState)\.class
-net.minecraft.world.level.block.Block
+asset:data/minecraft/dimension_type/the_nether.json
+list:worldgen/noise_settings/
