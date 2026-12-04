@@ -218,10 +218,10 @@ public final class SelfTest {
 			for (var c : com.carlostm2.rpgmod.card.Cards.all()) if (c.entity() == null) error("carte sans monstre " + c.id(), new IllegalStateException());
 			// Monstres v3, tailles, camp d'ogres, Archipel céleste.
 			int made = 0;
-			for (var t : List.of(com.carlostm2.rpgmod.mob.Monsters.GOBELIN_VOLEUR, com.carlostm2.rpgmod.mob.Monsters.OGRE_DES_COLLINES,
+			for (var et : List.of(com.carlostm2.rpgmod.mob.Monsters.GOBELIN_VOLEUR, com.carlostm2.rpgmod.mob.Monsters.OGRE_DES_COLLINES,
 					com.carlostm2.rpgmod.mob.Monsters.SCORPION_GEANT, com.carlostm2.rpgmod.mob.Monsters.LICHE, com.carlostm2.rpgmod.mob.Monsters.PILLARD_DES_DUNES,
 					com.carlostm2.rpgmod.mob.Monsters.ROI_OGRE, com.carlostm2.rpgmod.mob.Monsters.SEIGNEUR_DES_TEMPETES)) {
-				var m = t.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				var m = et.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
 				if (m != null) {
 					m.setPos(fp.getX() + 30, fp.getY(), fp.getZ() + 30);
 					if (level.addFreshEntity(m)) made++;

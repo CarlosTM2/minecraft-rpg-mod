@@ -1,6 +1,8 @@
 package com.carlostm2.rpgmod.mob;
 
 import com.carlostm2.rpgmod.item.Economy;
+import com.carlostm2.rpgmod.item.Material;
+import com.carlostm2.rpgmod.world.MobLevels;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -141,6 +143,11 @@ public final class MobsV3 {
 		}
 
 		@Override
+		protected Material[] signatureMaterials() {
+			return new Material[]{Material.VIANDE_DE_BETE, Material.OS_POLI};
+		}
+
+		@Override
 		public void onHit(LivingEntity target) {
 			RpgMob.effect(target, MobEffects.SLOWNESS, 40, 1);
 		}
@@ -180,6 +187,11 @@ public final class MobsV3 {
 	public static class SeigneurDesTempetes extends Bosses.Boss {
 		public SeigneurDesTempetes(EntityType<? extends Zombie> type, Level level) {
 			super(type, level, BossEvent.BossBarColor.BLUE);
+		}
+
+		@Override
+		protected Material[] signatureMaterials() {
+			return new Material[]{Material.PLUME_CELESTE, Material.CRISTAL_ELEMENTAIRE};
 		}
 
 		@Override

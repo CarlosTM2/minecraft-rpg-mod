@@ -254,9 +254,9 @@ public final class Sites {
 				boolean door = dz == (c[1] < 0 ? 2 : -2) && dx == 0;
 				for (int y = 0; y < 3; y++) {
 					boolean wall = d == 3 || (Math.abs(dx) == 2 && Math.abs(dz) == 1) || (Math.abs(dz) == 2 && Math.abs(dx) == 1) || Math.abs(dx) == 2 && dz == 0 || Math.abs(dz) == 2 && dx == 0;
-					if (wall && !(door && y < 2)) set(l, b, c[0] + dx, y, c[1] + dz, y == 2 ? Blocks.DARK_OAK_PLANKS : Blocks.BROWN_TERRACOTTA);
+					if (wall && !(door && y < 2)) set(l, b, c[0] + dx, y, c[1] + dz, y == 2 ? Blocks.DARK_OAK_PLANKS : Blocks.MUD_BRICKS);
 				}
-				if (d <= 2) set(l, b, c[0] + dx, 3, c[1] + dz, d <= 1 ? Blocks.DARK_OAK_SLAB : Blocks.BROWN_TERRACOTTA);
+				if (d <= 2) set(l, b, c[0] + dx, 3, c[1] + dz, d <= 1 ? Blocks.DARK_OAK_SLAB : Blocks.MUD_BRICKS);
 			}
 			set(l, b, c[0], 4, c[1], Blocks.DARK_OAK_FENCE);
 			set(l, b, c[0], 0, c[1], Blocks.HAY_BLOCK);
