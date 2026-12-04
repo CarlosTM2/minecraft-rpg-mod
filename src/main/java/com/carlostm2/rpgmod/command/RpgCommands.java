@@ -28,9 +28,33 @@ public final class RpgCommands {
 							return 1;
 						}))
 						.then(Commands.literal("quitter").executes(ctx -> {
-							com.carlostm2.rpgmod.dungeon.Dungeons.leave(ctx.getSource().getPlayerOrException());
+							ServerPlayer p = ctx.getSource().getPlayerOrException();
+							if (!com.carlostm2.rpgmod.tower.Towers.leave(p)) com.carlostm2.rpgmod.dungeon.Dungeons.leave(p);
 							return 1;
 						}))
+						.then(Commands.literal("tour")
+								.then(Commands.literal("classement").executes(ctx -> {
+									com.carlostm2.rpgmod.tower.Towers.ranking(ctx.getSource().getPlayerOrException());
+									return 1;
+								}))
+								.then(Commands.argument("etage", IntegerArgumentType.integer(1, 100)).executes(ctx -> {
+									ServerPlayer p = ctx.getSource().getPlayerOrException();
+									if (!p.getInventory().contains(new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.tower.Towers.SCEAU_DE_LA_TOUR)) && !p.isCreative()) {
+										p.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Il te faut le Sceau de la Tour."));
+										return 0;
+									}
+									com.carlostm2.rpgmod.tower.Towers.start(p, IntegerArgumentType.getInteger(ctx, "etage"));
+									return 1;
+								})))
+						.then(Commands.literal("abysses")
+								.then(Commands.literal("sortir").executes(ctx -> {
+									com.carlostm2.rpgmod.tower.Abysses.leave(ctx.getSource().getPlayerOrException());
+									return 1;
+								}))
+								.executes(ctx -> {
+									com.carlostm2.rpgmod.tower.Abysses.enter(ctx.getSource().getPlayerOrException());
+									return 1;
+								}))
 						.then(Commands.literal("mystere").then(Commands.argument("offre", IntegerArgumentType.integer(1, 9)).executes(ctx -> {
 							com.carlostm2.rpgmod.event.MysteryMerchant.buy(ctx.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(ctx, "offre"));
 							return 1;

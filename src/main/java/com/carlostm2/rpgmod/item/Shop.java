@@ -76,6 +76,8 @@ public final class Shop {
 			OFFERS.add(new Offer("cle_" + d.id(), "Clé : " + d.name(), "Donjon de niveau " + d.level() + ". Entre avec les joueurs à 10 blocs.",
 					p -> price, p -> com.carlostm2.rpgmod.dungeon.Dungeons.keyStack(d.id()), (p, r) -> com.carlostm2.rpgmod.dungeon.Dungeons.keyStack(d.id())));
 		}
+		OFFERS.add(new Offer("sceau_de_la_tour", "Sceau de la Tour", "Réutilisable. Ouvre la Tour (100 étages), puis les Abysses après le 50e.",
+				p -> 1000, p -> new ItemStack(com.carlostm2.rpgmod.tower.Towers.SCEAU_DE_LA_TOUR), (p, r) -> new ItemStack(com.carlostm2.rpgmod.tower.Towers.SCEAU_DE_LA_TOUR)));
 		for (com.carlostm2.rpgmod.raid.Raid rd : com.carlostm2.rpgmod.raid.Raids.all()) {
 			int price = 2000 + rd.level() * rd.level() * 6;
 			OFFERS.add(new Offer("raid_" + rd.id(), "Sceau de raid : " + rd.name(), "Raid de niveau " + rd.level() + " : " + rd.waves()

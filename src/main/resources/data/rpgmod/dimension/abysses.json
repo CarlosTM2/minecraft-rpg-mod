@@ -1,0 +1,15 @@
+{
+  "type": "rpgmod:abysses",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "minecraft:caves",
+    "biome_source": {
+      "type": "minecraft:checkerboard",
+      "biomes": [
+        "minecraft:deep_dark",
+        "minecraft:dripstone_caves"
+      ],
+      "scale": 4
+    }
+  }
+}

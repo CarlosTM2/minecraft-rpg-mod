@@ -140,8 +140,9 @@ public final class SelfTest {
 		}
 		Tasks.later(60 + step + 20, () -> testDungeon(fp, level));
 		Tasks.later(60 + step + 720, () -> testRaid(fp));
+		Tasks.later(60 + step + 2400, () -> testTower(fp));
 		Tasks.later(60 + step + 30, () -> testRuins(level, base));
-		Tasks.later(60 + step + 2300, () -> {
+		Tasks.later(60 + step + 4800, () -> {
 			RpgMod.LOGGER.info("SELFTEST objets 3D de sorts créés : {}", com.carlostm2.rpgmod.spell.Visual.created);
 			if (com.carlostm2.rpgmod.spell.Visual.created < 20) error("trop peu d'objets 3D créés", new IllegalStateException());
 			RpgMod.LOGGER.info("SELFTEST FIN erreurs={}", errors);
@@ -285,6 +286,41 @@ public final class SelfTest {
 			}
 		} catch (RuntimeException ex) {
 			error("bâtiments", ex);
+		}
+	}
+
+	/** La Tour : on monte jusqu'au 11e étage (combat, parcours, élite, survie, gardien). */
+	private static void testTower(FakePlayer fp) {
+		try {
+			fp.setHealth(fp.getMaxHealth());
+			com.carlostm2.rpgmod.spell.Effects.apply(fp, com.carlostm2.rpgmod.spell.Fx.INVULNERABLE, 3000);
+			com.carlostm2.rpgmod.tower.Towers.fastTrials = true;
+			boolean ok = com.carlostm2.rpgmod.tower.Towers.start(fp, 1);
+			var t = com.carlostm2.rpgmod.tower.Towers.instanceOf(fp);
+			RpgMod.LOGGER.info("SELFTEST tour lancée={} dimension={} étage={}", ok, fp.level().dimension(), t == null ? -1 : t.floor());
+			if (!ok || t == null) {
+				error("tour non lancée", new IllegalStateException());
+				return;
+			}
+			Tasks.repeat(10, 220, i -> {
+				if (com.carlostm2.rpgmod.tower.Towers.instanceOf(fp) == null) {
+					error("sorti de la tour", new IllegalStateException());
+					return false;
+				}
+				if (t.floor() >= 11) {
+					RpgMod.LOGGER.info("SELFTEST tour étage 11 atteint après {} étapes, record={}", i, com.carlostm2.rpgmod.tower.Towers.best(fp));
+					com.carlostm2.rpgmod.tower.Towers.leave(fp);
+					return false;
+				}
+				if (i == 219) error("tour bloquée à l'étage " + t.floor() + " (" + t.trial() + ")", new IllegalStateException());
+				fp.setHealth(fp.getMaxHealth());
+				for (var m : t.aliveMobs()) m.hurtServer(t.level(), fp.damageSources().playerAttack(fp), 1_000_000f);
+				double[] target = t.isOpen() || t.trial() == com.carlostm2.rpgmod.tower.TowerInstance.Trial.PARCOURS ? t.exit() : t.start();
+				com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(fp, t.level(), target[0], target[1], target[2]);
+				return true;
+			});
+		} catch (RuntimeException ex) {
+			error("tour", ex);
 		}
 	}
 

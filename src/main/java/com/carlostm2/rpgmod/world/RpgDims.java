@@ -20,6 +20,8 @@ import net.minecraft.world.level.Level;
 public final class RpgDims {
 	public static final ResourceKey<Level> DONJONS = ResourceKey.create(Registries.DIMENSION, RpgMod.id("donjons"));
 	public static final ResourceKey<Level> RAIDS = ResourceKey.create(Registries.DIMENSION, RpgMod.id("raids"));
+	public static final ResourceKey<Level> TOUR = ResourceKey.create(Registries.DIMENSION, RpgMod.id("tour"));
+	public static final ResourceKey<Level> ABYSSES = ResourceKey.create(Registries.DIMENSION, RpgMod.id("abysses"));
 	/** Marque posée sur un joueur qu'on a mis en aventure (persistante, pour pouvoir le remettre en survie). */
 	public static final String ADVENTURE_TAG = "rpgmod_aventure";
 
@@ -43,14 +45,19 @@ public final class RpgDims {
 		return l != null ? l : server.overworld();
 	}
 
+	public static ServerLevel tour(MinecraftServer server) {
+		ServerLevel l = server.getLevel(TOUR);
+		return l != null ? l : server.overworld();
+	}
+
 	public static boolean isInstanceDim(Level level) {
-		return level.dimension() == DONJONS || level.dimension() == RAIDS;
+		return level.dimension() == DONJONS || level.dimension() == RAIDS || level.dimension() == TOUR;
 	}
 
 	/** Dans un donjon ou un raid (même hors des dimensions dédiées, en mode de secours). */
 	public static boolean inInstance(ServerPlayer p) {
 		return isInstanceDim(p.level()) || com.carlostm2.rpgmod.dungeon.Dungeons.instanceOf(p) != null
-				|| com.carlostm2.rpgmod.raid.Raids.instanceOf(p) != null;
+				|| com.carlostm2.rpgmod.raid.Raids.instanceOf(p) != null || com.carlostm2.rpgmod.tower.Towers.instanceOf(p) != null;
 	}
 
 	public static void updateMode(ServerPlayer p) {

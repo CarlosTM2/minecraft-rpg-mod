@@ -124,6 +124,10 @@ public final class Titles {
 		t("disciplines", "Discipliné", E, false, "Finir les quêtes quotidiennes 7 jours d'affilée", b(Stat.SAGESSE, 3, Stat.VITALITE, 2), p -> c(p, "serie_7") >= 1);
 		t("enfant_lune_de_sang", "Enfant de la lune de sang", E, true, "Abattre 100 monstres pendant des lunes de sang", b(Stat.FORCE, 3, Stat.CHANCE, 2), p -> c(p, "lune_de_sang") >= 100);
 		t("tueur_de_titans", "Tueur de titans", L, false, "Participer à la chute d'un boss mondial", b(Stat.FORCE, 4, Stat.VITALITE, 4), p -> c(p, "boss_mondiaux") >= 1);
+		t("grimpeur", "Grimpeur", R, false, "Franchir le 10e étage de la Tour", b(Stat.AGILITE, 2, Stat.VITALITE, 1), p -> com.carlostm2.rpgmod.tower.Towers.best(p) >= 10);
+		t("habitue_de_la_tour", "Habitué de la Tour", E, false, "Franchir le 25e étage de la Tour", b(Stat.AGILITE, 3, Stat.FORCE, 2), p -> com.carlostm2.rpgmod.tower.Towers.best(p) >= 25);
+		t("regard_des_abysses", "Celui qui a vu les Abysses", L, false, "Franchir le 50e étage de la Tour", b(Stat.VITALITE, 5, Stat.FORCE, 3), p -> com.carlostm2.rpgmod.tower.Towers.best(p) >= 50);
+		t("sommet_de_la_tour", "Celui qui a vu le sommet", M, false, "Franchir le 100e étage de la Tour", b(Stat.VITALITE, 8, Stat.FORCE, 5, Stat.AGILITE, 5), p -> com.carlostm2.rpgmod.tower.Towers.best(p) >= 100);
 		t("briseur_de_raids", "Briseur de raids", E, false, "Réussir un raid", b(Stat.VITALITE, 2, Stat.FORCE, 2), p -> c(p, "raids") >= 1);
 		// Légendaires
 		t("seigneur_des_raids", "Seigneur des raids", L, false, "Réussir les 3 raids",

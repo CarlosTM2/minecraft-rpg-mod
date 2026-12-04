@@ -33,7 +33,8 @@ public final class Loot {
 			}
 		}
 		double luck = Stats.total(killer, Stat.CHANCE) + (killer.hasEffect(net.minecraft.world.effect.MobEffects.LUCK) ? 30 : 0)
-				+ com.carlostm2.rpgmod.event.WorldEvents.luckBonus();
+				+ com.carlostm2.rpgmod.event.WorldEvents.luckBonus()
+				+ (com.carlostm2.rpgmod.tower.Abysses.in(killer.level()) ? 30 : 0);
 		double chance = 0.04 + 0.001 * mobLevel + 0.0005 * luck;
 		if (r.nextDouble() >= chance) return;
 

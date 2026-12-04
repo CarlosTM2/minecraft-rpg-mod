@@ -125,6 +125,7 @@ public final class MobLevels {
 
 	/** Niveau de la zone à cette position. */
 	public static int zoneLevel(ServerLevel level, BlockPos pos) {
+		if (level.dimension() == RpgDims.ABYSSES) return com.carlostm2.rpgmod.tower.Abysses.zoneLevel(pos);
 		int[] range = TIERS.get(level.getBiome(pos).unwrapKey().orElse(null));
 		if (range == null) {
 			if (level.dimension() == Level.NETHER) range = new int[]{100, 120};
