@@ -62,8 +62,8 @@ public final class Shop {
 		simple("soie", "Soie tisseuse", Materials.item(Material.SOIE_TISSEUSE), 2, 40);
 		simple("fer", "Lingot de fer", Items.IRON_INGOT, 3, 60);
 		simple("or", "Lingot d'or", Items.GOLD_INGOT, 2, 150);
-		String[] bosses = {"Sceau : Roi des goules", "Sceau : Colosse de la forêt", "Sceau : Yéti alpha"};
-		int[] bossPrice = {500, 3000, 10000};
+		String[] bosses = {"Sceau : Roi des goules", "Sceau : Colosse de la forêt", "Sceau : Yéti alpha", "Sceau : Roi ogre"};
+		int[] bossPrice = {500, 3000, 10000, 2500};
 		for (int i = 0; i < com.carlostm2.rpgmod.mob.Monsters.SCEAUX.size(); i++) {
 			Item seal = com.carlostm2.rpgmod.mob.Monsters.SCEAUX.get(i);
 			int price = bossPrice[i];
@@ -99,6 +99,8 @@ public final class Shop {
 				p -> com.carlostm2.rpgmod.card.Cards.pack(false), (p, r) -> com.carlostm2.rpgmod.card.Cards.pack(false)));
 		OFFERS.add(new Offer("paquet_de_cartes_brillant", "Paquet de cartes brillant", "5 cartes, bien plus de chances d'en avoir des rares.", p -> 9000,
 				p -> com.carlostm2.rpgmod.card.Cards.pack(true), (p, r) -> com.carlostm2.rpgmod.card.Cards.pack(true)));
+		OFFERS.add(new Offer("boussole_celeste", "Boussole céleste", "Réutilisable. Ouvre le chemin de l'Archipel céleste (niveau " + com.carlostm2.rpgmod.world.Archipel.MIN_LEVEL + ").",
+				p -> 20000, p -> new ItemStack(com.carlostm2.rpgmod.world.Archipel.BOUSSOLE), (p, r) -> new ItemStack(com.carlostm2.rpgmod.world.Archipel.BOUSSOLE)));
 		OFFERS.add(new Offer("pierre_element", "Pierre de réharmonisation", "Efface ton élément pour en choisir un autre.",
 				p -> 500, p -> new ItemStack(Economy.PIERRE_ELEMENT), (p, r) -> new ItemStack(Economy.PIERRE_ELEMENT)));
 		OFFERS.add(new Offer("sceau_renaissance", "Sceau de renaissance", "Change de classe en repartant au niveau 1 (tu gardes tes objets, quêtes, métiers et titres).",

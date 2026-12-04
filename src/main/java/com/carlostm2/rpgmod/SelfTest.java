@@ -216,6 +216,36 @@ public final class SelfTest {
 					com.carlostm2.rpgmod.card.Cards.data(fp).count("zombie"), zm, com.carlostm2.rpgmod.card.Cards.score(fp));
 			if (pack.size() != 5 || zm < 1.1f || com.carlostm2.rpgmod.card.Cards.all().size() < 50) error("cartes", new IllegalStateException());
 			for (var c : com.carlostm2.rpgmod.card.Cards.all()) if (c.entity() == null) error("carte sans monstre " + c.id(), new IllegalStateException());
+			// Monstres v3, tailles, camp d'ogres, Archipel céleste.
+			int made = 0;
+			for (var t : List.of(com.carlostm2.rpgmod.mob.Monsters.GOBELIN_VOLEUR, com.carlostm2.rpgmod.mob.Monsters.OGRE_DES_COLLINES,
+					com.carlostm2.rpgmod.mob.Monsters.SCORPION_GEANT, com.carlostm2.rpgmod.mob.Monsters.LICHE, com.carlostm2.rpgmod.mob.Monsters.PILLARD_DES_DUNES,
+					com.carlostm2.rpgmod.mob.Monsters.ROI_OGRE, com.carlostm2.rpgmod.mob.Monsters.SEIGNEUR_DES_TEMPETES)) {
+				var m = t.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				if (m != null) {
+					m.setPos(fp.getX() + 30, fp.getY(), fp.getZ() + 30);
+					if (level.addFreshEntity(m)) made++;
+					m.discard();
+				}
+			}
+			int big = 0;
+			for (int i = 0; i < 400; i++) {
+				var z = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				if (z == null) continue;
+				com.carlostm2.rpgmod.mob.Sizes.roll(z, 40, level.getRandom());
+				if (com.carlostm2.rpgmod.mob.Sizes.of(z) != null) big++;
+				if (com.carlostm2.rpgmod.mob.Sizes.of(z) == com.carlostm2.rpgmod.mob.Sizes.Size.COLOSSE
+						&& z.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.SCALE) < 1.5) error("colosse sans taille", new IllegalStateException());
+			}
+			BlockPos campAt = fp.blockPosition().offset(120, 0, 0);
+			com.carlostm2.rpgmod.world.Sites.build(level, campAt, com.carlostm2.rpgmod.world.Sites.Kind.CAMP, level.getRandom());
+			boolean camp = level.getBlockState(campAt).is(net.minecraft.world.level.block.Blocks.CAMPFIRE);
+			var ar = level.getServer().getLevel(com.carlostm2.rpgmod.world.RpgDims.ARCHIPEL);
+			BlockPos isl = ar == null ? null : com.carlostm2.rpgmod.world.Archipel.islandForTest(ar);
+			boolean temple = isl != null && com.carlostm2.rpgmod.world.Archipel.temple(ar, isl.getX(), isl.getZ(), level.getRandom());
+			RpgMod.LOGGER.info("SELFTEST v3 : {} monstres créés sur 7, {} tailles sur 400, camp {}, archipel {}, île {}, temple {}",
+					made, big, camp, ar != null, isl, temple);
+			if (made != 7 || big < 20 || !camp || ar == null || isl == null) error("monstres v3 / archipel", new IllegalStateException());
 			ItemStack trophy = com.carlostm2.rpgmod.item.FreeGear.unique(com.carlostm2.rpgmod.item.FreeGear.byId("trophee_blaze"));
 			if (trophy.isEmpty()) error("trophée", new IllegalStateException());
 		} catch (RuntimeException ex) {

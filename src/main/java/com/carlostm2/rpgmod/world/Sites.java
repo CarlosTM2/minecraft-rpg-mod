@@ -51,7 +51,7 @@ import java.util.List;
  * apparaissent quand un joueur approche ; quand tous sont tombés, le site est nettoyé et récompensé.
  */
 public final class Sites {
-	public enum Kind { FORT, CRYPTE }
+	public enum Kind { FORT, CRYPTE, CAMP }
 
 	/** Site enregistré : "type;x;y;z;état" (état 0 = construit, 1 = gardé, 2 = nettoyé). */
 	public static final AttachmentType<List<String>> SITES = AttachmentRegistry.create(RpgMod.id("sites"), b -> b
@@ -59,7 +59,7 @@ public final class Sites {
 			.initializer(ArrayList::new));
 	public static final String TAG = "rpgmod_site";
 	private static final Deque<long[]> QUEUE = new ArrayDeque<>();
-	private static final int FORT_CHANCE = 160, CRYPT_CHANCE = 140;
+	private static final int FORT_CHANCE = 160, CRYPT_CHANCE = 140, CAMP_CHANCE = 190;
 	private static final int FLAGS = 2;
 
 	private Sites() {
@@ -70,7 +70,7 @@ public final class Sites {
 			if (level.dimension() != Level.OVERWORLD) return;
 			ChunkPos cp = chunk.getPos();
 			long h = Ruins.hash(level.getSeed() ^ 0x51735L, cp.x(), cp.z());
-			int kind = Math.floorMod(h, FORT_CHANCE) == 0 ? 0 : Math.floorMod(h >> 8, CRYPT_CHANCE) == 0 ? 1 : -1;
+			int kind = Math.floorMod(h, FORT_CHANCE) == 0 ? 0 : Math.floorMod(h >> 8, CRYPT_CHANCE) == 0 ? 1 : Math.floorMod(h >> 20, CAMP_CHANCE) == 0 ? 2 : -1;
 			if (kind >= 0) QUEUE.add(new long[]{cp.x(), cp.z(), h, kind, level.getGameTime()});
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Sites::tick);
@@ -102,7 +102,7 @@ public final class Sites {
 					continue;
 				}
 				try {
-					tryBuild(ow, new BlockPos(cx, 0, cz), q[3] == 0 ? Kind.FORT : Kind.CRYPTE, RandomSource.create(q[2]));
+					tryBuild(ow, new BlockPos(cx, 0, cz), Kind.values()[(int) q[3]], RandomSource.create(q[2]));
 				} catch (RuntimeException ex) {
 					RpgMod.LOGGER.warn("Site non construit en {} {} : {}", cx, cz, ex.toString());
 				}
@@ -128,7 +128,8 @@ public final class Sites {
 				out.set(i, kind + ";" + f[1] + ";" + f[2] + ";" + f[3] + ";1");
 				changed = true;
 				for (ServerPlayer p : near) p.sendSystemMessage(Component.literal(kind == Kind.FORT
-						? "⚔ Un fort de brigands ! Le chef et ses hommes t'ont repéré." : "☠ L'air de la crypte se glace : ses gardiens se réveillent.")
+						? "⚔ Un fort de brigands ! Le chef et ses hommes t'ont repéré." : kind == Kind.CAMP
+						? "⚔ Des tambours résonnent : le Roi ogre et sa bande sortent du camp !" : "☠ L'air de la crypte se glace : ses gardiens se réveillent.")
 						.withStyle(ChatFormatting.RED));
 			} else {
 				int alive = ow.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(pos).inflate(48, 40, 48),
@@ -150,10 +151,11 @@ public final class Sites {
 		for (ServerPlayer p : near) {
 			int coins = 150 + lvl * lvl * 4;
 			Economy.give(p, coins);
-			p.sendSystemMessage(Component.literal((kind == Kind.FORT ? "✔ Fort des brigands nettoyé ! " : "✔ Crypte purifiée ! ") + "+" + Economy.format(coins))
+			p.sendSystemMessage(Component.literal((kind == Kind.FORT ? "✔ Fort des brigands nettoyé ! " : kind == Kind.CAMP ? "✔ Camp d'ogres détruit ! " : "✔ Crypte purifiée ! ")
+					+ "+" + Economy.format(coins))
 					.withStyle(ChatFormatting.GOLD));
 			if (k != null) Kingdoms.addRep(p, k, 60);
-			com.carlostm2.rpgmod.title.Titles.count(p, kind == Kind.FORT ? "forts" : "cryptes", 1);
+			com.carlostm2.rpgmod.title.Titles.count(p, kind == Kind.FORT ? "forts" : kind == Kind.CAMP ? "camps" : "cryptes", 1);
 		}
 		ow.playSound(null, pos, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.5f, 1f);
 		// Le prisonnier du fort remercie et s'en va.
@@ -194,6 +196,7 @@ public final class Sites {
 	/** Construit un site (public pour les tests). */
 	public static void build(ServerLevel l, BlockPos base, Kind kind, RandomSource r) {
 		if (kind == Kind.FORT) fort(l, base, r);
+		else if (kind == Kind.CAMP) camp(l, base, r);
 		else crypt(l, base, r);
 		List<String> sites = new ArrayList<>(list(l));
 		sites.add(kind + ";" + base.getX() + ";" + base.getY() + ";" + base.getZ() + ";0");
@@ -220,6 +223,64 @@ public final class Sites {
 	private static void chest(ServerLevel l, BlockPos b, int x, int y, int z, Direction facing, int level, RandomSource r) {
 		set(l, b, x, y, z, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing));
 		Ruins.fill(l, b.offset(x, y, z), level, r);
+	}
+
+	/** Camp d'ogres : palissade de pieux, huttes de peaux, os entassés, grand feu, trône d'os du Roi ogre et son trésor. */
+	private static void camp(ServerLevel l, BlockPos b, RandomSource r) {
+		int H = 11;
+		flatten(l, b, H + 2, 10, Blocks.COARSE_DIRT);
+		for (int x = -H + 1; x < H; x++) for (int z = -H + 1; z < H; z++) {
+			float f = r.nextFloat();
+			if (f < 0.25f) set(l, b, x, -1, z, Blocks.MUD);
+			else if (f < 0.4f) set(l, b, x, -1, z, Blocks.PACKED_MUD);
+		}
+		// Palissade de pieux de hauteurs inégales, entrée au sud.
+		for (int t = -H; t <= H; t++) {
+			for (int[] p : new int[][]{{t, -H}, {t, H}, {-H, t}, {H, t}}) {
+				if (p[1] == H && Math.abs(p[0]) <= 1) continue;
+				int hgt = 3 + r.nextInt(3);
+				for (int y = 0; y < hgt; y++) set(l, b, p[0], y, p[1], Blocks.STRIPPED_DARK_OAK_LOG);
+				set(l, b, p[0], hgt, p[1], Blocks.POINTED_DRIPSTONE);
+			}
+		}
+		// Crânes sur la porte.
+		set(l, b, -2, 4, H, Blocks.SKELETON_SKULL);
+		set(l, b, 2, 4, H, Blocks.SKELETON_SKULL);
+		// Huttes rondes en peaux (laine indisponible : terre cuite brune et planches de chêne noir).
+		for (int[] c : new int[][]{{-6, -5}, {6, -5}, {-6, 5}, {6, 5}}) {
+			for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+				int d = Math.abs(dx) + Math.abs(dz);
+				if (d > 3) continue;
+				boolean door = dz == (c[1] < 0 ? 2 : -2) && dx == 0;
+				for (int y = 0; y < 3; y++) {
+					boolean wall = d == 3 || (Math.abs(dx) == 2 && Math.abs(dz) == 1) || (Math.abs(dz) == 2 && Math.abs(dx) == 1) || Math.abs(dx) == 2 && dz == 0 || Math.abs(dz) == 2 && dx == 0;
+					if (wall && !(door && y < 2)) set(l, b, c[0] + dx, y, c[1] + dz, y == 2 ? Blocks.DARK_OAK_PLANKS : Blocks.BROWN_TERRACOTTA);
+				}
+				if (d <= 2) set(l, b, c[0] + dx, 3, c[1] + dz, d <= 1 ? Blocks.DARK_OAK_SLAB : Blocks.BROWN_TERRACOTTA);
+			}
+			set(l, b, c[0], 4, c[1], Blocks.DARK_OAK_FENCE);
+			set(l, b, c[0], 0, c[1], Blocks.HAY_BLOCK);
+		}
+		// Grand feu au centre, entouré de pierres.
+		set(l, b, 0, 0, 0, Blocks.CAMPFIRE);
+		for (int[] p : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, -1}, {1, -1}, {-1, 1}}) set(l, b, p[0], 0, p[1], Blocks.COBBLESTONE_SLAB);
+		// Tas d'os.
+		for (int i = 0; i < 6; i++) {
+			int x = r.nextInt(2 * H - 4) - H + 2, z = r.nextInt(2 * H - 4) - H + 2;
+			if (Math.abs(x) < 3 && Math.abs(z) < 3) continue;
+			set(l, b, x, 0, z, Blocks.BONE_BLOCK);
+			if (r.nextBoolean()) set(l, b, x, 1, z, Blocks.SKELETON_SKULL);
+		}
+		// Trône d'os du Roi ogre, au nord, et son trésor derrière.
+		for (int dx = -2; dx <= 2; dx++) {
+			set(l, b, dx, 0, -H + 2, Blocks.BONE_BLOCK);
+			set(l, b, dx, 1, -H + 2, Math.abs(dx) == 2 ? Blocks.BONE_BLOCK : Blocks.AIR);
+		}
+		set(l, b, 0, 1, -H + 3, Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, Direction.NORTH));
+		set(l, b, -2, 2, -H + 2, Blocks.SKELETON_SKULL);
+		set(l, b, 2, 2, -H + 2, Blocks.SKELETON_SKULL);
+		chest(l, b, -1, 0, -H + 1, Direction.SOUTH, MobLevels.zoneLevel(l, b) + 3, r);
+		chest(l, b, 1, 0, -H + 1, Direction.SOUTH, MobLevels.zoneLevel(l, b) + 3, r);
 	}
 
 	/** Fort : palissade de rondins pointus, 4 tours de guet, tente du chef, feu de camp, cage du prisonnier. */
@@ -381,6 +442,12 @@ public final class Sites {
 	private static void spawnGuards(ServerLevel l, Kind kind, BlockPos b, String tag) {
 		RandomSource r = l.getRandom();
 		int lvl = MobLevels.zoneLevel(l, b);
+		if (kind == Kind.CAMP) {
+			for (int i = 0; i < 6; i++) guard(l, Monsters.GOBELIN_VOLEUR, b.offset(r.nextInt(15) - 7, 0, r.nextInt(15) - 7), lvl, tag);
+			for (int i = 0; i < 2; i++) guard(l, Monsters.OGRE_DES_COLLINES, b.offset(r.nextBoolean() ? -5 : 5, 0, r.nextInt(7) - 3), lvl + 1, tag);
+			guard(l, Monsters.ROI_OGRE, b.offset(0, 0, -6), lvl + 3, tag);
+			return;
+		}
 		if (kind == Kind.FORT) {
 			List<EntityType<? extends Mob>> men = List.of(Monsters.BRIGAND_DES_STEPPES, Monsters.CHEVALIER_DECHU);
 			for (int i = 0; i < 6; i++) guard(l, men.get(i % 2), b.offset(r.nextInt(13) - 6, 0, r.nextInt(11) - 3), lvl, tag);

@@ -145,12 +145,19 @@ public final class Cards {
 		card(l, "vase_toxique", () -> Monsters.VASE_TOXIQUE, C);
 		card(l, "esprit_de_braise", () -> Monsters.ESPRIT_DE_BRAISE, R);
 		card(l, "araignee_des_cavernes", () -> Monsters.ARAIGNEE_DES_CAVERNES, C);
+		card(l, "gobelin_voleur", () -> Monsters.GOBELIN_VOLEUR, C);
+		card(l, "ogre_des_collines", () -> Monsters.OGRE_DES_COLLINES, R);
+		card(l, "scorpion_geant", () -> Monsters.SCORPION_GEANT, R);
+		card(l, "liche", () -> Monsters.LICHE, E);
+		card(l, "pillard_des_dunes", () -> Monsters.PILLARD_DES_DUNES, C);
 		// Boss de donjon.
 		card(l, "roi_des_goules", () -> Monsters.ROI_DES_GOULES, E);
 		card(l, "colosse_de_la_foret", () -> Monsters.COLOSSE_DE_LA_FORET, E);
 		card(l, "yeti_alpha", () -> Monsters.YETI_ALPHA, E);
 		card(l, "gardien_des_sables", () -> Monsters.GARDIEN_DES_SABLES, L);
 		card(l, "heraut_du_neant", () -> Monsters.HERAUT_DU_NEANT, L);
+		card(l, "roi_ogre", () -> Monsters.ROI_OGRE, E);
+		card(l, "seigneur_des_tempetes", () -> Monsters.SEIGNEUR_DES_TEMPETES, L);
 		card(l, "wither", () -> EntityTypes.WITHER, L);
 		card(l, "dragon_de_l_end", () -> EntityTypes.ENDER_DRAGON, L);
 		Map<String, Card> ids = new LinkedHashMap<>();

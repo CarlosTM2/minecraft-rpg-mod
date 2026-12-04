@@ -44,7 +44,7 @@ public final class MonsterRenderers {
 	private static final Set<String> EYES = Set.of("ancien_foret_sombre", "araignee_des_cavernes", "araignee_tisseuse", "archer_sylvestre",
 			"brigand_des_steppes", "chevalier_dechu", "colosse_de_la_foret", "cultiste_du_neant", "gardien_des_sables", "goule_des_marais",
 			"heraut_du_neant", "momie_des_sables", "rodeur_de_jungle", "roi_des_goules", "sorciere_des_marais", "spectre_de_givre",
-			"yeti_alpha", "yeti");
+			"yeti_alpha", "yeti", "gobelin_voleur", "ogre_des_collines", "roi_ogre", "liche", "scorpion_geant", "pillard_des_dunes", "seigneur_des_tempetes");
 
 	private MonsterRenderers() {
 	}
@@ -112,6 +112,11 @@ public final class MonsterRenderers {
 		zombie(Monsters.YETI_ALPHA, "yeti_alpha", 2.5f);
 		zombie(Monsters.GARDIEN_DES_SABLES, "gardien_des_sables", 2.25f);
 		zombie(Monsters.HERAUT_DU_NEANT, "heraut_du_neant", 2.65f);
+		zombie(Monsters.GOBELIN_VOLEUR, "gobelin_voleur", 0.6f);
+		zombie(Monsters.OGRE_DES_COLLINES, "ogre_des_collines", 1.85f);
+		zombie(Monsters.ROI_OGRE, "roi_ogre", 2.8f);
+		zombie(Monsters.SEIGNEUR_DES_TEMPETES, "seigneur_des_tempetes", 2.5f);
+		skeleton(Monsters.LICHE, "liche");
 		skeleton(Monsters.BRIGAND_DES_STEPPES, "brigand_des_steppes");
 		skeleton(Monsters.ARCHER_SYLVESTRE, "archer_sylvestre");
 		skeleton(Monsters.SPECTRE_DE_GIVRE, "spectre_de_givre");
@@ -192,6 +197,28 @@ public final class MonsterRenderers {
 			@Override
 			public Identifier getTextureLocation(SlimeRenderState state) {
 				return slime;
+			}
+		});
+		Identifier scorpion = tex("scorpion_geant");
+		EntityRendererRegistry.register((EntityType) Monsters.SCORPION_GEANT, (EntityRendererProvider) ctx -> new SpiderRenderer(ctx) {
+			{
+				addLayer(eyes(this, "scorpion_geant"));
+			}
+
+			@Override
+			public Identifier getTextureLocation(LivingEntityRenderState state) {
+				return scorpion;
+			}
+		});
+		Identifier pillager = tex("pillard_des_dunes");
+		EntityRendererRegistry.register((EntityType) Monsters.PILLARD_DES_DUNES, (EntityRendererProvider) ctx -> new net.minecraft.client.renderer.entity.PillagerRenderer(ctx) {
+			{
+				addLayer(eyes(this, "pillard_des_dunes"));
+			}
+
+			@Override
+			public Identifier getTextureLocation(IllagerRenderState state) {
+				return pillager;
 			}
 		});
 		Identifier ember = tex("esprit_de_braise");

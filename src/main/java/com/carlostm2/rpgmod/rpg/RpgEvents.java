@@ -48,8 +48,19 @@ public final class RpgEvents {
 				int xp = xpFor(entity);
 				// Peu d'XP sur les monstres bien plus faibles que soi.
 				if (mobLevel > 0 && mobLevel < RpgAttachments.get(killer).level() - 10) xp = Math.max(1, xp / 4);
+				com.carlostm2.rpgmod.mob.Sizes.Size size = com.carlostm2.rpgmod.mob.Sizes.of(entity);
+				if (size != null) xp = Math.max(1, (int) Math.round(xp * size.reward));
 				Progression.addXp(killer, xp);
-				if (mobLevel > 0) com.carlostm2.rpgmod.item.Loot.onKill(killer, entity, mobLevel);
+				if (mobLevel > 0 && (size != com.carlostm2.rpgmod.mob.Sizes.Size.MINUSCULE || killer.getRandom().nextFloat() < 0.6f))
+					com.carlostm2.rpgmod.item.Loot.onKill(killer, entity, mobLevel);
+				// Grand : un tirage de plus ; colosse : trois tirages et un sac de butin.
+				if (mobLevel > 0 && size == com.carlostm2.rpgmod.mob.Sizes.Size.GRAND) com.carlostm2.rpgmod.item.Loot.onKill(killer, entity, mobLevel);
+				if (mobLevel > 0 && size == com.carlostm2.rpgmod.mob.Sizes.Size.COLOSSE) {
+					for (int k = 0; k < 3; k++) com.carlostm2.rpgmod.item.Loot.onKill(killer, entity, mobLevel);
+					entity.spawnAtLocation(killer.level(), com.carlostm2.rpgmod.item.LootBags.stack(killer.getRandom().nextFloat() < 0.25f
+							? com.carlostm2.rpgmod.item.LootBags.Tier.COFFRET : com.carlostm2.rpgmod.item.LootBags.Tier.SAC));
+					com.carlostm2.rpgmod.title.Titles.count(killer, "colosses", 1);
+				}
 				// Champion : deux tirages de butin en plus.
 				if (mobLevel > 0 && com.carlostm2.rpgmod.mob.Champions.is(entity)) {
 					com.carlostm2.rpgmod.item.Loot.onKill(killer, entity, mobLevel);

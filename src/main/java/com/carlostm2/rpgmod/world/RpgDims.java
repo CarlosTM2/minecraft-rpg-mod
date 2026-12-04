@@ -22,6 +22,7 @@ public final class RpgDims {
 	public static final ResourceKey<Level> RAIDS = ResourceKey.create(Registries.DIMENSION, RpgMod.id("raids"));
 	public static final ResourceKey<Level> TOUR = ResourceKey.create(Registries.DIMENSION, RpgMod.id("tour"));
 	public static final ResourceKey<Level> ABYSSES = ResourceKey.create(Registries.DIMENSION, RpgMod.id("abysses"));
+	public static final ResourceKey<Level> ARCHIPEL = ResourceKey.create(Registries.DIMENSION, RpgMod.id("archipel"));
 	/** Marque posée sur un joueur qu'on a mis en aventure (persistante, pour pouvoir le remettre en survie). */
 	public static final String ADVENTURE_TAG = "rpgmod_aventure";
 

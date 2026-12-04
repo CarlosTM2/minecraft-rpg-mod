@@ -415,5 +415,17 @@
   "item.rpgmod.carte_legendaire": "Carte de monstre légendaire",
   "item.rpgmod.paquet_de_cartes": "Paquet de cartes",
   "item.rpgmod.paquet_de_cartes_brillant": "Paquet de cartes brillant",
-  "item.rpgmod.carte_de": "Carte : %s"
+  "item.rpgmod.carte_de": "Carte : %s",
+  "entity.rpgmod.gobelin_voleur": "Gobelin voleur",
+  "entity.rpgmod.ogre_des_collines": "Ogre des collines",
+  "entity.rpgmod.scorpion_geant": "Scorpion géant",
+  "entity.rpgmod.liche": "Liche",
+  "entity.rpgmod.pillard_des_dunes": "Pillard des dunes",
+  "entity.rpgmod.roi_ogre": "Roi ogre",
+  "entity.rpgmod.seigneur_des_tempetes": "Seigneur des tempêtes",
+  "item.rpgmod.sceau_roi_ogre": "Sceau : Roi ogre",
+  "item.rpgmod.boussole_celeste": "Boussole céleste",
+  "biome.rpgmod.prairies_celestes": "Prairies célestes",
+  "biome.rpgmod.jardins_de_cristal": "Jardins de cristal",
+  "biome.rpgmod.cimes_orageuses": "Cimes orageuses"
 }

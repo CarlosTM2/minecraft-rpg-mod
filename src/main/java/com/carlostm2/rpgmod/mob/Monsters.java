@@ -50,6 +50,13 @@ public final class Monsters {
 	public static EntityType<NewMobs.VaseToxique> VASE_TOXIQUE;
 	public static EntityType<NewMobs.EspritDeBraise> ESPRIT_DE_BRAISE;
 	public static EntityType<NewMobs.AraigneeDesCavernes> ARAIGNEE_DES_CAVERNES;
+	public static EntityType<MobsV3.GobelinVoleur> GOBELIN_VOLEUR;
+	public static EntityType<MobsV3.OgreDesCollines> OGRE_DES_COLLINES;
+	public static EntityType<MobsV3.ScorpionGeant> SCORPION_GEANT;
+	public static EntityType<MobsV3.Liche> LICHE;
+	public static EntityType<MobsV3.PillardDesDunes> PILLARD_DES_DUNES;
+	public static EntityType<MobsV3.RoiOgre> ROI_OGRE;
+	public static EntityType<MobsV3.SeigneurDesTempetes> SEIGNEUR_DES_TEMPETES;
 	public static EntityType<Bosses.RoiDesGoules> ROI_DES_GOULES;
 	public static EntityType<Bosses.ColosseDeLaForet> COLOSSE_DE_LA_FORET;
 	public static EntityType<Bosses.YetiAlpha> YETI_ALPHA;
@@ -160,6 +167,19 @@ public final class Monsters {
 				() -> net.minecraft.world.entity.monster.Blaze.createAttributes().add(Attributes.MAX_HEALTH, 24));
 		ARAIGNEE_DES_CAVERNES = reg("araignee_des_cavernes", NewMobs.AraigneeDesCavernes::new, 0.7f, 0.5f,
 				() -> Spider.createAttributes().add(Attributes.MAX_HEALTH, 14).add(Attributes.MOVEMENT_SPEED, 0.33));
+		// Monstres v3 : petites et grandes tailles.
+		GOBELIN_VOLEUR = reg("gobelin_voleur", MobsV3.GobelinVoleur::new, 0.42f, 1.2f, zombie(16, 2, 0.34));
+		OGRE_DES_COLLINES = reg("ogre_des_collines", MobsV3.OgreDesCollines::new, 1.2f, 3.7f,
+				() -> zombie(140, 11, 0.2).get().add(Attributes.KNOCKBACK_RESISTANCE, 0.7).add(Attributes.ARMOR, 6));
+		SCORPION_GEANT = reg("scorpion_geant", MobsV3.ScorpionGeant::new, 1.4f, 0.9f,
+				() -> Spider.createAttributes().add(Attributes.MAX_HEALTH, 45).add(Attributes.ATTACK_DAMAGE, 5).add(Attributes.ARMOR, 8).add(Attributes.SCALE, 1.6));
+		LICHE = reg("liche", MobsV3.Liche::new, 0.6f, 1.99f, () -> AbstractSkeleton.createAttributes().add(Attributes.MAX_HEALTH, 40));
+		PILLARD_DES_DUNES = reg("pillard_des_dunes", MobsV3.PillardDesDunes::new, 0.6f, 1.95f,
+				() -> net.minecraft.world.entity.monster.illager.Pillager.createAttributes().add(Attributes.MAX_HEALTH, 30));
+		ROI_OGRE = reg("roi_ogre", MobsV3.RoiOgre::new, 1.7f, 5.6f,
+				() -> zombie(700, 13, 0.23).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 9));
+		SEIGNEUR_DES_TEMPETES = reg("seigneur_des_tempetes", MobsV3.SeigneurDesTempetes::new, 1.5f, 5.0f,
+				() -> zombie(1600, 19, 0.27).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 12));
 		// Boss (invoqués avec un Sceau de convocation).
 		ROI_DES_GOULES = reg("roi_des_goules", Bosses.RoiDesGoules::new, 1.3f, 4.2f,
 				() -> zombie(400, 9, 0.25).get().add(Attributes.KNOCKBACK_RESISTANCE, 0.8).add(Attributes.ARMOR, 6));
@@ -174,6 +194,7 @@ public final class Monsters {
 		SCEAUX.add(seal("sceau_roi_des_goules", () -> ROI_DES_GOULES, 15, "le Roi des goules"));
 		SCEAUX.add(seal("sceau_colosse_de_la_foret", () -> COLOSSE_DE_LA_FORET, 45, "le Colosse de la forêt"));
 		SCEAUX.add(seal("sceau_yeti_alpha", () -> YETI_ALPHA, 80, "le Yéti alpha"));
+		SCEAUX.add(seal("sceau_roi_ogre", () -> ROI_OGRE, 33, "le Roi ogre"));
 
 		// Les monstres vanilla ne restent que dans les biomes de départ.
 		BiomeModifications.create(RpgMod.id("monstres_vanilla_depart")).add(ModificationPhase.REMOVALS,
@@ -216,6 +237,11 @@ public final class Monsters {
 		spawn(BETE_DES_BADLANDS, 15, 1, 1, Biomes.BADLANDS, Biomes.WOODED_BADLANDS, Biomes.ERODED_BADLANDS, Biomes.SAVANNA_PLATEAU);
 		spawn(CULTISTE_DU_NEANT, 25, 1, 1, Biomes.WINDSWEPT_HILLS, Biomes.WINDSWEPT_FOREST, Biomes.JAGGED_PEAKS, Biomes.STONY_PEAKS, Biomes.FROZEN_PEAKS,
 				Biomes.SULFUR_CAVES);
+		spawn(GOBELIN_VOLEUR, 40, 2, 4, Biomes.MEADOW, Biomes.BIRCH_FOREST, Biomes.SAVANNA, Biomes.TAIGA, Biomes.DARK_FOREST, Biomes.SPARSE_JUNGLE);
+		spawn(OGRE_DES_COLLINES, 10, 1, 1, Biomes.WINDSWEPT_HILLS, Biomes.WINDSWEPT_GRAVELLY_HILLS, Biomes.SAVANNA_PLATEAU, Biomes.MEADOW, Biomes.STONY_PEAKS);
+		spawn(SCORPION_GEANT, 45, 1, 2, Biomes.DESERT, Biomes.BADLANDS, Biomes.ERODED_BADLANDS, Biomes.WOODED_BADLANDS);
+		spawn(PILLARD_DES_DUNES, 40, 1, 3, Biomes.DESERT, Biomes.BADLANDS, Biomes.SAVANNA_PLATEAU);
+		spawn(LICHE, 30, 1, 1, Biomes.DEEP_DARK, Biomes.DRIPSTONE_CAVES, Biomes.DARK_FOREST, Biomes.PALE_GARDEN, Biomes.SNOWY_TAIGA);
 		spawn(GOULE_DES_MARAIS, 60, 1, 3, Biomes.DEEP_OCEAN, Biomes.MUSHROOM_FIELDS, Biomes.SULFUR_CAVES, Biomes.WINDSWEPT_SAVANNA);
 	}
 

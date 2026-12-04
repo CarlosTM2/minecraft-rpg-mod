@@ -104,7 +104,11 @@ public final class MobLevels {
 		if (fresh) {
 			mob.setHealth(mob.getMaxHealth());
 			com.carlostm2.rpgmod.mob.Champions.maybePromote(mob, lvl);
-		} else com.carlostm2.rpgmod.mob.Champions.onLoad(mob);
+			if (!mob.entityTags().contains(com.carlostm2.rpgmod.mob.Champions.TAG)) com.carlostm2.rpgmod.mob.Sizes.roll(mob, lvl, level.getRandom());
+		} else {
+			com.carlostm2.rpgmod.mob.Champions.onLoad(mob);
+			com.carlostm2.rpgmod.mob.Sizes.reload(mob);
+		}
 		com.carlostm2.rpgmod.mob.Monsters.dress(mob);
 	}
 
@@ -126,6 +130,7 @@ public final class MobLevels {
 	/** Niveau de la zone à cette position. */
 	public static int zoneLevel(ServerLevel level, BlockPos pos) {
 		if (level.dimension() == RpgDims.ABYSSES) return com.carlostm2.rpgmod.tower.Abysses.zoneLevel(pos);
+		if (level.dimension() == RpgDims.ARCHIPEL) return com.carlostm2.rpgmod.world.Archipel.zoneLevel(pos);
 		int[] range = TIERS.get(level.getBiome(pos).unwrapKey().orElse(null));
 		if (range == null) {
 			if (level.dimension() == Level.NETHER) range = new int[]{100, 120};

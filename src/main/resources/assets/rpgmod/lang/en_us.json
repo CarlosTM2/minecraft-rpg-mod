@@ -415,5 +415,17 @@
   "item.rpgmod.carte_legendaire": "Legendary Monster Card",
   "item.rpgmod.paquet_de_cartes": "Card Pack",
   "item.rpgmod.paquet_de_cartes_brillant": "Shiny Card Pack",
-  "item.rpgmod.carte_de": "Card: %s"
+  "item.rpgmod.carte_de": "Card: %s",
+  "entity.rpgmod.gobelin_voleur": "Thieving Goblin",
+  "entity.rpgmod.ogre_des_collines": "Hill Ogre",
+  "entity.rpgmod.scorpion_geant": "Giant Scorpion",
+  "entity.rpgmod.liche": "Lich",
+  "entity.rpgmod.pillard_des_dunes": "Dune Raider",
+  "entity.rpgmod.roi_ogre": "Ogre King",
+  "entity.rpgmod.seigneur_des_tempetes": "Storm Lord",
+  "item.rpgmod.sceau_roi_ogre": "Seal: Ogre King",
+  "item.rpgmod.boussole_celeste": "Celestial Compass",
+  "biome.rpgmod.prairies_celestes": "Celestial Meadows",
+  "biome.rpgmod.jardins_de_cristal": "Crystal Gardens",
+  "biome.rpgmod.cimes_orageuses": "Stormy Peaks"
 }

@@ -1,0 +1,16 @@
+{
+  "type": "rpgmod:archipel",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "minecraft:floating_islands",
+    "biome_source": {
+      "type": "minecraft:checkerboard",
+      "biomes": [
+        "rpgmod:prairies_celestes",
+        "rpgmod:jardins_de_cristal",
+        "rpgmod:cimes_orageuses"
+      ],
+      "scale": 3
+    }
+  }
+}
