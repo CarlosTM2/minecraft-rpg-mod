@@ -158,6 +158,8 @@ public final class Cards {
 		card(l, "heraut_du_neant", () -> Monsters.HERAUT_DU_NEANT, L);
 		card(l, "roi_ogre", () -> Monsters.ROI_OGRE, E);
 		card(l, "seigneur_des_tempetes", () -> Monsters.SEIGNEUR_DES_TEMPETES, L);
+		// Bestiaire.
+		for (var d : com.carlostm2.rpgmod.mob.Bestiary.DEFS) card(l, d.id(), () -> com.carlostm2.rpgmod.mob.Bestiary.type(d), d.rarity());
 		card(l, "wither", () -> EntityTypes.WITHER, L);
 		card(l, "dragon_de_l_end", () -> EntityTypes.ENDER_DRAGON, L);
 		Map<String, Card> ids = new LinkedHashMap<>();

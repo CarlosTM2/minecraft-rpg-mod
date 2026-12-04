@@ -55,7 +55,7 @@ public final class MonsterRenderers {
 
 	/** Couche d'yeux lumineux, ou null si le monstre n'en a pas. */
 	static RenderLayer eyes(Object parent, String name) {
-		if (!EYES.contains(name)) return null;
+		if (!EYES.contains(name) && com.carlostm2.rpgmod.mob.Bestiary.DEFS.stream().noneMatch(d -> d.id().equals(name))) return null;
 		RenderType type = RenderTypes.eyes(tex(name + "_yeux"));
 		return new EyesLayer((net.minecraft.client.renderer.entity.RenderLayerParent) parent) {
 			@Override
@@ -228,5 +228,78 @@ public final class MonsterRenderers {
 				return ember;
 			}
 		});
+		bestiary();
 	}
+
+	/** Le bestiaire : un rendu par modèle de base, avec la texture et les yeux de chaque monstre. */
+	private static void bestiary() {
+		for (var e : com.carlostm2.rpgmod.mob.Bestiary.all().entrySet()) {
+			String n = e.getKey().id();
+			EntityType<?> type = e.getValue();
+			Identifier t = tex(n);
+			switch (e.getKey().kind()) {
+				case ZOMBIE -> zombie(type, n, 1f);
+				case SKELETON -> skeleton(type, n);
+				case SPIDER -> EntityRendererRegistry.register((EntityType) type, (EntityRendererProvider) ctx -> new SpiderRenderer(ctx) {
+					{
+						addLayer(eyes(this, n));
+					}
+
+					@Override
+					public Identifier getTextureLocation(LivingEntityRenderState state) {
+						return t;
+					}
+				});
+				case PILLAGER -> EntityRendererRegistry.register((EntityType) type, (EntityRendererProvider) ctx -> new net.minecraft.client.renderer.entity.PillagerRenderer(ctx) {
+					{
+						addLayer(eyes(this, n));
+					}
+
+					@Override
+					public Identifier getTextureLocation(IllagerRenderState state) {
+						return t;
+					}
+				});
+				case VINDICATOR -> EntityRendererRegistry.register((EntityType) type, (EntityRendererProvider) ctx -> new VindicatorRenderer(ctx) {
+					{
+						addLayer(eyes(this, n));
+					}
+
+					@Override
+					public Identifier getTextureLocation(IllagerRenderState state) {
+						return t;
+					}
+				});
+				case EVOKER -> EntityRendererRegistry.register((EntityType) type, (EntityRendererProvider) ctx -> new EvokerRenderer(ctx) {
+					{
+						addLayer(eyes(this, n));
+					}
+
+					@Override
+					public Identifier getTextureLocation(EvokerRenderState state) {
+						return t;
+					}
+				});
+				case WITCH -> EntityRendererRegistry.register((EntityType) type, (EntityRendererProvider) ctx -> new WitchRenderer(ctx) {
+					@Override
+					public Identifier getTextureLocation(WitchRenderState state) {
+						return t;
+					}
+				});
+				case BLAZE -> EntityRendererRegistry.register((EntityType) type, (EntityRendererProvider) ctx -> new BlazeRenderer(ctx) {
+					@Override
+					public Identifier getTextureLocation(LivingEntityRenderState state) {
+						return t;
+					}
+				});
+				case CREEPER -> EntityRendererRegistry.register((EntityType) type, (EntityRendererProvider) ctx -> new CreeperRenderer(ctx) {
+					@Override
+					public Identifier getTextureLocation(CreeperRenderState state) {
+						return t;
+					}
+				});
+			}
+		}
+	}
+
 }

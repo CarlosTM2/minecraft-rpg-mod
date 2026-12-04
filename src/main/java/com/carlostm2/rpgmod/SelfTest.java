@@ -246,6 +246,18 @@ public final class SelfTest {
 			RpgMod.LOGGER.info("SELFTEST v3 : {} monstres créés sur 7, {} tailles sur 400, camp {}, archipel {}, île {}, temple {}",
 					made, big, camp, ar != null, isl, temple);
 			if (made != 7 || big < 20 || !camp || ar == null || isl == null) error("monstres v3 / archipel", new IllegalStateException());
+			int beasts = 0;
+			for (var et : com.carlostm2.rpgmod.mob.Bestiary.all().values()) {
+				var m = et.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				if (m != null) {
+					m.setPos(fp.getX() + 40, fp.getY(), fp.getZ() + 40);
+					if (level.addFreshEntity(m)) beasts++;
+					m.discard();
+				}
+			}
+			RpgMod.LOGGER.info("SELFTEST bestiaire : {} / {} monstres, {} cartes", beasts, com.carlostm2.rpgmod.mob.Bestiary.DEFS.size(),
+					com.carlostm2.rpgmod.card.Cards.all().size());
+			if (beasts != com.carlostm2.rpgmod.mob.Bestiary.DEFS.size()) error("bestiaire", new IllegalStateException());
 			ItemStack trophy = com.carlostm2.rpgmod.item.FreeGear.unique(com.carlostm2.rpgmod.item.FreeGear.byId("trophee_blaze"));
 			if (trophy.isEmpty()) error("trophée", new IllegalStateException());
 		} catch (RuntimeException ex) {

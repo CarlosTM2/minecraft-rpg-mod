@@ -133,6 +133,12 @@ public final class Materials {
 
 	// ------------------------------------------------------------------ monstres
 
+	/** Donne à un monstre du bestiaire les ingrédients de famille d'un monstre vanilla. */
+	public static void copyFamily(EntityType<?> t, EntityType<?> like) {
+		Material[] f = FAMILY.get(like);
+		if (f != null) FAMILY.put(t, f);
+	}
+
 	/** Famille du monstre (pour les trophées), ou null. */
 	public static String family(EntityType<?> t) {
 		Material[] f = FAMILY.get(t);

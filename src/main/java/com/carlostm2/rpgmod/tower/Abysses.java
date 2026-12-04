@@ -144,8 +144,18 @@ public final class Abysses {
 		return c;
 	}
 
-	private static final List<EntityType<? extends Mob>> POOL = List.of(Monsters.CULTISTE_DU_NEANT, Monsters.SPECTRE_DE_GIVRE,
-			Monsters.CHEVALIER_DECHU, Monsters.ARAIGNEE_DES_CAVERNES, Monsters.ESPRIT_DE_BRAISE, Monsters.BETE_DES_BADLANDS, Monsters.ANCIEN_FORET_SOMBRE);
+	private static List<EntityType<? extends Mob>> pool;
+
+	private static List<EntityType<? extends Mob>> pool() {
+		if (pool == null) {
+			List<EntityType<? extends Mob>> l = new java.util.ArrayList<>(List.of(Monsters.CULTISTE_DU_NEANT, Monsters.SPECTRE_DE_GIVRE,
+			Monsters.CHEVALIER_DECHU, Monsters.ARAIGNEE_DES_CAVERNES, Monsters.ESPRIT_DE_BRAISE, Monsters.BETE_DES_BADLANDS, Monsters.ANCIEN_FORET_SOMBRE));
+			List<EntityType<? extends Mob>> own = com.carlostm2.rpgmod.mob.Bestiary.pool("abysses");
+			for (int k = 0; k < 2; k++) l.addAll(own);
+			pool = l;
+		}
+		return pool;
+	}
 
 	/** Peuple les Abysses autour des joueurs (il n'y a pas d'apparition naturelle dans le sculk). */
 	private static void tick(MinecraftServer server) {
@@ -166,7 +176,7 @@ public final class Abysses {
 					if (ab.getBlockState(q.below()).isSolid() && ab.getBlockState(q).isAir() && ab.getBlockState(q.above()).isAir()) spot = q;
 				}
 				if (spot == null) continue;
-				Mob m = POOL.get(r.nextInt(POOL.size())).create(ab, EntitySpawnReason.NATURAL);
+				Mob m = pool().get(r.nextInt(pool().size())).create(ab, EntitySpawnReason.NATURAL);
 				if (m == null) continue;
 				m.setPos(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
 				int lvl = zoneLevel(spot);

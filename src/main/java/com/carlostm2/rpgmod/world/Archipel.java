@@ -171,8 +171,18 @@ public final class Archipel {
 		((AttachmentTarget) p).removeAttached(RETURN);
 	}
 
-	private static final List<EntityType<? extends Mob>> POOL = List.of(Monsters.LICHE, Monsters.OGRE_DES_COLLINES, Monsters.SPECTRE_DE_GIVRE,
-			Monsters.CHEVALIER_DECHU, Monsters.CULTISTE_DU_NEANT, Monsters.GOBELIN_VOLEUR, Monsters.ESPRIT_DE_BRAISE, Monsters.ARCHER_SYLVESTRE);
+	private static List<EntityType<? extends Mob>> pool;
+
+	private static List<EntityType<? extends Mob>> pool() {
+		if (pool == null) {
+			List<EntityType<? extends Mob>> l = new java.util.ArrayList<>(List.of(Monsters.LICHE, Monsters.OGRE_DES_COLLINES, Monsters.SPECTRE_DE_GIVRE,
+					Monsters.CHEVALIER_DECHU, Monsters.CULTISTE_DU_NEANT, Monsters.GOBELIN_VOLEUR, Monsters.ESPRIT_DE_BRAISE, Monsters.ARCHER_SYLVESTRE));
+			List<EntityType<? extends Mob>> own = com.carlostm2.rpgmod.mob.Bestiary.pool("archipel");
+			for (int k = 0; k < 2; k++) l.addAll(own);
+			pool = l;
+		}
+		return pool;
+	}
 
 	private static void tick(MinecraftServer server) {
 		ServerLevel ar = server.getLevel(RpgDims.ARCHIPEL);
@@ -216,7 +226,7 @@ public final class Archipel {
 				BlockPos spot = new BlockPos(x, y, z);
 				if (y <= ar.getMinY() + 4 || !ar.getBlockState(spot.below()).isSolid() || Math.abs(y - p.getBlockY()) > 24) continue;
 				// Des phantoms la nuit et sous l'orage, des monstres au sol le reste du temps.
-				EntityType<? extends Mob> type = r.nextFloat() < 0.15f ? EntityTypes.PHANTOM : POOL.get(r.nextInt(POOL.size()));
+				EntityType<? extends Mob> type = r.nextFloat() < 0.15f ? EntityTypes.PHANTOM : pool().get(r.nextInt(pool().size()));
 				Mob m = type.create(ar, EntitySpawnReason.NATURAL);
 				if (m == null) continue;
 				m.setPos(x + 0.5, type == EntityTypes.PHANTOM ? y + 12 : y, z + 0.5);
