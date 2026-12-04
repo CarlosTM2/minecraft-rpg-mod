@@ -74,8 +74,7 @@ public final class RpgBlocks {
 
 	private static void wood(String id, String name, int level, int xp) {
 		Block log = block("buche_" + id, RotatedPillarBlock::new, BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.WOOD).ignitedByLava(), true);
-		Block leaves = block("feuillage_" + id, RpgLeavesBlock::new, BlockBehaviour.Properties.of().strength(0.2f).randomTicks().sound(SoundType.GRASS)
-				.isValidSpawn((s, l, pos, t) -> false).isSuffocating((s, l, pos) -> false).isViewBlocking((s, l, pos) -> false), false);
+		Block leaves = block("feuillage_" + id, RpgLeavesBlock::new, BlockBehaviour.Properties.of().strength(0.2f).randomTicks().sound(SoundType.GRASS), false);
 		Wood w = new Wood(id, name, log, leaves, level, xp);
 		WOODS.put(log, w);
 		WOOD_LIST.add(w);
