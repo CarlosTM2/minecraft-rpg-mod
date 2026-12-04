@@ -110,6 +110,13 @@ public final class Shop {
 	}
 
 	/** Un villageois ou un marchand ambulant à moins de 8 blocs. */
+	/** Prix réellement payé (remise de réputation comprise) : le même pour l'affichage et pour l'achat. */
+	public static int effectivePrice(net.minecraft.world.entity.player.Player p, Offer o) {
+		int base = o.price().applyAsInt(p);
+		float off = com.carlostm2.rpgmod.kingdom.Kingdoms.discount(p);
+		return off <= 0 ? base : Math.max(1, Math.round(base * (1 - off)));
+	}
+
 	public static boolean nearMerchant(Player p) {
 		AABB box = p.getBoundingBox().inflate(8);
 		return !p.level().getEntitiesOfClass(LivingEntity.class, box,
@@ -137,8 +144,7 @@ public final class Shop {
 		}
 		for (Offer o : offers()) {
 			if (!o.id().equals(id)) continue;
-			float off = com.carlostm2.rpgmod.kingdom.Kingdoms.discount(p);
-			int price = Math.max(1, Math.round(o.price().applyAsInt(p) * (1 - off)));
+			int price = effectivePrice(p, o);
 			int purse = Economy.purse(p);
 			if (purse < price) {
 				p.sendOverlayMessage(Component.literal("Pas assez d'argent : il faut " + Economy.format(price) + ".").withStyle(ChatFormatting.RED));

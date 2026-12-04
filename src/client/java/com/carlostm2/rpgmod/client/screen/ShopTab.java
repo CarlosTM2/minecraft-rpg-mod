@@ -51,7 +51,7 @@ final class ShopTab {
 			int[] xy = pos(left, top, i);
 			Button b = Button.builder(Component.literal("Acheter"), btn -> ClientPlayNetworking.send(new ShopPayload(o.id())))
 					.bounds(xy[0] + COL_W - 48, xy[1] + 1, 46, 17).build();
-			b.active = near && purse >= o.price().applyAsInt(p);
+			b.active = near && purse >= Shop.effectivePrice(p, o);
 			add.accept(b);
 			buy.add(b);
 		}
@@ -66,7 +66,7 @@ final class ShopTab {
 		List<Shop.Offer> offers = visible();
 		boolean near = Shop.nearMerchant(p);
 		int purse = Economy.purse(p);
-		for (int i = 0; i < buy.size(); i++) buy.get(i).active = near && purse >= offers.get(i).price().applyAsInt(p);
+		for (int i = 0; i < buy.size(); i++) buy.get(i).active = near && purse >= Shop.effectivePrice(p, offers.get(i));
 	}
 
 	void drawBackground(RpgMenuScreen s, GuiGraphicsExtractor g, Font font, int left, int top, int w, int h, Player p, int mx, int my) {
@@ -84,7 +84,7 @@ final class ShopTab {
 			while (font.width(name) > 84 && name.length() > 3) name = name.substring(0, name.length() - 2);
 			if (!name.equals(o.name())) name += "…";
 			g.text(font, name, x + 21, y + 2, 0xFFEDE6D6, false);
-			int price = o.price().applyAsInt(p);
+			int price = Shop.effectivePrice(p, o);
 			g.text(font, Economy.format(price), x + 21, y + 11, Economy.purse(p) >= price ? 0xFFF0C040 : 0xFFE6735C, false);
 			if (mx >= x && mx < x + COL_W - 50 && my >= y && my < y + ROW) {
 				List<Component> tip = new ArrayList<>();

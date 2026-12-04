@@ -18,6 +18,10 @@ import net.minecraft.world.entity.player.Player;
 /** XP des monstres, régénération du mana, application des stats. */
 public final class RpgEvents {
 	private static int tick;
+	/** Sur l'Overworld : les règles par défaut du mod ont déjà été posées une fois. */
+	public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Boolean> RULES_SET =
+			net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(com.carlostm2.rpgmod.RpgMod.id("regles_posees"), b -> b
+					.persistent(com.mojang.serialization.Codec.BOOL));
 
 	private RpgEvents() {
 	}
@@ -27,8 +31,11 @@ public final class RpgEvents {
 			if (source.getEntity() instanceof ServerPlayer killer && !(entity instanceof Player)) {
 				Passives.onKill(killer, entity);
 				com.carlostm2.rpgmod.quest.Quests.onKill(killer, entity);
-				com.carlostm2.rpgmod.title.Titles.count(killer, "kills", 1);
-				if (killer.level().isDarkOutside()) com.carlostm2.rpgmod.title.Titles.count(killer, "kills_nuit", 1);
+				// Les titres de chasse comptent les monstres hostiles, pas les animaux.
+				if (entity instanceof net.minecraft.world.entity.monster.Enemy) {
+					com.carlostm2.rpgmod.title.Titles.count(killer, "kills", 1);
+					if (killer.level().isDarkOutside()) com.carlostm2.rpgmod.title.Titles.count(killer, "kills_nuit", 1);
+				}
 				if (entity instanceof com.carlostm2.rpgmod.mob.Bosses.Boss || entity.entityTags().contains(com.carlostm2.rpgmod.dungeon.Dungeons.ELITE_TAG)) {
 					for (ServerPlayer o : killer.level().players()) {
 						if (o == killer || o.distanceToSqr(killer) < 32 * 32) {
@@ -73,9 +80,15 @@ public final class RpgEvents {
 
 		ServerPlayerEvents.LEAVE.register(Passives::forget);
 
-		// On garde son inventaire à la mort (règle du serveur RPG).
-		ServerLifecycleEvents.SERVER_STARTED.register(server ->
-				server.overworld().getGameRules().set(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY, true, server));
+		// On garde son inventaire à la mort : activé une seule fois, à la première ouverture du monde avec le mod.
+		// Ensuite, c'est le choix de l'administrateur (/gamerule keepInventory) qui compte.
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			var ow = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) server.overworld();
+			if (!Boolean.TRUE.equals(ow.getAttached(RULES_SET))) {
+				server.overworld().getGameRules().set(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY, true, server);
+				ow.setAttached(RULES_SET, true);
+			}
+		});
 
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			Tasks.clear();

@@ -60,6 +60,7 @@ public final class RaidInstance {
 	/** -1 : avant la première vague ; de 0 à waves-1 : vagues ; waves : boss. */
 	private int wave = -1, pause = 60, age, closing = -1, empty;
 	boolean finished;
+	int slot = -1;
 
 	record DungeonReturn(ServerLevel level, double x, double y, double z) {
 	}
@@ -145,10 +146,20 @@ public final class RaidInstance {
 		}
 	}
 
+	/** Joueur par UUID : la session connectée actuelle (après une reconnexion), sinon la dernière connue. */
+	ServerPlayer player(java.util.UUID id) {
+		ServerPlayer online = level.getServer().getPlayerList().getPlayer(id);
+		if (online != null) {
+			refs.put(id, online);
+			return online;
+		}
+		return refs.get(id);
+	}
+
 	private List<ServerPlayer> players() {
 		List<ServerPlayer> out = new ArrayList<>();
 		for (UUID id : party) {
-			ServerPlayer p = refs.get(id);
+			ServerPlayer p = player(id);
 			if (p != null && !p.isRemoved() && !p.hasDisconnected() && p.isAlive() && contains(p)) out.add(p);
 		}
 		return out;
@@ -231,7 +242,7 @@ public final class RaidInstance {
 
 	private static void add(Mob m, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> a, double v, AttributeModifier.Operation op) {
 		AttributeInstance inst = m.getAttribute(a);
-		if (inst != null) inst.addOrUpdateTransientModifier(new AttributeModifier(Identifier.fromNamespaceAndPath("rpgmod", "raid_boss"), v, op));
+		if (inst != null) inst.addOrReplacePermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath("rpgmod", "raid_boss"), v, op));
 	}
 
 	/** Appelé toutes les 10 ticks. Renvoie false quand la partie est terminée. */
@@ -350,7 +361,7 @@ public final class RaidInstance {
 			m.discard();
 		}
 		for (UUID id : party) {
-			ServerPlayer p = refs.get(id);
+			ServerPlayer p = player(id);
 			DungeonReturn ret = returns.get(id);
 			if (p != null && ret != null && contains(p)) DungeonInstance.tp(p, ret.level(), ret.x(), ret.y(), ret.z());
 		}

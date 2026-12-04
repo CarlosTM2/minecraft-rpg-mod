@@ -34,20 +34,36 @@ public final class RpgDims {
 		});
 	}
 
-	/** Le niveau des donjons, ou l'overworld si la dimension n'est pas chargée (monde trop ancien, pack désactivé). */
+	/**
+	 * Le niveau des donjons, ou null si la dimension n'est pas chargée : l'instance est alors refusée (on ne
+	 * construit jamais d'arène dans l'Overworld).
+	 */
 	public static ServerLevel donjons(MinecraftServer server) {
-		ServerLevel l = server.getLevel(DONJONS);
-		return l != null ? l : server.overworld();
+		return server.getLevel(DONJONS);
 	}
 
 	public static ServerLevel raids(MinecraftServer server) {
-		ServerLevel l = server.getLevel(RAIDS);
-		return l != null ? l : server.overworld();
+		return server.getLevel(RAIDS);
+	}
+
+	/** Message au joueur quand une dimension d'instance manque. */
+	public static void missing(ServerPlayer p, String what) {
+		p.sendSystemMessage(Component.literal("Impossible d'ouvrir " + what + " : sa dimension n'est pas chargée sur ce monde. Rien n'a été consommé.")
+				.withStyle(ChatFormatting.RED));
+		RpgMod.LOGGER.warn("Dimension d'instance absente pour {}", what);
 	}
 
 	public static ServerLevel tour(MinecraftServer server) {
-		ServerLevel l = server.getLevel(TOUR);
-		return l != null ? l : server.overworld();
+		return server.getLevel(TOUR);
+	}
+
+	/** Anciennes arènes de secours construites dans l'Overworld (versions précédentes). */
+	public static boolean inLegacyArena(ServerPlayer p) {
+		if (p.level().dimension() != Level.OVERWORLD || p.getY() < 240) return false;
+		double x = p.getX(), z = p.getZ();
+		return (x >= 3_999_900 && x < 4_030_000 && z >= 3_999_900 && z < 4_000_500)
+				|| (x >= 4_999_900 && x < 5_020_000 && z >= 4_999_900 && z < 5_000_100)
+				|| (x >= 5_999_900 && x < 6_014_000 && z >= 5_999_900 && z < 6_000_100);
 	}
 
 	public static boolean isInstanceDim(Level level) {

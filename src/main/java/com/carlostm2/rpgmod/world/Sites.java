@@ -74,6 +74,9 @@ public final class Sites {
 			if (kind >= 0) QUEUE.add(new long[]{cp.x(), cp.z(), h, kind, level.getGameTime()});
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Sites::tick);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(srv -> {
+			QUEUE.clear();
+		});
 	}
 
 	private static List<String> list(ServerLevel ow) {
@@ -413,7 +416,7 @@ public final class Sites {
 	private static void boss(Mob m, String name) {
 		Champions.promote(m, Champions.Affix.values()[m.getRandom().nextInt(Champions.Affix.values().length)]);
 		AttributeInstance hp = m.getAttribute(Attributes.MAX_HEALTH);
-		if (hp != null) hp.addOrUpdateTransientModifier(new AttributeModifier(RpgMod.id("chef_de_site"), 1.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		if (hp != null) hp.addOrReplacePermanentModifier(new AttributeModifier(RpgMod.id("chef_de_site"), 1.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		m.setHealth(m.getMaxHealth());
 		m.setCustomName(Component.literal("☠ " + name).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
 	}

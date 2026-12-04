@@ -44,7 +44,6 @@ public final class MysteryMerchant {
 
 	private static Mob merchant;
 	private static long leaves;
-	private static long next = -1;
 	private static final List<Offer> OFFERS = new ArrayList<>();
 	private static final List<Boolean> SOLD = new ArrayList<>();
 
@@ -53,13 +52,19 @@ public final class MysteryMerchant {
 
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(MysteryMerchant::tick);
+		// Rien ne passe d'une sauvegarde à l'autre (solo : on peut ouvrir plusieurs mondes dans la même session).
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
+			merchant = null;
+			OFFERS.clear();
+			SOLD.clear();
+		});
 	}
 
 	private static void tick(MinecraftServer server) {
 		if (server.getTickCount() % 20 != 0) return;
 		ServerLevel ow = server.overworld();
 		long now = ow.getGameTime();
-		if (next < 0) next = now + 20L * 60 * (60 + ow.getRandom().nextInt(31));
+		long next = WorldClock.next(ow, "marchand_mysterieux", 60, 90);
 		if (merchant != null) {
 			if (merchant.isRemoved()) merchant = null;
 			else {
@@ -75,7 +80,7 @@ public final class MysteryMerchant {
 			return;
 		}
 		if (now < next) return;
-		next = now + 20L * 60 * (60 + ow.getRandom().nextInt(31));
+		WorldClock.reschedule(ow, "marchand_mysterieux", 60, 90);
 		List<ServerPlayer> ps = new ArrayList<>();
 		for (ServerPlayer p : ow.players()) if (!RpgDims.inInstance(p) && !p.isSpectator()) ps.add(p);
 		if (!ps.isEmpty()) spawnNear(ow, ps.get(ow.getRandom().nextInt(ps.size())));

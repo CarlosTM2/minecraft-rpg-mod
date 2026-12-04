@@ -66,6 +66,10 @@ public final class Kingdoms {
 
 	public static void init() {
 		ServerLifecycleEvents.SERVER_STARTED.register(Kingdoms::locate);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(srv -> {
+			job = null;
+			NPCS.clear();
+		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((e, level) -> {
 			if (e instanceof net.minecraft.world.entity.PathfinderMob m && e.entityTags().contains(NPC_TAG)) {
 				// Anciens PNJ figés : ils retrouvent leurs mouvements, avec leur poste actuel comme point d'attache.
@@ -76,7 +80,8 @@ public final class Kingdoms {
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 40 == 0) leash();
-			if (server.getTickCount() % 100 == 0) tryBuild(server.overworld());
+			if (job != null) advanceJob(server.overworld());
+			else if (server.getTickCount() % 100 == 0) tryBuild(server.overworld());
 			if (server.getTickCount() % 200 == 0) syncCapitals(server);
 		});
 		// PNJ invulnérables.
@@ -127,11 +132,16 @@ public final class Kingdoms {
 	}
 
 	/** Réduction chez les marchands, si on est dans une capitale où l'on a bonne réputation. */
-	public static float discount(ServerPlayer p) {
-		if (!(p.level() instanceof ServerLevel l) || l.dimension() != Level.OVERWORLD) return 0;
+	/**
+	 * Remise chez les marchands d'une capitale où l'on a bonne réputation. Calculée à partir des données du
+	 * joueur (synchronisées) : le menu du client et le serveur trouvent toujours le même prix.
+	 */
+	public static float discount(Player p) {
+		if (p.level().dimension() != Level.OVERWORLD) return 0;
+		ReputationData d = data(p);
 		for (Kingdom k : Kingdom.values()) {
-			BlockPos c = capital(l, k);
-			if (c != null && c.distSqr(p.blockPosition()) < 80 * 80) return tier(p, k).discount;
+			Long c = d.capitals().get(k.id);
+			if (c != null && BlockPos.of(c).distSqr(p.blockPosition()) < 80 * 80) return Kingdom.Tier.of(d.of(k)).discount;
 		}
 		return 0;
 	}
@@ -221,23 +231,49 @@ public final class Kingdoms {
 			int r = Capital.HALF + 2;
 			if (!ow.hasChunk((c.getX() - r) >> 4, (c.getZ() - r) >> 4) || !ow.hasChunk((c.getX() + r) >> 4, (c.getZ() + r) >> 4)
 					|| !ow.hasChunk((c.getX() - r) >> 4, (c.getZ() + r) >> 4) || !ow.hasChunk((c.getX() + r) >> 4, (c.getZ() - r) >> 4)) continue;
-			if (built.getOrDefault(k.id, false)) {
+			boolean rebuild = built.getOrDefault(k.id, false);
+			// Terrain où des joueurs ont déjà passé du temps : on ne rase rien, la capitale est déplacée plus loin.
+			if (!rebuild && Capital.occupied(ow, c, 20L * 60 * 2)) {
+				double a = Math.toRadians(k.angle);
+				BlockPos moved = c.offset((int) (Math.cos(a) * 140), 0, (int) (Math.sin(a) * 140));
+				Map<String, Long> caps = new HashMap<>(capitals(ow));
+				caps.put(k.id, moved.asLong());
+				((AttachmentTarget) ow).setAttached(CAPITALS, caps);
+				RpgMod.LOGGER.info("Capitale de {} : terrain déjà occupé par des joueurs en {}, déplacée en {}", k.name, c, moved);
+				return;
+			}
+			if (rebuild) {
 				for (var e : ow.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(c).inflate(45, 40, 45),
 						e -> e.entityTags().contains("rpgmod_royaume_" + k.id))) e.discard();
 			}
-			BlockPos at = Capital.build(ow, c, k);
-			Map<String, Boolean> nb = new HashMap<>(built);
-			nb.put(k.id, true);
-			nb.put("v3_" + k.id, true);
-			((AttachmentTarget) ow).setAttached(BUILT, nb);
-			Map<String, Long> caps = new HashMap<>(capitals(ow));
-			caps.put(k.id, at.asLong());
-			((AttachmentTarget) ow).setAttached(CAPITALS, caps);
-			for (ServerPlayer p : ow.players()) if (p.blockPosition().distSqr(at) < 300 * 300) {
-				p.sendSystemMessage(Component.literal("Tu aperçois les remparts de " + k.name + ", capitale des " + k.people + ".")
-						.withStyle(st -> st.withColor(k.color).withItalic(true)));
-			}
+			job = Capital.plan(ow, c, k);
 			return;
+		}
+	}
+
+	/** Chantier de capitale en cours : une étape par tick, tant que ses chunks restent chargés. */
+	private static Capital.Job job;
+
+	private static void advanceJob(ServerLevel ow) {
+		if (job == null) return;
+		BlockPos c = job.center;
+		int r = Capital.HALF + 3;
+		if (!ow.hasChunk((c.getX() - r) >> 4, (c.getZ() - r) >> 4) || !ow.hasChunk((c.getX() + r) >> 4, (c.getZ() + r) >> 4)
+				|| !ow.hasChunk((c.getX() - r) >> 4, (c.getZ() + r) >> 4) || !ow.hasChunk((c.getX() + r) >> 4, (c.getZ() - r) >> 4)) return;
+		if (job.step()) return;
+		Kingdom k = job.kingdom;
+		BlockPos at = job.center;
+		job = null;
+		Map<String, Boolean> nb = new HashMap<>(((AttachmentTarget) ow).getAttachedOrCreate(BUILT));
+		nb.put(k.id, true);
+		nb.put("v3_" + k.id, true);
+		((AttachmentTarget) ow).setAttached(BUILT, nb);
+		Map<String, Long> caps = new HashMap<>(capitals(ow));
+		caps.put(k.id, at.asLong());
+		((AttachmentTarget) ow).setAttached(CAPITALS, caps);
+		for (ServerPlayer p : ow.players()) if (p.blockPosition().distSqr(at) < 300 * 300) {
+			p.sendSystemMessage(Component.literal("Tu aperçois les remparts de " + k.name + ", capitale des " + k.people + ".")
+					.withStyle(st -> st.withColor(k.color).withItalic(true)));
 		}
 	}
 

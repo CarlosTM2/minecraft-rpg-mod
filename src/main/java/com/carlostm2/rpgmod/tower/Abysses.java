@@ -29,12 +29,15 @@ import java.util.UUID;
  */
 public final class Abysses {
 	public static final String MOB_TAG = "rpgmod_abyssal";
-	private static final Map<UUID, double[]> RETURNS = new HashMap<>();
+	/** Point de retour sauvegardé sur le joueur : "dimension|x|y|z" (survit aux redémarrages). */
+	public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<String> RETURN =
+			net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(com.carlostm2.rpgmod.RpgMod.id("abysses_retour"), b -> b
+					.persistent(com.mojang.serialization.Codec.STRING)
+					.copyOnDeath());
 
 	private Abysses() {
 	}
 
-	private static long nextBoss = -1;
 
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(Abysses::tick);
@@ -42,10 +45,11 @@ public final class Abysses {
 			if (server.getTickCount() % 400 != 0) return;
 			ServerLevel ab = server.getLevel(RpgDims.ABYSSES);
 			if (ab == null) return;
-			long now = ab.getGameTime();
-			if (nextBoss < 0) nextBoss = now + 20L * 60 * (45 + ab.getRandom().nextInt(16));
+			ServerLevel ow = server.overworld();
+			long now = ow.getGameTime();
+			long nextBoss = com.carlostm2.rpgmod.event.WorldClock.next(ow, "devoreur", 45, 60);
 			if (now < nextBoss || ab.players().isEmpty() || com.carlostm2.rpgmod.event.WorldEvents.bossAlive()) return;
-			nextBoss = now + 20L * 60 * (45 + ab.getRandom().nextInt(16));
+			com.carlostm2.rpgmod.event.WorldClock.reschedule(ow, "devoreur", 45, 60);
 			ServerPlayer p = ab.players().get(ab.getRandom().nextInt(ab.players().size()));
 			spawnDevourer(ab, p.blockPosition());
 		});
@@ -85,7 +89,9 @@ public final class Abysses {
 			p.sendOverlayMessage(Component.literal("Termine d'abord ton instance.").withStyle(ChatFormatting.RED));
 			return;
 		}
-		if (!in(p.level())) RETURNS.put(p.getUUID(), new double[]{p.getX(), p.getY(), p.getZ()});
+		if (!in(p.level())) {
+			((AttachmentTarget) p).setAttached(RETURN, p.level().dimension().identifier() + "|" + p.getX() + "|" + p.getY() + "|" + p.getZ());
+		}
 		BlockPos spot = safeSpot(ab, ab.getRandom().nextInt(200) - 100, ab.getRandom().nextInt(200) - 100);
 		DungeonInstance.tp(p, ab, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
 		p.sendSystemMessage(Component.literal("Tu descends dans les Abysses. Ici, rien ne te fera de cadeau.").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD));
@@ -95,12 +101,27 @@ public final class Abysses {
 	public static void leave(ServerPlayer p) {
 		if (!in(p.level())) return;
 		ServerLevel ow = p.level().getServer().overworld();
-		double[] r = RETURNS.remove(p.getUUID());
-		if (r == null) {
+		ServerLevel dest = null;
+		double[] r = null;
+		String saved = ((AttachmentTarget) p).getAttached(RETURN);
+		if (saved != null) {
+			try {
+				String[] f = saved.split("\\|");
+				var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, net.minecraft.resources.Identifier.parse(f[0]));
+				dest = p.level().getServer().getLevel(key);
+				r = new double[]{Double.parseDouble(f[1]), Double.parseDouble(f[2]), Double.parseDouble(f[3])};
+			} catch (RuntimeException ex) {
+				dest = null;
+			}
+		}
+		// Repli sûr : point d'apparition de l'Overworld (ancienne sauvegarde ou dimension disparue).
+		if (dest == null || r == null || in(dest)) {
+			dest = ow;
 			BlockPos s = ow.getRespawnData().pos();
 			r = new double[]{s.getX() + 0.5, ow.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, s.getX(), s.getZ()), s.getZ() + 0.5};
 		}
-		DungeonInstance.tp(p, ow, r[0], r[1], r[2]);
+		DungeonInstance.tp(p, dest, r[0], r[1], r[2]);
+		if (!in(p.level())) ((AttachmentTarget) p).removeAttached(RETURN);
 	}
 
 	/** Trouve une poche d'air avec un sol solide (chunk chargé à la demande). */

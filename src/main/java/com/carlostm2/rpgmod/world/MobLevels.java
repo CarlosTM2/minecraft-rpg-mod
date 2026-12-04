@@ -120,7 +120,7 @@ public final class MobLevels {
 		AttributeInstance inst = e.getAttribute(a);
 		if (inst == null) return;
 		if (v == 0) inst.removeModifier(id);
-		else inst.addOrUpdateTransientModifier(new AttributeModifier(id, v, op));
+		else inst.addOrReplacePermanentModifier(new AttributeModifier(id, v, op));
 	}
 
 	/** Niveau de la zone à cette position. */

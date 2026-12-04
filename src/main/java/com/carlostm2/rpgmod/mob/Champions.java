@@ -55,6 +55,9 @@ public final class Champions {
 	}
 
 	public static void init() {
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(srv -> {
+			LIVE.clear();
+		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 20 != 0) return;
 			List<Mob> list = new ArrayList<>(LIVE);
@@ -120,6 +123,17 @@ public final class Champions {
 	public static void promote(Mob m, Affix a) {
 		m.addTag(TAG);
 		m.addTag(TAG + "_" + a.name());
+		bonuses(m, a);
+		m.setHealth(m.getMaxHealth());
+		m.setPersistenceRequired();
+		m.setCustomName(Component.literal("Champion " + a.label + " — ").withStyle(a.color, ChatFormatting.BOLD)
+				.append(m.getType().getDescription().copy().withStyle(ChatFormatting.WHITE)));
+		m.setCustomNameVisible(true);
+		LIVE.add(m);
+	}
+
+	/** Bonus d'attributs du champion (modificateurs permanents, sauvegardés avec le monstre, identifiants fixes). */
+	static void bonuses(Mob m, Affix a) {
 		add(m, Attributes.MAX_HEALTH, 1.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		add(m, Attributes.ATTACK_DAMAGE, 0.3, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		add(m, Attributes.SCALE, 0.25, AttributeModifier.Operation.ADD_VALUE);
@@ -132,22 +146,27 @@ public final class Champions {
 			default -> {
 			}
 		}
-		m.setHealth(m.getMaxHealth());
-		m.setPersistenceRequired();
-		m.setCustomName(Component.literal("Champion " + a.label + " — ").withStyle(a.color, ChatFormatting.BOLD)
-				.append(m.getType().getDescription().copy().withStyle(ChatFormatting.WHITE)));
-		m.setCustomNameVisible(true);
-		LIVE.add(m);
 	}
 
-	/** Un champion rechargé depuis la sauvegarde reprend ses pouvoirs. */
+	/**
+	 * Un champion rechargé depuis la sauvegarde reprend ses pouvoirs. Ses bonus sont sauvegardés ; pour les
+	 * champions d'anciennes versions (bonus perdus), on les remet sans toucher à ses PV actuels.
+	 */
 	public static void onLoad(Mob m) {
-		if (is(m)) LIVE.add(m);
+		if (!is(m)) return;
+		LIVE.add(m);
+		AttributeInstance hp = m.getAttribute(Attributes.MAX_HEALTH);
+		Affix a = affix(m);
+		if (a != null && hp != null && hp.getModifier(RpgMod.id("champion_" + Attributes.MAX_HEALTH.getRegisteredName().replace(":", "_"))) == null) {
+			float health = m.getHealth();
+			bonuses(m, a);
+			m.setHealth(Math.min(health, m.getMaxHealth()));
+		}
 	}
 
 	private static void add(Mob m, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> a, double v, AttributeModifier.Operation op) {
 		AttributeInstance inst = m.getAttribute(a);
-		if (inst != null) inst.addOrUpdateTransientModifier(new AttributeModifier(RpgMod.id("champion_" + Integer.toHexString(System.identityHashCode(a))), v, op));
+		if (inst != null) inst.addOrReplacePermanentModifier(new AttributeModifier(RpgMod.id("champion_" + a.getRegisteredName().replace(":", "_")), v, op));
 	}
 
 	private static void tick(Mob m) {

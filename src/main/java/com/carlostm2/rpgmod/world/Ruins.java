@@ -69,6 +69,9 @@ public final class Ruins {
 			QUEUE.add(new long[]{cp.x(), cp.z(), h});
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Ruins::tick);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(srv -> {
+			QUEUE.clear();
+		});
 		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (level.isClientSide() || !(player instanceof net.minecraft.server.level.ServerPlayer sp) || level.dimension() != Level.OVERWORLD) {
 				return net.minecraft.world.InteractionResult.PASS;

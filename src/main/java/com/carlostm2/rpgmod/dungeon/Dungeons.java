@@ -115,6 +115,10 @@ public final class Dungeons {
 				"L'eau s'est retirée, mais l'odeur de la mer est restée. Les statues ont toutes les yeux ouverts."));
 
 		ServerTickEvents.END_SERVER_TICK.register(Dungeons::tick);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
+			RUNNING.clear();
+			com.carlostm2.rpgmod.world.InstanceSlots.clear();
+		});
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> rescue(handler.getPlayer()));
 		// Mort dans un donjon : on réapparaît à son entrée.
 		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
@@ -173,13 +177,21 @@ public final class Dungeons {
 		}
 		// Dimension dédiée « rpgmod:donjons » ; en secours, loin dans l'overworld.
 		ServerLevel dim = com.carlostm2.rpgmod.world.RpgDims.donjons(p.level().getServer());
-		boolean own = dim.dimension() == com.carlostm2.rpgmod.world.RpgDims.DONJONS;
+		if (dim == null) {
+			com.carlostm2.rpgmod.world.RpgDims.missing(p, "le donjon");
+			return false;
+		}
+		int slot = com.carlostm2.rpgmod.world.InstanceSlots.allocate(dim.dimension());
+		if (slot < 0) {
+			p.sendOverlayMessage(Component.literal("Tous les donjons sont occupés, réessaie dans un instant.").withStyle(ChatFormatting.RED));
+			return false;
+		}
 		List<ServerPlayer> group = new ArrayList<>();
 		group.add(p);
 		for (ServerPlayer o : p.level().players()) if (o != p && o.distanceToSqr(p) < 100 && instanceOf(o) == null) group.add(o);
-		int slot = nextSlot++ % 64;
-		BlockPos origin = own ? new BlockPos(slot * 400, 64, 0) : new BlockPos(BASE + slot * 400, Y, BASE);
+		BlockPos origin = new BlockPos(slot * 400, 64, 0);
 		DungeonInstance inst = new DungeonInstance(d, dim, origin);
+		inst.slot = slot;
 		inst.onWin = onWin;
 		inst.build();
 		inst.enter(group);
@@ -189,15 +201,21 @@ public final class Dungeons {
 
 	private static void tick(MinecraftServer server) {
 		if (server.getTickCount() % 10 != 0) return;
-		RUNNING.removeIf(d -> !d.tick());
+		RUNNING.removeIf(d -> {
+			if (d.tick()) return false;
+			com.carlostm2.rpgmod.world.InstanceSlots.release(d.level().dimension(), d.slot);
+			return true;
+		});
 	}
 
 	/** Un joueur qui se reconnecte dans la zone des donjons (partie perdue) est ramené au point d'apparition. */
 	private static void rescue(ServerPlayer p) {
 		boolean inDim = com.carlostm2.rpgmod.world.RpgDims.isInstanceDim(p.level());
-		if (!inDim && (p.getX() < BASE - 100 || p.getY() < Y - 20)) return;
+		if (!inDim && !com.carlostm2.rpgmod.world.RpgDims.inLegacyArena(p)) return;
+		// Toujours membre d'une instance active (donjon, raid ou Tour) : on le rattache, sans le renvoyer.
 		for (DungeonInstance d : RUNNING) if (d.party.contains(p.getUUID())) return;
 		if (com.carlostm2.rpgmod.raid.Raids.partyOf(p) != null) return;
+		if (com.carlostm2.rpgmod.tower.Towers.instanceOf(p) != null) return;
 		ServerLevel ow = p.level().getServer().overworld();
 		BlockPos spawn = ow.getRespawnData().pos();
 		DungeonInstance.tp(p, ow, spawn.getX() + 0.5, spawn.getY() + 1, spawn.getZ() + 0.5);

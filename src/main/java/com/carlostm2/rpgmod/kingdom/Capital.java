@@ -118,6 +118,37 @@ public final class Capital {
 
 	/** Construit la capitale autour de {@code c} (sol nivelé). Renvoie le centre de la place. */
 	public static BlockPos build(ServerLevel l, BlockPos c, Kingdom k) {
+		Job j = plan(l, c, k);
+		while (j.step()) {
+		}
+		return j.center;
+	}
+
+	/** Construction en plusieurs étapes (une par tick), pour ne pas figer le serveur. */
+	public static final class Job {
+		final java.util.List<Runnable> steps = new java.util.ArrayList<>();
+		public final BlockPos center;
+		public final Kingdom kingdom;
+		int next;
+
+		Job(BlockPos center, Kingdom kingdom) {
+			this.center = center;
+			this.kingdom = kingdom;
+		}
+
+		/** Exécute l'étape suivante ; renvoie false quand tout est fait. */
+		public boolean step() {
+			if (next >= steps.size()) return false;
+			steps.get(next++).run();
+			return next < steps.size();
+		}
+
+		public boolean done() {
+			return next >= steps.size();
+		}
+	}
+
+	public static Job plan(ServerLevel l, BlockPos c, Kingdom k) {
 		int[] hs = new int[9];
 		int i = 0;
 		for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
@@ -125,20 +156,39 @@ public final class Capital {
 		java.util.Arrays.sort(hs);
 		int y = Math.max(hs[4], l.getSeaLevel() + 2);
 		Capital b = new Capital(l, k, c.getX(), y, c.getZ());
-		b.terrain();
-		b.streets();
-		b.fountain();
-		b.ramparts();
-		b.buildings();
-		b.decor();
-		b.finish();
-		b.people(k);
-		return new BlockPos(c.getX(), y, c.getZ());
+		Job j = new Job(new BlockPos(c.getX(), y, c.getZ()), k);
+		int R = HALF + 3;
+		for (int x = -R; x <= R; x += 3) {
+			int xa = x, xb = Math.min(R, x + 2);
+			j.steps.add(() -> b.terrain(xa, xb));
+		}
+		j.steps.add(b::streets);
+		j.steps.add(b::fountain);
+		j.steps.add(b::ramparts);
+		j.steps.add(b::buildings);
+		j.steps.add(b::decor);
+		j.steps.add(b::finish);
+		j.steps.add(() -> b.people(k));
+		return j;
 	}
 
-	private void terrain() {
+	/**
+	 * L'emprise touche-t-elle un endroit où des joueurs ont déjà passé du temps (constructions possibles) ?
+	 * On se fie au temps d'occupation des chunks, que Minecraft compte quand un joueur est proche.
+	 */
+	public static boolean occupied(ServerLevel l, BlockPos c, long maxTicks) {
 		int R = HALF + 3;
-		for (int x = -R; x <= R; x++) {
+		for (int cx = (c.getX() - R) >> 4; cx <= (c.getX() + R) >> 4; cx++) {
+			for (int cz = (c.getZ() - R) >> 4; cz <= (c.getZ() + R) >> 4; cz++) {
+				if (l.getChunk(cx, cz).getInhabitedTime() > maxTicks) return true;
+			}
+		}
+		return false;
+	}
+
+	private void terrain(int xa, int xb) {
+		int R = HALF + 3;
+		for (int x = xa; x <= xb; x++) {
 			for (int z = -R; z <= R; z++) {
 				for (int yy = -10; yy < -1; yy++) {
 					BlockPos p = new BlockPos(cx + x, y + yy, cz + z);

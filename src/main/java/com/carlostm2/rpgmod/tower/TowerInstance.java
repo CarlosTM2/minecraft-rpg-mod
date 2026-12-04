@@ -67,6 +67,7 @@ public final class TowerInstance {
 	private boolean open;
 	private int timer, wave, empty;
 	boolean finished;
+	int slot = -1;
 
 	TowerInstance(ServerLevel level, BlockPos center) {
 		this.level = level;
@@ -194,10 +195,20 @@ public final class TowerInstance {
 		goTo(startFloor);
 	}
 
+	/** Joueur par UUID : la session connectée actuelle (après une reconnexion), sinon la dernière connue. */
+	ServerPlayer player(java.util.UUID id) {
+		ServerPlayer online = level.getServer().getPlayerList().getPlayer(id);
+		if (online != null) {
+			refs.put(id, online);
+			return online;
+		}
+		return refs.get(id);
+	}
+
 	List<ServerPlayer> players() {
 		List<ServerPlayer> out = new ArrayList<>();
 		for (UUID id : party) {
-			ServerPlayer p = refs.get(id);
+			ServerPlayer p = player(id);
 			if (p != null && !p.isRemoved() && !p.hasDisconnected() && p.isAlive() && contains(p)) out.add(p);
 		}
 		return out;
@@ -214,7 +225,7 @@ public final class TowerInstance {
 		buildRoom();
 		double[] s = start();
 		for (UUID id : party) {
-			ServerPlayer p = refs.get(id);
+			ServerPlayer p = player(id);
 			if (p == null || p.isRemoved()) continue;
 			DungeonInstance.tp(p, level, s[0], s[1], s[2]);
 			p.connection.send(new ClientboundSetTitleTextPacket(Component.literal("Étage " + f).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
@@ -279,7 +290,7 @@ public final class TowerInstance {
 
 	private void boost(Mob m, double hp, String id) {
 		AttributeInstance inst = m.getAttribute(Attributes.MAX_HEALTH);
-		if (inst != null) inst.addOrUpdateTransientModifier(new AttributeModifier(Identifier.fromNamespaceAndPath("rpgmod", id), hp, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		if (inst != null) inst.addOrReplacePermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath("rpgmod", id), hp, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		m.setHealth(m.getMaxHealth());
 	}
 
@@ -465,7 +476,7 @@ public final class TowerInstance {
 		for (Mob m : alive) if (!m.isRemoved()) m.discard();
 		alive.clear();
 		for (UUID id : new ArrayList<>(party)) {
-			ServerPlayer p = refs.get(id);
+			ServerPlayer p = player(id);
 			if (p != null && contains(p)) leave(p);
 		}
 		finished = true;

@@ -74,14 +74,13 @@ public final class Gates {
 	public static final String BREACH_TAG = "rpgmod_breche";
 	private static final List<Gate> GATES = new ArrayList<>();
 	private static int counter;
-	/** Heure (en ticks de jeu) du prochain portail ; -1 = pas encore tirée. */
-	private static long nextSpawn = -1;
 
 	private Gates() {
 	}
 
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(Gates::tick);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> GATES.clear());
 		// Étiquettes restées d'une session précédente : on les retire.
 		ServerEntityEvents.ENTITY_LOAD.register((e, level) -> {
 			if (e instanceof ArmorStand a && a.entityTags().contains(LABEL_TAG)) {
@@ -108,9 +107,9 @@ public final class Gates {
 		ServerLevel ow = server.overworld();
 		long now = ow.getGameTime();
 		// Apparitions : un portail toutes les 40 à 60 minutes, près d'un joueur tiré au sort (hors instance).
-		if (nextSpawn < 0) nextSpawn = now + 20L * 60 * (40 + ow.getRandom().nextInt(21));
+		long nextSpawn = com.carlostm2.rpgmod.event.WorldClock.next(ow, "portail", 40, 60);
 		if (now >= nextSpawn) {
-			nextSpawn = now + 20L * 60 * (40 + ow.getRandom().nextInt(21));
+			com.carlostm2.rpgmod.event.WorldClock.reschedule(ow, "portail", 40, 60);
 			List<ServerPlayer> candidates = new ArrayList<>();
 			for (ServerPlayer p : ow.players()) if (!RpgDims.inInstance(p) && !p.isSpectator()) candidates.add(p);
 			if (!candidates.isEmpty()) spawnNear(ow, candidates.get(ow.getRandom().nextInt(candidates.size())));

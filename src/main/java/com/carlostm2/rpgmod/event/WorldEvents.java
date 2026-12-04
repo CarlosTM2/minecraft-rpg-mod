@@ -54,7 +54,6 @@ import java.util.UUID;
 public final class WorldEvents {
 	private static boolean bloodMoon;
 	private static boolean wasNight;
-	private static long nextBoss = -1;
 	private static Mob worldBoss;
 	private static long worldBossEnd;
 	/** Dégâts infligés au boss mondial par joueur. */
@@ -66,6 +65,12 @@ public final class WorldEvents {
 
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(WorldEvents::tick);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
+			worldBoss = null;
+			CONTRIB.clear();
+			bloodMoon = false;
+			wasNight = false;
+		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (entity == worldBoss && source.getEntity() instanceof ServerPlayer p && taken > 0) CONTRIB.merge(p.getUUID(), taken, Float::sum);
 		});
@@ -127,7 +132,7 @@ public final class WorldEvents {
 
 	private static void worldBossTick(ServerLevel ow) {
 		long now = ow.getGameTime();
-		if (nextBoss < 0) nextBoss = now + 20L * 60 * (120 + ow.getRandom().nextInt(61));
+		long nextBoss = WorldClock.next(ow, "boss_mondial", 120, 180);
 		if (worldBoss != null) {
 			if (worldBoss.isRemoved() || !worldBoss.isAlive()) {
 				worldBoss = null;
@@ -140,7 +145,7 @@ public final class WorldEvents {
 			return;
 		}
 		if (now < nextBoss) return;
-		nextBoss = now + 20L * 60 * (120 + ow.getRandom().nextInt(61));
+		WorldClock.reschedule(ow, "boss_mondial", 120, 180);
 		List<ServerPlayer> ps = new ArrayList<>();
 		for (ServerPlayer p : ow.players()) if (!RpgDims.inInstance(p) && !p.isSpectator()) ps.add(p);
 		if (!ps.isEmpty()) spawnWorldBoss(ow, ps.get(ow.getRandom().nextInt(ps.size())));
@@ -207,7 +212,7 @@ public final class WorldEvents {
 
 	private static void add(Mob m, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> a, double v, AttributeModifier.Operation op) {
 		AttributeInstance inst = m.getAttribute(a);
-		if (inst != null) inst.addOrUpdateTransientModifier(new AttributeModifier(RpgMod.id("boss_mondial_" + Integer.toHexString(System.identityHashCode(a))), v, op));
+		if (inst != null) inst.addOrReplacePermanentModifier(new AttributeModifier(RpgMod.id("boss_mondial_" + a.getRegisteredName().replace(":", "_")), v, op));
 	}
 
 	private static void rewardWorldBoss(ServerLevel ow) {

@@ -76,6 +76,10 @@ public final class Towers {
 		SCEAU_DE_LA_TOUR = Registry.register(BuiltInRegistries.ITEM, key, new TowerSeal(new Item.Properties().setId(key).stacksTo(1)
 				.component(net.minecraft.core.component.DataComponents.TOOLTIP_STYLE, com.carlostm2.rpgmod.item.ItemRarity.LEGENDAIRE.tooltipStyle())));
 		ServerTickEvents.END_SERVER_TICK.register(Towers::tick);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
+			RUNNING.clear();
+			com.carlostm2.rpgmod.world.InstanceSlots.clear();
+		});
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldP, newP, alive) -> {
 			for (TowerInstance t : RUNNING) if (t.onRespawn(newP)) return;
 		});
@@ -151,13 +155,21 @@ public final class Towers {
 		floor = Math.max(1, Math.min(MAX_FLOOR, floor));
 		MinecraftServer server = p.level().getServer();
 		ServerLevel level = RpgDims.tour(server);
-		boolean own = level.dimension() == RpgDims.TOUR;
+		if (level == null) {
+			RpgDims.missing(p, "la Tour");
+			return false;
+		}
+		int slot = com.carlostm2.rpgmod.world.InstanceSlots.allocate(level.dimension());
+		if (slot < 0) {
+			p.sendOverlayMessage(Component.literal("La Tour est pleine, réessaie dans un instant.").withStyle(ChatFormatting.RED));
+			return false;
+		}
 		List<ServerPlayer> group = new ArrayList<>();
 		group.add(p);
 		for (ServerPlayer o : p.level().players()) if (o != p && o.distanceToSqr(p) < 100 && !RpgDims.inInstance(o)) group.add(o);
-		int slot = nextSlot++ % 64;
-		BlockPos center = own ? new BlockPos(slot * 200, 100, 0) : new BlockPos(6_000_000 + slot * 200, 250, 6_000_000);
+		BlockPos center = new BlockPos(slot * 200, 100, 0);
 		TowerInstance t = new TowerInstance(level, center);
+		t.slot = slot;
 		RUNNING.add(t);
 		t.enter(group, floor);
 		return true;
@@ -172,6 +184,10 @@ public final class Towers {
 
 	private static void tick(MinecraftServer server) {
 		if (server.getTickCount() % 10 != 0) return;
-		RUNNING.removeIf(t -> t.finished || !t.tick());
+		RUNNING.removeIf(t -> {
+			if (!t.finished && t.tick()) return false;
+			com.carlostm2.rpgmod.world.InstanceSlots.release(t.level.dimension(), t.slot);
+			return true;
+		});
 	}
 }

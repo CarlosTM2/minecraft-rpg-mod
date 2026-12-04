@@ -71,6 +71,10 @@ public final class Raids {
 				"Le soleil s'éteint. Le Héraut ouvre la dernière porte, et ce qui en sort n'a plus de nom."));
 
 		ServerTickEvents.END_SERVER_TICK.register(Raids::tick);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
+			RUNNING.clear();
+			com.carlostm2.rpgmod.world.InstanceSlots.clear();
+		});
 		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
 			for (RaidInstance r : RUNNING) if (r.respawn(newPlayer)) return;
 		});
@@ -113,13 +117,21 @@ public final class Raids {
 		}
 		MinecraftServer server = p.level().getServer();
 		ServerLevel level = RpgDims.raids(server);
-		boolean own = level.dimension() == RpgDims.RAIDS;
+		if (level == null) {
+			RpgDims.missing(p, "le raid");
+			return false;
+		}
+		int slot = com.carlostm2.rpgmod.world.InstanceSlots.allocate(level.dimension());
+		if (slot < 0) {
+			p.sendOverlayMessage(Component.literal("Toutes les arènes de raid sont occupées.").withStyle(ChatFormatting.RED));
+			return false;
+		}
 		List<ServerPlayer> group = new ArrayList<>();
 		group.add(p);
 		for (ServerPlayer o : p.level().players()) if (o != p && o.distanceToSqr(p) < 100 && instanceOf(o) == null) group.add(o);
-		int slot = nextSlot++ % 64;
-		BlockPos center = own ? new BlockPos(slot * 300, 64, 0) : new BlockPos(5_000_000 + slot * 300, 290, 5_000_000);
+		BlockPos center = new BlockPos(slot * 300, 64, 0);
 		RaidInstance inst = new RaidInstance(def, level, center);
+		inst.slot = slot;
 		inst.build();
 		inst.enter(group);
 		RUNNING.add(inst);
@@ -128,7 +140,11 @@ public final class Raids {
 
 	private static void tick(MinecraftServer server) {
 		if (server.getTickCount() % 10 != 0) return;
-		RUNNING.removeIf(r -> !r.tick());
+		RUNNING.removeIf(r -> {
+			if (r.tick()) return false;
+			com.carlostm2.rpgmod.world.InstanceSlots.release(r.level.dimension(), r.slot);
+			return true;
+		});
 	}
 
 	/** /rpg quitter dans un raid. Renvoie false si le joueur n'est dans aucun raid. */
