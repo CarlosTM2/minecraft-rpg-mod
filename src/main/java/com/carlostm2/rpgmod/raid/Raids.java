@@ -53,6 +53,9 @@ public final class Raids {
 				.component(DataComponents.TOOLTIP_STYLE, ItemRarity.MYTHIQUE.tooltipStyle()), r.id())));
 	}
 
+	/** Variante hebdomadaire du Cœur gelé : le Blizzard (sceau à part). */
+	public static final String BLIZZARD = "coeur_gele#blizzard";
+
 	public static void init() {
 		def(new Raid("assaut_des_fletris", "L'Assaut des Flétris", 40, 5,
 				new Raid.Arena(Blocks.MUD_BRICKS, Blocks.PACKED_MUD, Blocks.DEEPSLATE_BRICKS, Blocks.SOUL_LANTERN, 0x6B8E23),
@@ -69,6 +72,9 @@ public final class Raids {
 				mobs(() -> Monsters.SPECTRE_DE_GIVRE, () -> Monsters.ANCIEN_FORET_SOMBRE, () -> Monsters.RODEUR_DE_JUNGLE, () -> EntityTypes.ENDERMAN),
 				mobs(() -> Monsters.HERAUT_DU_NEANT, () -> Monsters.COLOSSE_DE_LA_FORET), Arrays.asList(null, "Le Colosse corrompu"),
 				"Le soleil s'éteint. Le Héraut ouvre la dernière porte, et ce qui en sort n'a plus de nom."));
+		ResourceKey<Item> bk = ResourceKey.create(Registries.ITEM, RpgMod.id("sceau_raid_coeur_gele_blizzard"));
+		KEYS.put(BLIZZARD, Registry.register(BuiltInRegistries.ITEM, bk, new RaidKeyItem(new Item.Properties().setId(bk).stacksTo(16)
+				.component(DataComponents.TOOLTIP_STYLE, ItemRarity.MYTHIQUE.tooltipStyle()), BLIZZARD)));
 
 		ServerTickEvents.END_SERVER_TICK.register(Raids::tick);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
@@ -88,6 +94,10 @@ public final class Raids {
 		return List.copyOf(KEYS.values());
 	}
 
+	public static ItemStack blizzardKey() {
+		return keyStack(BLIZZARD);
+	}
+
 	public static ItemStack keyStack(String id) {
 		Item k = KEYS.get(id);
 		return k == null ? ItemStack.EMPTY : new ItemStack(k);
@@ -105,6 +115,8 @@ public final class Raids {
 
 	/** Lance un raid pour le joueur et ses compagnons à moins de 10 blocs. */
 	public static boolean start(ServerPlayer p, String id) {
+		boolean blizzard = id.endsWith("#blizzard");
+		if (blizzard) id = id.substring(0, id.indexOf('#'));
 		Raid def = DEFS.get(id);
 		if (def == null) return false;
 		if (instanceOf(p) != null || RpgDims.inInstance(p)) {
@@ -130,6 +142,7 @@ public final class Raids {
 		BlockPos center = new BlockPos(slot * 300, 64, 0);
 		RaidInstance inst = new RaidInstance(def, level, center);
 		inst.slot = slot;
+		inst.blizzard = blizzard;
 		for (ServerPlayer m : group) m.sendOverlayMessage(Component.literal("Préparation de l'arène…").withStyle(ChatFormatting.GRAY));
 		com.carlostm2.rpgmod.world.BuildQueue.submit(level, inst.plan(), () -> {
 			inst.enter(group);

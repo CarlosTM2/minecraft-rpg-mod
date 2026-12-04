@@ -123,6 +123,18 @@ public final class RpgCommands {
 									ctx.getSource().sendSuccess(() -> Component.literal(com.carlostm2.rpgmod.world.Perf.report()), false);
 									return 1;
 								}))
+						.then(Commands.literal("pregen")
+								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+								.then(Commands.literal("stop").executes(ctx -> {
+									com.carlostm2.rpgmod.world.Pregen.stop(ctx.getSource());
+									return 1;
+								}))
+								.then(Commands.argument("rayon", IntegerArgumentType.integer(1, 200)).executes(ctx -> {
+									var src = ctx.getSource();
+									var pos = src.getPosition();
+									com.carlostm2.rpgmod.world.Pregen.start(src, src.getLevel(), (int) pos.x, (int) pos.z, IntegerArgumentType.getInteger(ctx, "rayon"));
+									return 1;
+								})))
 						.then(Commands.literal("budget")
 								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 								.then(Commands.argument("ms", IntegerArgumentType.integer(1, 20)).executes(ctx -> {

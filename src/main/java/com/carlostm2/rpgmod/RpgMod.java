@@ -28,6 +28,7 @@ public class RpgMod implements ModInitializer {
 		com.carlostm2.rpgmod.party.Parties.init();
 		com.carlostm2.rpgmod.world.BuildQueue.init();
 		com.carlostm2.rpgmod.world.Perf.init();
+		com.carlostm2.rpgmod.world.Pregen.init();
 		com.carlostm2.rpgmod.item.Economy.init();
 		com.carlostm2.rpgmod.mount.Mounts.init();
 		com.carlostm2.rpgmod.item.LootBags.init();

@@ -501,5 +501,6 @@
   "entity.rpgmod.griffon_sauvage": "Wild Griffin",
   "entity.rpgmod.elementaire_de_foudre": "Lightning Elemental",
   "entity.rpgmod.archer_des_nuages": "Cloud Archer",
-  "block.rpgmod.lanterne_de_mineur": "Miner's Lantern"
+  "block.rpgmod.lanterne_de_mineur": "Miner's Lantern",
+  "item.rpgmod.sceau_raid_coeur_gele_blizzard": "Raid Seal: The Frozen Heart — Blizzard"
 }

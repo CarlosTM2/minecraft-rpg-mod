@@ -220,6 +220,16 @@ public final class Quests {
 				"« Tu en es revenu ! Je vais pouvoir rouvrir les galeries. »",
 				List.of(Quest.Objective.dungeon("Terminer la Mine abandonnée", "mine_abandonnee")),
 				1200, 500, null, null);
+		// Contrat de royaume (niveau 34) : combattants et artisans y participent chacun à leur façon.
+		q("contrat_lisiere", "Secours à la lisière", false, 0, 34, null, "Une messagère de Sylvaëlle",
+				"« Les avant-postes elfes de la lisière tombent un à un. Il nous faut des herbes, des potions de soin — peu importe qui les "
+						+ "prépare, un alchimiste ami fera l'affaire — et des bras pour tenir la forêt le temps de la livraison. »",
+				"« Les blessés de la lisière vous doivent la vie. Sylvaëlle s'en souviendra. »",
+				List.of(Quest.Objective.collect("Rapporter de l'Herbe médicinale", 8, mat(Material.HERBE_MEDICINALE)),
+						Quest.Objective.collect("Rapporter des Potions de soin mineures", 3, () -> Recipes.POTIONS.get(0)),
+						Quest.Objective.kill("Défendre la lisière : monstres tués en forêt", 15,
+								e -> e instanceof net.minecraft.world.entity.monster.Enemy && e.level().getBiome(e.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_FOREST))),
+				4200, 2500, () -> new ItemStack(Recipes.POTIONS.get(0), 4), "Réputation auprès de Sylvaëlle (+200) et 4 potions");
 		q("side_mithril", "Le Filon de mithril", false, 0, 18, null, "Un forgeron",
 				"« On dit que les minerais de fer cachent parfois du mithril. Rapporte-m'en, je t'apprendrai ce qu'il vaut. »",
 				"« Magnifique ! Avec ça on forge des lames qui ne s'émoussent jamais. »",
@@ -364,6 +374,7 @@ public final class Quests {
 				Progression.addXp(p, q.xp());
 				if (q.copper() > 0) Economy.give(p, q.copper());
 				if (q.reward() != null) give(p, q.reward().get());
+				if ("contrat_lisiere".equals(id)) com.carlostm2.rpgmod.kingdom.Kingdoms.addRep(p, com.carlostm2.rpgmod.kingdom.Kingdom.SYLVAELLE, 200);
 				p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1f, 1.2f);
 			}
 			default -> {

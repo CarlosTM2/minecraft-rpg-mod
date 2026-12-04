@@ -7,6 +7,8 @@ import com.carlostm2.rpgmod.item.RpgItems;
 import com.carlostm2.rpgmod.item.WeaponKind;
 import com.carlostm2.rpgmod.rpg.RpgAttachments;
 import com.carlostm2.rpgmod.rpg.Stat;
+import net.minecraft.world.item.ItemStack;
+import java.util.List;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -154,6 +156,7 @@ public final class ItemTooltips {
 				}
 				lines.add(at++, Component.literal("  Pièces : " + set.composition()).withStyle(ChatFormatting.DARK_GRAY));
 			}
+			if (data != null && player != null) at = compare(lines, at, stack, data, kind, player);
 			int price = com.carlostm2.rpgmod.item.Economy.value(stack);
 			if (price > 0) {
 				lines.add(at++, Component.literal("Valeur : " + com.carlostm2.rpgmod.item.Economy.format(price) + " (/rpg vendre)").withStyle(ChatFormatting.GOLD));
@@ -162,5 +165,61 @@ public final class ItemTooltips {
 				lines.add(at, Component.literal("Clic droit pour l'équiper (menu K > Équipement pour le retirer)").withStyle(ChatFormatting.DARK_AQUA));
 			}
 		});
+	}
+
+	/** Pièce équipée comparable (même emplacement), ou vide. */
+	private static ItemStack equippedCounterpart(ItemStack stack, WeaponKind kind, net.minecraft.world.entity.player.Player p) {
+		if (kind != null) {
+			ItemStack main = p.getMainHandItem();
+			return RpgItems.kindOf(main) != null ? main : ItemStack.EMPTY;
+		}
+		var eq = stack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
+		if (eq != null) return p.getItemBySlot(eq.slot());
+		var jt = com.carlostm2.rpgmod.item.Equipment.jewelType(stack);
+		if (jt != null) {
+			for (ItemStack j : com.carlostm2.rpgmod.item.Equipment.jewels(p).slots()) if (!j.isEmpty() && com.carlostm2.rpgmod.item.Equipment.jewelType(j) == jt) return j;
+		}
+		return ItemStack.EMPTY;
+	}
+
+	/** Différences de caractéristiques avec la pièce portée au même emplacement. */
+	private static int compare(List<Component> lines, int at, ItemStack stack, RpgItemData data, WeaponKind kind, net.minecraft.world.entity.player.Player p) {
+		ItemStack other = equippedCounterpart(stack, kind, p);
+		if (other == stack) return at;
+		RpgItemData od = other.isEmpty() ? null : other.get(RpgItems.DATA);
+		List<Component> diff = new java.util.ArrayList<>();
+		if (kind != null && kind.damage > 0) {
+			WeaponKind ok = RpgItems.kindOf(other);
+			double mine = 1 + (kind.damage + data.level() * 0.12) * data.rarityEnum().power;
+			double theirs = ok == null || od == null ? 0 : 1 + (ok.damage + od.level() * 0.12) * od.rarityEnum().power;
+			double dd = mine - theirs;
+			if (Math.abs(dd) >= 0.05) diff.add(Component.literal(String.format("%s%.1f dégâts", dd > 0 ? "+" : "", dd)).withStyle(dd > 0 ? ChatFormatting.GREEN : ChatFormatting.RED));
+		}
+		java.util.Map<String, Integer> keys = new java.util.LinkedHashMap<>();
+		for (String k : data.affixes().keySet()) keys.put(k, 0);
+		if (od != null) for (String k : od.affixes().keySet()) keys.put(k, 0);
+		for (String k : keys.keySet()) {
+			int dv = data.affixes().getOrDefault(k, 0) - (od == null ? 0 : od.affixes().getOrDefault(k, 0));
+			if (dv == 0) continue;
+			String label = label(k);
+			if (label == null) continue;
+			diff.add(Component.literal((dv > 0 ? "+" : "") + dv + " " + label).withStyle(dv > 0 ? ChatFormatting.GREEN : ChatFormatting.RED));
+		}
+		lines.add(at++, Component.literal(other.isEmpty() ? "Comparé à : rien d'équipé" : "Comparé à : ").withStyle(ChatFormatting.DARK_GRAY)
+				.append(other.isEmpty() ? Component.empty() : other.getHoverName().copy().withStyle(ChatFormatting.GRAY)));
+		if (diff.isEmpty()) lines.add(at++, Component.literal("  Mêmes caractéristiques").withStyle(ChatFormatting.DARK_GRAY));
+		for (int k = 0; k < Math.min(8, diff.size()); k++) lines.add(at++, Component.literal("  ").append(diff.get(k)));
+		int lvl = RpgAttachments.get(p).level();
+		if (data.level() > lvl) lines.add(at++, Component.literal("  Niveau " + data.level() + " requis (tu es niveau " + lvl + ")").withStyle(ChatFormatting.RED));
+		return at;
+	}
+
+	private static String label(String key) {
+		for (Stat s : Stat.values()) if (key.equals(s.name())) return s.displayName;
+		for (com.carlostm2.rpgmod.rpg.Element el : com.carlostm2.rpgmod.rpg.Element.values()) {
+			if (key.equals(com.carlostm2.rpgmod.rpg.ElementStats.dmgKey(el))) return "% dégâts " + el.displayName;
+			if (key.equals(com.carlostm2.rpgmod.rpg.ElementStats.resKey(el))) return "% résistance " + el.displayName;
+		}
+		return null;
 	}
 }

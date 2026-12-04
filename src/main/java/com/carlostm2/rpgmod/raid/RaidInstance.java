@@ -61,6 +61,9 @@ public final class RaidInstance {
 	private int wave = -1, pause = 60, age, closing = -1, empty;
 	boolean finished;
 	int slot = -1;
+	/** Variante Blizzard : rafales périodiques, seuls les piliers protègent. */
+	boolean blizzard;
+	private int gustCd = 600, gustWarn = -1;
 
 	record DungeonReturn(ServerLevel level, double x, double y, double z) {
 	}
@@ -261,6 +264,7 @@ public final class RaidInstance {
 	boolean tick() {
 		age += 10;
 		List<ServerPlayer> ps = players();
+		if (blizzard && !finished && closing < 0 && wave >= 0) blizzardTick(ps);
 		if (closing >= 0) {
 			closing -= 10;
 			if (closing <= 0) {
@@ -310,13 +314,68 @@ public final class RaidInstance {
 		return true;
 	}
 
+	/** Les 8 piliers lumineux de l'arène. */
+	private List<double[]> pillars() {
+		List<double[]> l = new ArrayList<>();
+		for (int k = 0; k < 8; k++) {
+			double ang = k * Math.PI / 4;
+			l.add(new double[]{center.getX() + Math.round(Math.cos(ang) * (RADIUS - 2)) + 0.5, center.getZ() + Math.round(Math.sin(ang) * (RADIUS - 2)) + 0.5});
+		}
+		return l;
+	}
+
+	private boolean sheltered(ServerPlayer p) {
+		for (double[] c : pillars()) if (Math.pow(p.getX() - c[0], 2) + Math.pow(p.getZ() - c[1], 2) <= 3.2 * 3.2) return true;
+		return false;
+	}
+
+	/** Toutes les 30 s environ : alerte 5 s avant, puis la rafale gèle et blesse ceux qui ne sont pas à l'abri d'un pilier. */
+	private void blizzardTick(List<ServerPlayer> ps) {
+		if (gustWarn >= 0) {
+			gustWarn -= 10;
+			for (double[] c : pillars())
+				level.sendParticles(ParticleTypes.SNOWFLAKE, c[0], center.getY() + 1.2, c[1], 12, 1.6, 0.4, 1.6, 0.01);
+			if (gustWarn <= 0) {
+				gustWarn = -1;
+				level.playSound(null, center, SoundEvents.ELYTRA_FLYING, SoundSource.HOSTILE, 2f, 0.5f);
+				for (ServerPlayer p : ps) {
+					level.sendParticles(ParticleTypes.SNOWFLAKE, p.getX(), p.getY() + 1, p.getZ(), 60, 1.5, 1, 1.5, 0.3);
+					if (sheltered(p)) {
+						p.sendOverlayMessage(Component.literal("Le pilier te protège de la rafale.").withStyle(ChatFormatting.AQUA));
+						continue;
+					}
+					p.hurtServer(level, level.damageSources().freeze(), p.getMaxHealth() * 0.35f);
+					p.setTicksFrozen(Math.min(400, p.getTicksFrozen() + 200));
+					p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 100, 2));
+					p.sendOverlayMessage(Component.literal("La rafale de givre te transperce !").withStyle(ChatFormatting.RED));
+				}
+			}
+			return;
+		}
+		gustCd -= 10;
+		if (gustCd > 0) return;
+		gustCd = 560 + level.getRandom().nextInt(120);
+		gustWarn = 100;
+		level.playSound(null, center, SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.HOSTILE, 2f, 0.7f);
+		for (ServerPlayer p : ps) {
+			p.sendSystemMessage(Component.literal("❄ Le blizzard se lève : abrite-toi près d'un pilier lumineux dans 5 secondes !").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
+			p.sendOverlayMessage(Component.literal("❄ Rafale dans 5 s — va près d'un pilier !").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
+		}
+	}
+
 	private void victory(List<ServerPlayer> ps) {
 		finished = true;
 		closing = 200;
 		for (ServerBossEvent bar : eliteBars) bar.removeAllPlayers();
 		RandomSource r = level.getRandom();
 		for (ServerPlayer p : ps) {
-			p.sendSystemMessage(Component.literal("✔ RAID " + def.name() + " réussi ! Retour dans 10 secondes.").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+			p.sendSystemMessage(Component.literal("✔ RAID " + def.name() + (blizzard ? " (Blizzard)" : "") + " réussi ! Retour dans 10 secondes.").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+			if (blizzard) {
+				com.carlostm2.rpgmod.title.Titles.count(p, "blizzard", 1);
+				// Récompense en plus : un coffret du champion.
+				ItemStack c = com.carlostm2.rpgmod.item.LootBags.stack(com.carlostm2.rpgmod.item.LootBags.Tier.COFFRET);
+				if (!p.getInventory().add(c)) p.spawnAtLocation(level, c);
+			}
 			Progression.addXp(p, 4 * Progression.xpToNext(Math.min(Progression.MAX_LEVEL - 1, def.level())));
 			Economy.give(p, def.level() * def.level() * 10 + 500);
 			int lvl = Math.min(100, def.level() + 3);

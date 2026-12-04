@@ -95,6 +95,8 @@ public final class Shop {
 					+ "dans les donjons, les raids et les ruines.", p -> price, p -> com.carlostm2.rpgmod.mount.Mounts.whistle(k),
 					(p, r) -> com.carlostm2.rpgmod.mount.Mounts.whistle(k)));
 		}
+		OFFERS.add(new Offer("sceau_blizzard", "Sceau de raid : Le Cœur gelé — Blizzard", "Variante du raid (niveau 75) : rafales de givre, seuls les piliers protègent. Coffret en plus et titre à la clé.",
+				p -> 1500 + 75 * 75 * 6, p -> com.carlostm2.rpgmod.raid.Raids.blizzardKey(), (p, r) -> com.carlostm2.rpgmod.raid.Raids.blizzardKey()));
 		OFFERS.add(new Offer("paquet_de_cartes", "Paquet de cartes", "3 cartes de monstres pour ta collection.", p -> 1200,
 				p -> com.carlostm2.rpgmod.card.Cards.pack(false), (p, r) -> com.carlostm2.rpgmod.card.Cards.pack(false)));
 		OFFERS.add(new Offer("paquet_de_cartes_brillant", "Paquet de cartes brillant", "5 cartes, bien plus de chances d'en avoir des rares.", p -> 9000,
