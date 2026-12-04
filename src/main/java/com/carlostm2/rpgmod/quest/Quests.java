@@ -288,6 +288,35 @@ public final class Quests {
 		p.sendSystemMessage(Component.literal(msg).withStyle(style));
 	}
 
+	/** Quête d'introduction. */
+	public static final String FIRST = "main_1";
+
+	/** Propose L'Éveil (bouton cliquable) à un joueur qui vient de choisir sa classe ou qui ne l'a pas encore commencée. */
+	public static void suggestFirst(ServerPlayer p) {
+		QuestData d = data(p);
+		if (d.isActive(FIRST) || d.isDone(FIRST)) return;
+		p.sendSystemMessage(Component.literal("✦ Première quête : L'Éveil. ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
+				.append(Component.literal("Maëlis, l'Ancienne du village, te demande de repousser 5 monstres. ").withStyle(ChatFormatting.YELLOW))
+				.append(Component.literal("[Commencer et suivre]").withStyle(st -> st.withColor(ChatFormatting.GREEN).withBold(true)
+						.withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/rpg eveil"))
+						.withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(Component.literal("Accepter la quête et l'afficher à l'écran"))))));
+	}
+
+	/** Accepte et suit L'Éveil, puis explique comment la terminer. */
+	public static void startFirst(ServerPlayer p) {
+		QuestData d = data(p);
+		if (!RpgAttachments.get(p).hasClass()) {
+			p.sendSystemMessage(Component.literal("Choisis d'abord ta classe : appuie sur ").append(Component.keybind("key.rpgmod.stats")).append("."));
+			return;
+		}
+		if (d.isDone(FIRST)) return;
+		if (!d.isActive(FIRST)) action(p, "accept", FIRST);
+		else set(p, d.track(FIRST));
+		p.sendSystemMessage(Component.literal("Objectif : tue 5 monstres (ils sortent la nuit, ou dans les zones sombres). Le suivi s'affiche à droite de l'écran. "
+				+ "Quand c'est fait, rends la quête dans le menu (").withStyle(ChatFormatting.GRAY)
+				.append(Component.keybind("key.rpgmod.stats")).append(Component.literal(", onglet Quêtes) — même loin d'un village pour celle-ci.").withStyle(ChatFormatting.GRAY)));
+	}
+
 	public static void action(ServerPlayer p, String action, String id) {
 		Quest q = get(id);
 		if (q == null) return;
@@ -302,7 +331,8 @@ public final class Quests {
 			}
 			case "accept" -> {
 				if (!unlocked(p, q)) return;
-				if (!Shop.nearMerchant(p)) {
+				// L'Éveil, quête d'introduction, s'accepte de partout (on ne naît pas toujours près d'un village).
+				if (!Shop.nearMerchant(p) && !FIRST.equals(id)) {
 					p.sendOverlayMessage(Component.literal("Parle à un villageois pour accepter une quête.").withStyle(ChatFormatting.RED));
 					return;
 				}
@@ -310,7 +340,7 @@ public final class Quests {
 					p.sendOverlayMessage(Component.literal("Niveau " + q.level() + " requis.").withStyle(ChatFormatting.RED));
 					return;
 				}
-				set(p, d.accept(id));
+				set(p, d.accept(id).track(id));
 				say(p, (q.main() ? "✦ Quête principale : " : "Nouvelle quête : ") + q.title(), ChatFormatting.GOLD, ChatFormatting.BOLD);
 				say(p, q.giver() + " : " + q.intro(), ChatFormatting.YELLOW);
 				// Les quêtes de donjon donnent leur clé tout de suite.
@@ -323,7 +353,7 @@ public final class Quests {
 			}
 			case "turnin" -> {
 				if (!d.isActive(id) || !complete(p, q)) return;
-				if (!Shop.nearMerchant(p)) {
+				if (!Shop.nearMerchant(p) && !FIRST.equals(id)) {
 					p.sendOverlayMessage(Component.literal("Retourne voir un villageois pour rendre la quête.").withStyle(ChatFormatting.RED));
 					return;
 				}

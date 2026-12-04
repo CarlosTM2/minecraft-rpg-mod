@@ -164,9 +164,7 @@ public final class Towers {
 			p.sendOverlayMessage(Component.literal("La Tour est pleine, réessaie dans un instant.").withStyle(ChatFormatting.RED));
 			return false;
 		}
-		List<ServerPlayer> group = new ArrayList<>();
-		group.add(p);
-		for (ServerPlayer o : p.level().players()) if (o != p && o.distanceToSqr(p) < 100 && !RpgDims.inInstance(o)) group.add(o);
+		List<ServerPlayer> group = com.carlostm2.rpgmod.party.Parties.departing(p, 0, o -> true, "la Tour");
 		BlockPos center = new BlockPos(slot * 200, 100, 0);
 		TowerInstance t = new TowerInstance(level, center);
 		t.slot = slot;

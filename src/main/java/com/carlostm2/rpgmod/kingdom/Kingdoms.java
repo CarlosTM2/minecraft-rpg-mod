@@ -327,7 +327,7 @@ public final class Kingdoms {
 				}
 			}
 			case "heraut" -> bounty(p, npc, k);
-			case "marchand" -> p.sendSystemMessage(says(npc, "Ouvre ton menu (touche K), onglet Marchand." + (tier.discount > 0
+			case "marchand" -> p.sendSystemMessage(says(npc, "Ouvre ton menu, onglet Marchand." + (tier.discount > 0
 					? " Pour un ami de " + k.name + ", c'est " + Math.round(tier.discount * 100) + " % de moins." : " Les amis du royaume paient moins cher.")));
 			case "forgeron" -> p.sendSystemMessage(says(npc, List.of(
 					"Les matériaux des monstres de ta zone font les meilleures pièces. Onglet Métiers du menu.",

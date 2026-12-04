@@ -73,7 +73,7 @@ public final class QuestTracker {
 			g.text(font, (ok ? "✔ " : "• ") + label + " " + prog + "/" + o.count(), x + 6, yy, ok ? 0xFF7DCEA0 : 0xFFC9C2B2, false);
 			yy += 10;
 		}
-		if (Quests.complete(mc.player, q)) g.text(font, "→ Rends-la à un villageois", x + 6, yy, 0xFF7DCEA0, false);
+		if (Quests.complete(mc.player, q)) g.text(font, Quests.FIRST.equals(q.id()) ? "→ Rends-la : menu, onglet Quêtes" : "→ Rends-la à un villageois", x + 6, yy, 0xFF7DCEA0, false);
 		return y + h;
 	}
 }

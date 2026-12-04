@@ -27,6 +27,37 @@ public final class RpgCommands {
 											+ " | Points : " + d.points()), false);
 							return 1;
 						}))
+						.then(Commands.literal("groupe")
+								.executes(ctx -> {
+									com.carlostm2.rpgmod.party.Parties.list(ctx.getSource().getPlayerOrException());
+									return 1;
+								})
+								.then(Commands.literal("inviter").then(Commands.argument("joueur", net.minecraft.commands.arguments.EntityArgument.player()).executes(ctx -> {
+									com.carlostm2.rpgmod.party.Parties.invite(ctx.getSource().getPlayerOrException(),
+											net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "joueur"));
+									return 1;
+								})))
+								.then(Commands.literal("exclure").then(Commands.argument("joueur", net.minecraft.commands.arguments.EntityArgument.player()).executes(ctx -> {
+									com.carlostm2.rpgmod.party.Parties.kick(ctx.getSource().getPlayerOrException(),
+											net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "joueur"));
+									return 1;
+								})))
+								.then(Commands.literal("accepter").executes(ctx -> {
+									com.carlostm2.rpgmod.party.Parties.accept(ctx.getSource().getPlayerOrException());
+									return 1;
+								}))
+								.then(Commands.literal("refuser").executes(ctx -> {
+									com.carlostm2.rpgmod.party.Parties.decline(ctx.getSource().getPlayerOrException());
+									return 1;
+								}))
+								.then(Commands.literal("eveil").executes(ctx -> {
+							com.carlostm2.rpgmod.quest.Quests.startFirst(ctx.getSource().getPlayerOrException());
+							return 1;
+						}))
+						.then(Commands.literal("quitter").executes(ctx -> {
+									com.carlostm2.rpgmod.party.Parties.leave(ctx.getSource().getPlayerOrException());
+									return 1;
+								})))
 						.then(Commands.literal("quitter").executes(ctx -> {
 							ServerPlayer p = ctx.getSource().getPlayerOrException();
 							if (!com.carlostm2.rpgmod.tower.Towers.leave(p)) com.carlostm2.rpgmod.dungeon.Dungeons.leave(p);

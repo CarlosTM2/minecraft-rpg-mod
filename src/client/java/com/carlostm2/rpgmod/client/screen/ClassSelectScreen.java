@@ -53,7 +53,16 @@ public class ClassSelectScreen extends Screen {
 		if (shown != null) {
 			int y = 40 + 5 * 24 + 8;
 			g.centeredText(font, Component.literal(shown.displayName), width / 2, y, shown.color | 0xFF000000);
-			g.centeredText(font, Component.literal(shown.description), width / 2, y + 12, 0xFFDDDDDD);
+			g.centeredText(font, Component.literal("Style : " + shown.description), width / 2, y + 12, 0xFFDDDDDD);
+			com.carlostm2.rpgmod.spell.Spell first = null;
+			for (com.carlostm2.rpgmod.spell.Spell s : com.carlostm2.rpgmod.spell.Spells.of(shown)) {
+				if (!s.ultimate() && (first == null || s.level() < first.level())) first = s;
+			}
+			if (first != null) {
+				g.centeredText(font, Component.literal("Premier sort : " + first.name() + " — " + first.description()), width / 2, y + 26, 0xFF7DCEA0);
+				g.centeredText(font, Component.literal("Il sera sur la touche ").append(com.carlostm2.rpgmod.client.RpgModClient.SPELL_KEYS[0].getTranslatedKeyMessage())
+						.append(Component.literal(" (barre de sorts en bas de l'écran).")), width / 2, y + 38, 0xFFB0A890);
+			}
 		} else {
 			g.centeredText(font, Component.literal("Ce choix est définitif. Une 2e classe s'ajoutera au niveau 150."),
 					width / 2, 40 + 5 * 24 + 14, 0xFFAAAAAA);

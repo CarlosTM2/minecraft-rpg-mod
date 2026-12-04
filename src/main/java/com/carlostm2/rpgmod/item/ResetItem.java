@@ -55,7 +55,7 @@ public class ResetItem extends Item {
 			SpellEngine.reset(p);
 			StatEffects.apply(p);
 			p.setHealth(p.getMaxHealth());
-			p.sendSystemMessage(Component.literal("Tu renais… Niveau 1. Appuie sur K pour choisir ta nouvelle classe.")
+			p.sendSystemMessage(Component.literal("Tu renais… Niveau 1. Appuie sur ").append(Component.keybind("key.rpgmod.stats")).append(" pour choisir ta nouvelle classe.")
 					.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 			sl.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, p.getX(), p.getY() + 1, p.getZ(), 80, 0.6, 1, 0.6, 0.4);
 		}

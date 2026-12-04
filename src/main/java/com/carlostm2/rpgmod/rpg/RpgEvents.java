@@ -79,8 +79,11 @@ public final class RpgEvents {
 			StatEffects.apply(player);
 			SpellEngine.autofill(player);
 			if (!RpgAttachments.get(player).hasClass()) {
-				player.sendSystemMessage(Component.literal("Bienvenue ! Appuie sur K pour choisir ta classe.")
-						.withStyle(ChatFormatting.GOLD));
+				player.sendSystemMessage(Component.literal("Bienvenue, Éveillé ! Appuie sur ").withStyle(ChatFormatting.GOLD)
+						.append(Component.keybind("key.rpgmod.stats").withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD))
+						.append(Component.literal(" pour ouvrir ton menu et choisir ta classe.").withStyle(ChatFormatting.GOLD)));
+			} else if (!com.carlostm2.rpgmod.quest.Quests.data(player).isActive("main_1") && !com.carlostm2.rpgmod.quest.Quests.data(player).isDone("main_1")) {
+				com.carlostm2.rpgmod.quest.Quests.suggestFirst(player);
 			}
 		});
 

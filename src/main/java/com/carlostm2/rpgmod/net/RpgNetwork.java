@@ -78,6 +78,14 @@ public final class RpgNetwork {
 		player.setHealth(player.getMaxHealth());
 		player.sendSystemMessage(Component.literal("Tu es maintenant " + c.displayName + " !")
 				.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+		// Premier sort : où il est et comment le lancer, puis la première quête.
+		var first = com.carlostm2.rpgmod.spell.Spells.get(com.carlostm2.rpgmod.spell.SpellEngine.spells(player).slot(0));
+		if (first != null) player.sendSystemMessage(Component.literal("Ton premier sort, ").withStyle(ChatFormatting.AQUA)
+				.append(Component.literal(first.name()).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD))
+				.append(Component.literal(", est sur la touche ").withStyle(ChatFormatting.AQUA))
+				.append(Component.keybind("key.rpgmod.spell1").withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD))
+				.append(Component.literal(" : " + first.description()).withStyle(ChatFormatting.GRAY)));
+		com.carlostm2.rpgmod.quest.Quests.suggestFirst(player);
 	}
 
 	private static void allocate(ServerPlayer player, int statIndex, int amount) {

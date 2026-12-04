@@ -57,10 +57,12 @@ final class QuestsTab {
 			add.accept(b);
 			rows.add(b);
 		}
+		// L'Éveil est mis en avant tant qu'elle n'est pas terminée.
+		if (selected == null && !d.isDone(Quests.FIRST)) selected = Quests.FIRST;
 		Quest q = selected == null ? null : Quests.get(selected);
 		if (q == null) return;
 		int bx = left + LIST_W + 16, by = top + h - 30;
-		boolean near = Shop.nearMerchant(p);
+		boolean near = Shop.nearMerchant(p) || Quests.FIRST.equals(q.id());
 		if (d.isActive(q.id())) {
 			Button turn = Button.builder(Component.literal("Rendre"), btn -> send("turnin", q.id())).bounds(bx, by, 60, 18).build();
 			turn.active = near && Quests.complete(p, q);
@@ -118,7 +120,7 @@ final class QuestsTab {
 			g.text(font, l, x + 6, y, 0xFFF0C040, false);
 			y += 9;
 		}
-		if (!Shop.nearMerchant(p)) {
+		if (!Shop.nearMerchant(p) && !Quests.FIRST.equals(q.id())) {
 			g.text(font, "Va voir un villageois pour accepter ou rendre.", x + 6, top + h - 42, 0xFFE6735C, false);
 		}
 	}

@@ -186,9 +186,7 @@ public final class Dungeons {
 			p.sendOverlayMessage(Component.literal("Tous les donjons sont occupés, réessaie dans un instant.").withStyle(ChatFormatting.RED));
 			return false;
 		}
-		List<ServerPlayer> group = new ArrayList<>();
-		group.add(p);
-		for (ServerPlayer o : p.level().players()) if (o != p && o.distanceToSqr(p) < 100 && instanceOf(o) == null) group.add(o);
+		List<ServerPlayer> group = com.carlostm2.rpgmod.party.Parties.departing(p, d.level() - 5, o -> instanceOf(o) == null, d.name());
 		BlockPos origin = new BlockPos(slot * 400, 64, 0);
 		DungeonInstance inst = new DungeonInstance(d, dim, origin);
 		inst.slot = slot;

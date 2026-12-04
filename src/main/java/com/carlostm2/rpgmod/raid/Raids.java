@@ -126,9 +126,7 @@ public final class Raids {
 			p.sendOverlayMessage(Component.literal("Toutes les arènes de raid sont occupées.").withStyle(ChatFormatting.RED));
 			return false;
 		}
-		List<ServerPlayer> group = new ArrayList<>();
-		group.add(p);
-		for (ServerPlayer o : p.level().players()) if (o != p && o.distanceToSqr(p) < 100 && instanceOf(o) == null) group.add(o);
+		List<ServerPlayer> group = com.carlostm2.rpgmod.party.Parties.departing(p, 0, o -> instanceOf(o) == null, "le raid");
 		BlockPos center = new BlockPos(slot * 300, 64, 0);
 		RaidInstance inst = new RaidInstance(def, level, center);
 		inst.slot = slot;

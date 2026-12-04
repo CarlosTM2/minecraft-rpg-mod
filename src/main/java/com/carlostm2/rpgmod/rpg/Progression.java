@@ -42,7 +42,7 @@ public final class Progression {
 		if (gained > 0) {
 			player.sendSystemMessage(Component.literal("Niveau " + level + " ! ")
 					.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
-					.append(Component.literal("Points de stats à répartir : " + points + " (touche K)")
+					.append(Component.literal("Points de stats à répartir : " + points + " (menu : ").append(Component.keybind("key.rpgmod.stats")).append(")")
 							.withStyle(ChatFormatting.YELLOW)));
 			StatEffects.apply(player);
 			com.carlostm2.rpgmod.spell.SpellEngine.autofill(player);
