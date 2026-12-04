@@ -108,10 +108,17 @@ public final class Economy {
 	}
 
 	/** Les pièces ramassées partent dans la bourse (vérifié 4 fois par seconde). */
+	private static final java.util.Map<java.util.UUID, Integer> SEEN = new java.util.HashMap<>();
+
 	public static void tick(MinecraftServer server) {
 		if (server.getTickCount() % 5 != 0) return;
+		// On ne parcourt que les inventaires qui ont changé (plus une vérification complète toutes les 10 s).
+		boolean full = server.getTickCount() % 200 == 0;
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 			Inventory inv = p.getInventory();
+			int changed = inv.getTimesChanged();
+			Integer seen = SEEN.put(p.getUUID(), changed);
+			if (!full && seen != null && seen == changed) continue;
 			int gained = 0;
 			for (int i = 0; i < inv.getContainerSize(); i++) {
 				ItemStack st = inv.getItem(i);

@@ -117,6 +117,19 @@ public final class RpgCommands {
 									.append(Component.literal(" pour " + com.carlostm2.rpgmod.item.Economy.format(price))), false);
 							return 1;
 						}))
+						.then(Commands.literal("perf")
+								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+								.executes(ctx -> {
+									ctx.getSource().sendSuccess(() -> Component.literal(com.carlostm2.rpgmod.world.Perf.report()), false);
+									return 1;
+								}))
+						.then(Commands.literal("budget")
+								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+								.then(Commands.argument("ms", IntegerArgumentType.integer(1, 20)).executes(ctx -> {
+									com.carlostm2.rpgmod.world.BuildQueue.budgetMs = IntegerArgumentType.getInteger(ctx, "ms");
+									ctx.getSource().sendSuccess(() -> Component.literal("Budget de construction : " + com.carlostm2.rpgmod.world.BuildQueue.budgetMs + " ms par tick."), true);
+									return 1;
+								})))
 						.then(Commands.literal("xp")
 								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 								.then(Commands.argument("montant", IntegerArgumentType.integer(1)).executes(ctx -> {

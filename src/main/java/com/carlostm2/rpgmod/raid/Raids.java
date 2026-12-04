@@ -130,9 +130,11 @@ public final class Raids {
 		BlockPos center = new BlockPos(slot * 300, 64, 0);
 		RaidInstance inst = new RaidInstance(def, level, center);
 		inst.slot = slot;
-		inst.build();
-		inst.enter(group);
-		RUNNING.add(inst);
+		for (ServerPlayer m : group) m.sendOverlayMessage(Component.literal("Préparation de l'arène…").withStyle(ChatFormatting.GRAY));
+		com.carlostm2.rpgmod.world.BuildQueue.submit(level, inst.plan(), () -> {
+			inst.enter(group);
+			RUNNING.add(inst);
+		});
 		return true;
 	}
 

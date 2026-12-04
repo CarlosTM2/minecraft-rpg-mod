@@ -51,6 +51,8 @@ public final class RpgBlocks {
 	public static final Map<Block, Wood> WOODS = new LinkedHashMap<>();
 	public static final List<Wood> WOOD_LIST = new ArrayList<>();
 	public static final List<Item> BLOCK_ITEMS = new ArrayList<>();
+	/** Lanterne de mineur (plan débloqué en terminant la Mine abandonnée). */
+	public static Item LANTERNE;
 
 	private RpgBlocks() {
 	}
@@ -89,6 +91,8 @@ public final class RpgBlocks {
 		ore("minerai_d_infernite", Material.INFERNITE_BRUTE, 47, 20, SoundType.NETHERRACK, 3f, 3);
 		ore("minerai_d_astralite", Material.ASTRALITE_BRUTE, 61, 30, SoundType.STONE, 4f, 9);
 
+		block("lanterne_de_mineur", LanternShape::new, BlockBehaviour.Properties.of().strength(1f).lightLevel(s -> 15).sound(SoundType.LANTERN).noOcclusion(), true);
+		LANTERNE = BLOCK_ITEMS.get(BLOCK_ITEMS.size() - 1);
 		wood("argent", "Bouleau d'argent", 1, 4);
 		wood("sang", "Arbre de sang", 14, 7);
 		wood("givre", "Pin de givre", 31, 10);
@@ -129,6 +133,21 @@ public final class RpgBlocks {
 	private static void addFeature(java.util.function.Predicate<net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext> where,
 								   GenerationStep.Decoration step, String id) {
 		BiomeModifications.addFeature(where, step, ResourceKey.create(Registries.PLACED_FEATURE, RpgMod.id(id)));
+	}
+
+	/** Petite lanterne posée au sol. */
+	public static class LanternShape extends Block {
+		private static final net.minecraft.world.phys.shapes.VoxelShape SHAPE = Block.box(5, 0, 5, 11, 10, 11);
+
+		public LanternShape(BlockBehaviour.Properties p) {
+			super(p);
+		}
+
+		@Override
+		protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos,
+																	  net.minecraft.world.phys.shapes.CollisionContext ctx) {
+			return SHAPE;
+		}
 	}
 
 	/** Feuillage des nouveaux arbres : se fane quand plus aucune bûche de son essence n'est proche. */

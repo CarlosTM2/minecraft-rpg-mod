@@ -1,0 +1,205 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "rpgmod:block/lanterne_de_mineur",
+  "t": "rpgmod:block/lanterne_de_mineur"
+ },
+ "elements": [
+  {
+   "from": [
+    5,
+    0,
+    5
+   ],
+   "to": [
+    11,
+    8,
+    11
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      6,
+      8
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      6,
+      8
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      6,
+      8
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      6,
+      8
+     ],
+     "texture": "#t"
+    },
+    "up": {
+     "uv": [
+      10,
+      0,
+      16,
+      6
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      10,
+      0,
+      16,
+      6
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    8,
+    6
+   ],
+   "to": [
+    10,
+    10,
+    10
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6,
+      0,
+      10,
+      2
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      6,
+      0,
+      10,
+      2
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      6,
+      0,
+      10,
+      2
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      6,
+      0,
+      10,
+      2
+     ],
+     "texture": "#t"
+    },
+    "up": {
+     "uv": [
+      6,
+      0,
+      10,
+      2
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      6,
+      0,
+      10,
+      2
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    10,
+    7.5
+   ],
+   "to": [
+    8.5,
+    12,
+    8.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6,
+      4,
+      7,
+      6
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      6,
+      4,
+      7,
+      6
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      6,
+      4,
+      7,
+      6
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      6,
+      4,
+      7,
+      6
+     ],
+     "texture": "#t"
+    },
+    "up": {
+     "uv": [
+      6,
+      4,
+      7,
+      6
+     ],
+     "texture": "#t"
+    }
+   }
+  }
+ ]
+}

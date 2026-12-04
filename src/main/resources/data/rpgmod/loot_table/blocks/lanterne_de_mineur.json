@@ -1,0 +1,1 @@
+{"type": "minecraft:block", "pools": [{"condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "name": "rpgmod:lanterne_de_mineur"}], "rolls": 1}], "random_sequence": "rpgmod:blocks/lanterne_de_mineur"}

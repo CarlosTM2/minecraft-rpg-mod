@@ -56,6 +56,10 @@ public final class Crafting {
 			fail(p, r.profession().displayName + " niveau " + r.professionLevel() + " requis.");
 			return;
 		}
+		if ("lanterne_de_mineur".equals(r.id()) && com.carlostm2.rpgmod.title.Titles.data(p).counter("plan_lanterne") == 0) {
+			fail(p, "Plan requis : termine la Mine abandonnée pour l'apprendre.");
+			return;
+		}
 		if (!nearStation(p, r.profession())) {
 			fail(p, "Il faut être près de l'atelier : " + r.profession().hint + ".");
 			return;

@@ -115,6 +115,11 @@ public final class Dungeons {
 				"L'eau s'est retirée, mais l'odeur de la mer est restée. Les statues ont toutes les yeux ouverts."));
 
 		ServerTickEvents.END_SERVER_TICK.register(Dungeons::tick);
+		// Le wagon de la mine ne se casse pas et ne se monte pas.
+		net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((pl, lv, hand, e, hit) ->
+				e.entityTags().contains(MineEvent.WAGON_TAG) ? net.minecraft.world.InteractionResult.FAIL : net.minecraft.world.InteractionResult.PASS);
+		net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((pl, lv, hand, e, hit) ->
+				e.entityTags().contains(MineEvent.WAGON_TAG) ? net.minecraft.world.InteractionResult.FAIL : net.minecraft.world.InteractionResult.PASS);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			RUNNING.clear();
 			com.carlostm2.rpgmod.world.InstanceSlots.clear();
@@ -191,13 +196,15 @@ public final class Dungeons {
 		DungeonInstance inst = new DungeonInstance(d, dim, origin);
 		inst.slot = slot;
 		inst.onWin = onWin;
-		inst.build();
-		inst.enter(group);
+		// Construction étalée sur quelques ticks, puis entrée du groupe quand la salle est prête.
+		for (ServerPlayer m : group) m.sendOverlayMessage(Component.literal("Préparation du donjon…").withStyle(ChatFormatting.GRAY));
+		com.carlostm2.rpgmod.world.BuildQueue.submit(dim, inst.plan(), () -> inst.enter(group));
 		RUNNING.add(inst);
 		return true;
 	}
 
 	private static void tick(MinecraftServer server) {
+		for (DungeonInstance d : RUNNING) d.fastTick();
 		if (server.getTickCount() % 10 != 0) return;
 		RUNNING.removeIf(d -> {
 			if (d.tick()) return false;

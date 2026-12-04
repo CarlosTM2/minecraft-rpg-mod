@@ -153,6 +153,10 @@ public final class Recipes {
 				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.OEIL_DU_NEANT, 1), ing(Material.CHAMPIGNON_LUMINEUX, 4)));
 		meals();
 		metals();
+		// Lanterne de mineur : plan débloqué par la première victoire dans la Mine abandonnée.
+		add(new Recipe("lanterne_de_mineur", Profession.FORGERON, "Lanterne de mineur (x2) — plan de la Mine", 1, 1,
+				List.of(ing(Items.IRON_INGOT, 1), ing(Items.TORCH, 1), ing(Items.COAL, 2)),
+				p -> new ItemStack(com.carlostm2.rpgmod.world.RpgBlocks.LANTERNE), (p, r) -> new ItemStack(com.carlostm2.rpgmod.world.RpgBlocks.LANTERNE, 2)));
 	}
 
 	// ------------------------------------------------------------------ métaux rares (nouveaux gisements + ingrédients de monstres)

@@ -500,5 +500,6 @@
   "entity.rpgmod.valkyrie_dechue": "Valkyrie déchue",
   "entity.rpgmod.griffon_sauvage": "Griffon sauvage",
   "entity.rpgmod.elementaire_de_foudre": "Élémentaire de foudre",
-  "entity.rpgmod.archer_des_nuages": "Archer des nuages"
+  "entity.rpgmod.archer_des_nuages": "Archer des nuages",
+  "block.rpgmod.lanterne_de_mineur": "Lanterne de mineur"
 }

@@ -277,6 +277,7 @@ public final class SelfTest {
 		Tasks.later(60 + step + 4800, () -> {
 			RpgMod.LOGGER.info("SELFTEST objets 3D de sorts créés : {}", com.carlostm2.rpgmod.spell.Visual.created);
 			if (com.carlostm2.rpgmod.spell.Visual.created < 20) error("trop peu d'objets 3D créés", new IllegalStateException());
+			RpgMod.LOGGER.info("SELFTEST {}", com.carlostm2.rpgmod.world.Perf.report());
 			RpgMod.LOGGER.info("SELFTEST FIN erreurs={}", errors);
 			server.halt(false);
 		});
@@ -288,6 +289,20 @@ public final class SelfTest {
 			fp.setHealth(fp.getMaxHealth());
 			com.carlostm2.rpgmod.spell.Effects.apply(fp, com.carlostm2.rpgmod.spell.Fx.INVULNERABLE, 3000);
 			boolean ok = com.carlostm2.rpgmod.dungeon.Dungeons.start(fp, "mine_abandonnee");
+			// La salle se construit sur quelques ticks : on attend l'entrée.
+			Tasks.repeat(2, 200, w -> {
+				if (com.carlostm2.rpgmod.dungeon.Dungeons.instanceOf(fp) == null && w < 199) return true;
+				RpgMod.LOGGER.info("SELFTEST donjon prêt après {} ticks", w * 2);
+				testDungeonRun(fp, level, ok);
+				return false;
+			});
+		} catch (RuntimeException ex) {
+			error("donjon", ex);
+		}
+	}
+
+	private static void testDungeonRun(FakePlayer fp, ServerLevel level, boolean ok) {
+		try {
 			var inst = com.carlostm2.rpgmod.dungeon.Dungeons.instanceOf(fp);
 			RpgMod.LOGGER.info("SELFTEST donjon lancé={} instance={} position={} dimension={} (dédiée chargée={}) mode={}", ok, inst != null, fp.blockPosition(),
 					fp.level().dimension(), level.getServer().getLevel(com.carlostm2.rpgmod.world.RpgDims.DONJONS) != null, fp.gameMode());
@@ -304,13 +319,18 @@ public final class SelfTest {
 				if (fp.distanceToSqr(pin[0], pin[1], pin[2]) > 2) com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(fp, dl, pin[0], pin[1], pin[2]);
 				return true;
 			});
-			Tasks.repeat(20, 30, i -> {
+			Tasks.repeat(20, 40, i -> {
 				var in = pinned.isFinished() ? null : pinned;
 				if (in == null) {
 					RpgMod.LOGGER.info("SELFTEST donjon terminé={} après {} étapes", pinned.isFinished(), i);
 					return false;
 				}
-				if (i == 29) error("donjon pas terminé", new IllegalStateException());
+				if (i == 39) error("donjon pas terminé", new IllegalStateException());
+				String ev = in.testHook();
+				if (ev != null) {
+					RpgMod.LOGGER.info("SELFTEST mine : {}", ev);
+					return true;
+				}
 				int killed = 0;
 				for (var m : in.aliveMobs()) {
 					m.hurtServer(dl, fp.damageSources().playerAttack(fp), 1_000_000f);
@@ -338,6 +358,19 @@ public final class SelfTest {
 			fp.setHealth(fp.getMaxHealth());
 			com.carlostm2.rpgmod.spell.Effects.apply(fp, com.carlostm2.rpgmod.spell.Fx.INVULNERABLE, 3000);
 			boolean ok = com.carlostm2.rpgmod.raid.Raids.start(fp, "assaut_des_fletris");
+			Tasks.repeat(2, 200, w -> {
+				if (com.carlostm2.rpgmod.raid.Raids.instanceOf(fp) == null && w < 199) return true;
+				RpgMod.LOGGER.info("SELFTEST raid prêt après {} ticks", w * 2);
+				testRaidRun(fp, ok);
+				return false;
+			});
+		} catch (RuntimeException ex) {
+			error("raid", ex);
+		}
+	}
+
+	private static void testRaidRun(FakePlayer fp, boolean ok) {
+		try {
 			var inst = com.carlostm2.rpgmod.raid.Raids.instanceOf(fp);
 			RpgMod.LOGGER.info("SELFTEST raid lancé={} instance={} position={} dimension={} mode={}", ok, inst != null, fp.blockPosition(),
 					fp.level().dimension(), fp.gameMode());

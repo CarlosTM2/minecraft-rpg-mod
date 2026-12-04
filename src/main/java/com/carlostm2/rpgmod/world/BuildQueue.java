@@ -1,0 +1,97 @@
+package com.carlostm2.rpgmod.world;
+
+import com.carlostm2.rpgmod.RpgMod;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+
+/**
+ * Constructions des instances (donjons, raids) étalées sur plusieurs ticks, avec un budget de temps partagé entre
+ * toutes les constructions en cours : on évite les gros pics quand deux groupes partent en même temps.
+ */
+public final class BuildQueue {
+	/** Budget par tick, en millisecondes (réglable : /rpg admin budget). */
+	public static double budgetMs = 2.0;
+	private static final int FLAGS = 2 | 16;
+
+	/** Liste d'écritures de blocs à faire. */
+	public static final class Ops {
+		final List<BlockPos> pos = new ArrayList<>();
+		final List<BlockState> states = new ArrayList<>();
+
+		public void add(int x, int y, int z, BlockState s) {
+			pos.add(new BlockPos(x, y, z));
+			states.add(s);
+		}
+
+		public int size() {
+			return pos.size();
+		}
+	}
+
+	private static final class Job {
+		final ServerLevel level;
+		final Ops ops;
+		final Runnable done;
+		int i;
+		long started = System.nanoTime();
+
+		Job(ServerLevel level, Ops ops, Runnable done) {
+			this.level = level;
+			this.ops = ops;
+			this.done = done;
+		}
+	}
+
+	private static final Deque<Job> JOBS = new ArrayDeque<>();
+
+	private BuildQueue() {
+	}
+
+	public static void init() {
+		ServerTickEvents.END_SERVER_TICK.register(s -> tick());
+		ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
+			// Arrêt du serveur : on termine tout ce qui reste (les mondes doivent rester cohérents).
+			while (!JOBS.isEmpty()) {
+				Job j = JOBS.poll();
+				for (; j.i < j.ops.size(); j.i++) j.level.setBlock(j.ops.pos.get(j.i), j.ops.states.get(j.i), FLAGS);
+			}
+		});
+	}
+
+	public static void submit(ServerLevel level, Ops ops, Runnable done) {
+		JOBS.add(new Job(level, ops, done));
+	}
+
+	public static int pending() {
+		return JOBS.size();
+	}
+
+	private static void tick() {
+		if (JOBS.isEmpty()) return;
+		long deadline = System.nanoTime() + (long) (budgetMs * 1_000_000);
+		while (!JOBS.isEmpty()) {
+			Job j = JOBS.peek();
+			int end = Math.min(j.ops.size(), j.i + 128);
+			for (; j.i < end; j.i++) j.level.setBlock(j.ops.pos.get(j.i), j.ops.states.get(j.i), FLAGS);
+			if (j.i >= j.ops.size()) {
+				JOBS.poll();
+				if (com.carlostm2.rpgmod.SelfTest.ACTIVE)
+					RpgMod.LOGGER.info("Construction : {} blocs en {} ms", j.ops.size(), (System.nanoTime() - j.started) / 1_000_000);
+				try {
+					j.done.run();
+				} catch (RuntimeException ex) {
+					RpgMod.LOGGER.error("Fin de construction en erreur", ex);
+				}
+			}
+			if (System.nanoTime() >= deadline) return;
+		}
+	}
+}

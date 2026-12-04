@@ -98,8 +98,20 @@ public final class RaidInstance {
 
 	// ------------------------------------------------------------------ construction
 
+	private com.carlostm2.rpgmod.world.BuildQueue.Ops ops;
+
 	private void set(int x, int y, int z, Block b) {
-		level.setBlock(new BlockPos(x, y, z), b.defaultBlockState(), FLAGS);
+		if (ops != null) ops.add(x, y, z, b.defaultBlockState());
+		else level.setBlock(new BlockPos(x, y, z), b.defaultBlockState(), FLAGS);
+	}
+
+	/** Écritures de l'arène, faites ensuite par la file de construction. */
+	com.carlostm2.rpgmod.world.BuildQueue.Ops plan() {
+		ops = new com.carlostm2.rpgmod.world.BuildQueue.Ops();
+		build();
+		var out = ops;
+		ops = null;
+		return out;
 	}
 
 	void build() {

@@ -191,7 +191,8 @@ public final class Titles {
 
 	/** Toutes les secondes : vérifie les conditions de chaque joueur. */
 	private static void tick(MinecraftServer server) {
-		if (server.getTickCount() % 20 != 0) return;
+		// Toutes les 5 s : obtenir un titre quelques secondes plus tard ne change rien, et c'est 5 fois moins de calculs.
+		if (server.getTickCount() % 100 != 0) return;
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 			if (!RpgAttachments.get(p).hasClass()) continue;
 			for (Title t : ALL.values()) {

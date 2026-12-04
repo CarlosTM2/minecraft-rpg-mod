@@ -500,5 +500,6 @@
   "entity.rpgmod.valkyrie_dechue": "Fallen Valkyrie",
   "entity.rpgmod.griffon_sauvage": "Wild Griffin",
   "entity.rpgmod.elementaire_de_foudre": "Lightning Elemental",
-  "entity.rpgmod.archer_des_nuages": "Cloud Archer"
+  "entity.rpgmod.archer_des_nuages": "Cloud Archer",
+  "block.rpgmod.lanterne_de_mineur": "Miner's Lantern"
 }

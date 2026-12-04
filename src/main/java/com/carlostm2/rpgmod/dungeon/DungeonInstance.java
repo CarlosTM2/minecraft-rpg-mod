@@ -74,6 +74,7 @@ public final class DungeonInstance {
 		this.def = def;
 		this.level = level;
 		this.origin = origin;
+		this.mine = MineEvent.applies(def) ? new MineEvent(this) : null;
 	}
 
 	public ServerLevel level() {
@@ -111,12 +112,50 @@ public final class DungeonInstance {
 
 	// ------------------------------------------------------------------ construction
 
+	/** Écriture de bloc (immédiate, ou mise dans la file de construction pendant build()). */
+	interface BlockSetter {
+		void set(int x, int y, int z, BlockState s);
+	}
+
+	private com.carlostm2.rpgmod.world.BuildQueue.Ops ops;
+	final MineEvent mine;
+	/** Faux tant que la salle n'est pas construite et le groupe entré. */
+	boolean ready;
+
 	private void set(int x, int y, int z, Block b) {
-		level.setBlock(new BlockPos(x, y, z), b.defaultBlockState(), FLAGS);
+		set(x, y, z, b.defaultBlockState());
 	}
 
 	private void set(int x, int y, int z, BlockState s) {
-		level.setBlock(new BlockPos(x, y, z), s, FLAGS);
+		if (ops != null) ops.add(x, y, z, s);
+		else level.setBlock(new BlockPos(x, y, z), s, FLAGS);
+	}
+
+	/** Prépare toutes les écritures de blocs sans les faire (elles passent par la file de construction). */
+	com.carlostm2.rpgmod.world.BuildQueue.Ops plan() {
+		ops = new com.carlostm2.rpgmod.world.BuildQueue.Ops();
+		build();
+		var out = ops;
+		ops = null;
+		return out;
+	}
+
+	/** Autotest des mécaniques de la mine. */
+	public String testHook() {
+		return mine == null ? null : mine.testAdvance();
+	}
+
+	Mob boss() {
+		return boss;
+	}
+
+	void track(Mob m) {
+		alive.add(m);
+	}
+
+	/** Chaque tick (mécaniques fines, comme le wagon de la mine). */
+	void fastTick() {
+		if (ready && !finished && mine != null) mine.tick();
 	}
 
 	void build() {
@@ -158,6 +197,7 @@ public final class DungeonInstance {
 		}
 		// Entrée : une petite lumière.
 		set(roomMinX(0) + 1, origin.getY() + 1, oz, Blocks.LANTERN);
+		if (mine != null) mine.build(this::set);
 	}
 
 	/** Grille entre la salle i et la suivante. */
@@ -171,7 +211,9 @@ public final class DungeonInstance {
 	// ------------------------------------------------------------------ déroulement
 
 	void enter(List<ServerPlayer> players) {
+		ready = true;
 		for (ServerPlayer p : players) {
+			if (p.hasDisconnected() || !p.isAlive()) continue;
 			party.add(p.getUUID());
 			refs.put(p.getUUID(), p);
 			returns.put(p.getUUID(), new Return(p.level(), p.getX(), p.getY(), p.getZ()));
@@ -193,7 +235,7 @@ public final class DungeonInstance {
 		return refs.get(id);
 	}
 
-	private List<ServerPlayer> players() {
+	List<ServerPlayer> players() {
 		List<ServerPlayer> out = new ArrayList<>();
 		for (UUID id : party) {
 			ServerPlayer p = player(id);
@@ -213,6 +255,10 @@ public final class DungeonInstance {
 			spawnBoss();
 			return;
 		}
+		if (mine != null && i == MineEvent.WAGON_ROOM) {
+			mine.startWagonRoom();
+			return;
+		}
 		int count = 3 + i + n * 2;
 		for (int k = 0; k < count; k++) {
 			EntityType<? extends Mob> type = def.mobs().get(r.nextInt(def.mobs().size())).get();
@@ -229,7 +275,7 @@ public final class DungeonInstance {
 		}
 	}
 
-	private void prepare(Mob m, int lvl) {
+	void prepare(Mob m, int lvl) {
 		((AttachmentTarget) m).setAttached(MobLevels.LEVEL, lvl);
 		MobLevels.apply(m, lvl);
 		m.setHealth(m.getMaxHealth());
@@ -275,6 +321,8 @@ public final class DungeonInstance {
 	/** Appelé toutes les 10 ticks. Renvoie false quand la partie est terminée. */
 	boolean tick() {
 		age += 10;
+		// Pas encore prête : la construction est en cours (avec une limite de sécurité).
+		if (!ready) return age < 20 * 120;
 		List<ServerPlayer> ps = players();
 		if (closing >= 0) {
 			closing -= 10;
@@ -305,7 +353,7 @@ public final class DungeonInstance {
 			if (boss != null && !boss.isAlive()) victory(ps);
 			return true;
 		}
-		if (!waiting && alive.isEmpty()) {
+		if (!waiting && alive.isEmpty() && (mine == null || !mine.wagonActive())) {
 			waiting = true;
 			gate(room, false);
 			for (ServerPlayer p : ps) {
@@ -356,6 +404,15 @@ public final class DungeonInstance {
 				continue;
 			}
 			Quests.onDungeon(p, def.id());
+			// Mine abandonnée : la première victoire débloque le plan de la lanterne de mineur.
+			if (mine != null && com.carlostm2.rpgmod.title.Titles.data(p).counter("plan_lanterne") == 0) {
+				com.carlostm2.rpgmod.title.Titles.count(p, "plan_lanterne", 1);
+				p.sendSystemMessage(Component.literal("📜 Nouveau plan : Lanterne de mineur !").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+				p.sendSystemMessage(Component.literal("À fabriquer chez le Forgeron (près d'une enclume, niveau 1) : 1 lingot de fer, 1 torche, 2 charbons → 2 lanternes. "
+						+ "En voici une pour commencer.").withStyle(ChatFormatting.YELLOW));
+				ItemStack lamp = new ItemStack(com.carlostm2.rpgmod.world.RpgBlocks.LANTERNE);
+				if (!p.getInventory().add(lamp)) p.spawnAtLocation(level, lamp);
+			}
 			com.carlostm2.rpgmod.title.Titles.count(p, "donjons", 1);
 			com.carlostm2.rpgmod.title.Titles.count(p, "donjon_" + def.id(), 1);
 		}
@@ -393,6 +450,7 @@ public final class DungeonInstance {
 	/** Ramène le groupe et retire les monstres restants. */
 	void close() {
 		if (eliteBar != null) eliteBar.removeAllPlayers();
+		if (mine != null) mine.close();
 		for (Mob m : alive) if (!m.isRemoved()) m.discard();
 		for (net.minecraft.world.entity.Entity e : level.getEntitiesOfClass(Mob.class,
 				new net.minecraft.world.phys.AABB(origin.getX() - 4, origin.getY() - 4, origin.getZ() - 16,
