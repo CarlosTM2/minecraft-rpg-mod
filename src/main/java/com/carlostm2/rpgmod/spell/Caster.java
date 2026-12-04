@@ -377,15 +377,36 @@ public final class Caster {
 		return v;
 	}
 
+	/** Tag posé par /rpg effets reduits : les sorts des autres joueurs n'envoient qu'un quart de leurs particules. */
+	public static final String REDUCED_TAG = "rpgmod.effets_reduits";
+
+	public static boolean reduced(ServerPlayer sp) {
+		return sp.entityTags().contains(REDUCED_TAG);
+	}
+
+	/** Envoie des particules joueur par joueur : le lanceur voit tout, les autres selon leur réglage. */
+	private void emit(ParticleOptions type, double x, double y, double z, int count, double dx, double dy, double dz, double speed, int idx) {
+		for (ServerPlayer sp : level.players()) {
+			if (sp.distanceToSqr(x, y, z) > 64 * 64) continue;
+			int c = count;
+			if (sp != p && reduced(sp)) {
+				if (count <= 1) {
+					if (idx % 4 != 0) continue;
+				} else c = Math.max(1, count / 4);
+			}
+			level.sendParticles(sp, type, false, false, x, y, z, c, dx, dy, dz, speed);
+		}
+	}
+
 	public void burst(ParticleOptions type, Vec3 pos, int count, double spread, double speed) {
-		level.sendParticles(type, pos.x, pos.y, pos.z, count, spread, spread, spread, speed);
+		emit(type, pos.x, pos.y, pos.z, count, spread, spread, spread, speed, 0);
 	}
 
 	public void ring(ParticleOptions type, Vec3 center, double r, int points) {
 		if (!Double.isFinite(r) || points > 400) return;
 		for (int i = 0; i < points; i++) {
 			double a = Math.PI * 2 * i / points;
-			level.sendParticles(type, center.x + Math.cos(a) * r, center.y, center.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
+			emit(type, center.x + Math.cos(a) * r, center.y, center.z + Math.sin(a) * r, 1, 0, 0, 0, 0, i);
 		}
 	}
 
@@ -394,9 +415,10 @@ public final class Caster {
 		double len = d.length();
 		if (len < 1e-3 || !Double.isFinite(len) || len > 128 || step <= 0) return;
 		Vec3 u = d.scale(1 / len);
+		int i = 0;
 		for (double t = 0; t <= len; t += step) {
 			Vec3 pt = from.add(u.scale(t));
-			level.sendParticles(type, pt.x, pt.y, pt.z, 1, 0, 0, 0, 0);
+			emit(type, pt.x, pt.y, pt.z, 1, 0, 0, 0, 0, i++);
 		}
 	}
 

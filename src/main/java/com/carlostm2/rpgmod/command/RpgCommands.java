@@ -123,6 +123,19 @@ public final class RpgCommands {
 									ctx.getSource().sendSuccess(() -> Component.literal(com.carlostm2.rpgmod.world.Perf.report()), false);
 									return 1;
 								}))
+						.then(Commands.literal("effets")
+								.then(Commands.literal("reduits").executes(ctx -> {
+									var sp = ctx.getSource().getPlayerOrException();
+									sp.addTag(com.carlostm2.rpgmod.spell.Caster.REDUCED_TAG);
+									ctx.getSource().sendSuccess(() -> Component.literal("Effets des sorts des autres joueurs réduits (tes propres sorts restent complets)."), false);
+									return 1;
+								}))
+								.then(Commands.literal("complets").executes(ctx -> {
+									var sp = ctx.getSource().getPlayerOrException();
+									sp.removeTag(com.carlostm2.rpgmod.spell.Caster.REDUCED_TAG);
+									ctx.getSource().sendSuccess(() -> Component.literal("Effets des sorts des autres joueurs complets."), false);
+									return 1;
+								})))
 						.then(Commands.literal("pregen")
 								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 								.then(Commands.literal("stop").executes(ctx -> {
