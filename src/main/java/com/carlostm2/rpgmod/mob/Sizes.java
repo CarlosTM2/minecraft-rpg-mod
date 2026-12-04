@@ -72,6 +72,18 @@ public final class Sizes {
 		}
 	}
 
+	/** Impose une taille (donjons : chaque salle a ses avortons, ses grands et parfois un colosse). */
+	public static void force(Mob m, Size s) {
+		if (m instanceof Bosses.Boss || m.entityTags().stream().anyMatch(t -> t.startsWith(TAG))) return;
+		m.addTag(TAG + s.id);
+		apply(m, s);
+		m.setHealth(m.getMaxHealth());
+		if (s == Size.COLOSSE && !m.hasCustomName()) {
+			m.setCustomName(Component.literal("Colosse — ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD).append(m.getType().getDescription()));
+			m.setCustomNameVisible(true);
+		}
+	}
+
 	/** Réapplique les modificateurs (au rechargement du monde). */
 	public static void reload(Mob m) {
 		Size s = of(m);

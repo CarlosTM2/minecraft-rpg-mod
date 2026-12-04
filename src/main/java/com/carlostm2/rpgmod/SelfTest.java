@@ -271,10 +271,12 @@ public final class SelfTest {
 			step += 300;
 		}
 		Tasks.later(60 + step + 20, () -> testDungeon(fp, level));
-		Tasks.later(60 + step + 720, () -> testRaid(fp));
-		Tasks.later(60 + step + 2400, () -> testTower(fp));
+		// Les dix donjons s'enchaînent (≈ 3000 ticks), puis raid et tour.
+		int z = 3000;
+		Tasks.later(60 + step + 720 + z, () -> testRaid(fp));
+		Tasks.later(60 + step + 2400 + z, () -> testTower(fp));
 		Tasks.later(60 + step + 30, () -> testRuins(level, base));
-		Tasks.later(60 + step + 4800, () -> {
+		Tasks.later(60 + step + 4800 + z, () -> {
 			RpgMod.LOGGER.info("SELFTEST objets 3D de sorts créés : {}", com.carlostm2.rpgmod.spell.Visual.created);
 			if (com.carlostm2.rpgmod.spell.Visual.created < 20) error("trop peu d'objets 3D créés", new IllegalStateException());
 			RpgMod.LOGGER.info("SELFTEST {}", com.carlostm2.rpgmod.world.Perf.report());
@@ -284,16 +286,29 @@ public final class SelfTest {
 	}
 
 	/** Donjon complet : construction, salles, grilles, boss, victoire, retour. */
+	private static final String[] ZONES = {"mine_abandonnee", "crypte_des_marais", "repaire_des_brigands", "ruines_de_la_jungle", "racines_de_l_ancien",
+			"caverne_de_cristal", "tombeau_des_sables", "temple_englouti", "glacier_hurlant", "citadelle_du_neant"};
+
 	private static void testDungeon(FakePlayer fp, ServerLevel level) {
+		testDungeon(fp, level, 0);
+	}
+
+	private static void testDungeon(FakePlayer fp, ServerLevel level, int idx) {
+		Runnable next = () -> {
+			if (idx + 1 >= ZONES.length) return;
+			com.carlostm2.rpgmod.dungeon.Dungeons.leave(fp);
+			Tasks.later(10, () -> testDungeon(fp, level, idx + 1));
+		};
 		try {
 			fp.setHealth(fp.getMaxHealth());
 			com.carlostm2.rpgmod.spell.Effects.apply(fp, com.carlostm2.rpgmod.spell.Fx.INVULNERABLE, 3000);
-			boolean ok = com.carlostm2.rpgmod.dungeon.Dungeons.start(fp, "mine_abandonnee");
+			RpgMod.LOGGER.info("SELFTEST donjon {} ({}/{})", ZONES[idx], idx + 1, ZONES.length);
+			boolean ok = com.carlostm2.rpgmod.dungeon.Dungeons.start(fp, ZONES[idx]);
 			// La salle se construit sur quelques ticks : on attend l'entrée.
 			Tasks.repeat(2, 200, w -> {
 				if (com.carlostm2.rpgmod.dungeon.Dungeons.instanceOf(fp) == null && w < 199) return true;
 				RpgMod.LOGGER.info("SELFTEST donjon prêt après {} ticks", w * 2);
-				testDungeonRun(fp, level, ok);
+				testDungeonRun(fp, level, ok, next);
 				return false;
 			});
 		} catch (RuntimeException ex) {
@@ -301,20 +316,21 @@ public final class SelfTest {
 		}
 	}
 
-	private static void testDungeonRun(FakePlayer fp, ServerLevel level, boolean ok) {
+	private static void testDungeonRun(FakePlayer fp, ServerLevel level, boolean ok, Runnable next) {
 		try {
 			var inst = com.carlostm2.rpgmod.dungeon.Dungeons.instanceOf(fp);
 			RpgMod.LOGGER.info("SELFTEST donjon lancé={} instance={} position={} dimension={} (dédiée chargée={}) mode={}", ok, inst != null, fp.blockPosition(),
 					fp.level().dimension(), level.getServer().getLevel(com.carlostm2.rpgmod.world.RpgDims.DONJONS) != null, fp.gameMode());
 			if (!ok || inst == null) {
 				error("donjon non lancé", new IllegalStateException());
+				next.run();
 				return;
 			}
 			// Le joueur factice ne charge pas les chunks : on le maintient dans la salle courante.
 			double[] pin = {fp.getX(), fp.getY(), fp.getZ()};
 			com.carlostm2.rpgmod.dungeon.DungeonInstance pinned = inst;
 			ServerLevel dl = inst.level();
-			Tasks.repeat(1, 700, i -> {
+			Tasks.repeat(1, 900, i -> {
 				if (pinned.isFinished()) return false;
 				if (fp.distanceToSqr(pin[0], pin[1], pin[2]) > 2) com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(fp, dl, pin[0], pin[1], pin[2]);
 				return true;
@@ -323,12 +339,17 @@ public final class SelfTest {
 				var in = pinned.isFinished() ? null : pinned;
 				if (in == null) {
 					RpgMod.LOGGER.info("SELFTEST donjon terminé={} après {} étapes", pinned.isFinished(), i);
+					next.run();
 					return false;
 				}
-				if (i == 39) error("donjon pas terminé", new IllegalStateException());
+				if (i == 39) {
+					error("donjon pas terminé : " + pinned.currentRoom(), new IllegalStateException());
+					next.run();
+					return false;
+				}
 				String ev = in.testHook();
 				if (ev != null) {
-					RpgMod.LOGGER.info("SELFTEST mine : {}", ev);
+					RpgMod.LOGGER.info("SELFTEST mécanique : {}", ev);
 					return true;
 				}
 				int killed = 0;

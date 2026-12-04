@@ -37,13 +37,13 @@ jobs:
           printf "online-mode=false\nspawn-protection=0\nmax-tick-time=20000\npause-when-empty-seconds=0\n" > run/server.properties
           ./gradlew runServer --console=plain > boot.log 2>&1 &
           PID=$!
-          for i in $(seq 1 200); do
+          for i in $(seq 1 320); do
             if grep -q "SELFTEST FIN" boot.log; then break; fi
             if ! kill -0 $PID 2>/dev/null; then break; fi
             sleep 3
           done
           sleep 5; kill $PID 2>/dev/null || true; pkill -f KnotServer || true
-          grep -E "SELFTEST|Mixin|ERROR|Exception|Done \(" boot.log | head -150
+          grep -E "SELFTEST|Mixin|ERROR|Exception|Done \(" boot.log | head -260
           for f in run/crash-reports/*.txt; do [ -f "$f" ] && head -80 "$f"; done
           grep -A25 "SELFTEST ERREUR" boot.log | head -150 || true
           echo "===== fin du journal ====="; tail -60 boot.log

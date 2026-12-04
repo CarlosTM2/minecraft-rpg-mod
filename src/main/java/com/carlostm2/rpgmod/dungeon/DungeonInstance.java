@@ -74,7 +74,7 @@ public final class DungeonInstance {
 		this.def = def;
 		this.level = level;
 		this.origin = origin;
-		this.mine = MineEvent.applies(def) ? new MineEvent(this) : null;
+		this.event = ZoneEvent.of(this);
 	}
 
 	public ServerLevel level() {
@@ -118,7 +118,7 @@ public final class DungeonInstance {
 	}
 
 	private com.carlostm2.rpgmod.world.BuildQueue.Ops ops;
-	final MineEvent mine;
+	final ZoneEvent event;
 	/** Faux tant que la salle n'est pas construite et le groupe entré. */
 	boolean ready;
 
@@ -142,7 +142,7 @@ public final class DungeonInstance {
 
 	/** Autotest des mécaniques de la mine. */
 	public String testHook() {
-		return mine == null ? null : mine.testAdvance();
+		return event == null ? null : event.testAdvance();
 	}
 
 	Mob boss() {
@@ -155,7 +155,7 @@ public final class DungeonInstance {
 
 	/** Chaque tick (mécaniques fines, comme le wagon de la mine). */
 	void fastTick() {
-		if (ready && !finished && mine != null) mine.tick();
+		if (ready && !finished && event != null) event.tick();
 	}
 
 	void build() {
@@ -197,7 +197,7 @@ public final class DungeonInstance {
 		}
 		// Entrée : une petite lumière.
 		set(roomMinX(0) + 1, origin.getY() + 1, oz, Blocks.LANTERN);
-		if (mine != null) mine.build(this::set);
+		if (event != null) event.build(this::set);
 	}
 
 	/** Grille entre la salle i et la suivante. */
@@ -255,21 +255,27 @@ public final class DungeonInstance {
 			spawnBoss();
 			return;
 		}
-		if (mine != null && i == MineEvent.WAGON_ROOM) {
-			mine.startWagonRoom();
-			return;
-		}
+		if (event != null && event.startRoom(i)) return;
 		int count = 3 + i + n * 2;
+		// Monstres propres au donjon (bestiaire « donjon_<id> »), mêlés aux habitués.
+		List<EntityType<? extends Mob>> own = com.carlostm2.rpgmod.mob.Bestiary.pool("donjon_" + def.id());
 		for (int k = 0; k < count; k++) {
-			EntityType<? extends Mob> type = def.mobs().get(r.nextInt(def.mobs().size())).get();
+			EntityType<? extends Mob> type = !own.isEmpty() && r.nextFloat() < 0.55f ? own.get(r.nextInt(own.size()))
+					: def.mobs().get(r.nextInt(def.mobs().size())).get();
 			Mob m = type.create(level, EntitySpawnReason.MOB_SUMMONED);
 			if (m == null) continue;
 			m.setPos(x0 + 3 + r.nextInt(ROOM - 5) + 0.5, origin.getY() + 1, origin.getZ() - half + 2 + r.nextInt(ROOM - 4) + 0.5);
 			prepare(m, def.level() + i);
+			// Des tailles variées : un grand par salle, des avortons, et un colosse possible à partir de la 2e salle.
+			com.carlostm2.rpgmod.mob.Sizes.Size size = k == 0 ? com.carlostm2.rpgmod.mob.Sizes.Size.GRAND
+					: k == 1 && i >= 1 && r.nextFloat() < 0.3f ? com.carlostm2.rpgmod.mob.Sizes.Size.COLOSSE
+					: r.nextFloat() < 0.2f ? com.carlostm2.rpgmod.mob.Sizes.Size.MINUSCULE : null;
+			if (size != null) com.carlostm2.rpgmod.mob.Sizes.force(m, size);
 			level.addFreshEntity(m);
 			alive.add(m);
 			level.sendParticles(ParticleTypes.LARGE_SMOKE, m.getX(), m.getY() + 0.5, m.getZ(), 6, 0.3, 0.4, 0.3, 0.02);
 		}
+		if (event != null) event.afterSpawn(i);
 		for (ServerPlayer p : players()) {
 			p.sendOverlayMessage(Component.literal("Salle " + (i + 1) + " / " + def.rooms() + " — " + alive.size() + " ennemis").withStyle(ChatFormatting.RED));
 		}
@@ -353,7 +359,7 @@ public final class DungeonInstance {
 			if (boss != null && !boss.isAlive()) victory(ps);
 			return true;
 		}
-		if (!waiting && alive.isEmpty() && (mine == null || !mine.wagonActive())) {
+		if (!waiting && alive.isEmpty() && (event == null || !event.blocksGate())) {
 			waiting = true;
 			gate(room, false);
 			for (ServerPlayer p : ps) {
@@ -405,7 +411,7 @@ public final class DungeonInstance {
 			}
 			Quests.onDungeon(p, def.id());
 			// Mine abandonnée : la première victoire débloque le plan de la lanterne de mineur.
-			if (mine != null && com.carlostm2.rpgmod.title.Titles.data(p).counter("plan_lanterne") == 0) {
+			if (event instanceof MineEvent && com.carlostm2.rpgmod.title.Titles.data(p).counter("plan_lanterne") == 0) {
 				com.carlostm2.rpgmod.title.Titles.count(p, "plan_lanterne", 1);
 				p.sendSystemMessage(Component.literal("📜 Nouveau plan : Lanterne de mineur !").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 				p.sendSystemMessage(Component.literal("À fabriquer chez le Forgeron (près d'une enclume, niveau 1) : 1 lingot de fer, 1 torche, 2 charbons → 2 lanternes. "
@@ -450,7 +456,7 @@ public final class DungeonInstance {
 	/** Ramène le groupe et retire les monstres restants. */
 	void close() {
 		if (eliteBar != null) eliteBar.removeAllPlayers();
-		if (mine != null) mine.close();
+		if (event != null) event.close();
 		for (Mob m : alive) if (!m.isRemoved()) m.discard();
 		for (net.minecraft.world.entity.Entity e : level.getEntitiesOfClass(Mob.class,
 				new net.minecraft.world.phys.AABB(origin.getX() - 4, origin.getY() - 4, origin.getZ() - 16,

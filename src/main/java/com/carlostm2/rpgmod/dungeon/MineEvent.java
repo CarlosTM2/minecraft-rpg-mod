@@ -42,7 +42,7 @@ import java.util.UUID;
  *   rails : on a une seconde et demie pour sortir de la ligne.</li>
  * </ul>
  */
-final class MineEvent {
+final class MineEvent extends ZoneEvent {
 	static final String ID = "mine_abandonnee";
 	static final String WAGON_TAG = "rpgmod_wagon";
 	static final int WAGON_ROOM = 1;
@@ -51,7 +51,6 @@ final class MineEvent {
 
 	enum State { BLOCKED, MOVING, DONE }
 
-	private final DungeonInstance d;
 	State state = State.BLOCKED;
 	private Entity wagon;
 	private float hp = WAGON_HP;
@@ -70,23 +69,23 @@ final class MineEvent {
 	private int webLife;
 
 	MineEvent(DungeonInstance d) {
-		this.d = d;
+		super(d);
 	}
 
 	static boolean applies(Dungeon def) {
 		return ID.equals(def.id());
 	}
 
-	private ServerLevel level() {
-		return d.level;
+	@Override
+	boolean startRoom(int i) {
+		if (i != WAGON_ROOM) return false;
+		startWagonRoom();
+		return true;
 	}
 
-	private int oy() {
-		return d.origin.getY();
-	}
-
-	private int oz() {
-		return d.origin.getZ();
+	@Override
+	boolean blocksGate() {
+		return wagonActive();
 	}
 
 	private double startX() {
@@ -97,6 +96,7 @@ final class MineEvent {
 		return d.roomMinX(WAGON_ROOM) + DungeonInstance.ROOM - 1.5;
 	}
 
+	@Override
 	/** Pose les rails, les gravats sur l'aiguillage et le levier (pendant la construction). */
 	void build(DungeonInstance.BlockSetter set) {
 		int x0 = d.roomMinX(WAGON_ROOM);
