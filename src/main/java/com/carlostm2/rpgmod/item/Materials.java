@@ -171,7 +171,7 @@ public final class Materials {
 			if (fam[2] != null && mobLevel >= fam[2].level && r.nextDouble() < 0.007 * mult) drop(killer, victim, fam[2], 1);
 		}
 		if (victim instanceof net.minecraft.world.entity.monster.Enemy) {
-			if (mobLevel >= 80 && r.nextDouble() < 0.0015 + luck / 20) drop(killer, victim, Material.RUNE_ANTIQUE, 1);
+			if (mobLevel >= Material.RUNE_ANTIQUE.level && r.nextDouble() < 0.0015 + luck / 20) drop(killer, victim, Material.RUNE_ANTIQUE, 1);
 			if (com.carlostm2.rpgmod.tower.Abysses.in(victim.level()) && r.nextDouble() < 0.004 + luck / 10) drop(killer, victim, Material.LARME_DE_L_ABYSSE, 1);
 		}
 		if (r.nextDouble() < 0.04 + luck) drop(killer, victim, Material.FRAGMENT_D_AME, 1);
@@ -179,11 +179,11 @@ public final class Materials {
 		boolean beast = victim instanceof net.minecraft.world.entity.animal.Animal || victim.getType() == Monsters.BETE_DES_BADLANDS
 				|| victim.getType() == Monsters.YETI || victim.getType() == Monsters.RODEUR_DE_JUNGLE;
 		if (beast && r.nextDouble() < 0.35 + luck) drop(killer, victim, Material.VIANDE_DE_BETE, 1 + r.nextInt(2));
-		if (mobLevel >= 60 && r.nextDouble() < 0.10 + luck) drop(killer, victim, Material.ECLAT_RUNIQUE, 1);
-		if (mobLevel >= 75 && r.nextDouble() < 0.06 + luck) drop(killer, victim, Material.PLUME_CELESTE, 1);
-		if (mobLevel >= 90 && r.nextDouble() < 0.05 + luck) drop(killer, victim, Material.FRAGMENT_ABYSSAL, 1);
-		if (mobLevel >= 50 && r.nextDouble() < 0.006 + luck / 10) drop(killer, victim, Material.CRISTAL_ELEMENTAIRE, 1);
-		if (mobLevel >= 80 && r.nextDouble() < 0.0015 + luck / 20) drop(killer, victim, Material.ETOILE_DU_NEANT, 1);
+		if (mobLevel >= Material.ECLAT_RUNIQUE.level && r.nextDouble() < 0.10 + luck) drop(killer, victim, Material.ECLAT_RUNIQUE, 1);
+		if (mobLevel >= Material.PLUME_CELESTE.level && r.nextDouble() < 0.06 + luck) drop(killer, victim, Material.PLUME_CELESTE, 1);
+		if (mobLevel >= Material.FRAGMENT_ABYSSAL.level && r.nextDouble() < 0.05 + luck) drop(killer, victim, Material.FRAGMENT_ABYSSAL, 1);
+		if (mobLevel >= Material.CRISTAL_ELEMENTAIRE.level && r.nextDouble() < 0.006 + luck / 10) drop(killer, victim, Material.CRISTAL_ELEMENTAIRE, 1);
+		if (mobLevel >= Material.ETOILE_DU_NEANT.level && r.nextDouble() < 0.0015 + luck / 20) drop(killer, victim, Material.ETOILE_DU_NEANT, 1);
 	}
 
 	private static void drop(ServerPlayer killer, LivingEntity victim, Material m, int count) {
@@ -234,7 +234,7 @@ public final class Materials {
 			Professions.addXp(p, Profession.BUCHERON, 3);
 			if (r.nextDouble() < 0.06 * bonus) gather(p, level, x, y, z, Material.BOIS_ANCIEN, Profession.BUCHERON);
 			if (r.nextDouble() < 0.01 * bonus) gather(p, level, x, y, z, Material.SEVE_DOREE, Profession.BUCHERON);
-			if (Professions.level(p, Profession.BUCHERON) >= 20 && r.nextDouble() < 0.012 * bonus) gather(p, level, x, y, z, Material.RESINE_AMBREE, Profession.BUCHERON);
+			if (Professions.level(p, Profession.BUCHERON) >= 18 && r.nextDouble() < 0.012 * bonus) gather(p, level, x, y, z, Material.RESINE_AMBREE, Profession.BUCHERON);
 			return;
 		}
 		boolean ore = ORES.contains(state.getBlock());
@@ -247,7 +247,7 @@ public final class Materials {
 			if (GEM_ORES.contains(state.getBlock())
 					&& r.nextDouble() < 0.12 * bonus) gather(p, level, x, y, z, Material.GEMME_BRUTE, Profession.MINEUR);
 			if (ore && r.nextDouble() < 0.004 * bonus) gather(p, level, x, y, z, Material.CRISTAL_DRACONIQUE, Profession.MINEUR);
-			if (ore && pos.getY() < -20 && Professions.level(p, Profession.MINEUR) >= 40 && r.nextDouble() < 0.02 * bonus)
+			if (ore && pos.getY() < -20 && Professions.level(p, Profession.MINEUR) >= 38 && r.nextDouble() < 0.02 * bonus)
 				gather(p, level, x, y, z, Material.PEPITE_D_ASTRITE, Profession.MINEUR);
 			return;
 		}
@@ -260,7 +260,7 @@ public final class Materials {
 			if (herb && r.nextDouble() < 0.06 * bonus) gather(p, level, x, y, z, Material.HERBE_MEDICINALE, Profession.HERBORISTE);
 			if (state.is(BlockTags.FLOWERS) && r.nextDouble() < 0.03 * bonus) gather(p, level, x, y, z, Material.FLEUR_DE_LUNE, Profession.HERBORISTE);
 			if (shroom && r.nextDouble() < 0.25 * bonus) gather(p, level, x, y, z, Material.CHAMPIGNON_LUMINEUX, Profession.HERBORISTE);
-			if (state.is(BlockTags.FLOWERS) && pos.getY() > 110 && Professions.level(p, Profession.HERBORISTE) >= 40 && r.nextDouble() < 0.05 * bonus)
+			if (state.is(BlockTags.FLOWERS) && pos.getY() > 110 && Professions.level(p, Profession.HERBORISTE) >= 42 && r.nextDouble() < 0.05 * bonus)
 				gather(p, level, x, y, z, Material.LOTUS_DES_CIMES, Profession.HERBORISTE);
 			return;
 		}
@@ -273,9 +273,9 @@ public final class Materials {
 			double bonus = 1 + lv / 50.0;
 			Professions.addXp(p, Profession.FERMIER, melon ? 3 : 2);
 			if (r.nextDouble() < 0.10 * bonus) gather(p, level, x, y, z, Material.BLE_DORE, Profession.FERMIER);
-			if (lv >= 15 && r.nextDouble() < 0.025 * bonus) gather(p, level, x, y, z, Material.EPICE_SOLAIRE, Profession.FERMIER);
+			if (lv >= 16 && r.nextDouble() < 0.025 * bonus) gather(p, level, x, y, z, Material.EPICE_SOLAIRE, Profession.FERMIER);
 			if ((wart || state.is(Blocks.BEETROOTS)) && r.nextDouble() < 0.05 * bonus) gather(p, level, x, y, z, Material.RACINE_DE_SANG, Profession.FERMIER);
-			if (lv >= 40 && r.nextDouble() < 0.006 * bonus) gather(p, level, x, y, z, Material.MIEL_ROYAL, Profession.FERMIER);
+			if (lv >= 41 && r.nextDouble() < 0.006 * bonus) gather(p, level, x, y, z, Material.MIEL_ROYAL, Profession.FERMIER);
 			// Récolte abondante : un peu plus de nourriture selon le niveau.
 			if (r.nextDouble() < lv / 250.0) {
 				ItemStack extra = new ItemStack(state.getBlock().asItem());
@@ -300,10 +300,10 @@ public final class Materials {
 		if (r.nextDouble() < 0.30 * bonus) gather(p, level, x, y, z, Material.ECAILLE_IRISEE, Profession.PECHEUR);
 		if (night && r.nextDouble() < 0.08 * bonus) gather(p, level, x, y, z, Material.POISSON_LUNE, Profession.PECHEUR);
 		if (r.nextDouble() < 0.03 * bonus) gather(p, level, x, y, z, Material.PERLE_DES_PROFONDEURS, Profession.PECHEUR);
-		if (lv >= 50 && r.nextDouble() < 0.02 * bonus) gather(p, level, x, y, z, Material.ANGUILLE_ABYSSALE, Profession.PECHEUR);
+		if (lv >= 48 && r.nextDouble() < 0.02 * bonus) gather(p, level, x, y, z, Material.ANGUILLE_ABYSSALE, Profession.PECHEUR);
 		// Trésors : un peu d'argent, et très rarement un sifflet de monture.
 		if (r.nextDouble() < 0.04 * bonus) Economy.give(p, 50 + r.nextInt(30 + lv * 5));
-		if (lv >= 30 && r.nextDouble() < 0.0015 * bonus) {
+		if (lv >= 33 && r.nextDouble() < 0.0015 * bonus) {
 			ItemStack w = com.carlostm2.rpgmod.mount.Mounts.whistle(com.carlostm2.rpgmod.mount.Mounts.Kind.DESTRIER);
 			spawnStack(level, x, y, z, w);
 			p.sendSystemMessage(Component.literal("Ta ligne a remonté un sifflet de monture !").withStyle(ChatFormatting.LIGHT_PURPLE));

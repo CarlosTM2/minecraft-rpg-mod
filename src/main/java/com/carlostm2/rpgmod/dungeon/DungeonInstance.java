@@ -4,6 +4,7 @@ import com.carlostm2.rpgmod.item.Equipment;
 import com.carlostm2.rpgmod.item.Economy;
 import com.carlostm2.rpgmod.item.ItemRarity;
 import com.carlostm2.rpgmod.item.Loot;
+import com.carlostm2.rpgmod.item.LootBags;
 import com.carlostm2.rpgmod.item.RpgItems;
 import com.carlostm2.rpgmod.item.WeaponKind;
 import com.carlostm2.rpgmod.mob.Bosses;
@@ -348,6 +349,7 @@ public final class DungeonInstance {
 			p.sendSystemMessage(Component.literal("Récompense : ").withStyle(ChatFormatting.GRAY).append(prize.getHoverName()));
 			if (!p.getInventory().add(prize) && !prize.isEmpty()) p.spawnAtLocation(level, prize);
 			com.carlostm2.rpgmod.mount.Mounts.bonusDrop(p, lvl, 0.04);
+			LootBags.give(p, r.nextFloat() < 0.2f ? LootBags.Tier.COFFRET : LootBags.Tier.SAC);
 			if (def.id().startsWith("portail")) {
 				com.carlostm2.rpgmod.title.Titles.count(p, "portails", 1);
 				continue;

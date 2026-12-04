@@ -243,6 +243,7 @@ public final class WorldEvents {
 					.withStyle(ChatFormatting.GOLD).append(prize.getHoverName()));
 			if (!p.getInventory().add(prize) && !prize.isEmpty()) p.spawnAtLocation(ow, prize);
 			com.carlostm2.rpgmod.mount.Mounts.bonusDrop(p, lvl, 0.08);
+			com.carlostm2.rpgmod.item.LootBags.give(p, com.carlostm2.rpgmod.item.LootBags.Tier.COFFRET);
 			com.carlostm2.rpgmod.title.Titles.count(p, "boss_mondiaux", 1);
 			if (b.entityTags().contains("rpgmod_devoreur")) com.carlostm2.rpgmod.title.Titles.count(p, "devoreur", 1);
 		}

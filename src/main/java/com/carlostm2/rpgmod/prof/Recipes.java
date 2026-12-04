@@ -30,7 +30,7 @@ import java.util.Map;
 
 /** Toutes les recettes des 4 métiers d'artisanat, par palier de niveau (1, 15, 30, 45, 60, 75, 90). */
 public final class Recipes {
-	public static final int[] TIERS = {1, 15, 30, 45, 60, 75, 90};
+	public static final int[] TIERS = {1, 14, 29, 43, 58, 76, 89};
 	private static final Map<String, Recipe> ALL = new LinkedHashMap<>();
 	public static final List<Item> POTIONS = new ArrayList<>();
 
@@ -129,27 +129,27 @@ public final class Recipes {
 				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.HERBE_MEDICINALE, 3)));
 		potion("potion_mana_mineure", "Potion de mana mineure", RpgPotionItem.Kind.MANA, 0.3f, "Rend 30 % du mana max", 1, 1, 2,
 				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.CHAMPIGNON_LUMINEUX, 1), ing(Material.HERBE_MEDICINALE, 1)));
-		potion("elixir_de_force", "Élixir de force", RpgPotionItem.Kind.FORCE, 0.2f, "+20 % de dégâts pendant 3 minutes", 20, 10, 1,
+		potion("elixir_de_force", "Élixir de force", RpgPotionItem.Kind.FORCE, 0.2f, "+20 % de dégâts pendant 3 minutes", 19, 9, 1,
 				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.LAME_EBRECHEE, 1), ing(Material.SPORE_EXPLOSIVE, 2), ing(Material.HERBE_MEDICINALE, 2)));
-		potion("elixir_de_vitesse", "Élixir de vitesse", RpgPotionItem.Kind.VITESSE, 1f, "+40 % de vitesse pendant 3 minutes", 20, 10, 1,
+		potion("elixir_de_vitesse", "Élixir de vitesse", RpgPotionItem.Kind.VITESSE, 1f, "+40 % de vitesse pendant 3 minutes", 21, 10, 1,
 				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.PLUME_SYLVESTRE, 2), ing(Material.HERBE_MEDICINALE, 2)));
-		potion("potion_soin", "Potion de soin", RpgPotionItem.Kind.SOIN, 0.4f, "Rend 40 % des PV max", 30, 15, 2,
+		potion("potion_soin", "Potion de soin", RpgPotionItem.Kind.SOIN, 0.4f, "Rend 40 % des PV max", 32, 16, 2,
 				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.HERBE_MEDICINALE, 4), ing(Material.FLEUR_DE_LUNE, 1)));
-		potion("potion_mana", "Potion de mana", RpgPotionItem.Kind.MANA, 0.5f, "Rend 50 % du mana max", 30, 15, 2,
+		potion("potion_mana", "Potion de mana", RpgPotionItem.Kind.MANA, 0.5f, "Rend 50 % du mana max", 31, 15, 2,
 				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.CHAMPIGNON_LUMINEUX, 2), ing(Material.FLEUR_DE_LUNE, 1)));
-		potion("potion_soin_majeure", "Potion de soin majeure", RpgPotionItem.Kind.SOIN, 0.6f, "Rend 60 % des PV max", 60, 30, 2,
+		potion("potion_soin_majeure", "Potion de soin majeure", RpgPotionItem.Kind.SOIN, 0.6f, "Rend 60 % des PV max", 61, 30, 2,
 				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.HERBE_MEDICINALE, 6), ing(Material.FLEUR_DE_LUNE, 2), ing(Material.COEUR_DE_GOULE, 1)));
-		potion("potion_mana_majeure", "Potion de mana majeure", RpgPotionItem.Kind.MANA, 0.8f, "Rend 80 % du mana max", 60, 30, 2,
+		potion("potion_mana_majeure", "Potion de mana majeure", RpgPotionItem.Kind.MANA, 0.8f, "Rend 80 % du mana max", 59, 29, 2,
 				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.CHAMPIGNON_LUMINEUX, 4), ing(Material.FLEUR_DE_LUNE, 2), ing(Material.ESSENCE_DE_GIVRE, 1)));
-		potion("potion_regeneration", "Potion de régénération", RpgPotionItem.Kind.REGEN, 1f, "Régénération II pendant 30 secondes", 25, 12, 2,
+		potion("potion_regeneration", "Potion de régénération", RpgPotionItem.Kind.REGEN, 1f, "Régénération II pendant 30 secondes", 24, 12, 2,
 				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.GELEE_TOXIQUE, 2), ing(Material.HERBE_MEDICINALE, 3)));
-		potion("elixir_de_chance", "Élixir de chance", RpgPotionItem.Kind.CHANCE, 1f, "Plus de butin pendant 5 minutes", 35, 18, 1,
+		potion("elixir_de_chance", "Élixir de chance", RpgPotionItem.Kind.CHANCE, 1f, "Plus de butin pendant 5 minutes", 36, 18, 1,
 				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.MANDRAGORE, 1), ing(Material.FIOLE_TROUBLE, 2), ing(Material.FLEUR_DE_LUNE, 1)));
-		potion("elixir_de_protection", "Élixir de protection", RpgPotionItem.Kind.PROTECTION, 0f, "-20 % de dégâts subis pendant 3 minutes", 45, 22, 1,
+		potion("elixir_de_protection", "Élixir de protection", RpgPotionItem.Kind.PROTECTION, 0f, "-20 % de dégâts subis pendant 3 minutes", 46, 23, 1,
 				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.ACIER_MAUDIT, 1), ing(Material.ECORCE_ANCIENNE, 1), ing(Material.HERBE_MEDICINALE, 2)));
-		potion("potion_soin_supreme", "Potion de soin suprême", RpgPotionItem.Kind.SOIN, 0.9f, "Rend 90 % des PV max", 85, 42, 2,
+		potion("potion_soin_supreme", "Potion de soin suprême", RpgPotionItem.Kind.SOIN, 0.9f, "Rend 90 % des PV max", 86, 43, 2,
 				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.COEUR_DE_BRAISE, 1), ing(Material.FLEUR_DE_LUNE, 3), ing(Material.HERBE_MEDICINALE, 6)));
-		potion("potion_mana_supreme", "Potion de mana suprême", RpgPotionItem.Kind.MANA, 1f, "Rend tout le mana", 85, 42, 2,
+		potion("potion_mana_supreme", "Potion de mana suprême", RpgPotionItem.Kind.MANA, 1f, "Rend tout le mana", 84, 42, 2,
 				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.OEIL_DU_NEANT, 1), ing(Material.CHAMPIGNON_LUMINEUX, 4)));
 		meals();
 		metals();
@@ -195,23 +195,23 @@ public final class Recipes {
 
 	private static void metals() {
 		ItemRarity R = ItemRarity.RARE, E = ItemRarity.EPIQUE;
-		metal("lumicite", "lumicite", 10, 24, R,
+		metal("lumicite", "lumicite", 12, 26, R,
 				List.of(ing(Material.CRISTAL_DE_LUMICITE, 4), ing(log("argent"), 3), ing(Material.CHAIR_RANCE, 3)),
 				List.of(ing(Material.CRISTAL_DE_LUMICITE, 5), ing(Material.PATTE_D_ARAIGNEE, 3), ing(Material.OS_POLI, 3)),
 				List.of(ing(Material.CRISTAL_DE_LUMICITE, 6), ing(Material.POUDRE_INSTABLE, 2), ing(Material.GELEE_ELASTIQUE, 2)));
-		metal("orichalque", "orichalque", 25, 44, R,
+		metal("orichalque", "orichalque", 27, 42, R,
 				List.of(ing(Material.ORICHALQUE_BRUT, 5), ing(log("sang"), 3), ing(Material.CERVELLE_PUTREFIEE, 1), ing(Material.INSIGNE_D_ILLAGEOIS, 3)),
 				List.of(ing(Material.ORICHALQUE_BRUT, 6), ing(Material.MEMBRANE_DECHIREE, 3), ing(Material.OEIL_A_FACETTES, 1)),
 				List.of(ing(Material.ORICHALQUE_BRUT, 3), ing(Material.CRISTAL_DE_LUMICITE, 3), ing(Material.PERLE_FISSUREE, 2), ing(Material.HERBE_MAUDITE, 3)));
-		metal("adamantite", "adamantite", 45, 64, R,
+		metal("adamantite", "adamantite", 43, 63, R,
 				List.of(ing(Material.ADAMANTITE_BRUTE, 5), ing(log("givre"), 3), ing(Material.MOELLE_SPECTRALE, 2), ing(Material.HACHE_RUNIQUE, 1)),
 				List.of(ing(Material.ADAMANTITE_BRUTE, 6), ing(Material.NOYAU_D_ETINCELLES, 2), ing(Material.ECAILLE_PRISMARINE, 2), ing(Material.NOYAU_DE_GELEE, 2)),
 				List.of(ing(Material.ADAMANTITE_BRUTE, 3), ing(Material.CRISTAL_DU_VIDE, 2), ing(Material.FIOLE_DE_MALEFICE, 2), ing(Material.ECAILLE_NOCTURNE, 1)));
-		metal("infernite", "infernite", 65, 84, E,
+		metal("infernite", "infernite", 64, 85, E,
 				List.of(ing(Material.INFERNITE_BRUTE, 6), ing(log("celeste"), 3), ing(Material.COEUR_DE_BLAZE, 1), ing(Material.CRANE_DE_LICHE, 1), ing(Material.OS_CARBONISE, 4)),
 				List.of(ing(Material.INFERNITE_BRUTE, 6), ing(Material.MAGMA_CONDENSE, 1), ing(Material.COEUR_DE_REVENANT, 1), ing(Material.PEPITE_DE_BASTION, 3)),
 				List.of(ing(Material.INFERNITE_BRUTE, 4), ing(Material.CENDRE_DE_BLAZE, 3), ing(Material.SOIE_DE_REINE, 1), ing(Material.GRIMOIRE_DECHIRE, 1)));
-		metal("astralite", "astralite", 85, 100, E,
+		metal("astralite", "astralite", 86, 100, E,
 				List.of(ing(Material.ASTRALITE_BRUTE, 6), ing(log("celeste"), 4), ing(Material.ESSENCE_D_ENDER, 1), ing(Material.DEFENSE_DE_HOGLIN, 1), ing(Material.RUNE_ANTIQUE, 1)),
 				List.of(ing(Material.ASTRALITE_BRUTE, 7), ing(Material.AILE_DU_CAUCHEMAR, 1), ing(Material.TOTEM_BRISE, 1), ing(Material.OEIL_DU_GARDIEN, 1), ing(Material.LARME_DE_L_ABYSSE, 1)),
 				List.of(ing(Material.ASTRALITE_BRUTE, 5), ing(Material.COEUR_DETONANT, 1), ing(Material.ESSENCE_D_ENDER, 1), ing(Material.RUNE_ANTIQUE, 1)));
@@ -226,25 +226,25 @@ public final class Recipes {
 	private static void meals() {
 		meal("brochettes_de_gibier", "Brochettes de gibier", 1, 1, 2, 6, 0.6f, 8, 0, 0, List.of(fx(net.minecraft.world.effect.MobEffects.REGENERATION, 0)),
 				"Régénération I pendant 8 min", List.of(ing(Material.VIANDE_DE_BETE, 2), ing(Items.CARROT, 1)));
-		meal("ragout_du_chasseur", "Ragoût du chasseur", 10, 8, 2, 8, 0.8f, 10, 0.08f, 0, List.of(),
+		meal("ragout_du_chasseur", "Ragoût du chasseur", 9, 7, 2, 8, 0.8f, 10, 0.08f, 0, List.of(),
 				"+8 % de dégâts pendant 10 min", List.of(ing(Material.VIANDE_DE_BETE, 3), ing(Items.POTATO, 2), ing(Material.BLE_DORE, 1)));
-		meal("soupe_des_marais", "Soupe des marais", 15, 12, 2, 6, 0.6f, 10, 0, 0, List.of(fx(net.minecraft.world.effect.MobEffects.RESISTANCE, 0)),
+		meal("soupe_des_marais", "Soupe des marais", 16, 13, 2, 6, 0.6f, 10, 0, 0, List.of(fx(net.minecraft.world.effect.MobEffects.RESISTANCE, 0)),
 				"-20 % de dégâts subis pendant 10 min", List.of(ing(Items.BOWL, 1), ing(Material.HERBE_MEDICINALE, 2), ing(Material.CHAMPIGNON_LUMINEUX, 2)));
-		meal("tourte_de_l_aventurier", "Tourte de l'aventurier", 25, 20, 2, 10, 1f, 15, 0, 0,
+		meal("tourte_de_l_aventurier", "Tourte de l'aventurier", 23, 19, 2, 10, 1f, 15, 0, 0,
 				List.of(fx(net.minecraft.world.effect.MobEffects.SPEED, 0), fx(net.minecraft.world.effect.MobEffects.HASTE, 0)),
 				"Vitesse I et Célérité I pendant 15 min", List.of(ing(Material.BLE_DORE, 3), ing(Items.EGG, 1), ing(Material.VIANDE_DE_BETE, 2)));
-		meal("poisson_grille_aux_epices", "Poisson grillé aux épices", 30, 28, 2, 8, 0.8f, 12, 0.12f, 0, List.of(fx(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 0)),
+		meal("poisson_grille_aux_epices", "Poisson grillé aux épices", 31, 27, 2, 8, 0.8f, 12, 0.12f, 0, List.of(fx(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 0)),
 				"+12 % de dégâts et vision nocturne pendant 12 min", List.of(ing(Items.COD, 2), ing(Material.EPICE_SOLAIRE, 1), ing(Material.ECAILLE_IRISEE, 2)));
-		meal("bouillon_de_mana", "Bouillon de mana", 40, 35, 2, 6, 0.6f, 10, 0, 1f, List.of(fx(net.minecraft.world.effect.MobEffects.HASTE, 1)),
+		meal("bouillon_de_mana", "Bouillon de mana", 38, 34, 2, 6, 0.6f, 10, 0, 1f, List.of(fx(net.minecraft.world.effect.MobEffects.HASTE, 1)),
 				"Rend tout le mana, Célérité II pendant 10 min", List.of(ing(Items.BOWL, 1), ing(Material.POISSON_LUNE, 1), ing(Material.FLEUR_DE_LUNE, 1)));
-		meal("gateau_de_miel_dore", "Gâteau au miel doré", 55, 48, 2, 10, 1f, 15, 0, 0,
+		meal("gateau_de_miel_dore", "Gâteau au miel doré", 54, 47, 2, 10, 1f, 15, 0, 0,
 				List.of(fx(net.minecraft.world.effect.MobEffects.ABSORPTION, 1), fx(net.minecraft.world.effect.MobEffects.REGENERATION, 0)),
 				"Absorption II et Régénération I pendant 15 min", List.of(ing(Material.MIEL_ROYAL, 1), ing(Material.BLE_DORE, 3), ing(Items.SUGAR, 2), ing(Items.EGG, 1)));
-		meal("festin_royal", "Festin royal", 70, 62, 1, 20, 1.2f, 20, 0.15f, 0,
+		meal("festin_royal", "Festin royal", 72, 63, 1, 20, 1.2f, 20, 0.15f, 0,
 				List.of(fx(net.minecraft.world.effect.MobEffects.RESISTANCE, 0), fx(net.minecraft.world.effect.MobEffects.REGENERATION, 0)),
 				"+15 % de dégâts, -20 % de dégâts subis et Régénération I pendant 20 min",
 				List.of(ing(Material.VIANDE_DE_BETE, 4), ing(Material.EPICE_SOLAIRE, 2), ing(Material.MIEL_ROYAL, 1), ing(Material.RACINE_DE_SANG, 2)));
-		meal("sashimi_des_abysses", "Sashimi des abysses", 85, 78, 1, 12, 1.2f, 20, 0.20f, 0.3f,
+		meal("sashimi_des_abysses", "Sashimi des abysses", 87, 79, 1, 12, 1.2f, 20, 0.20f, 0.3f,
 				List.of(fx(net.minecraft.world.effect.MobEffects.SPEED, 0), fx(net.minecraft.world.effect.MobEffects.WATER_BREATHING, 0),
 						fx(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 0)),
 				"+20 % de dégâts, Vitesse I, respiration aquatique pendant 20 min",
@@ -257,7 +257,7 @@ public final class Recipes {
 							 List<MealItem.Buff> buffs, String text, List<Recipe.Ingredient> ingredients) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, RpgMod.id("repas_" + id));
 		Item item = Registry.register(BuiltInRegistries.ITEM, key, new MealItem(new Item.Properties().setId(key).stacksTo(16)
-				.component(DataComponents.TOOLTIP_STYLE, (level >= 55 ? ItemRarity.EPIQUE : level >= 25 ? ItemRarity.RARE : ItemRarity.COMMUN).tooltipStyle()),
+				.component(DataComponents.TOOLTIP_STYLE, (level >= 54 ? ItemRarity.EPIQUE : level >= 23 ? ItemRarity.RARE : ItemRarity.COMMUN).tooltipStyle()),
 				food, sat, minutes * 1200, dmg, mana, buffs, text));
 		MEALS.add(item);
 		add(new Recipe("repas_" + id, Profession.CUISINIER, name + (count > 1 ? " (x" + count + ")" : ""), level, prof, ingredients,

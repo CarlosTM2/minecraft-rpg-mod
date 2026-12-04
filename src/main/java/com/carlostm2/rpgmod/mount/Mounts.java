@@ -53,19 +53,19 @@ public final class Mounts {
 	public static final String TAG = "rpgmod_monture";
 
 	public enum Kind {
-		CHEVAL_DE_TRAIT("cheval_de_trait", "Cheval de trait", ItemRarity.COMMUN, 5, EntityTypes.HORSE, 0.22, 0.6, 30, null,
+		CHEVAL_DE_TRAIT("cheval_de_trait", "Cheval de trait", ItemRarity.COMMUN, 6, EntityTypes.HORSE, 0.22, 0.6, 30, null,
 				"Pas pressé, mais il arrive toujours."),
-		CHAMEAU_DES_DUNES("chameau_des_dunes", "Chameau des dunes", ItemRarity.RARE, 15, EntityTypes.CAMEL, 0.2, 0.42, 45, null,
+		CHAMEAU_DES_DUNES("chameau_des_dunes", "Chameau des dunes", ItemRarity.RARE, 17, EntityTypes.CAMEL, 0.2, 0.42, 45, null,
 				"Deux places. Ne lui parle pas de sa bosse."),
-		DESTRIER("destrier", "Destrier", ItemRarity.RARE, 30, EntityTypes.HORSE, 0.29, 0.8, 40, null,
+		DESTRIER("destrier", "Destrier", ItemRarity.RARE, 28, EntityTypes.HORSE, 0.29, 0.8, 40, null,
 				"Monture des chevaliers d'Aldoria."),
-		CHEVAL_PUTRIDE("cheval_putride", "Cheval putride", ItemRarity.EPIQUE, 45, EntityTypes.ZOMBIE_HORSE, 0.27, 0.75, 70, ParticleTypes.SPORE_BLOSSOM_AIR,
+		CHEVAL_PUTRIDE("cheval_putride", "Cheval putride", ItemRarity.EPIQUE, 46, EntityTypes.ZOMBIE_HORSE, 0.27, 0.75, 70, ParticleTypes.SPORE_BLOSSOM_AIR,
 				"Il ne sent pas bon, mais il ne meurt pas facilement."),
-		COURSIER_SQUELETTE("coursier_squelette", "Coursier squelette", ItemRarity.EPIQUE, 50, EntityTypes.SKELETON_HORSE, 0.32, 0.95, 35, ParticleTypes.ASH,
+		COURSIER_SQUELETTE("coursier_squelette", "Coursier squelette", ItemRarity.EPIQUE, 53, EntityTypes.SKELETON_HORSE, 0.32, 0.95, 35, ParticleTypes.ASH,
 				"Rien que des os, et beaucoup de vitesse."),
-		DESTRIER_ROYAL("destrier_royal", "Destrier royal", ItemRarity.LEGENDAIRE, 65, EntityTypes.HORSE, 0.35, 1.0, 60, ParticleTypes.END_ROD,
+		DESTRIER_ROYAL("destrier_royal", "Destrier royal", ItemRarity.LEGENDAIRE, 67, EntityTypes.HORSE, 0.35, 1.0, 60, ParticleTypes.END_ROD,
 				"Né dans les écuries du palais. Il laisse une traînée de lumière."),
-		MONTURE_SPECTRALE("monture_spectrale", "Monture spectrale", ItemRarity.MYTHIQUE, 85, EntityTypes.SKELETON_HORSE, 0.39, 1.15, 55, ParticleTypes.SOUL_FIRE_FLAME,
+		MONTURE_SPECTRALE("monture_spectrale", "Monture spectrale", ItemRarity.MYTHIQUE, 88, EntityTypes.SKELETON_HORSE, 0.39, 1.15, 55, ParticleTypes.SOUL_FIRE_FLAME,
 				"Revenue des Abysses. Ses sabots ne touchent pas tout à fait le sol.");
 
 		public final String id;

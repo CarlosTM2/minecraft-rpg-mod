@@ -18,19 +18,19 @@ public enum ArmorSet {
 	ARCANISTE("arcaniste", "Arcaniste", 0x5A64C8, new int[]{1, 4, 3, 1}, Stat.INTELLIGENCE, 10, "Sorts : -15 % de mana", 1, FULL(), Effect.NONE, 0),
 	PELERIN("pelerin", "Pèlerin", 0xF08C32, new int[]{2, 5, 4, 2}, Stat.SAGESSE, 8, "Régénère 1 PV toutes les 3 secondes", 1, FULL(), Effect.NONE, 0),
 	INGENIEUR("ingenieur", "Ingénieur", 0xB48C3C, new int[]{2, 6, 5, 2}, Stat.FORCE, 6, "Sorts : -15 % de recharge", 1, FULL(), Effect.NONE, 0),
-	TEMPETE("tempete", "Tempête", 0x7FB3D5, new int[]{2, 5, 4, 2}, Stat.AGILITE, 12, "Sorts : +10 % de dégâts", 60, FULL(), Effect.NONE, 0),
-	DRAGON("dragon", "Dragon", 0xC0392B, new int[]{4, 8, 7, 4}, Stat.FORCE, 15, "+10 % de dégâts physiques", 70, FULL(), Effect.NONE, 0),
-	CELESTE("celeste", "Céleste", 0xF4F6F7, new int[]{3, 6, 5, 3}, Stat.SAGESSE, 15, "+30 % de régénération de mana", 80, FULL(), Effect.NONE, 0),
-	ABYSSE("abysse", "Abysse", 0x6C3483, new int[]{3, 7, 6, 3}, Stat.CHANCE, 12, "Vol de vie : 5 % des dégâts infligés", 90, FULL(), Effect.NONE, 0),
+	TEMPETE("tempete", "Tempête", 0x7FB3D5, new int[]{2, 5, 4, 2}, Stat.AGILITE, 12, "Sorts : +10 % de dégâts", 58, FULL(), Effect.NONE, 0),
+	DRAGON("dragon", "Dragon", 0xC0392B, new int[]{4, 8, 7, 4}, Stat.FORCE, 15, "+10 % de dégâts physiques", 71, FULL(), Effect.NONE, 0),
+	CELESTE("celeste", "Céleste", 0xF4F6F7, new int[]{3, 6, 5, 3}, Stat.SAGESSE, 15, "+30 % de régénération de mana", 79, FULL(), Effect.NONE, 0),
+	ABYSSE("abysse", "Abysse", 0x6C3483, new int[]{3, 7, 6, 3}, Stat.CHANCE, 12, "Vol de vie : 5 % des dégâts infligés", 92, FULL(), Effect.NONE, 0),
 	// Petites et moyennes panoplies.
-	DUELLISTE("duelliste", "Duelliste", 0xD35400, new int[]{2, 5, 4, 2}, Stat.FORCE, 5, null, 10, mask(5, 8), Effect.DEGATS, 8),
-	VOYAGEUR("voyageur", "Voyageur", 0x48C9B0, new int[]{1, 3, 2, 2}, Stat.AGILITE, 6, null, 5, mask(3, 7, 5), Effect.VITESSE, 8),
-	SENTINELLE("sentinelle", "Sentinelle", 0x85929E, new int[]{3, 7, 5, 3}, Stat.VITALITE, 8, null, 20, mask(0, 1, 4), Effect.DEFENSE, 8),
-	SAGE("sage", "Sage", 0xA569BD, new int[]{1, 3, 2, 1}, Stat.SAGESSE, 8, null, 25, mask(4, 5, 6, 7), Effect.MANA, 25),
-	PREDATEUR("predateur", "Prédateur", 0x7D6608, new int[]{2, 6, 5, 2}, Stat.CHANCE, 8, null, 35, mask(0, 1, 2, 3, 8), Effect.CRIT, 8),
-	VAMPIRE("vampire", "Vampire", 0x78281F, new int[]{3, 7, 6, 3}, Stat.FORCE, 10, null, 50, mask(0, 1, 2, 3, 4, 8), Effect.VOL_DE_VIE, 4),
-	PRIMORDIAL("primordial", "Primordial", 0x1ABC9C, new int[]{3, 6, 5, 3}, Stat.INTELLIGENCE, 12, null, 65, mask(0, 1, 2, 3, 4, 7, 8), Effect.SORTS, 12),
-	ROYAL("royal", "Royal", 0xF1C40F, new int[]{4, 8, 7, 4}, Stat.VITALITE, 14, null, 85, mask(0, 1, 2, 3, 4, 5, 6, 7), Effect.DEFENSE, 12);
+	DUELLISTE("duelliste", "Duelliste", 0xD35400, new int[]{2, 5, 4, 2}, Stat.FORCE, 5, null, 9, mask(5, 8), Effect.DEGATS, 8),
+	VOYAGEUR("voyageur", "Voyageur", 0x48C9B0, new int[]{1, 3, 2, 2}, Stat.AGILITE, 6, null, 4, mask(3, 7, 5), Effect.VITESSE, 8),
+	SENTINELLE("sentinelle", "Sentinelle", 0x85929E, new int[]{3, 7, 5, 3}, Stat.VITALITE, 8, null, 19, mask(0, 1, 4), Effect.DEFENSE, 8),
+	SAGE("sage", "Sage", 0xA569BD, new int[]{1, 3, 2, 1}, Stat.SAGESSE, 8, null, 24, mask(4, 5, 6, 7), Effect.MANA, 25),
+	PREDATEUR("predateur", "Prédateur", 0x7D6608, new int[]{2, 6, 5, 2}, Stat.CHANCE, 8, null, 37, mask(0, 1, 2, 3, 8), Effect.CRIT, 8),
+	VAMPIRE("vampire", "Vampire", 0x78281F, new int[]{3, 7, 6, 3}, Stat.FORCE, 10, null, 52, mask(0, 1, 2, 3, 4, 8), Effect.VOL_DE_VIE, 4),
+	PRIMORDIAL("primordial", "Primordial", 0x1ABC9C, new int[]{3, 6, 5, 3}, Stat.INTELLIGENCE, 12, null, 66, mask(0, 1, 2, 3, 4, 7, 8), Effect.SORTS, 12),
+	ROYAL("royal", "Royal", 0xF1C40F, new int[]{4, 8, 7, 4}, Stat.VITALITE, 14, null, 84, mask(0, 1, 2, 3, 4, 5, 6, 7), Effect.DEFENSE, 12);
 
 	/** Effets génériques des petites panoplies (les grandes ont leur effet codé à part). */
 	public enum Effect {

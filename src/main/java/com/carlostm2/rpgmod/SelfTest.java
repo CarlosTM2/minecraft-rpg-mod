@@ -201,6 +201,13 @@ public final class SelfTest {
 			w.leaves().defaultBlockState().randomTick(level, t.above(), level.getRandom());
 			if (!level.getBlockState(t.above()).isAir()) error("feuillage qui ne se fane pas", new IllegalStateException());
 			level.setBlockAndUpdate(t.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+			int bagItems = 0;
+			for (var t : com.carlostm2.rpgmod.item.LootBags.Tier.values()) {
+				var got = com.carlostm2.rpgmod.item.LootBags.open(fp, t, level.getRandom());
+				bagItems += got.size();
+				RpgMod.LOGGER.info("SELFTEST sac {} : {} objets", t.displayName, got.size());
+				if (got.isEmpty()) error("sac vide " + t.id, new IllegalStateException());
+			}
 			ItemStack trophy = com.carlostm2.rpgmod.item.FreeGear.unique(com.carlostm2.rpgmod.item.FreeGear.byId("trophee_blaze"));
 			if (trophy.isEmpty()) error("trophée", new IllegalStateException());
 		} catch (RuntimeException ex) {

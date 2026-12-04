@@ -83,16 +83,16 @@ public final class RpgBlocks {
 
 	public static void init() {
 		ore("minerai_de_lumicite", Material.CRISTAL_DE_LUMICITE, 1, 6, SoundType.STONE, 3f, 6);
-		ore("minerai_d_orichalque", Material.ORICHALQUE_BRUT, 15, 10, SoundType.STONE, 3.5f, 0);
-		ore("minerai_d_orichalque_des_abimes", Material.ORICHALQUE_BRUT, 15, 10, SoundType.DEEPSLATE, 4.5f, 0);
-		ore("minerai_d_adamantite", Material.ADAMANTITE_BRUTE, 30, 15, SoundType.DEEPSLATE, 5f, 0);
-		ore("minerai_d_infernite", Material.INFERNITE_BRUTE, 45, 20, SoundType.NETHERRACK, 3f, 3);
-		ore("minerai_d_astralite", Material.ASTRALITE_BRUTE, 60, 30, SoundType.STONE, 4f, 9);
+		ore("minerai_d_orichalque", Material.ORICHALQUE_BRUT, 13, 10, SoundType.STONE, 3.5f, 0);
+		ore("minerai_d_orichalque_des_abimes", Material.ORICHALQUE_BRUT, 13, 10, SoundType.DEEPSLATE, 4.5f, 0);
+		ore("minerai_d_adamantite", Material.ADAMANTITE_BRUTE, 28, 15, SoundType.DEEPSLATE, 5f, 0);
+		ore("minerai_d_infernite", Material.INFERNITE_BRUTE, 47, 20, SoundType.NETHERRACK, 3f, 3);
+		ore("minerai_d_astralite", Material.ASTRALITE_BRUTE, 61, 30, SoundType.STONE, 4f, 9);
 
 		wood("argent", "Bouleau d'argent", 1, 4);
-		wood("sang", "Arbre de sang", 15, 7);
-		wood("givre", "Pin de givre", 30, 10);
-		wood("celeste", "Arbre céleste", 50, 14);
+		wood("sang", "Arbre de sang", 14, 7);
+		wood("givre", "Pin de givre", 31, 10);
+		wood("celeste", "Arbre céleste", 52, 14);
 
 		// Génération : les gisements et les arbres sont décrits dans data/rpgmod/worldgen.
 		addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES, "lumicite");

@@ -404,5 +404,9 @@
   "block.rpgmod.feuillage_argent": "Feuillage d'argent",
   "block.rpgmod.feuillage_sang": "Feuillage de sang",
   "block.rpgmod.feuillage_givre": "Feuillage de givre",
-  "block.rpgmod.feuillage_celeste": "Feuillage céleste"
+  "block.rpgmod.feuillage_celeste": "Feuillage céleste",
+  "item.rpgmod.bourse_du_voyageur": "Bourse du voyageur",
+  "item.rpgmod.sac_de_l_aventurier": "Sac de l'aventurier",
+  "item.rpgmod.coffret_du_champion": "Coffret du champion",
+  "item.rpgmod.reliquaire_ancien": "Reliquaire ancien"
 }

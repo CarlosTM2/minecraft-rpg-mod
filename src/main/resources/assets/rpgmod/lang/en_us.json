@@ -404,5 +404,9 @@
   "block.rpgmod.feuillage_argent": "Silver Leaves",
   "block.rpgmod.feuillage_sang": "Blood Leaves",
   "block.rpgmod.feuillage_givre": "Frost Leaves",
-  "block.rpgmod.feuillage_celeste": "Celestial Leaves"
+  "block.rpgmod.feuillage_celeste": "Celestial Leaves",
+  "item.rpgmod.bourse_du_voyageur": "Traveler's Pouch",
+  "item.rpgmod.sac_de_l_aventurier": "Adventurer's Bag",
+  "item.rpgmod.coffret_du_champion": "Champion's Coffer",
+  "item.rpgmod.reliquaire_ancien": "Ancient Reliquary"
 }

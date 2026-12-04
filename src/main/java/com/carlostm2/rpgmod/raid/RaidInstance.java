@@ -324,6 +324,7 @@ public final class RaidInstance {
 				if (!p.getInventory().add(prize) && !prize.isEmpty()) p.spawnAtLocation(level, prize);
 			}
 			com.carlostm2.rpgmod.mount.Mounts.bonusDrop(p, lvl, 0.12);
+			com.carlostm2.rpgmod.item.LootBags.give(p, r.nextFloat() < 0.1f ? com.carlostm2.rpgmod.item.LootBags.Tier.RELIQUAIRE : com.carlostm2.rpgmod.item.LootBags.Tier.COFFRET);
 			com.carlostm2.rpgmod.title.Titles.count(p, "raids", 1);
 			com.carlostm2.rpgmod.title.Titles.count(p, "raid_" + def.id(), 1);
 		}

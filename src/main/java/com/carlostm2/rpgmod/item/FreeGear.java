@@ -111,30 +111,30 @@ public final class FreeGear {
 		u("bonnet_du_berger", "Bonnet du berger", C, 3, 0, b(Stat.VITALITE, 2, Stat.SAGESSE, 1), "Tricoté avec la laine de cent moutons.");
 		u("bottes_de_la_route", "Bottes de la route", C, 6, 3, b(Stat.AGILITE, 3), "Elles connaissent le chemin mieux que toi.");
 		u("anneau_de_cuivre_terni", "Anneau de cuivre terni", C, 8, 5, b(Stat.CHANCE, 2, Stat.FORCE, 1), "Il porte encore la marque d'un ancien propriétaire.");
-		u("cape_du_braconnier", "Plastron du braconnier", R, 15, 1, b(Stat.AGILITE, 4, Stat.CHANCE, 3), "Taché de sang qui n'est pas le sien.");
-		u("collier_aux_crocs", "Collier aux crocs", R, 20, 4, b(Stat.FORCE, 5, res(Element.VENT), 8), "Chaque croc est un trophée.");
+		u("cape_du_braconnier", "Plastron du braconnier", R, 17, 1, b(Stat.AGILITE, 4, Stat.CHANCE, 3), "Taché de sang qui n'est pas le sien.");
+		u("collier_aux_crocs", "Collier aux crocs", R, 18, 4, b(Stat.FORCE, 5, res(Element.VENT), 8), "Chaque croc est un trophée.");
 		u("jambieres_du_veilleur", "Jambières du veilleur", R, 28, 2, b(Stat.VITALITE, 6, res(Element.OMBRE), 10), "Celui qui les portait n'a jamais dormi.");
-		u("bracelet_de_braise", "Bracelet de braise", E, 35, 6, b(Stat.INTELLIGENCE, 7, Element.FEU, 15), "Toujours tiède, même dans la neige.");
+		u("bracelet_de_braise", "Bracelet de braise", E, 37, 6, b(Stat.INTELLIGENCE, 7, Element.FEU, 15), "Toujours tiède, même dans la neige.");
 		u("heaume_du_juge", "Heaume du juge", E, 42, 0, b(Stat.FORCE, 8, Stat.VITALITE, 6, Element.LUMIERE, 10), "Il ne voit que la vérité.");
-		u("anneau_des_marees", "Anneau des marées", E, 50, 5, b(Stat.SAGESSE, 9, Element.EAU, 15, res(Element.EAU), 10), "On entend la mer en le portant à l'oreille.");
-		u("plastron_de_l_ours", "Plastron de l'ours éternel", L, 60, 1, b(Stat.VITALITE, 14, Stat.FORCE, 8, res(Element.TERRE), 15), "Forgé autour du cœur d'un ours qui refusait de mourir.");
-		u("bottes_de_l_orage", "Bottes de l'orage", L, 70, 3, b(Stat.AGILITE, 14, Element.FOUDRE, 20), "Chaque pas fait un bruit de tonnerre.");
+		u("anneau_des_marees", "Anneau des marées", E, 51, 5, b(Stat.SAGESSE, 9, Element.EAU, 15, res(Element.EAU), 10), "On entend la mer en le portant à l'oreille.");
+		u("plastron_de_l_ours", "Plastron de l'ours éternel", L, 58, 1, b(Stat.VITALITE, 14, Stat.FORCE, 8, res(Element.TERRE), 15), "Forgé autour du cœur d'un ours qui refusait de mourir.");
+		u("bottes_de_l_orage", "Bottes de l'orage", L, 68, 3, b(Stat.AGILITE, 14, Element.FOUDRE, 20), "Chaque pas fait un bruit de tonnerre.");
 		u("collier_du_dernier_roi", "Collier du dernier roi", L, 78, 4, b(Stat.CHANCE, 12, Stat.INTELLIGENCE, 10, res(Element.OMBRE), 15), "La couronne est perdue. Le collier est resté.");
 		// v2 : plus d'objets uniques à tous les niveaux.
 		u("bottes_du_pecheur", "Bottes du pêcheur", C, 2, 3, b(Stat.CHANCE, 1, Stat.AGILITE, 1), "Elles sentent encore la marée.");
-		u("bague_de_paille", "Bague de paille", C, 5, 5, b(Stat.SAGESSE, 2), "Promesse d'enfant, tenue d'adulte.");
-		u("casque_cabosse", "Casque cabossé", C, 10, 0, b(Stat.VITALITE, 3), "La bosse est sur le casque, pas sur la tête.");
+		u("bague_de_paille", "Bague de paille", C, 7, 5, b(Stat.SAGESSE, 2), "Promesse d'enfant, tenue d'adulte.");
+		u("casque_cabosse", "Casque cabossé", C, 8, 0, b(Stat.VITALITE, 3), "La bosse est sur le casque, pas sur la tête.");
 		u("bracelet_du_meunier", "Bracelet du meunier", C, 12, 6, b(Stat.FORCE, 2, Stat.VITALITE, 1), "Toujours un peu de farine dans les mailles.");
 		u("jambieres_de_patrouille", "Jambières de patrouille", C, 16, 2, b(Stat.AGILITE, 3, Stat.VITALITE, 1), "Le guet d'Aldoria ne s'arrête jamais.");
 		u("pendentif_de_l_ecureuil", "Pendentif de l'écureuil", R, 18, 4, b(Stat.AGILITE, 4, Stat.CHANCE, 2), "Une noisette sculptée, polie par des années de poche.");
 		u("bottes_des_marais", "Bottes des marais", R, 22, 3, b(Stat.VITALITE, 4, res(Element.EAU), 10), "Imperméables, pas imputrescibles.");
-		u("anneau_de_la_sorciere", "Anneau de la sorcière", R, 25, 5, b(Stat.INTELLIGENCE, 5, Element.OMBRE, 8), "Il change de couleur selon ton humeur. Surtout vers le vert.");
+		u("anneau_de_la_sorciere", "Anneau de la sorcière", R, 27, 5, b(Stat.INTELLIGENCE, 5, Element.OMBRE, 8), "Il change de couleur selon ton humeur. Surtout vers le vert.");
 		u("heaume_du_chevalier_dechu", "Heaume du chevalier déchu", R, 32, 0, b(Stat.FORCE, 5, Stat.VITALITE, 4, res(Element.LUMIERE), -5), "Son serment est rompu, pas son acier.");
 		u("plastron_de_mousse", "Plastron de mousse", R, 38, 1, b(Stat.VITALITE, 6, res(Element.TERRE), 12), "La forêt a poussé dessus. Puis dedans.");
-		u("collier_de_la_vase", "Collier de la vase", E, 40, 4, b(Stat.SAGESSE, 6, Element.EAU, 12), "Gluant au toucher. On s'y fait.");
+		u("collier_de_la_vase", "Collier de la vase", E, 42, 4, b(Stat.SAGESSE, 6, Element.EAU, 12), "Gluant au toucher. On s'y fait.");
 		u("bottes_du_rodeur", "Bottes du rôdeur", E, 46, 3, b(Stat.AGILITE, 9, Element.VENT, 10), "On n'entend jamais celui qui les porte.");
 		u("bracelet_des_lianes", "Bracelet des lianes", E, 48, 6, b(Stat.FORCE, 6, Stat.AGILITE, 5, Element.TERRE, 10), "Il serre un peu plus à chaque coup porté.");
-		u("casque_du_pharaon", "Masque du pharaon", E, 55, 0, b(Stat.INTELLIGENCE, 8, Stat.SAGESSE, 6, res(Element.FEU), 12), "Le sable ne l'a jamais terni.");
+		u("casque_du_pharaon", "Masque du pharaon", E, 56, 0, b(Stat.INTELLIGENCE, 8, Stat.SAGESSE, 6, res(Element.FEU), 12), "Le sable ne l'a jamais terni.");
 		u("jambieres_de_braise", "Jambières de braise", E, 62, 2, b(Stat.FORCE, 9, Element.FEU, 15, res(Element.EAU), -10), "Elles fument encore.");
 		u("anneau_du_givre", "Anneau du givre éternel", E, 66, 5, b(Stat.INTELLIGENCE, 9, Element.EAU, 15, res(Element.FEU), -8), "Il gèle le doigt qui le porte, puis le cœur.");
 		u("plastron_de_la_bete", "Cuirasse de la bête", L, 68, 1, b(Stat.VITALITE, 14, Stat.FORCE, 6, Element.TERRE, 12), "Taillée dans le cuir d'une bête des badlands. Elle gronde parfois.");
@@ -168,36 +168,36 @@ public final class FreeGear {
 		u("bracelet_solaire", "Bracelet solaire", E, 64, 6, b(Stat.INTELLIGENCE, 8, Element.LUMIERE, 14), "Chaud même la nuit.");
 		u("jambieres_du_desert", "Jambières des dunes", L, 67, 2, b(Stat.AGILITE, 12, Stat.VITALITE, 8, res(Element.FEU), 15), "Le sable glisse dessus sans jamais entrer.");
 		u("anneau_du_roi_brigand", "Anneau du roi brigand", L, 72, 5, b(Stat.CHANCE, 14, Stat.FORCE, 8), "Volé. Revolé. Volé encore.");
-		u("casque_des_abysses", "Heaume des abysses", L, 80, 0, b(Stat.VITALITE, 15, Element.OMBRE, 15, res(Element.OMBRE), 15), "Il étouffe les murmures. Presque tous.");
+		u("casque_des_abysses", "Heaume des abysses", L, 78, 0, b(Stat.VITALITE, 15, Element.OMBRE, 15, res(Element.OMBRE), 15), "Il étouffe les murmures. Presque tous.");
 		u("bottes_spectrales", "Bottes spectrales", L, 84, 3, b(Stat.AGILITE, 16, Stat.SAGESSE, 8, Element.OMBRE, 12), "On ne t'entend plus marcher. On ne te voit presque plus.");
-		u("plastron_du_devoreur", "Carapace du Dévoreur", L, 90, 1, b(Stat.VITALITE, 20, Stat.FORCE, 10, res(Element.TERRE), 20), "Prise sur le Dévoreur des Abysses. Elle a encore faim.");
+		u("plastron_du_devoreur", "Carapace du Dévoreur", L, 91, 1, b(Stat.VITALITE, 20, Stat.FORCE, 10, res(Element.TERRE), 20), "Prise sur le Dévoreur des Abysses. Elle a encore faim.");
 		u("collier_de_la_tour", "Sceau du 100e étage", M, 98, 4, b(Stat.FORCE, 15, Stat.AGILITE, 15, Stat.INTELLIGENCE, 15, Element.FOUDRE, 25),
 				"Personne n'est censé atteindre le sommet. Toi, si.");
 		u("bracelet_du_monarque", "Bracelet du Monarque", M, 99, 6, b(Stat.FORCE, 18, Stat.VITALITE, 18, Element.OMBRE, 25, res(Element.LUMIERE), -15),
 				"« Lève-toi. » Et les ombres se levèrent.");
 		// Trophées de famille : chaque famille de monstres a son objet, qu'elle seule peut lâcher (rare).
-		u("trophee_zombie", "Couronne du roi des morts", E, 30, 0, b(Stat.VITALITE, 7, Stat.FORCE, 4, res(Element.OMBRE), 10), "Trophée des zombies. Elle sent encore la terre.");
+		u("trophee_zombie", "Couronne du roi des morts", E, 28, 0, b(Stat.VITALITE, 7, Stat.FORCE, 4, res(Element.OMBRE), 10), "Trophée des zombies. Elle sent encore la terre.");
 		u("trophee_squelette", "Carquois-plastron d'os", E, 32, 1, b(Stat.AGILITE, 7, Stat.CHANCE, 4, Element.VENT, 10), "Trophée des squelettes. Chaque os est une flèche de rechange.");
 		u("trophee_araignee", "Bracelet de la mère-araignée", E, 28, 6, b(Stat.AGILITE, 6, Element.TERRE, 10), "Trophée des araignées. Huit perles, huit yeux.");
-		u("trophee_creeper", "Pendentif sifflant", E, 35, 4, b(Stat.FORCE, 8, Element.FEU, 12, res(Element.FEU), -5), "Trophée des creepers. Ne le secoue pas.");
-		u("trophee_enderman", "Bottes du pas de côté", E, 45, 3, b(Stat.AGILITE, 10, Stat.INTELLIGENCE, 4, Element.OMBRE, 10), "Trophée des endermen. Ne les regarde pas trop longtemps.");
-		u("trophee_sorciere", "Anneau du chaudron", E, 40, 5, b(Stat.INTELLIGENCE, 9, Stat.SAGESSE, 5), "Trophée des sorcières. Il bout quand on ment.");
-		u("trophee_slime", "Jambières élastiques", E, 25, 2, b(Stat.VITALITE, 7, Stat.AGILITE, 3, res(Element.TERRE), 8), "Trophée des slimes. Ça colle un peu.");
-		u("trophee_illageois", "Plastron de l'évocateur", E, 50, 1, b(Stat.INTELLIGENCE, 9, Stat.VITALITE, 7, Element.LUMIERE, 10), "Trophée des illageois. Des crocs sortent parfois du col.");
-		u("trophee_phantom", "Casque de l'insomniaque", E, 55, 0, b(Stat.AGILITE, 9, Stat.SAGESSE, 6, res(Element.VENT), 12), "Trophée des phantoms. Celui qui le porte ne dort plus.");
+		u("trophee_creeper", "Pendentif sifflant", E, 37, 4, b(Stat.FORCE, 8, Element.FEU, 12, res(Element.FEU), -5), "Trophée des creepers. Ne le secoue pas.");
+		u("trophee_enderman", "Bottes du pas de côté", E, 44, 3, b(Stat.AGILITE, 10, Stat.INTELLIGENCE, 4, Element.OMBRE, 10), "Trophée des endermen. Ne les regarde pas trop longtemps.");
+		u("trophee_sorciere", "Anneau du chaudron", E, 42, 5, b(Stat.INTELLIGENCE, 9, Stat.SAGESSE, 5), "Trophée des sorcières. Il bout quand on ment.");
+		u("trophee_slime", "Jambières élastiques", E, 23, 2, b(Stat.VITALITE, 7, Stat.AGILITE, 3, res(Element.TERRE), 8), "Trophée des slimes. Ça colle un peu.");
+		u("trophee_illageois", "Plastron de l'évocateur", E, 48, 1, b(Stat.INTELLIGENCE, 9, Stat.VITALITE, 7, Element.LUMIERE, 10), "Trophée des illageois. Des crocs sortent parfois du col.");
+		u("trophee_phantom", "Casque de l'insomniaque", E, 57, 0, b(Stat.AGILITE, 9, Stat.SAGESSE, 6, res(Element.VENT), 12), "Trophée des phantoms. Celui qui le porte ne dort plus.");
 		u("trophee_gardien", "Collier du temple englouti", E, 52, 4, b(Stat.SAGESSE, 9, Element.EAU, 15), "Trophée des gardiens. Il pulse comme un laser lointain.");
-		u("trophee_blaze", "Bracelet de la tige ardente", L, 60, 6, b(Stat.INTELLIGENCE, 12, Element.FEU, 18), "Trophée des blazes. Brûlant, même pour son porteur.");
-		u("trophee_bastion", "Couronne du bastion", L, 70, 0, b(Stat.FORCE, 13, Stat.CHANCE, 8, res(Element.FEU), 15), "Trophée des piglins. En or, évidemment.");
+		u("trophee_blaze", "Bracelet de la tige ardente", L, 58, 6, b(Stat.INTELLIGENCE, 12, Element.FEU, 18), "Trophée des blazes. Brûlant, même pour son porteur.");
+		u("trophee_bastion", "Couronne du bastion", L, 68, 0, b(Stat.FORCE, 13, Stat.CHANCE, 8, res(Element.FEU), 15), "Trophée des piglins. En or, évidemment.");
 		// Anneaux royaux : offerts par les souverains (réputation Révéré), jamais trouvés sur les monstres.
-		u("royal_aldoria", "Anneau royal d'Aldoria", E, 25, 5, b(Stat.VITALITE, 5, Stat.SAGESSE, 4, Element.LUMIERE, 10), "Le sceau de la Reine Elyndra. Les gardes s'inclinent sur ton passage.");
-		u("royal_sylvaelle", "Anneau de Sylvaëlle", E, 35, 5, b(Stat.AGILITE, 7, Stat.INTELLIGENCE, 4, Element.VENT, 12), "Une feuille d'argent qui ne fane jamais.");
-		u("royal_gor_thak", "Anneau du Chef de guerre", E, 50, 5, b(Stat.FORCE, 9, Stat.VITALITE, 5, Element.TERRE, 12), "Taillé dans la défense d'un ancien chef. Lourd, comme les dettes de sang.");
-		u("royal_khaz_durim", "Anneau de Khaz-Durim", E, 60, 5, b(Stat.VITALITE, 10, Stat.FORCE, 6, res(Element.TERRE), 15), "Forgé dans la grande forge. Les nains reconnaissent le travail.");
-		u("royal_pyrrhos", "Anneau impérial de Pyrrhos", E, 70, 5, b(Stat.INTELLIGENCE, 10, Stat.FORCE, 6, Element.FEU, 15, res(Element.FEU), 10), "Une écaille de dragon sertie d'or.");
-		u("royal_umbra", "Anneau de l'Archonte", E, 80, 5, b(Stat.AGILITE, 10, Stat.CHANCE, 6, Element.OMBRE, 15, res(Element.OMBRE), 10), "Il est froid, même au soleil. Surtout au soleil.");
+		u("royal_aldoria", "Anneau royal d'Aldoria", E, 23, 5, b(Stat.VITALITE, 5, Stat.SAGESSE, 4, Element.LUMIERE, 10), "Le sceau de la Reine Elyndra. Les gardes s'inclinent sur ton passage.");
+		u("royal_sylvaelle", "Anneau de Sylvaëlle", E, 36, 5, b(Stat.AGILITE, 7, Stat.INTELLIGENCE, 4, Element.VENT, 12), "Une feuille d'argent qui ne fane jamais.");
+		u("royal_gor_thak", "Anneau du Chef de guerre", E, 52, 5, b(Stat.FORCE, 9, Stat.VITALITE, 5, Element.TERRE, 12), "Taillé dans la défense d'un ancien chef. Lourd, comme les dettes de sang.");
+		u("royal_khaz_durim", "Anneau de Khaz-Durim", E, 62, 5, b(Stat.VITALITE, 10, Stat.FORCE, 6, res(Element.TERRE), 15), "Forgé dans la grande forge. Les nains reconnaissent le travail.");
+		u("royal_pyrrhos", "Anneau impérial de Pyrrhos", E, 71, 5, b(Stat.INTELLIGENCE, 10, Stat.FORCE, 6, Element.FEU, 15, res(Element.FEU), 10), "Une écaille de dragon sertie d'or.");
+		u("royal_umbra", "Anneau de l'Archonte", E, 81, 5, b(Stat.AGILITE, 10, Stat.CHANCE, 6, Element.OMBRE, 15, res(Element.OMBRE), 10), "Il est froid, même au soleil. Surtout au soleil.");
 		u("couronne_d_aldoria", "Couronne d'Aldoria", M, 88, 0, b(Stat.FORCE, 12, Stat.AGILITE, 12, Stat.INTELLIGENCE, 12, Stat.VITALITE, 12, Stat.SAGESSE, 12, Stat.CHANCE, 12),
 				"Portée par les rois du temps où le Cœur battait encore.");
-		u("anneau_du_neant", "Anneau du Néant", M, 95, 5, b(Stat.INTELLIGENCE, 20, Element.OMBRE, 30, res(Element.LUMIERE), -20),
+		u("anneau_du_neant", "Anneau du Néant", M, 94, 5, b(Stat.INTELLIGENCE, 20, Element.OMBRE, 30, res(Element.LUMIERE), -20),
 				"Il murmure. Il promet. Il ment.");
 	}
 

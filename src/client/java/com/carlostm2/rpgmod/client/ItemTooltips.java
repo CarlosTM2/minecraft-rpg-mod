@@ -54,6 +54,13 @@ public final class ItemTooltips {
 				if (!uses.isEmpty()) lines.add(i, Component.literal("Sert aux métiers : " + String.join(", ", uses)).withStyle(ChatFormatting.DARK_AQUA));
 				return;
 			}
+			if (stack.getItem() instanceof com.carlostm2.rpgmod.item.LootBags.BagItem bag) {
+				int i = Math.min(1, lines.size());
+				lines.add(i++, Component.literal(bag.tier.text).withStyle(ChatFormatting.GRAY));
+				lines.add(i++, Component.literal("Le contenu s'adapte à ton niveau.").withStyle(ChatFormatting.DARK_GRAY));
+				lines.add(i, Component.literal("Clic droit pour l'ouvrir").withStyle(ChatFormatting.YELLOW));
+				return;
+			}
 			if (stack.getItem() instanceof com.carlostm2.rpgmod.item.MealItem meal) {
 				int i = Math.min(1, lines.size());
 				lines.add(i++, Component.literal(meal.effectText).withStyle(ChatFormatting.GREEN));

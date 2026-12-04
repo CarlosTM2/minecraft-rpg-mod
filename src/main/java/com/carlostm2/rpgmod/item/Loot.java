@@ -40,6 +40,8 @@ public final class Loot {
 		double luck = Stats.total(killer, Stat.CHANCE) + (killer.hasEffect(net.minecraft.world.effect.MobEffects.LUCK) ? 30 : 0)
 				+ com.carlostm2.rpgmod.event.WorldEvents.luckBonus()
 				+ (com.carlostm2.rpgmod.tower.Abysses.in(killer.level()) ? 30 : 0);
+		ItemStack bag = LootBags.rollMobDrop(mobLevel, luck, r);
+		if (!bag.isEmpty()) drop(killer, victim, bag, ((LootBags.BagItem) bag.getItem()).tier.rarity);
 		// Trophée de famille (comme les objets propres à chaque monstre de Wynncraft).
 		String fam = Materials.family(victim.getType());
 		if (fam != null) {
