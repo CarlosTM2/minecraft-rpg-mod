@@ -358,9 +358,9 @@ public final class SelfTest {
 					killed++;
 				}
 				fp.setHealth(fp.getMaxHealth());
-				int next = in.currentRoom() + 1;
+				int nextRoom = in.currentRoom() + 1;
 				RpgMod.LOGGER.info("SELFTEST donjon salle {} : {} monstres tués", in.currentRoom(), killed);
-				pin[0] = in.roomMinX(next) + 3.5;
+				pin[0] = in.roomMinX(nextRoom) + 3.5;
 				com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(fp, dl, pin[0], pin[1], pin[2]);
 				return true;
 			});
