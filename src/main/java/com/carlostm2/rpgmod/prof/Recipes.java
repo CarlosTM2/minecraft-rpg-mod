@@ -152,6 +152,69 @@ public final class Recipes {
 		potion("potion_mana_supreme", "Potion de mana suprême", RpgPotionItem.Kind.MANA, 1f, "Rend tout le mana", 85, 42, 2,
 				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.OEIL_DU_NEANT, 1), ing(Material.CHAMPIGNON_LUMINEUX, 4)));
 		meals();
+		metals();
+	}
+
+	// ------------------------------------------------------------------ métaux rares (nouveaux gisements + ingrédients de monstres)
+
+	private static ItemRarity atLeast(ItemRarity r, ItemRarity min) {
+		return r.ordinal() < min.ordinal() ? min : r;
+	}
+
+	private static Item log(String id) {
+		for (var w : com.carlostm2.rpgmod.world.RpgBlocks.WOOD_LIST) if (w.id().equals(id)) return w.log().asItem();
+		return Items.OAK_LOG;
+	}
+
+	private static void metal(String id, String metal, int L, int maxL, ItemRarity min, List<Recipe.Ingredient> forge, List<Recipe.Ingredient> armor,
+							  List<Recipe.Ingredient> jewel) {
+		int prof = L / 2 + 5;
+		String range = " (niv. " + L + "-" + maxL + ")";
+		add(new Recipe("forge_" + id, Profession.FORGERON, "Arme en " + metal + range, L, prof, forge,
+				p -> RpgItems.create(classWeapon(p), L, min, null),
+				(p, r) -> { int lv = band(r, L, maxL); ItemStack w = RpgItems.create(classWeapon(p), lv, atLeast(roll(r, lv, p, Profession.FORGERON), min), r);
+					if (r.nextFloat() < 0.35f) Equipment.makeSetPiece(w, Loot.randomSet(lv, r, ArmorSet::hasWeapon), classWeapon(p).displayName);
+					return w; }));
+		add(new Recipe("armure_" + id, Profession.ARMURIER, "Armure en " + metal + range, L, prof, armor,
+				p -> new ItemStack(Equipment.armor(previewSet(L), 1)),
+				(p, r) -> {
+					int lv = band(r, L, maxL);
+					ArmorSet set = setFor(lv, r);
+					List<Integer> pcs = set.armorPieces();
+					return Equipment.createArmor(set, pcs.get(r.nextInt(pcs.size())), lv, atLeast(roll(r, lv, p, Profession.ARMURIER), min), r); }));
+		add(new Recipe("bijou_" + id, Profession.JOAILLIER, "Bijou en " + metal + range, L, prof, jewel,
+				p -> new ItemStack(Equipment.allJewels().get(Math.min(Equipment.allJewels().size() - 1, L / 10))),
+				(p, r) -> {
+					List<Item> jewels = Equipment.allJewels();
+					int lv = band(r, L, maxL);
+					ItemRarity ra = atLeast(roll(r, lv, p, Profession.JOAILLIER), min);
+					if (r.nextFloat() < 0.4f) return Equipment.createSetJewel(Loot.randomSet(lv, r, s -> s.jewelCount() > 0), r.nextInt(4), lv, ra, r);
+					return Equipment.createJewel(jewels.get(r.nextInt(jewels.size())), lv, ra, r);
+				}));
+	}
+
+	private static void metals() {
+		ItemRarity R = ItemRarity.RARE, E = ItemRarity.EPIQUE;
+		metal("lumicite", "lumicite", 10, 24, R,
+				List.of(ing(Material.CRISTAL_DE_LUMICITE, 4), ing(log("argent"), 3), ing(Material.CHAIR_RANCE, 3)),
+				List.of(ing(Material.CRISTAL_DE_LUMICITE, 5), ing(Material.PATTE_D_ARAIGNEE, 3), ing(Material.OS_POLI, 3)),
+				List.of(ing(Material.CRISTAL_DE_LUMICITE, 6), ing(Material.POUDRE_INSTABLE, 2), ing(Material.GELEE_ELASTIQUE, 2)));
+		metal("orichalque", "orichalque", 25, 44, R,
+				List.of(ing(Material.ORICHALQUE_BRUT, 5), ing(log("sang"), 3), ing(Material.CERVELLE_PUTREFIEE, 1), ing(Material.INSIGNE_D_ILLAGEOIS, 3)),
+				List.of(ing(Material.ORICHALQUE_BRUT, 6), ing(Material.MEMBRANE_DECHIREE, 3), ing(Material.OEIL_A_FACETTES, 1)),
+				List.of(ing(Material.ORICHALQUE_BRUT, 3), ing(Material.CRISTAL_DE_LUMICITE, 3), ing(Material.PERLE_FISSUREE, 2), ing(Material.HERBE_MAUDITE, 3)));
+		metal("adamantite", "adamantite", 45, 64, R,
+				List.of(ing(Material.ADAMANTITE_BRUTE, 5), ing(log("givre"), 3), ing(Material.MOELLE_SPECTRALE, 2), ing(Material.HACHE_RUNIQUE, 1)),
+				List.of(ing(Material.ADAMANTITE_BRUTE, 6), ing(Material.NOYAU_D_ETINCELLES, 2), ing(Material.ECAILLE_PRISMARINE, 2), ing(Material.NOYAU_DE_GELEE, 2)),
+				List.of(ing(Material.ADAMANTITE_BRUTE, 3), ing(Material.CRISTAL_DU_VIDE, 2), ing(Material.FIOLE_DE_MALEFICE, 2), ing(Material.ECAILLE_NOCTURNE, 1)));
+		metal("infernite", "infernite", 65, 84, E,
+				List.of(ing(Material.INFERNITE_BRUTE, 6), ing(log("celeste"), 3), ing(Material.COEUR_DE_BLAZE, 1), ing(Material.CRANE_DE_LICHE, 1), ing(Material.OS_CARBONISE, 4)),
+				List.of(ing(Material.INFERNITE_BRUTE, 6), ing(Material.MAGMA_CONDENSE, 1), ing(Material.COEUR_DE_REVENANT, 1), ing(Material.PEPITE_DE_BASTION, 3)),
+				List.of(ing(Material.INFERNITE_BRUTE, 4), ing(Material.CENDRE_DE_BLAZE, 3), ing(Material.SOIE_DE_REINE, 1), ing(Material.GRIMOIRE_DECHIRE, 1)));
+		metal("astralite", "astralite", 85, 100, E,
+				List.of(ing(Material.ASTRALITE_BRUTE, 6), ing(log("celeste"), 4), ing(Material.ESSENCE_D_ENDER, 1), ing(Material.DEFENSE_DE_HOGLIN, 1), ing(Material.RUNE_ANTIQUE, 1)),
+				List.of(ing(Material.ASTRALITE_BRUTE, 7), ing(Material.AILE_DU_CAUCHEMAR, 1), ing(Material.TOTEM_BRISE, 1), ing(Material.OEIL_DU_GARDIEN, 1), ing(Material.LARME_DE_L_ABYSSE, 1)),
+				List.of(ing(Material.ASTRALITE_BRUTE, 5), ing(Material.COEUR_DETONANT, 1), ing(Material.ESSENCE_D_ENDER, 1), ing(Material.RUNE_ANTIQUE, 1)));
 	}
 
 	// ------------------------------------------------------------------ cuisine

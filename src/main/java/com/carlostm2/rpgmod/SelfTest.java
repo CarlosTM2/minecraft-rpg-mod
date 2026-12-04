@@ -180,6 +180,33 @@ public final class SelfTest {
 			error("métiers v2", ex);
 		}
 
+		// Gisements, arbres, ingrédients de famille et métaux rares.
+		try {
+			var placed = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
+			int found = 0;
+			for (String id : new String[]{"lumicite", "orichalque", "adamantite", "infernite", "astralite", "arbres_argent", "arbres_sang", "arbres_givre", "arbres_celeste"})
+				if (placed.get(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.PLACED_FEATURE, RpgMod.id(id))).isPresent()) found++;
+			int forge = com.carlostm2.rpgmod.prof.Recipes.of(com.carlostm2.rpgmod.prof.Profession.FORGERON).size();
+			RpgMod.LOGGER.info("SELFTEST gisements : {} générations sur 9, {} minerais, {} essences, {} recettes de Forgeron, famille zombie = {}",
+					found, com.carlostm2.rpgmod.world.RpgBlocks.ORES.size(), com.carlostm2.rpgmod.world.RpgBlocks.WOOD_LIST.size(), forge,
+					com.carlostm2.rpgmod.item.Materials.family(net.minecraft.world.entity.EntityTypes.ZOMBIE));
+			if (found != 9 || forge < 12 || !"zombie".equals(com.carlostm2.rpgmod.item.Materials.family(net.minecraft.world.entity.EntityTypes.HUSK)))
+				error("gisements", new IllegalStateException());
+			// Un arbre posé à la main se fane quand on coupe sa bûche.
+			BlockPos t = fp.blockPosition().offset(-3, 0, 3);
+			var w = com.carlostm2.rpgmod.world.RpgBlocks.WOOD_LIST.get(0);
+			level.setBlockAndUpdate(t, w.log().defaultBlockState());
+			level.setBlockAndUpdate(t.above(), w.leaves().defaultBlockState());
+			level.setBlockAndUpdate(t, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+			w.leaves().defaultBlockState().randomTick(level, t.above(), level.getRandom());
+			if (!level.getBlockState(t.above()).isAir()) error("feuillage qui ne se fane pas", new IllegalStateException());
+			level.setBlockAndUpdate(t.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+			ItemStack trophy = com.carlostm2.rpgmod.item.FreeGear.unique(com.carlostm2.rpgmod.item.FreeGear.byId("trophee_blaze"));
+			if (trophy.isEmpty()) error("trophée", new IllegalStateException());
+		} catch (RuntimeException ex) {
+			error("gisements", ex);
+		}
+
 		List<RpgClass> classes = List.of(RpgClass.values());
 		int step = 0;
 		for (RpgClass c : classes) {

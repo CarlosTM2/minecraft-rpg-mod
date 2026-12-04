@@ -39,6 +39,7 @@ public final class Materials {
 	private static final Map<Item, Material> BY_ITEM = new IdentityHashMap<>();
 	/** Matériaux propres à chaque espèce : {commun, rare (ou null)}. */
 	private static final Map<EntityType<?>, Material[]> BY_MOB = new HashMap<>();
+	private static final Map<EntityType<?>, Material[]> FAMILY = new HashMap<>();
 
 	private static final java.util.Set<net.minecraft.world.level.block.Block> GEM_ORES = java.util.Set.of(
 			Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_DIAMOND_ORE, Blocks.EMERALD_ORE, Blocks.DEEPSLATE_EMERALD_ORE,
@@ -81,6 +82,37 @@ public final class Materials {
 		BY_MOB.put(EntityTypes.SKELETON, new Material[]{Material.PLUME_SYLVESTRE, null});
 		BY_MOB.put(EntityTypes.SPIDER, new Material[]{Material.SOIE_TISSEUSE, null});
 		BY_MOB.put(EntityTypes.CREEPER, new Material[]{Material.SPORE_EXPLOSIVE, null});
+		// Ingrédients de famille (comme sur Wynncraft) : commun, puis rare et épique chez les monstres de plus haut niveau.
+		FAMILY.put(EntityTypes.ZOMBIE, new Material[]{Material.CHAIR_RANCE, Material.CERVELLE_PUTREFIEE, Material.COEUR_DE_REVENANT});
+		FAMILY.put(EntityTypes.HUSK, new Material[]{Material.CHAIR_RANCE, Material.CERVELLE_PUTREFIEE, Material.COEUR_DE_REVENANT});
+		FAMILY.put(EntityTypes.DROWNED, new Material[]{Material.CHAIR_RANCE, Material.CERVELLE_PUTREFIEE, Material.COEUR_DE_REVENANT});
+		FAMILY.put(EntityTypes.ZOMBIE_VILLAGER, new Material[]{Material.CHAIR_RANCE, Material.CERVELLE_PUTREFIEE, Material.COEUR_DE_REVENANT});
+		FAMILY.put(EntityTypes.SKELETON, new Material[]{Material.OS_POLI, Material.MOELLE_SPECTRALE, Material.CRANE_DE_LICHE});
+		FAMILY.put(EntityTypes.STRAY, new Material[]{Material.OS_POLI, Material.MOELLE_SPECTRALE, Material.CRANE_DE_LICHE});
+		FAMILY.put(EntityTypes.BOGGED, new Material[]{Material.OS_POLI, Material.MOELLE_SPECTRALE, Material.CRANE_DE_LICHE});
+		FAMILY.put(EntityTypes.SPIDER, new Material[]{Material.PATTE_D_ARAIGNEE, Material.OEIL_A_FACETTES, Material.SOIE_DE_REINE});
+		FAMILY.put(EntityTypes.CAVE_SPIDER, new Material[]{Material.PATTE_D_ARAIGNEE, Material.OEIL_A_FACETTES, Material.SOIE_DE_REINE});
+		FAMILY.put(EntityTypes.CREEPER, new Material[]{Material.POUDRE_INSTABLE, Material.NOYAU_D_ETINCELLES, Material.COEUR_DETONANT});
+		FAMILY.put(EntityTypes.ENDERMAN, new Material[]{Material.PERLE_FISSUREE, Material.CRISTAL_DU_VIDE, Material.ESSENCE_D_ENDER});
+		FAMILY.put(EntityTypes.ENDERMITE, new Material[]{Material.PERLE_FISSUREE, Material.CRISTAL_DU_VIDE, Material.ESSENCE_D_ENDER});
+		FAMILY.put(EntityTypes.WITCH, new Material[]{Material.HERBE_MAUDITE, Material.FIOLE_DE_MALEFICE, Material.GRIMOIRE_DECHIRE});
+		FAMILY.put(EntityTypes.SLIME, new Material[]{Material.GELEE_ELASTIQUE, Material.NOYAU_DE_GELEE, Material.MAGMA_CONDENSE});
+		FAMILY.put(EntityTypes.MAGMA_CUBE, new Material[]{Material.GELEE_ELASTIQUE, Material.NOYAU_DE_GELEE, Material.MAGMA_CONDENSE});
+		FAMILY.put(EntityTypes.PILLAGER, new Material[]{Material.INSIGNE_D_ILLAGEOIS, Material.HACHE_RUNIQUE, Material.TOTEM_BRISE});
+		FAMILY.put(EntityTypes.VINDICATOR, new Material[]{Material.INSIGNE_D_ILLAGEOIS, Material.HACHE_RUNIQUE, Material.TOTEM_BRISE});
+		FAMILY.put(EntityTypes.EVOKER, new Material[]{Material.INSIGNE_D_ILLAGEOIS, Material.HACHE_RUNIQUE, Material.TOTEM_BRISE});
+		FAMILY.put(EntityTypes.RAVAGER, new Material[]{Material.INSIGNE_D_ILLAGEOIS, Material.HACHE_RUNIQUE, Material.TOTEM_BRISE});
+		FAMILY.put(EntityTypes.VEX, new Material[]{Material.INSIGNE_D_ILLAGEOIS, Material.HACHE_RUNIQUE, Material.TOTEM_BRISE});
+		FAMILY.put(EntityTypes.PHANTOM, new Material[]{Material.MEMBRANE_DECHIREE, Material.ECAILLE_NOCTURNE, Material.AILE_DU_CAUCHEMAR});
+		FAMILY.put(EntityTypes.GUARDIAN, new Material[]{null, Material.ECAILLE_PRISMARINE, Material.OEIL_DU_GARDIEN});
+		FAMILY.put(EntityTypes.ELDER_GUARDIAN, new Material[]{null, Material.ECAILLE_PRISMARINE, Material.OEIL_DU_GARDIEN});
+		FAMILY.put(EntityTypes.BLAZE, new Material[]{null, Material.CENDRE_DE_BLAZE, Material.COEUR_DE_BLAZE});
+		FAMILY.put(EntityTypes.WITHER_SKELETON, new Material[]{Material.OS_CARBONISE, Material.PEPITE_DE_BASTION, Material.DEFENSE_DE_HOGLIN});
+		FAMILY.put(EntityTypes.PIGLIN, new Material[]{Material.OS_CARBONISE, Material.PEPITE_DE_BASTION, Material.DEFENSE_DE_HOGLIN});
+		FAMILY.put(EntityTypes.ZOMBIFIED_PIGLIN, new Material[]{Material.OS_CARBONISE, Material.PEPITE_DE_BASTION, Material.DEFENSE_DE_HOGLIN});
+		FAMILY.put(EntityTypes.PIGLIN_BRUTE, new Material[]{Material.OS_CARBONISE, Material.PEPITE_DE_BASTION, Material.DEFENSE_DE_HOGLIN});
+		FAMILY.put(EntityTypes.HOGLIN, new Material[]{Material.OS_CARBONISE, Material.PEPITE_DE_BASTION, Material.DEFENSE_DE_HOGLIN});
+		FAMILY.put(EntityTypes.ZOGLIN, new Material[]{Material.OS_CARBONISE, Material.PEPITE_DE_BASTION, Material.DEFENSE_DE_HOGLIN});
 
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, be) -> {
 			if (level instanceof ServerLevel sl && player instanceof ServerPlayer sp && !sp.isCreative()) onBreak(sl, sp, pos, state);
@@ -101,6 +133,28 @@ public final class Materials {
 
 	// ------------------------------------------------------------------ monstres
 
+	/** Famille du monstre (pour les trophées), ou null. */
+	public static String family(EntityType<?> t) {
+		Material[] f = FAMILY.get(t);
+		if (f == null) return null;
+		Material key = f[2];
+		return switch (key) {
+			case COEUR_DE_REVENANT -> "zombie";
+			case CRANE_DE_LICHE -> "squelette";
+			case SOIE_DE_REINE -> "araignee";
+			case COEUR_DETONANT -> "creeper";
+			case ESSENCE_D_ENDER -> "enderman";
+			case GRIMOIRE_DECHIRE -> "sorciere";
+			case MAGMA_CONDENSE -> "slime";
+			case TOTEM_BRISE -> "illageois";
+			case AILE_DU_CAUCHEMAR -> "phantom";
+			case OEIL_DU_GARDIEN -> "gardien";
+			case COEUR_DE_BLAZE -> "blaze";
+			case DEFENSE_DE_HOGLIN -> "bastion";
+			default -> null;
+		};
+	}
+
 	public static void onKill(ServerPlayer killer, LivingEntity victim, int mobLevel) {
 		RandomSource r = killer.getRandom();
 		double luck = com.carlostm2.rpgmod.rpg.Stats.total(killer, com.carlostm2.rpgmod.rpg.Stat.CHANCE) / 300.0;
@@ -108,6 +162,17 @@ public final class Materials {
 		if (own != null) {
 			if (r.nextDouble() < 0.45 + luck) drop(killer, victim, own[0], 1 + r.nextInt(2));
 			if (own[1] != null && r.nextDouble() < 0.08 + luck) drop(killer, victim, own[1], 1);
+		}
+		Material[] fam = FAMILY.get(victim.getType());
+		if (fam != null) {
+			double mult = 1 + luck * 3;
+			if (fam[0] != null && r.nextDouble() < 0.10 * mult) drop(killer, victim, fam[0], 1 + r.nextInt(2));
+			if (fam[1] != null && mobLevel >= fam[1].level && r.nextDouble() < 0.03 * mult) drop(killer, victim, fam[1], 1);
+			if (fam[2] != null && mobLevel >= fam[2].level && r.nextDouble() < 0.007 * mult) drop(killer, victim, fam[2], 1);
+		}
+		if (victim instanceof net.minecraft.world.entity.monster.Enemy) {
+			if (mobLevel >= 80 && r.nextDouble() < 0.0015 + luck / 20) drop(killer, victim, Material.RUNE_ANTIQUE, 1);
+			if (com.carlostm2.rpgmod.tower.Abysses.in(victim.level()) && r.nextDouble() < 0.004 + luck / 10) drop(killer, victim, Material.LARME_DE_L_ABYSSE, 1);
 		}
 		if (r.nextDouble() < 0.04 + luck) drop(killer, victim, Material.FRAGMENT_D_AME, 1);
 		// Viande pour le Cuisinier : animaux et grosses bêtes.
@@ -144,6 +209,26 @@ public final class Materials {
 	private static void onBreak(ServerLevel level, ServerPlayer p, BlockPos pos, BlockState state) {
 		RandomSource r = p.getRandom();
 		double x = pos.getX() + 0.5, y = pos.getY() + 0.5, z = pos.getZ() + 0.5;
+		var newOre = com.carlostm2.rpgmod.world.RpgBlocks.ORES.get(state.getBlock());
+		if (newOre != null) {
+			if (!p.hasCorrectToolForDrops(state)) return;
+			int lv = Professions.level(p, Profession.MINEUR);
+			Professions.addXp(p, Profession.MINEUR, newOre.xp());
+			// Toujours au moins un morceau ; plus le Mineur est expérimenté, plus il en tire.
+			int n = 1 + (r.nextDouble() < (lv - newOre.level()) / 60.0 ? 1 : 0);
+			spawn(level, x, y, z, newOre.material(), n);
+			announce(p, newOre.material());
+			if (r.nextDouble() < 0.015) gather(p, level, x, y, z, Material.GEMME_BRUTE, Profession.MINEUR);
+			return;
+		}
+		var newWood = com.carlostm2.rpgmod.world.RpgBlocks.WOODS.get(state.getBlock());
+		if (newWood != null) {
+			Professions.addXp(p, Profession.BUCHERON, newWood.xp());
+			double bonus = 1 + Professions.level(p, Profession.BUCHERON) / 50.0;
+			if (r.nextDouble() < 0.04 * bonus) gather(p, level, x, y, z, Material.SEVE_DOREE, Profession.BUCHERON);
+			if (r.nextDouble() < 0.03 * bonus) gather(p, level, x, y, z, Material.RESINE_AMBREE, Profession.BUCHERON);
+			return;
+		}
 		if (state.is(BlockTags.LOGS)) {
 			double bonus = 1 + Professions.level(p, Profession.BUCHERON) / 50.0;
 			Professions.addXp(p, Profession.BUCHERON, 3);

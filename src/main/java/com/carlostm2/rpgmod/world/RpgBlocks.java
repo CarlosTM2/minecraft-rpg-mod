@@ -1,0 +1,158 @@
+package com.carlostm2.rpgmod.world;
+
+import com.carlostm2.rpgmod.RpgMod;
+import com.carlostm2.rpgmod.item.Material;
+import com.carlostm2.rpgmod.prof.Profession;
+import com.carlostm2.rpgmod.prof.Professions;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Nouveaux gisements et essences d'arbres, générés dans le monde. Chaque minerai et chaque bois demande un niveau
+ * de métier (Mineur ou Bûcheron), comme les zones de récolte de Wynncraft.
+ */
+public final class RpgBlocks {
+	/** Minerai : bloc, matériau donné, niveau de Mineur requis, XP de métier. */
+	public record Ore(Block block, Material material, int level, int xp) {
+	}
+
+	/** Essence : bûche, feuillage, niveau de Bûcheron requis. */
+	public record Wood(String id, String name, Block log, Block leaves, int level, int xp) {
+	}
+
+	public static final Map<Block, Ore> ORES = new LinkedHashMap<>();
+	public static final Map<Block, Wood> WOODS = new LinkedHashMap<>();
+	public static final List<Wood> WOOD_LIST = new ArrayList<>();
+	public static final List<Item> BLOCK_ITEMS = new ArrayList<>();
+
+	private RpgBlocks() {
+	}
+
+	private static Block block(String id, java.util.function.Function<BlockBehaviour.Properties, Block> f, BlockBehaviour.Properties props, boolean item) {
+		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, RpgMod.id(id));
+		Block b = Registry.register(BuiltInRegistries.BLOCK, key, f.apply(props.setId(key)));
+		if (item) {
+			ResourceKey<Item> ik = ResourceKey.create(Registries.ITEM, RpgMod.id(id));
+			BLOCK_ITEMS.add(Registry.register(BuiltInRegistries.ITEM, ik, new BlockItem(b, new Item.Properties().setId(ik).useBlockDescriptionPrefix())));
+		}
+		return b;
+	}
+
+	private static void ore(String id, Material m, int level, int xp, SoundType sound, float hardness, int light) {
+		BlockBehaviour.Properties p = BlockBehaviour.Properties.of().strength(hardness, 3f).requiresCorrectToolForDrops().sound(sound);
+		if (light > 0) p = p.lightLevel(s -> light);
+		Block b = block(id, Block::new, p, true);
+		ORES.put(b, new Ore(b, m, level, xp));
+	}
+
+	private static void wood(String id, String name, int level, int xp) {
+		Block log = block("buche_" + id, RotatedPillarBlock::new, BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.WOOD).ignitedByLava(), true);
+		Block leaves = block("feuillage_" + id, RpgLeavesBlock::new, BlockBehaviour.Properties.of().strength(0.2f).randomTicks().sound(SoundType.GRASS)
+				.isValidSpawn((s, l, pos, t) -> false).isSuffocating((s, l, pos) -> false).isViewBlocking((s, l, pos) -> false), false);
+		Wood w = new Wood(id, name, log, leaves, level, xp);
+		WOODS.put(log, w);
+		WOOD_LIST.add(w);
+		((RpgLeavesBlock) leaves).log = log;
+	}
+
+	public static void init() {
+		ore("minerai_de_lumicite", Material.CRISTAL_DE_LUMICITE, 1, 6, SoundType.STONE, 3f, 6);
+		ore("minerai_d_orichalque", Material.ORICHALQUE_BRUT, 15, 10, SoundType.STONE, 3.5f, 0);
+		ore("minerai_d_orichalque_des_abimes", Material.ORICHALQUE_BRUT, 15, 10, SoundType.DEEPSLATE, 4.5f, 0);
+		ore("minerai_d_adamantite", Material.ADAMANTITE_BRUTE, 30, 15, SoundType.DEEPSLATE, 5f, 0);
+		ore("minerai_d_infernite", Material.INFERNITE_BRUTE, 45, 20, SoundType.NETHERRACK, 3f, 3);
+		ore("minerai_d_astralite", Material.ASTRALITE_BRUTE, 60, 30, SoundType.STONE, 4f, 9);
+
+		wood("argent", "Bouleau d'argent", 1, 4);
+		wood("sang", "Arbre de sang", 15, 7);
+		wood("givre", "Pin de givre", 30, 10);
+		wood("celeste", "Arbre céleste", 50, 14);
+
+		// Génération : les gisements et les arbres sont décrits dans data/rpgmod/worldgen.
+		addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES, "lumicite");
+		addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES, "orichalque");
+		addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES, "adamantite");
+		addFeature(BiomeSelectors.foundInTheNether(), GenerationStep.Decoration.UNDERGROUND_ORES, "infernite");
+		addFeature(BiomeSelectors.foundInTheEnd(), GenerationStep.Decoration.UNDERGROUND_ORES, "astralite");
+		addFeature(BiomeSelectors.includeByKey(Biomes.BIRCH_FOREST, Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.PLAINS, Biomes.MEADOW, Biomes.FOREST,
+				Biomes.FLOWER_FOREST), GenerationStep.Decoration.VEGETAL_DECORATION, "arbres_argent");
+		addFeature(BiomeSelectors.includeByKey(Biomes.DARK_FOREST, Biomes.SWAMP, Biomes.MANGROVE_SWAMP, Biomes.PALE_GARDEN),
+				GenerationStep.Decoration.VEGETAL_DECORATION, "arbres_sang");
+		addFeature(BiomeSelectors.includeByKey(Biomes.TAIGA, Biomes.SNOWY_TAIGA, Biomes.OLD_GROWTH_PINE_TAIGA, Biomes.OLD_GROWTH_SPRUCE_TAIGA,
+				Biomes.GROVE, Biomes.SNOWY_PLAINS, Biomes.WINDSWEPT_FOREST), GenerationStep.Decoration.VEGETAL_DECORATION, "arbres_givre");
+		addFeature(BiomeSelectors.includeByKey(Biomes.JUNGLE, Biomes.SPARSE_JUNGLE, Biomes.BAMBOO_JUNGLE, Biomes.CHERRY_GROVE, Biomes.SAVANNA_PLATEAU,
+				Biomes.WINDSWEPT_SAVANNA), GenerationStep.Decoration.VEGETAL_DECORATION, "arbres_celeste");
+
+		// Niveau de métier requis : sinon le bloc résiste.
+		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, be) -> {
+			if (!(player instanceof ServerPlayer p) || p.isCreative()) return true;
+			Ore o = ORES.get(state.getBlock());
+			if (o != null && Professions.level(p, Profession.MINEUR) < o.level()) {
+				p.sendOverlayMessage(Component.literal("Il faut Mineur niveau " + o.level() + " pour extraire ce minerai.").withStyle(ChatFormatting.RED));
+				return false;
+			}
+			Wood w = WOODS.get(state.getBlock());
+			if (w != null && Professions.level(p, Profession.BUCHERON) < w.level()) {
+				p.sendOverlayMessage(Component.literal("Il faut Bûcheron niveau " + w.level() + " pour couper " + w.name() + ".").withStyle(ChatFormatting.RED));
+				return false;
+			}
+			return true;
+		});
+	}
+
+	private static void addFeature(java.util.function.Predicate<net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext> where,
+								   GenerationStep.Decoration step, String id) {
+		BiomeModifications.addFeature(where, step, ResourceKey.create(Registries.PLACED_FEATURE, RpgMod.id(id)));
+	}
+
+	/** Feuillage des nouveaux arbres : se fane quand plus aucune bûche de son essence n'est proche. */
+	public static class RpgLeavesBlock extends Block {
+		Block log;
+
+		public RpgLeavesBlock(BlockBehaviour.Properties p) {
+			super(p);
+		}
+
+		@Override
+		protected boolean isRandomlyTicking(BlockState state) {
+			return true;
+		}
+
+		@Override
+		protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+			BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+			for (int dx = -4; dx <= 4; dx++)
+				for (int dy = -5; dy <= 3; dy++)
+					for (int dz = -4; dz <= 4; dz++)
+						if (level.getBlockState(m.setWithOffset(pos, dx, dy, dz)).is(log)) return;
+			level.removeBlock(pos, false);
+		}
+	}
+}

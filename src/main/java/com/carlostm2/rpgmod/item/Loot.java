@@ -40,11 +40,20 @@ public final class Loot {
 		double luck = Stats.total(killer, Stat.CHANCE) + (killer.hasEffect(net.minecraft.world.effect.MobEffects.LUCK) ? 30 : 0)
 				+ com.carlostm2.rpgmod.event.WorldEvents.luckBonus()
 				+ (com.carlostm2.rpgmod.tower.Abysses.in(killer.level()) ? 30 : 0);
-		double chance = 0.04 + 0.001 * mobLevel + 0.0005 * luck;
+		// Trophée de famille (comme les objets propres à chaque monstre de Wynncraft).
+		String fam = Materials.family(victim.getType());
+		if (fam != null) {
+			FreeGear.Unique t = FreeGear.byId("trophee_" + fam);
+			if (t != null && mobLevel >= t.level() - 10 && r.nextDouble() < 0.0025 * (1 + luck / 100)) {
+				drop(killer, victim, FreeGear.unique(t), t.rarity());
+				return;
+			}
+		}
+		double chance = 0.06 + 0.001 * mobLevel + 0.0005 * luck;
 		if (r.nextDouble() >= chance) return;
 
 		// Objet unique (rare) : bonus fixes, toutes classes.
-		if (r.nextFloat() < 0.04f) {
+		if (r.nextFloat() < 0.08f) {
 			ItemStack u = FreeGear.randomUnique(mobLevel, r);
 			if (!u.isEmpty()) {
 				RpgItemData ud = u.get(RpgItems.DATA);

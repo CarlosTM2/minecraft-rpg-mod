@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "rpgmod:block/buche_givre_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "rpgmod:block/buche_givre"
+    },
+    "axis=z": {
+      "model": "rpgmod:block/buche_givre_horizontal",
+      "x": 90
+    }
+  }
+}

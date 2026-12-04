@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "rpgmod:block/buche_givre_top",
+    "side": "rpgmod:block/buche_givre"
+  }
+}

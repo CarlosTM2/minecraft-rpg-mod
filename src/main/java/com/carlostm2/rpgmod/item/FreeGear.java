@@ -175,6 +175,19 @@ public final class FreeGear {
 				"Personne n'est censé atteindre le sommet. Toi, si.");
 		u("bracelet_du_monarque", "Bracelet du Monarque", M, 99, 6, b(Stat.FORCE, 18, Stat.VITALITE, 18, Element.OMBRE, 25, res(Element.LUMIERE), -15),
 				"« Lève-toi. » Et les ombres se levèrent.");
+		// Trophées de famille : chaque famille de monstres a son objet, qu'elle seule peut lâcher (rare).
+		u("trophee_zombie", "Couronne du roi des morts", E, 30, 0, b(Stat.VITALITE, 7, Stat.FORCE, 4, res(Element.OMBRE), 10), "Trophée des zombies. Elle sent encore la terre.");
+		u("trophee_squelette", "Carquois-plastron d'os", E, 32, 1, b(Stat.AGILITE, 7, Stat.CHANCE, 4, Element.VENT, 10), "Trophée des squelettes. Chaque os est une flèche de rechange.");
+		u("trophee_araignee", "Bracelet de la mère-araignée", E, 28, 6, b(Stat.AGILITE, 6, Element.TERRE, 10), "Trophée des araignées. Huit perles, huit yeux.");
+		u("trophee_creeper", "Pendentif sifflant", E, 35, 4, b(Stat.FORCE, 8, Element.FEU, 12, res(Element.FEU), -5), "Trophée des creepers. Ne le secoue pas.");
+		u("trophee_enderman", "Bottes du pas de côté", E, 45, 3, b(Stat.AGILITE, 10, Stat.INTELLIGENCE, 4, Element.OMBRE, 10), "Trophée des endermen. Ne les regarde pas trop longtemps.");
+		u("trophee_sorciere", "Anneau du chaudron", E, 40, 5, b(Stat.INTELLIGENCE, 9, Stat.SAGESSE, 5), "Trophée des sorcières. Il bout quand on ment.");
+		u("trophee_slime", "Jambières élastiques", E, 25, 2, b(Stat.VITALITE, 7, Stat.AGILITE, 3, res(Element.TERRE), 8), "Trophée des slimes. Ça colle un peu.");
+		u("trophee_illageois", "Plastron de l'évocateur", E, 50, 1, b(Stat.INTELLIGENCE, 9, Stat.VITALITE, 7, Element.LUMIERE, 10), "Trophée des illageois. Des crocs sortent parfois du col.");
+		u("trophee_phantom", "Casque de l'insomniaque", E, 55, 0, b(Stat.AGILITE, 9, Stat.SAGESSE, 6, res(Element.VENT), 12), "Trophée des phantoms. Celui qui le porte ne dort plus.");
+		u("trophee_gardien", "Collier du temple englouti", E, 52, 4, b(Stat.SAGESSE, 9, Element.EAU, 15), "Trophée des gardiens. Il pulse comme un laser lointain.");
+		u("trophee_blaze", "Bracelet de la tige ardente", L, 60, 6, b(Stat.INTELLIGENCE, 12, Element.FEU, 18), "Trophée des blazes. Brûlant, même pour son porteur.");
+		u("trophee_bastion", "Couronne du bastion", L, 70, 0, b(Stat.FORCE, 13, Stat.CHANCE, 8, res(Element.FEU), 15), "Trophée des piglins. En or, évidemment.");
 		// Anneaux royaux : offerts par les souverains (réputation Révéré), jamais trouvés sur les monstres.
 		u("royal_aldoria", "Anneau royal d'Aldoria", E, 25, 5, b(Stat.VITALITE, 5, Stat.SAGESSE, 4, Element.LUMIERE, 10), "Le sceau de la Reine Elyndra. Les gardes s'inclinent sur ton passage.");
 		u("royal_sylvaelle", "Anneau de Sylvaëlle", E, 35, 5, b(Stat.AGILITE, 7, Stat.INTELLIGENCE, 4, Element.VENT, 12), "Une feuille d'argent qui ne fane jamais.");
@@ -192,7 +205,7 @@ public final class FreeGear {
 	public static ItemStack randomUniqueAtLeast(int level, ItemRarity min, RandomSource r) {
 		List<Unique> ok = new ArrayList<>();
 		for (Unique u : UNIQUES.values()) {
-			if (!u.id().startsWith("royal_") && u.rarity().ordinal() >= min.ordinal() && u.rarity().ordinal() <= ItemRarity.LEGENDAIRE.ordinal()
+			if (!u.id().startsWith("royal_") && !u.id().startsWith("trophee_") && u.rarity().ordinal() >= min.ordinal() && u.rarity().ordinal() <= ItemRarity.LEGENDAIRE.ordinal()
 					&& u.level() <= level + 5 && u.level() >= level - 20) ok.add(u);
 		}
 		return ok.isEmpty() ? ItemStack.EMPTY : unique(ok.get(r.nextInt(ok.size())));
@@ -239,7 +252,7 @@ public final class FreeGear {
 	/** Objet unique de ce niveau (± 10), au hasard, ou vide. */
 	public static ItemStack randomUnique(int level, RandomSource r) {
 		List<Unique> ok = new ArrayList<>();
-		for (Unique u : UNIQUES.values()) if (!u.id().startsWith("royal_") && u.level() <= level + 3 && u.level() >= level - 12) ok.add(u);
+		for (Unique u : UNIQUES.values()) if (!u.id().startsWith("royal_") && !u.id().startsWith("trophee_") && u.level() <= level + 3 && u.level() >= level - 12) ok.add(u);
 		if (ok.isEmpty()) return ItemStack.EMPTY;
 		Unique pick = ok.get(r.nextInt(ok.size()));
 		// Les plus rares sont plus difficiles à obtenir.
