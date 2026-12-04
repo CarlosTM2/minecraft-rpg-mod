@@ -199,6 +199,10 @@ public final class SelfTest {
 	/** Raid complet : vagues puis deux boss, dans la dimension des raids. */
 	private static void testRaid(FakePlayer fp) {
 		try {
+			// Repartir de l'Overworld (le test précédent peut encore nous retenir dans une instance).
+			var ow0 = fp.level().getServer().overworld();
+			com.carlostm2.rpgmod.dungeon.Dungeons.leave(fp);
+			com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(fp, ow0, 0.5, ow0.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 0, 0) + 1, 0.5);
 			fp.setHealth(fp.getMaxHealth());
 			com.carlostm2.rpgmod.spell.Effects.apply(fp, com.carlostm2.rpgmod.spell.Fx.INVULNERABLE, 3000);
 			boolean ok = com.carlostm2.rpgmod.raid.Raids.start(fp, "assaut_des_fletris");
@@ -266,7 +270,7 @@ public final class SelfTest {
 				BlockPos sp = base.offset(kind == com.carlostm2.rpgmod.world.Sites.Kind.FORT ? -80 : -110, 0, -80);
 				com.carlostm2.rpgmod.world.Sites.build(level, sp, kind, level.getRandom());
 				int chests = 0;
-				for (int x = -12; x <= 12; x++) for (int z = -25; z <= 12; z++) for (int y = -14; y <= 10; y++) {
+				for (int x = -12; x <= 12; x++) for (int z = -32; z <= 12; z++) for (int y = -14; y <= 10; y++) {
 					if (level.getBlockState(sp.offset(x, y, z)).is(net.minecraft.world.level.block.Blocks.CHEST)) chests++;
 				}
 				RpgMod.LOGGER.info("SELFTEST site {} construit en {} avec {} coffres", kind, sp, chests);
@@ -302,6 +306,10 @@ public final class SelfTest {
 	/** La Tour : on monte jusqu'au 11e étage (combat, parcours, élite, survie, gardien). */
 	private static void testTower(FakePlayer fp) {
 		try {
+			// Repartir de l'Overworld (le test précédent peut encore nous retenir dans une instance).
+			var ow0 = fp.level().getServer().overworld();
+			com.carlostm2.rpgmod.dungeon.Dungeons.leave(fp);
+			com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(fp, ow0, 0.5, ow0.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 0, 0) + 1, 0.5);
 			fp.setHealth(fp.getMaxHealth());
 			com.carlostm2.rpgmod.spell.Effects.apply(fp, com.carlostm2.rpgmod.spell.Fx.INVULNERABLE, 3000);
 			com.carlostm2.rpgmod.tower.Towers.fastTrials = true;

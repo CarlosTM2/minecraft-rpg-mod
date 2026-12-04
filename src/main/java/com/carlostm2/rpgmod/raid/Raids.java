@@ -103,7 +103,7 @@ public final class Raids {
 	public static boolean start(ServerPlayer p, String id) {
 		Raid def = DEFS.get(id);
 		if (def == null) return false;
-		if (instanceOf(p) != null || com.carlostm2.rpgmod.dungeon.Dungeons.instanceOf(p) != null) {
+		if (instanceOf(p) != null || RpgDims.inInstance(p)) {
 			p.sendOverlayMessage(Component.literal("Tu es déjà dans une instance.").withStyle(ChatFormatting.RED));
 			return false;
 		}
