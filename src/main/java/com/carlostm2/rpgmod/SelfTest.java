@@ -310,6 +310,15 @@ public final class SelfTest {
 				if (t.floor() >= 11) {
 					RpgMod.LOGGER.info("SELFTEST tour étage 11 atteint après {} étapes, record={}", i, com.carlostm2.rpgmod.tower.Towers.best(fp));
 					com.carlostm2.rpgmod.tower.Towers.leave(fp);
+					Tasks.later(20, () -> {
+						((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) fp).setAttached(com.carlostm2.rpgmod.tower.Towers.BEST, 50);
+						com.carlostm2.rpgmod.tower.Abysses.enter(fp);
+						boolean inside = com.carlostm2.rpgmod.tower.Abysses.in(fp.level());
+						RpgMod.LOGGER.info("SELFTEST abysses : dedans={} position={} niveau de zone={}", inside, fp.blockPosition(),
+								com.carlostm2.rpgmod.tower.Abysses.zoneLevel(fp.blockPosition()));
+						if (!inside) error("abysses inaccessibles", new IllegalStateException());
+						com.carlostm2.rpgmod.tower.Abysses.leave(fp);
+					});
 					return false;
 				}
 				if (i == 219) error("tour bloquée à l'étage " + t.floor() + " (" + t.trial() + ")", new IllegalStateException());
