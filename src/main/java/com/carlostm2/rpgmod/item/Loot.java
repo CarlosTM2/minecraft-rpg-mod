@@ -51,7 +51,11 @@ public final class Loot {
 				return;
 			}
 		}
-		double chance = 0.06 + 0.001 * mobLevel + 0.0005 * luck;
+		ItemStack card = com.carlostm2.rpgmod.card.Cards.rollDrop(victim.getType(), victim instanceof com.carlostm2.rpgmod.mob.Bosses.Boss, luck, r);
+		if (!card.isEmpty()) drop(killer, victim, card, ItemRarity.RARE);
+		if (r.nextDouble() < 0.0025 * (1 + luck / 150)) drop(killer, victim, com.carlostm2.rpgmod.card.Cards.pack(false), ItemRarity.RARE);
+		else if (mobLevel >= 23 && r.nextDouble() < 0.0003 * (1 + luck / 150)) drop(killer, victim, com.carlostm2.rpgmod.card.Cards.pack(true), ItemRarity.EPIQUE);
+		double chance = (0.06 + 0.001 * mobLevel + 0.0005 * luck) * com.carlostm2.rpgmod.card.Cards.lootMultiplier(killer, victim.getType());
 		if (r.nextDouble() >= chance) return;
 
 		// Objet unique (rare) : bonus fixes, toutes classes.

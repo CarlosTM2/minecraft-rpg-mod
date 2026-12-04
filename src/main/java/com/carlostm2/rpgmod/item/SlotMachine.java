@@ -34,6 +34,8 @@ public final class SlotMachine {
 		Material m = Materials.of(s);
 		if (m != null) return m.rarity.color;
 		if (s.getItem() instanceof LootBags.BagItem b) return b.tier.rarity.color;
+		var card = com.carlostm2.rpgmod.card.Cards.byId(s.getOrDefault(com.carlostm2.rpgmod.card.Cards.CARD, ""));
+		if (card != null) return card.rarity().color;
 		if (s.getItem() instanceof com.carlostm2.rpgmod.mount.MountWhistleItem w) return w.kind.rarity.color;
 		return 0xD0D0D0;
 	}
@@ -44,6 +46,8 @@ public final class SlotMachine {
 		Material m = Materials.of(s);
 		if (m != null) return m.rarity.ordinal();
 		if (s.getItem() instanceof LootBags.BagItem b) return b.tier.rarity.ordinal();
+		var card = com.carlostm2.rpgmod.card.Cards.byId(s.getOrDefault(com.carlostm2.rpgmod.card.Cards.CARD, ""));
+		if (card != null) return card.rarity().ordinal();
 		if (s.getItem() instanceof com.carlostm2.rpgmod.mount.MountWhistleItem w) return w.kind.rarity.ordinal();
 		return 0;
 	}

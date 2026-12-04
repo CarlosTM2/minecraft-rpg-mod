@@ -104,6 +104,9 @@ public final class RpgItems {
 			for (Item m : com.carlostm2.rpgmod.prof.Recipes.MEALS) out.accept(new ItemStack(m));
 			for (Item m : com.carlostm2.rpgmod.world.RpgBlocks.BLOCK_ITEMS) out.accept(new ItemStack(m));
 			for (Item m : LootBags.items()) out.accept(new ItemStack(m));
+			out.accept(com.carlostm2.rpgmod.card.Cards.pack(false));
+			out.accept(com.carlostm2.rpgmod.card.Cards.pack(true));
+			for (var c : com.carlostm2.rpgmod.card.Cards.all()) out.accept(com.carlostm2.rpgmod.card.Cards.cardStack(c));
 			for (com.carlostm2.rpgmod.mount.Mounts.Kind k : com.carlostm2.rpgmod.mount.Mounts.Kind.values()) out.accept(com.carlostm2.rpgmod.mount.Mounts.whistle(k));
 			out.accept(new ItemStack(Economy.CUIVRE));
 			out.accept(new ItemStack(Economy.ARGENT));

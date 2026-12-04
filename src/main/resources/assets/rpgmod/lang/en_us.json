@@ -408,5 +408,12 @@
   "item.rpgmod.bourse_du_voyageur": "Traveler's Pouch",
   "item.rpgmod.sac_de_l_aventurier": "Adventurer's Bag",
   "item.rpgmod.coffret_du_champion": "Champion's Coffer",
-  "item.rpgmod.reliquaire_ancien": "Ancient Reliquary"
+  "item.rpgmod.reliquaire_ancien": "Ancient Reliquary",
+  "item.rpgmod.carte_commun": "Monster Card",
+  "item.rpgmod.carte_rare": "Rare Monster Card",
+  "item.rpgmod.carte_epique": "Epic Monster Card",
+  "item.rpgmod.carte_legendaire": "Legendary Monster Card",
+  "item.rpgmod.paquet_de_cartes": "Card Pack",
+  "item.rpgmod.paquet_de_cartes_brillant": "Shiny Card Pack",
+  "item.rpgmod.carte_de": "Card: %s"
 }

@@ -95,6 +95,10 @@ public final class Shop {
 					+ "dans les donjons, les raids et les ruines.", p -> price, p -> com.carlostm2.rpgmod.mount.Mounts.whistle(k),
 					(p, r) -> com.carlostm2.rpgmod.mount.Mounts.whistle(k)));
 		}
+		OFFERS.add(new Offer("paquet_de_cartes", "Paquet de cartes", "3 cartes de monstres pour ta collection.", p -> 1200,
+				p -> com.carlostm2.rpgmod.card.Cards.pack(false), (p, r) -> com.carlostm2.rpgmod.card.Cards.pack(false)));
+		OFFERS.add(new Offer("paquet_de_cartes_brillant", "Paquet de cartes brillant", "5 cartes, bien plus de chances d'en avoir des rares.", p -> 9000,
+				p -> com.carlostm2.rpgmod.card.Cards.pack(true), (p, r) -> com.carlostm2.rpgmod.card.Cards.pack(true)));
 		OFFERS.add(new Offer("pierre_element", "Pierre de réharmonisation", "Efface ton élément pour en choisir un autre.",
 				p -> 500, p -> new ItemStack(Economy.PIERRE_ELEMENT), (p, r) -> new ItemStack(Economy.PIERRE_ELEMENT)));
 		OFFERS.add(new Offer("sceau_renaissance", "Sceau de renaissance", "Change de classe en repartant au niveau 1 (tu gardes tes objets, quêtes, métiers et titres).",

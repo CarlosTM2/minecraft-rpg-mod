@@ -108,6 +108,7 @@ public final class DamageHooks {
 						: com.carlostm2.rpgmod.rpg.ElementStats.mobRes(victim.getType(), el);
 				out *= 1f - Math.max(-100, Math.min(80, res)) / 100f;
 			}
+			out *= com.carlostm2.rpgmod.card.Cards.damageMultiplier(sp, victim.getType());
 			out = Passives.attackBonus(sp, victim, src, out);
 			com.carlostm2.rpgmod.item.ArmorSet whole = com.carlostm2.rpgmod.item.Equipment.completeSet(sp);
 			if (whole != null) out *= 1f + whole.completeDamage() / 100f;

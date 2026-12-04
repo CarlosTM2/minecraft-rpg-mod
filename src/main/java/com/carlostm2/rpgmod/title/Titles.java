@@ -104,6 +104,8 @@ public final class Titles {
 		t("gourmet", "Gourmet", C, false, "Manger 25 repas de cuisinier", b(Stat.VITALITE, 1), p -> c(p, "repas") >= 25);
 		t("cavalier", "Cavalier", C, false, "Appeler une monture 20 fois", b(Stat.AGILITE, 1), p -> c(p, "montures") >= 20);
 		t("maitre_pecheur", "Maître pêcheur", R, false, "Pêcher 1 000 prises", b(Stat.CHANCE, 3, Stat.SAGESSE, 1), p -> c(p, "poissons") >= 1000);
+		t("collectionneur", "Collectionneur", R, false, "Ajouter 50 cartes à sa collection", b(Stat.CHANCE, 2, Stat.SAGESSE, 1), p -> c(p, "cartes") >= 50);
+		t("bestiaire_d_or", "Bestiaire d'or", E, false, "Monter 10 cartes au rang Or", b(Stat.FORCE, 2, Stat.INTELLIGENCE, 2, Stat.CHANCE, 2), p -> c(p, "cartes_or") >= 10);
 		t("fouilleur", "Fouilleur", C, false, "Ouvrir 25 sacs de butin", b(Stat.CHANCE, 2), p -> c(p, "sacs") >= 25);
 		t("maladroit", "Maladroit", C, true, "Mourir 10 fois", b(Stat.VITALITE, 1), p -> c(p, "morts") >= 10);
 		// Rares

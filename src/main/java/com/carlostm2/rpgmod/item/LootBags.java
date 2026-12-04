@@ -116,6 +116,7 @@ public final class LootBags {
 				if (!w.isEmpty()) out.add(w);
 			}
 		}
+		if (r.nextFloat() < 0.12f + 0.06f * t.ordinal()) out.add(com.carlostm2.rpgmod.card.Cards.pack(t.ordinal() >= 2 && r.nextBoolean()));
 		for (int i = 0; i < t.rolls; i++) {
 			float f = r.nextFloat();
 			double gearChance = 0.15 + 0.1 * t.ordinal();

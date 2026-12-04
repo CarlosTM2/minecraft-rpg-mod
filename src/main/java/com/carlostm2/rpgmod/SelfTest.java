@@ -208,6 +208,14 @@ public final class SelfTest {
 				RpgMod.LOGGER.info("SELFTEST sac {} : {} objets", bt.displayName, got.size());
 				if (got.isEmpty()) error("sac vide " + bt.id, new IllegalStateException());
 			}
+			var pack = com.carlostm2.rpgmod.card.Cards.openPack(true, level.getRandom());
+			var zc = com.carlostm2.rpgmod.card.Cards.of(net.minecraft.world.entity.EntityTypes.ZOMBIE);
+			com.carlostm2.rpgmod.card.Cards.add(fp, zc, com.carlostm2.rpgmod.card.Cards.OR);
+			float zm = com.carlostm2.rpgmod.card.Cards.damageMultiplier(fp, net.minecraft.world.entity.EntityTypes.ZOMBIE);
+			RpgMod.LOGGER.info("SELFTEST cartes : {} cartes, paquet de {}, zombie x{} = {}, score {}", com.carlostm2.rpgmod.card.Cards.all().size(), pack.size(),
+					com.carlostm2.rpgmod.card.Cards.data(fp).count("zombie"), zm, com.carlostm2.rpgmod.card.Cards.score(fp));
+			if (pack.size() != 5 || zm < 1.1f || com.carlostm2.rpgmod.card.Cards.all().size() < 50) error("cartes", new IllegalStateException());
+			for (var c : com.carlostm2.rpgmod.card.Cards.all()) if (c.entity() == null) error("carte sans monstre " + c.id(), new IllegalStateException());
 			ItemStack trophy = com.carlostm2.rpgmod.item.FreeGear.unique(com.carlostm2.rpgmod.item.FreeGear.byId("trophee_blaze"));
 			if (trophy.isEmpty()) error("trophée", new IllegalStateException());
 		} catch (RuntimeException ex) {

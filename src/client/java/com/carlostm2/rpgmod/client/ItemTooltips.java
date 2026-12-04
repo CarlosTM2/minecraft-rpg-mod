@@ -54,6 +54,26 @@ public final class ItemTooltips {
 				if (!uses.isEmpty()) lines.add(i, Component.literal("Sert aux métiers : " + String.join(", ", uses)).withStyle(ChatFormatting.DARK_AQUA));
 				return;
 			}
+			var card = com.carlostm2.rpgmod.card.Cards.byId(stack.getOrDefault(com.carlostm2.rpgmod.card.Cards.CARD, ""));
+			if (card != null) {
+				int i = Math.min(1, lines.size());
+				var mc = net.minecraft.client.Minecraft.getInstance();
+				int have = mc.player == null ? 0 : com.carlostm2.rpgmod.card.Cards.data(mc.player).count(card.id());
+				int tier = com.carlostm2.rpgmod.card.Cards.tier(have);
+				lines.add(i++, Component.literal("Carte " + card.rarity().displayName.toLowerCase()).withStyle(st -> st.withColor(card.rarity().color)));
+				lines.add(i++, Component.literal("Dans ta collection : " + have + " · " + com.carlostm2.rpgmod.card.Cards.tierName(tier))
+						.withStyle(st -> st.withColor(com.carlostm2.rpgmod.card.Cards.tierColor(tier) & 0xFFFFFF)));
+				lines.add(i++, Component.literal("Bronze 1 · Argent " + com.carlostm2.rpgmod.card.Cards.ARGENT + " · Or " + com.carlostm2.rpgmod.card.Cards.OR
+						+ " : plus de dégâts et de butin contre ce monstre").withStyle(ChatFormatting.GRAY));
+				lines.add(i, Component.literal("Clic droit : ajouter à ta collection (accroupi : toute la pile)").withStyle(ChatFormatting.YELLOW));
+				return;
+			}
+			if (stack.getItem() instanceof com.carlostm2.rpgmod.card.CardItem.PackItem pk) {
+				int i = Math.min(1, lines.size());
+				lines.add(i++, Component.literal(pk.shiny ? "5 cartes, dont beaucoup de rares" : "3 cartes de monstres").withStyle(ChatFormatting.GRAY));
+				lines.add(i, Component.literal("Clic droit pour l'ouvrir").withStyle(ChatFormatting.YELLOW));
+				return;
+			}
 			if (stack.getItem() instanceof com.carlostm2.rpgmod.item.LootBags.BagItem bag) {
 				int i = Math.min(1, lines.size());
 				lines.add(i++, Component.literal(bag.tier.text).withStyle(ChatFormatting.GRAY));

@@ -37,7 +37,7 @@ import java.util.List;
  */
 public class RpgMenuScreen extends Screen {
 	public enum Tab {
-		PERSONNAGE("Personnage"), SORTS("Sorts"), EQUIPEMENT("Équipement"), METIERS("Métiers"), MARCHAND("Marchand"), QUETES("Quêtes"), TITRES("Titres"), ROYAUMES("Royaumes");
+		PERSONNAGE("Personnage"), SORTS("Sorts"), EQUIPEMENT("Équipement"), METIERS("Métiers"), MARCHAND("Marchand"), QUETES("Quêtes"), TITRES("Titres"), CARTES("Cartes"), ROYAUMES("Royaumes");
 
 		final String label;
 
@@ -74,6 +74,7 @@ public class RpgMenuScreen extends Screen {
 	private final QuestsTab quests = new QuestsTab();
 	private final TitlesTab titles = new TitlesTab();
 	private final KingdomsTab kingdoms = new KingdomsTab();
+	private final CardsTab cards = new CardsTab();
 
 	void panelPublic(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, String title) {
 		panel(g, x1, y1, x2, y2, title);
@@ -134,6 +135,7 @@ public class RpgMenuScreen extends Screen {
 			case MARCHAND -> shop.init(left, top, p, this::addRenderableWidget, this::rebuildWidgets);
 			case QUETES -> quests.init(left, top, W, H, p, this::addRenderableWidget, this::rebuildWidgets);
 			case TITRES -> titles.init(left, top, p, this::addRenderableWidget, this::rebuildWidgets);
+			case CARTES -> cards.init(left, top, W, H, p, this::addRenderableWidget, this::rebuildWidgets);
 			case ROYAUMES -> {
 			}
 		}
@@ -261,6 +263,7 @@ public class RpgMenuScreen extends Screen {
 			case MARCHAND -> shop.drawBackground(this, g, font, left, top, W, H, p, mouseX, mouseY);
 			case QUETES -> quests.drawBackground(this, g, font, left, top, W, H, p, mouseX, mouseY);
 			case TITRES -> titles.drawBackground(this, g, font, left, top, W, H, p);
+			case CARTES -> cards.drawBackground(this, g, font, left, top, W, H, p);
 			case ROYAUMES -> kingdoms.draw(this, g, font, left, top, W, H, p);
 		}
 	}
@@ -279,6 +282,7 @@ public class RpgMenuScreen extends Screen {
 		if (p != null && tab == Tab.MARCHAND) shop.refresh(p);
 		if (p != null && tab == Tab.QUETES) quests.drawForeground(g, font, p, mouseX, mouseY);
 		if (p != null && tab == Tab.TITRES) titles.drawForeground(g, font, p, mouseX, mouseY);
+		if (p != null && tab == Tab.CARTES) cards.drawForeground(g, font, p, mouseX, mouseY);
 		if (p != null && tab == Tab.PERSONNAGE) drawElements(g, left + 204, top + 210, RpgAttachments.get(p), mouseX, mouseY);
 		if (p == null || tab != Tab.SORTS) return;
 		RpgData d = RpgAttachments.get(p);

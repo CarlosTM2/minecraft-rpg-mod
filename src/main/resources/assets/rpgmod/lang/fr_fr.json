@@ -408,5 +408,12 @@
   "item.rpgmod.bourse_du_voyageur": "Bourse du voyageur",
   "item.rpgmod.sac_de_l_aventurier": "Sac de l'aventurier",
   "item.rpgmod.coffret_du_champion": "Coffret du champion",
-  "item.rpgmod.reliquaire_ancien": "Reliquaire ancien"
+  "item.rpgmod.reliquaire_ancien": "Reliquaire ancien",
+  "item.rpgmod.carte_commun": "Carte de monstre",
+  "item.rpgmod.carte_rare": "Carte de monstre rare",
+  "item.rpgmod.carte_epique": "Carte de monstre épique",
+  "item.rpgmod.carte_legendaire": "Carte de monstre légendaire",
+  "item.rpgmod.paquet_de_cartes": "Paquet de cartes",
+  "item.rpgmod.paquet_de_cartes_brillant": "Paquet de cartes brillant",
+  "item.rpgmod.carte_de": "Carte : %s"
 }
