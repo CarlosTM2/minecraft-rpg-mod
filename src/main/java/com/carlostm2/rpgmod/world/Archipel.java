@@ -236,15 +236,19 @@ public final class Archipel {
 	public static boolean temple(ServerLevel l, int cx, int cz, RandomSource r) {
 		int y = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz);
 		if (y <= l.getMinY() + 8) return false;
-		int min = Integer.MAX_VALUE;
-		for (int dx = -5; dx <= 5; dx += 5) for (int dz = -5; dz <= 5; dz += 5) min = Math.min(min, l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx + dx, cz + dz));
-		if (min <= l.getMinY() + 8 || y - min > 5) return false;
-		BlockPos b = new BlockPos(cx, min, cz);
+		// Les îles sont irrégulières : il suffit que la majorité du parvis repose sur l'île (le reste est soutenu par des piliers).
+		int voids = 0;
+		for (int dx = -5; dx <= 5; dx += 5) for (int dz = -5; dz <= 5; dz += 5) {
+			int h = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx + dx, cz + dz);
+			if (h <= l.getMinY() + 8 || Math.abs(h - y) > 8) voids++;
+		}
+		if (voids > 4) return false;
+		BlockPos b = new BlockPos(cx, y, cz);
 		int H = 6;
 		for (int x = -H; x <= H; x++) for (int z = -H; z <= H; z++) {
 			boolean edge = Math.abs(x) == H || Math.abs(z) == H;
 			l.setBlock(b.offset(x, -1, z), (edge ? Blocks.CHISELED_QUARTZ_BLOCK : (x + z) % 2 == 0 ? Blocks.CALCITE : Blocks.SMOOTH_QUARTZ).defaultBlockState(), 2);
-			for (int d = 2; d < 6; d++) if (l.getBlockState(b.offset(x, -d, z)).isAir()) l.setBlock(b.offset(x, -d, z), Blocks.CALCITE.defaultBlockState(), 2);
+			for (int d = 2; d < 9; d++) if (l.getBlockState(b.offset(x, -d, z)).isAir() && (d < 4 || (Math.abs(x) + Math.abs(z)) < 9 - d)) l.setBlock(b.offset(x, -d, z), Blocks.CALCITE.defaultBlockState(), 2);
 			for (int h = 0; h < 8; h++) l.setBlock(b.offset(x, h, z), Blocks.AIR.defaultBlockState(), 2);
 		}
 		// Colonnes, certaines brisées, et des chapiteaux.
