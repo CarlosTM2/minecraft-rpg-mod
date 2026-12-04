@@ -1,2 +1,4 @@
-asset:data/minecraft/dimension_type/the_nether.json
-list:worldgen/noise_settings/
+net.minecraft.resources.ResourceKey
+net.minecraft.world.entity.ai.attributes.AttributeInstance
+net.minecraft.world.level.chunk.ChunkAccess
+net.minecraft.resources.Identifier
