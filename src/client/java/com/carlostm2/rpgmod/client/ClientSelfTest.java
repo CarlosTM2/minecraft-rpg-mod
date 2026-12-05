@@ -193,14 +193,12 @@ public final class ClientSelfTest {
 			case 87 -> mc.gui.setScreen(new HoldScreen());
 			case 88 -> {
 				mc.options.setCameraType(CameraType.FIRST_PERSON);
-				mc.options.hideGui = true;
 			}
 			default -> {
 				if (t >= 90 && t < 90 + DUNGEON_SHOTS.length * 50) dungeonStep(mc, t - 90);
 				if (t == 90 + DUNGEON_SHOTS.length * 50 + 5) {
 					RpgMod.LOGGER.info("CLIENTTEST FIN OK");
 					mc.gui.setScreen(null);
-					mc.options.hideGui = false;
 					done = true;
 					if (stopAsked) mc.stop();
 				}
