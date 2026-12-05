@@ -61,7 +61,7 @@ public final class Stash {
 		if (t.rich >= 2) Ruins.markChest(l, pos);
 	}
 
-	static List<ItemStack> roll(Theme t, int level, RandomSource r) {
+	public static List<ItemStack> roll(Theme t, int level, RandomSource r) {
 		List<ItemStack> out = new ArrayList<>();
 		// Monnaie : quelques pièces de cuivre dans une maison, une bourse dans un trésor.
 		float coin = switch (t.rich) {

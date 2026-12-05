@@ -160,7 +160,11 @@ public final class ClientSelfTest {
 				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 				spawnTargets(mc);
 			}
-			case 56 -> shot(mc, "05a_monstres");
+			case 56 -> {
+				// La synchronisation de la classe peut arriver quelques ticks plus tard : on la relit ici.
+				RpgMod.LOGGER.info("CLIENTTEST classe reçue : {}", RpgAttachments.get(mc.player).rpgClass());
+				shot(mc, "05a_monstres");
+			}
 			case 58 -> server(mc, sp -> {
 				var l = (net.minecraft.server.level.ServerLevel) sp.level();
 				// (La capitale est construite et photographiée dans la vitrine : ici on ne fait que monter la caméra.)
@@ -215,6 +219,7 @@ public final class ClientSelfTest {
 				int d0 = 90 + SHOW;
 				if (t >= d0 && t < d0 + DUNGEON_SHOTS.length * 260) dungeonStep(mc, t - d0);
 				if (t == d0 + DUNGEON_SHOTS.length * 260 + 5) {
+					RpgMod.LOGGER.info("CLIENTTEST classe reçue : {}", RpgAttachments.get(mc.player).rpgClass());
 					RpgMod.LOGGER.info("CLIENTTEST FIN OK");
 					mc.gui.setScreen(null);
 					done = true;
@@ -323,7 +328,7 @@ public final class ClientSelfTest {
 					String want = i == 7 ? "CRYPTE" : "FORT";
 					var sb = placed.stream().filter(p -> p.name().equals(want)).findFirst().map(com.carlostm2.rpgmod.world.Showcase.Placed::base).orElse(h);
 					if (i == 7) v = new double[]{sb.getX() + 0.5, sb.getY() - 11 + 2.4, sb.getZ() - 9 - 0.5, 180, 12};
-					else v = new double[]{sb.getX() + 5.5, sb.getY() + 2.0, sb.getZ() + 0.5, -90, 12};
+					else v = new double[]{sb.getX() + 1.5, sb.getY() + 1.7, sb.getZ() + 0.5, -90, 22};
 				} else if (i >= 4) {
 					var c = placed.stream().filter(p -> p.name().equals("capitale")).findFirst().map(com.carlostm2.rpgmod.world.Showcase.Placed::base).orElse(h);
 					var lv = (net.minecraft.server.level.ServerLevel) sp.level();

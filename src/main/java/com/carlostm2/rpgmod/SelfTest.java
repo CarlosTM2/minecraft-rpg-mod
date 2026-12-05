@@ -238,6 +238,19 @@ public final class SelfTest {
 				if (com.carlostm2.rpgmod.mob.Sizes.of(z) == com.carlostm2.rpgmod.mob.Sizes.Size.COLOSSE
 						&& z.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.SCALE) < 1.5) error("colosse sans taille", new IllegalStateException());
 			}
+			// Caches : chaque thème donne un contenu valide ; les caches riches ne sont jamais pauvres.
+			for (var th : com.carlostm2.rpgmod.world.Stash.Theme.values()) {
+				int items = 0, empty = 0;
+				for (int lv : new int[]{3, 40, 95})
+					for (int k = 0; k < 30; k++) {
+						var got = com.carlostm2.rpgmod.world.Stash.roll(th, lv, net.minecraft.util.RandomSource.create(k * 97L + lv));
+						for (var st : got) if (st.isEmpty()) error("cache " + th + " : pile vide", new IllegalStateException());
+						items += got.size();
+						if (got.isEmpty()) empty++;
+					}
+				RpgMod.LOGGER.info("SELFTEST cache {} : {} objets en 90 tirages, {} vides", th, items, empty);
+				if (th.ordinal() >= com.carlostm2.rpgmod.world.Stash.Theme.EXPLORATEUR.ordinal() && items < 90 * 2) error("cache " + th + " trop pauvre", new IllegalStateException());
+			}
 			BlockPos campAt = fp.blockPosition().offset(120, 0, 0);
 			com.carlostm2.rpgmod.world.Sites.build(level, campAt, com.carlostm2.rpgmod.world.Sites.Kind.CAMP, level.getRandom());
 			boolean camp = level.getBlockState(campAt).is(net.minecraft.world.level.block.Blocks.CAMPFIRE);
