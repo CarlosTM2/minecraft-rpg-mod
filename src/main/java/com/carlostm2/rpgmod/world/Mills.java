@@ -95,7 +95,7 @@ public final class Mills {
 				}
 		}
 		set(l, x, y + H + 5, z, Blocks.DARK_OAK_FENCE);
-		set(l, x, y + H + 6, z, Blocks.LIGHTNING_ROD);
+		set(l, x, y + H + 6, z, Blocks.END_ROD);
 		// Axe des ailes qui sort du chapeau vers l'avant.
 		int hy = y + H - 1;
 		int ax = x + fx * 3, az = z + fz * 3;
