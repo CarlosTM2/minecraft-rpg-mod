@@ -688,6 +688,14 @@ public final class DungeonInstance {
 	void prepare(Mob m, int lvl) {
 		((AttachmentTarget) m).setAttached(MobLevels.LEVEL, lvl);
 		MobLevels.apply(m, lvl);
+		// Groupe : plus de PV par joueur en plus (les salles ont déjà plus de monstres ; le boss tient la distance).
+		int n = Math.max(1, players().size());
+		if (n > 1) {
+			var hp = m.getAttribute(Attributes.MAX_HEALTH);
+			double per = m instanceof Bosses.Boss || def.boss() != null && m.getType() == def.boss().get() ? 0.75 : 0.35;
+			if (hp != null) hp.addOrReplacePermanentModifier(new AttributeModifier(com.carlostm2.rpgmod.RpgMod.id("groupe_pv"), per * (n - 1),
+					AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		}
 		m.setHealth(m.getMaxHealth());
 		m.setPersistenceRequired();
 		m.addTag(Dungeons.MOB_TAG);
@@ -703,7 +711,8 @@ public final class DungeonInstance {
 		if (!(b instanceof Bosses.Boss)) {
 			// Boss « élite » des donjons indépendants : un monstre géant, bien plus solide.
 			add(b, Attributes.SCALE, 1.3, AttributeModifier.Operation.ADD_VALUE);
-			add(b, Attributes.MAX_HEALTH, 11, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+			// ≈ 1 min seul, ≈ 1 min à 4 avec le bonus de groupe (voir « Équilibrage » dans la bible).
+			add(b, Attributes.MAX_HEALTH, 23, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 			add(b, Attributes.ATTACK_DAMAGE, 0.7, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 			add(b, Attributes.KNOCKBACK_RESISTANCE, 0.8, AttributeModifier.Operation.ADD_VALUE);
 			b.setHealth(b.getMaxHealth());

@@ -63,7 +63,8 @@ public final class Shop {
 		simple("fer", "Lingot de fer", Items.IRON_INGOT, 3, 60);
 		simple("or", "Lingot d'or", Items.GOLD_INGOT, 2, 150);
 		String[] bosses = {"Sceau : Roi des goules", "Sceau : Colosse de la forêt", "Sceau : Yéti alpha", "Sceau : Roi ogre"};
-		int[] bossPrice = {500, 3000, 10000, 2500};
+		// Prix calés sur ≈ 20 min de chasse au niveau du boss (voir la bible, « Économie »).
+		int[] bossPrice = {900, 8000, 25000, 2500};
 		for (int i = 0; i < com.carlostm2.rpgmod.mob.Monsters.SCEAUX.size(); i++) {
 			Item seal = com.carlostm2.rpgmod.mob.Monsters.SCEAUX.get(i);
 			int price = bossPrice[i];
@@ -87,9 +88,10 @@ public final class Shop {
 		for (var k : new com.carlostm2.rpgmod.mount.Mounts.Kind[]{com.carlostm2.rpgmod.mount.Mounts.Kind.CHEVAL_DE_TRAIT,
 				com.carlostm2.rpgmod.mount.Mounts.Kind.CHAMEAU_DES_DUNES, com.carlostm2.rpgmod.mount.Mounts.Kind.DESTRIER}) {
 			int price = switch (k) {
-				case CHEVAL_DE_TRAIT -> 2000;
-				case CHAMEAU_DES_DUNES -> 8000;
-				default -> 30000;
+				// Première monture en ≈ 40 min de jeu, les suivantes en ≈ 1 h à leur niveau.
+				case CHEVAL_DE_TRAIT -> 600;
+				case CHAMEAU_DES_DUNES -> 5000;
+				default -> 20000;
 			};
 			OFFERS.add(new Offer("monture_" + k.id, "Sifflet : " + k.displayName, "Monture de niveau " + k.level + ". Les plus rapides se trouvent "
 					+ "dans les donjons, les raids et les ruines.", p -> price, p -> com.carlostm2.rpgmod.mount.Mounts.whistle(k),
@@ -108,7 +110,7 @@ public final class Shop {
 		OFFERS.add(new Offer("sceau_renaissance", "Sceau de renaissance", "Change de classe en repartant au niveau 1 (tu gardes tes objets, quêtes, métiers et titres).",
 				p -> 2000, p -> new ItemStack(Economy.SCEAU_RENAISSANCE), (p, r) -> new ItemStack(Economy.SCEAU_RENAISSANCE)));
 		OFFERS.add(new Offer("sacoche", "Sacoche d'aventurier", "Une arme, une armure ou un bijou de ton niveau, rareté au hasard.",
-				p -> 50 + RpgAttachments.get(p).level() * RpgAttachments.get(p).level() / 2 * 3,
+				p -> 100 + RpgAttachments.get(p).level() * RpgAttachments.get(p).level() * 6,
 				p -> new ItemStack(Items.BUNDLE),
 				(p, r) -> {
 					int lvl = Math.max(1, Math.min(100, RpgAttachments.get(p).level() + r.nextInt(5) - 2));

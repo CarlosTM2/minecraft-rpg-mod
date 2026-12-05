@@ -293,9 +293,16 @@ public final class Sites {
 			for (int[] p : new int[][]{{t, -H}, {t, H}, {-H, t}, {H, t}}) {
 				boolean gate = p[1] == H && Math.abs(t) <= 1;
 				if (gate) continue;
-				int h = 4 + (Math.abs(t) % 3 == 1 ? 1 : 0);
-				for (int y = 0; y < h; y++) set(l, b, p[0], y, p[1], log);
-				set(l, b, p[0], h, p[1], Blocks.SPRUCE_FENCE);
+				// Pieux de hauteurs irrégulières, pointe en barrière un sur deux (palissade taillée à la main).
+				int h = 4 + (int) Math.round(BuildKit.noise(b.getX() + p[0], 2, b.getZ() + p[1]) * 2);
+				for (int y = 0; y < h; y++) set(l, b, p[0], y, p[1], y == 0 && BuildKit.noise(p[0], 4, p[1]) < 0.4 ? Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState() : log);
+				if ((p[0] + p[1]) % 2 == 0) set(l, b, p[0], h, p[1], Blocks.SPRUCE_FENCE);
+				// Chemin de ronde intérieur sur poteaux.
+				int ix = p[0] - Integer.signum(p[0]) * (Math.abs(p[0]) == H ? 1 : 0), iz = p[1] - Integer.signum(p[1]) * (Math.abs(p[1]) == H ? 1 : 0);
+				if (Math.abs(t) < H - 3) {
+					set(l, b, ix, 3, iz, Blocks.SPRUCE_SLAB);
+					if (Math.abs(t) % 3 == 0) for (int y = 0; y < 3; y++) set(l, b, ix, y, iz, Blocks.SPRUCE_FENCE);
+				}
 			}
 		}
 		// Tours de guet aux angles : 4 poteaux, plateforme, garde-corps, échelle.
@@ -306,13 +313,29 @@ public final class Sites {
 				set(l, b, c[0] + dx, 6, c[1] + dz, Blocks.SPRUCE_PLANKS);
 				if (!post) set(l, b, c[0] + dx, 7, c[1] + dz, (dx == 1 && dz == 1) ? Blocks.AIR.defaultBlockState() : Blocks.SPRUCE_FENCE.defaultBlockState());
 			}
-			for (int dx = -1; dx < 4; dx++) for (int dz = -1; dz < 4; dz++) set(l, b, c[0] + dx, 9, c[1] + dz, Blocks.DARK_OAK_SLAB);
+			// Toit en pyramide avec débord (au lieu d'une simple dalle).
+			BuildKit.pyramidRoof((x, y, z, st) -> set(l, b, x, y, z, st), c[0] + 1, 9, c[1] + 1, 1, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_PLANKS);
 			// Poteau central et échelle accrochée côté sud, trappe d'accès dans la plateforme.
 			for (int y = 0; y < 6; y++) set(l, b, c[0] + 1, y, c[1] + 1, log);
 			for (int y = 0; y < 7; y++) set(l, b, c[0] + 1, y, c[1] + 2, Blocks.LADDER.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH));
 			set(l, b, c[0] + 1, 7, c[1] + 2, Blocks.AIR);
 			set(l, b, c[0] + 1, 8, c[1] + 1, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
 		}
+		// Porterie : deux tours carrées encadrent l'entrée, linteau et lanternes.
+		for (int sx : new int[]{-3, 3}) {
+			for (int dx = -1; dx <= 1; dx++)
+				for (int dz = -1; dz <= 1; dz++)
+					for (int y = 0; y < 7; y++) {
+						boolean post = Math.abs(dx) == 1 && Math.abs(dz) == 1;
+						if (post || y == 0 || y == 6 || (Math.abs(dx) == 1 || Math.abs(dz) == 1) && y > 3)
+							set(l, b, sx + dx, y, H + dz, post ? log : Blocks.SPRUCE_PLANKS.defaultBlockState());
+					}
+			BuildKit.pyramidRoof((x, y, z, st) -> set(l, b, x, y, z, st), sx, 8, H, 1, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_PLANKS);
+		}
+		for (int x = -2; x <= 2; x++) set(l, b, x, 5, H, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, Direction.Axis.X));
+		for (int sx : new int[]{-1, 1}) set(l, b, sx, 4, H, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+		// Allée tassée de la porte au feu de camp.
+		for (int z = 3; z <= H + 2; z++) for (int x = -1; x <= 1; x++) set(l, b, x + (int) Math.round(Math.sin(z * 0.5) * 0.8), -1, z, BuildKit.noise(x, 9, z) < 0.3 ? Blocks.GRAVEL : Blocks.DIRT_PATH);
 		// Tente du chef (toit en escaliers, ouverte au sud).
 		for (int z = -6; z <= -1; z++) {
 			for (int k = 0; k <= 3; k++) {
@@ -363,25 +386,64 @@ public final class Sites {
 
 	/** Crypte : mausolée, escalier de 9 marches, salle des tombeaux, chambre du seigneur avec autel. */
 	private static void crypt(ServerLevel l, BlockPos b, RandomSource r) {
-		flatten(l, b, 4, 8, Blocks.STONE_BRICKS);
+		flatten(l, b, 11, 10, Blocks.GRASS_BLOCK);
 		BlockState sb = Blocks.STONE_BRICKS.defaultBlockState();
-		// Mausolée 7×7 : colonnes, murs moussus, toit en escaliers.
+		BuildKit.Setter at = (x, y, z, st) -> set(l, b, x, y, z, st);
+		Block[] pal = {Blocks.MOSSY_COBBLESTONE, Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.STONE_BRICKS};
+		// Cimetière autour : terre usée, tombes, grille rouillée (barreaux) avec une entrée au sud, buissons morts.
+		for (int x = -10; x <= 10; x++)
+			for (int z = -10; z <= 10; z++) {
+				double n = BuildKit.noise(b.getX() + x, 0, b.getZ() + z);
+				if (n < 0.25) set(l, b, x, -1, z, Blocks.COARSE_DIRT);
+				else if (n > 0.92) set(l, b, x, 0, z, Blocks.DEAD_BUSH);
+				boolean fence = (Math.abs(x) == 10 || Math.abs(z) == 10) && !(z == 10 && Math.abs(x) <= 1);
+				if (fence && n > 0.12) {
+					set(l, b, x, 0, z, Math.abs(x) % 4 == 0 && Math.abs(z) % 4 == 0 ? Blocks.MOSSY_STONE_BRICK_WALL : Blocks.IRON_BARS);
+				}
+			}
+		for (int[] g : new int[][]{{-8, -6}, {-8, -2}, {-8, 2}, {-8, 6}, {7, -6}, {7, -2}, {7, 2}, {7, 6}, {-5, 8}, {5, 8}}) {
+			set(l, b, g[0], 0, g[1], r.nextBoolean() ? Blocks.MOSSY_COBBLESTONE_WALL : Blocks.STONE_BRICK_WALL);
+			if (r.nextFloat() < 0.4f) set(l, b, g[0], 1, g[1], Blocks.SKELETON_SKULL);
+			set(l, b, g[0] + 1, -1, g[1], Blocks.COARSE_DIRT);
+			set(l, b, g[0] + 1, 0, g[1], Blocks.STONE_BRICK_SLAB);
+		}
+		// Allée de l'entrée du cimetière au portique.
+		for (int z = 4; z <= 10; z++) for (int x = -1; x <= 1; x++) set(l, b, x, -1, z, (x + z) % 3 == 0 ? Blocks.GRAVEL : Blocks.DIRT_PATH);
+		// Socle à degrés (9×9) puis mausolée 7×7 : pilastres d'angle avec base et chapiteau, murs en dégradé usé.
+		for (int x = -4; x <= 4; x++)
+			for (int z = -4; z <= 4; z++) {
+				boolean ring = Math.abs(x) == 4 || Math.abs(z) == 4;
+				set(l, b, x, -1, z, sb);
+				if (ring && !(z == 4 && Math.abs(x) <= 1)) set(l, b, x, 0, z, BuildKit.stair(Blocks.STONE_BRICK_STAIRS, BuildKit.out(Math.abs(x) == 4 ? x : 0, Math.abs(z) == 4 ? z : 0).getOpposite(), false));
+			}
 		for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) {
 			boolean edge = Math.abs(x) == 3 || Math.abs(z) == 3;
 			boolean corner = Math.abs(x) == 3 && Math.abs(z) == 3;
 			for (int y = 0; y < 5; y++) {
 				if (!edge) continue;
 				if (z == 3 && Math.abs(x) <= 1 && y < 3) continue;
-				set(l, b, x, y, z, corner ? Blocks.CHISELED_STONE_BRICKS : r.nextFloat() < 0.4f ? Blocks.MOSSY_STONE_BRICKS : Blocks.CRACKED_STONE_BRICKS);
+				set(l, b, x, y, z, corner ? (y == 0 || y == 4 ? Blocks.CHISELED_STONE_BRICKS.defaultBlockState() : Blocks.POLISHED_ANDESITE.defaultBlockState())
+						: BuildKit.grad(pal, b.getX() + x, y, b.getZ() + z, y / 4.0, 1.6));
 			}
 		}
-		for (int k = 0; k <= 3; k++) for (int x = -4 + k; x <= 4 - k; x++) {
-			set(l, b, x, 5 + k, -4 + k, Blocks.STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.SOUTH));
-			set(l, b, x, 5 + k, 4 - k, Blocks.STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH));
-			for (int z = -3 + k; z <= 3 - k; z++) if (Math.abs(x) == 4 - k) set(l, b, x, 5 + k, z, sb);
+		// Portique : deux colonnes devant la porte et fronton triangulaire en escaliers.
+		for (int sx : new int[]{-2, 2}) {
+			for (int y = 0; y < 4; y++) set(l, b, sx, y, 5, y == 0 || y == 3 ? Blocks.CHISELED_STONE_BRICKS : Blocks.STONE_BRICK_WALL);
 		}
-		set(l, b, 0, 2, 4, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
-		set(l, b, 0, 1, 4, Blocks.STONE_BRICK_WALL);
+		for (int x = -3; x <= 3; x++) {
+			set(l, b, x, 4, 5, Blocks.STONE_BRICK_SLAB);
+			set(l, b, x, 4, 4, sb);
+		}
+		for (int k = 0; k <= 2; k++) {
+			set(l, b, -3 + k, 5 + k, 5, BuildKit.stair(Blocks.STONE_BRICK_STAIRS, Direction.EAST, false));
+			set(l, b, 3 - k, 5 + k, 5, BuildKit.stair(Blocks.STONE_BRICK_STAIRS, Direction.WEST, false));
+			for (int x = -2 + k; x <= 2 - k; x++) set(l, b, x, 5 + k, 5, x == 0 && k == 1 ? Blocks.CHISELED_STONE_BRICKS : Blocks.STONE_BRICKS);
+		}
+		// Toit en pyramide avec débord et sous-face, épi de faîtage (muret + lanterne d'âme).
+		BuildKit.pyramidRoof(at, 0, 5, 0, 3, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILES);
+		set(l, b, 0, 10, 0, Blocks.STONE_BRICK_WALL);
+		set(l, b, 0, 11, 0, Blocks.SOUL_LANTERN);
+		set(l, b, 0, 3, 5, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
 		// Escalier vers le bas (vers le nord).
 		int depth = 10;
 		for (int s = 0; s < depth; s++) {

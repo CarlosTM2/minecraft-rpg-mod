@@ -239,40 +239,73 @@ public final class Ruins {
 				chest = new BlockPos(bx + 6, by, bz + 6);
 			}
 			case TOUR -> {
-				foundation(l, base, 7, 7, 14, s.wall());
-				for (int y = 0; y < 11; y++) {
-					for (int x = 1; x < 6; x++) {
-						for (int z = 1; z < 6; z++) {
-							boolean edge = x == 1 || z == 1 || x == 5 || z == 5;
-							boolean corner = (x == 1 || x == 5) && (z == 1 || z == 5);
-							if (edge) set(l, bx + x, by + y, bz + z, corner ? s.log() : (y % 4 == 2 && (x == 3 || z == 3)) ? Blocks.AIR : s.wall());
+				// Tour ronde en ruine : dégradé de pierre usée, sommet effondré par endroits, éboulis au pied,
+				// plancher haut avec le trésor, échelle intérieure.
+				foundation(l, base, 11, 11, 16, s.wall());
+				int cx = bx + 5, cz = bz + 5, R = 3, H = 13;
+				Block[] pal = {Blocks.MOSSY_COBBLESTONE, Blocks.COBBLESTONE, Blocks.MOSSY_STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.STONE_BRICKS};
+				for (int dx = -R - 1; dx <= R + 1; dx++)
+					for (int dz = -R - 1; dz <= R + 1; dz++) {
+						if (BuildKit.onRing(dx, dz, R + 1)) {
+							set(l, new BlockPos(cx + dx, by, cz + dz), BuildKit.stair(Blocks.COBBLESTONE_STAIRS, BuildKit.out(dx, dz).getOpposite(), false));
+							continue;
 						}
+						if (!BuildKit.onRing(dx, dz, R)) continue;
+						// Hauteur de chaque colonne : le haut s'est effondré d'un côté.
+						double a = Math.atan2(dz, dx);
+						int top = H - (int) Math.round(Math.max(0, Math.cos(a - 0.8)) * 5 + BuildKit.noise(cx + dx, 1, cz + dz) * 2);
+						for (int y = 0; y <= top; y++) {
+							boolean slit = (y == 4 || y == 5 || y == 9) && (dx == 0 || dz == 0) && !(dz == R && y < 6);
+							set(l, new BlockPos(cx + dx, by + y, cz + dz), slit ? Blocks.AIR.defaultBlockState() : BuildKit.grad(pal, cx + dx, y, cz + dz, y / (double) H, 2.0));
+						}
+						if (top >= H - 1 && (dx + dz) % 2 == 0) set(l, new BlockPos(cx + dx, by + top + 1, cz + dz), Blocks.STONE_BRICK_WALL.defaultBlockState());
 					}
-					if (y > 0 && y < 10) set(l, bx + 4, by + y, bz + 3, Blocks.LADDER);
+				// Porte en arc au sud.
+				for (int y = 0; y < 3; y++) set(l, new BlockPos(cx, by + y, cz + R), y == 2 ? BuildKit.stair(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, true) : Blocks.AIR.defaultBlockState());
+				// Plancher haut (avec trémie pour l'échelle) et échelle contre le mur nord.
+				int fy = by + 9;
+				for (int dx = -R + 1; dx <= R - 1; dx++)
+					for (int dz = -R + 1; dz <= R - 1; dz++) if (BuildKit.inCircle(dx, dz, R - 1)) set(l, new BlockPos(cx + dx, fy, cz + dz), Blocks.SPRUCE_PLANKS.defaultBlockState());
+				for (int y = by; y <= fy; y++) set(l, new BlockPos(cx, y, cz - R + 1), Blocks.LADDER.defaultBlockState()
+						.setValue(net.minecraft.world.level.block.LadderBlock.FACING, Direction.SOUTH));
+				// Éboulis : blocs et dalles tombés au pied, côté effondré.
+				for (int k = 0; k < 26; k++) {
+					double a = 0.8 + (r.nextDouble() - 0.5) * 2.2, d = R + 1.5 + r.nextDouble() * 3.5;
+					int x = cx + (int) Math.round(Math.cos(a) * d), z = cz + (int) Math.round(Math.sin(a) * d);
+					set(l, new BlockPos(x, by, z), r.nextFloat() < 0.4f ? Blocks.COBBLESTONE_SLAB.defaultBlockState() : r.nextFloat() < 0.5f ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.STONE_BRICKS.defaultBlockState());
 				}
-				for (int x = 0; x < 7; x++) for (int z = 0; z < 7; z++) {
-					set(l, bx + x, by + 10, bz + z, s.floor());
-					boolean edge = x == 0 || z == 0 || x == 6 || z == 6;
-					if (edge && (x + z) % 2 == 0) set(l, bx + x, by + 11, bz + z, s.wall());
-				}
-				set(l, bx + 4, by + 10, bz + 3, Blocks.AIR);
-				set(l, bx + 4, by + 10, bz + 3, Blocks.LADDER);
-				set(l, bx + 3, by, bz + 1, Blocks.AIR);
-				set(l, bx + 3, by + 1, bz + 1, Blocks.AIR);
-				set(l, bx + 1, by + 11, bz + 1, s.light());
-				chest = new BlockPos(bx + 2, by + 11, bz + 5);
+				set(l, new BlockPos(cx + 1, fy + 1, cz), Blocks.LANTERN.defaultBlockState());
+				chest = new BlockPos(cx - 1, fy + 1, cz + 1);
 			}
 			case SANCTUAIRE -> {
-				foundation(l, base, 9, 9, 7, Blocks.STONE_BRICKS);
-				for (int x = 1; x < 8; x++) for (int z = 1; z < 8; z++) set(l, bx + x, by - 1, bz + z, (x + z) % 2 == 0 ? Blocks.POLISHED_ANDESITE : Blocks.STONE_BRICKS);
-				for (int[] c : new int[][]{{1, 1}, {7, 1}, {1, 7}, {7, 7}}) {
-					for (int y = 0; y < 4; y++) set(l, bx + c[0], by + y, bz + c[1], y == 3 ? Blocks.CHISELED_STONE_BRICKS : Blocks.STONE_BRICK_WALL);
-					set(l, bx + c[0], by + 4, bz + c[1], s.light());
+				// Sanctuaire circulaire : socle à degrés, rosace au sol, colonnade dont certaines colonnes sont brisées,
+				// autel central, herbes qui reprennent leurs droits.
+				foundation(l, base, 13, 13, 9, Blocks.STONE_BRICKS);
+				int cx = bx + 6, cz = bz + 6;
+				for (int dx = -6; dx <= 6; dx++)
+					for (int dz = -6; dz <= 6; dz++) {
+						if (!BuildKit.inCircle(dx, dz, 6)) continue;
+						BlockPos p = new BlockPos(cx + dx, by - 1, cz + dz);
+						double d = Math.sqrt(dx * dx + dz * dz), a = Math.atan2(dz, dx);
+						boolean petal = Math.cos(a * 6) > 0.55 && d > 1.5 && d < 4.5;
+						set(l, p, petal ? Blocks.CHISELED_STONE_BRICKS.defaultBlockState() : ((int) d % 2 == 0 ? Blocks.POLISHED_ANDESITE : Blocks.STONE_BRICKS).defaultBlockState());
+						if (BuildKit.onRing(dx, dz, 6)) set(l, new BlockPos(cx + dx, by, cz + dz), BuildKit.stair(Blocks.STONE_BRICK_STAIRS, BuildKit.out(dx, dz).getOpposite(), false));
+						else if (d > 4.6 && BuildKit.noise(cx + dx, 3, cz + dz) < 0.25) set(l, new BlockPos(cx + dx, by, cz + dz), Blocks.SHORT_GRASS.defaultBlockState());
+					}
+				for (int k = 0; k < 8; k++) {
+					double a = Math.PI * 2 * k / 8;
+					int x = cx + (int) Math.round(Math.cos(a) * 4.6), z = cz + (int) Math.round(Math.sin(a) * 4.6);
+					int h = k % 3 == 2 ? 1 + r.nextInt(2) : 5;
+					set(l, new BlockPos(x, by, z), Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
+					for (int y = 1; y < h; y++) set(l, new BlockPos(x, by + y, z), (y == h - 1 && h == 5 ? Blocks.CHISELED_STONE_BRICKS : Blocks.STONE_BRICK_WALL).defaultBlockState());
+					if (h == 5) set(l, new BlockPos(x, by + 5, z), Blocks.STONE_BRICK_SLAB.defaultBlockState());
+					else set(l, new BlockPos(x + (r.nextBoolean() ? 1 : -1), by, z), Blocks.STONE_BRICK_SLAB.defaultBlockState());
 				}
-				set(l, bx + 4, by, bz + 4, Blocks.LODESTONE);
-				set(l, bx + 3, by, bz + 4, Blocks.CANDLE);
-				set(l, bx + 5, by, bz + 4, Blocks.CANDLE);
-				chest = new BlockPos(bx + 4, by, bz + 5);
+				for (int dx = -1; dx <= 1; dx++) set(l, new BlockPos(cx + dx, by, cz), dx == 0 ? Blocks.LODESTONE.defaultBlockState() : BuildKit.stair(Blocks.STONE_BRICK_STAIRS, dx < 0 ? Direction.EAST : Direction.WEST, false));
+				set(l, new BlockPos(cx, by + 1, cz), Blocks.CANDLE.defaultBlockState());
+				set(l, new BlockPos(cx - 1, by + 1, cz), Blocks.CANDLE.defaultBlockState());
+				set(l, new BlockPos(cx + 1, by + 1, cz), s.light().defaultBlockState());
+				chest = new BlockPos(cx, by, cz - 1);
 			}
 			default -> {
 				foundation(l, base, 8, 8, 7, s.floor());
