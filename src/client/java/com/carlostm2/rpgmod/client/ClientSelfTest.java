@@ -234,7 +234,7 @@ public final class ClientSelfTest {
 	}
 
 	/** Vitrine : construction puis une capture par pièce (et deux gros plans). */
-	private static final int SHOW = 30 + 7 * 120 + 600;
+	private static final int SHOW = 30 + 12 * 120 + 900;
 	private static volatile java.util.List<com.carlostm2.rpgmod.world.Showcase.Placed> placed = java.util.List.of();
 	private static int waitShift = -1;
 
@@ -246,7 +246,33 @@ public final class ClientSelfTest {
 			sp.onUpdateAbilities();
 			var l = (net.minecraft.server.level.ServerLevel) sp.level();
 			long t0 = System.currentTimeMillis();
-			placed = com.carlostm2.rpgmod.world.Showcase.buildAll(l, (int) sp.getX() + 40, (int) sp.getZ() + 60);
+			var list = new java.util.ArrayList<>(com.carlostm2.rpgmod.world.Showcase.buildAll(l, (int) sp.getX() + 40, (int) sp.getZ() + 60));
+			// Les constructions du monde, pour les juger avec le même œil : capitale, fort, crypte, camp, ruine.
+			int bx = (int) sp.getX() + 40, bz = (int) sp.getZ() - 120;
+			try {
+				var c = com.carlostm2.rpgmod.kingdom.Capital.build(l, new net.minecraft.core.BlockPos(bx, 0, bz), com.carlostm2.rpgmod.kingdom.Kingdom.ALDORIA);
+				list.add(new com.carlostm2.rpgmod.world.Showcase.Placed("capitale", c, 64));
+			} catch (RuntimeException ex) {
+				RpgMod.LOGGER.warn("CLIENTTEST capitale : {}", ex.toString());
+			}
+			var rnd = net.minecraft.util.RandomSource.create(5);
+			int[] xs = {bx + 90, bx + 140, bx + 190};
+			var kinds = com.carlostm2.rpgmod.world.Sites.Kind.values();
+			for (int i = 0; i < kinds.length && i < xs.length; i++) {
+				var at = new net.minecraft.core.BlockPos(xs[i], l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, xs[i], bz), bz);
+				l.getChunk(xs[i] >> 4, bz >> 4);
+				at = new net.minecraft.core.BlockPos(xs[i], l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, xs[i], bz), bz);
+				com.carlostm2.rpgmod.world.Sites.build(l, at, kinds[i], rnd);
+				list.add(new com.carlostm2.rpgmod.world.Showcase.Placed(kinds[i].name(), at, 22));
+			}
+			for (var rk : new com.carlostm2.rpgmod.world.Ruins.Kind[]{com.carlostm2.rpgmod.world.Ruins.Kind.TOUR, com.carlostm2.rpgmod.world.Ruins.Kind.SANCTUAIRE}) {
+				int rx = bx + (rk == com.carlostm2.rpgmod.world.Ruins.Kind.TOUR ? 240 : 290);
+				l.getChunk(rx >> 4, bz >> 4);
+				var at = new net.minecraft.core.BlockPos(rx, l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, rx, bz), bz);
+				var c = com.carlostm2.rpgmod.world.Ruins.build(l, at, rk, rnd);
+				list.add(new com.carlostm2.rpgmod.world.Showcase.Placed(rk.name(), c == null ? at : c, 16));
+			}
+			placed = list;
 			RpgMod.LOGGER.info("CLIENTTEST vitrine construite en {} ms : {}", System.currentTimeMillis() - t0, placed);
 		});
 		if (t < 30) return;
@@ -256,15 +282,15 @@ public final class ClientSelfTest {
 			return;
 		}
 		int k = (t - 30 - waitShift) / 120, ph = (t - 30 - waitShift) % 120;
-		if (k >= 7) return;
+		if (k >= placed.size() + 2) return;
 		if (ph == 10) server(mc, sp -> {
 			if (placed.isEmpty()) return;
 			double[] v;
-			if (k < 5) v = com.carlostm2.rpgmod.world.Showcase.view(placed.get(k));
+			if (k < placed.size()) v = com.carlostm2.rpgmod.world.Showcase.view(placed.get(k));
 			else {
 				// Gros plans : pied de la tour, puis sous la coupole du temple.
-				var p = placed.get(k == 5 ? 2 : 3);
-				v = k == 5 ? new double[]{p.base().getX() - 9.5, p.base().getY() + 3, p.base().getZ() + 9.5, -135, 5}
+				var p = placed.get(k == placed.size() ? 2 : 3);
+				v = k == placed.size() ? new double[]{p.base().getX() - 9.5, p.base().getY() + 3, p.base().getZ() + 9.5, -135, 5}
 						: new double[]{p.base().getX() + 0.5, p.base().getY() + 2, p.base().getZ() + 5.5, 180, -35};
 			}
 			// Caméra dans le relief (falaise, colline) : on la monte jusqu'à l'air libre, puis on la recule si besoin.
