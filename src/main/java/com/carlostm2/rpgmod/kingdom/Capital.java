@@ -186,7 +186,7 @@ public final class Capital {
 		j.steps.add(b::buildings);
 		j.steps.add(b::decor);
 		j.steps.add(b::interiors);
-		j.steps.add(b::outskirts);
+		if (forcedY == Integer.MIN_VALUE) j.steps.add(b::outskirts);
 		j.steps.add(b::finish);
 		j.steps.add(() -> b.people(k));
 		return j;

@@ -101,7 +101,7 @@ public final class Region {
 			int gg = g;
 			steps.add(() -> gate(gg));
 		}
-		for (int[] lot : lots()) steps.add(() -> Showcase.houseAt(l, cx + lot[0], cz + lot[1]));
+		town();
 		steps.add(() -> Manor.build(l, cx + 150, cz - 210));
 		steps.add(() -> Manor.build(l, cx + 40, cz + 168));
 		int[][] fields = {{140, -42, 30, 26}, {140, 16, 30, 26}, {-42, 140, 26, 30}, {16, 140, 26, 30}, {-42, -175, 26, 30}, {16, -175, 26, 30}};
@@ -264,9 +264,12 @@ public final class Region {
 			}
 	}
 
-	/** Rocade intérieure le long des remparts. */
 	private void ringRoad() {
-		int R = CITY;
+		ringRoad(CITY);
+	}
+
+	/** Rue circulaire de rayon R. */
+	private void ringRoad(int R) {
 		for (int dx = -R - 2; dx <= R + 2; dx++)
 			for (int dz = -R - 2; dz <= R + 2; dz++) {
 				double r = Math.sqrt(dx * dx + dz * dz);
@@ -375,16 +378,151 @@ public final class Region {
 
 	// ------------------------------------------------------------------ quartiers
 
-	/** Parcelles des maisons : anneau entre le château et la rocade, à l'écart des grandes routes. */
-	private List<int[]> lots() {
-		List<int[]> out = new ArrayList<>();
-		for (int x = -CITY + 12; x <= CITY - 12; x += 22)
-			for (int z = -CITY + 10; z <= CITY - 10; z += 19) {
-				double r = Math.sqrt(x * x + z * z);
-				if (r < PLATEAU + 18 || r > CITY - 13) continue;
-				if (Math.abs(x) < 12 || Math.abs(z) < 11) continue;
-				out.add(new int[]{x, z});
+	// ------------------------------------------------------------------ la ville : rues, places, bâtiments
+
+	static final int MID = 78;
+	/** Emprises déjà prises (relatives au centre) : x0, z0, x1, z1. */
+	private final List<int[]> taken = new ArrayList<>();
+	/** Vues de test (absolues) : x, y, z, lacet, tangage. */
+	public static final List<double[]> views = new ArrayList<>();
+
+	private boolean free(int[] q, boolean checkRoads) {
+		for (int[] t : taken) if (q[0] <= t[2] + 1 && q[2] >= t[0] - 1 && q[1] <= t[3] + 1 && q[3] >= t[1] - 1) return false;
+		if (!checkRoads) return true;
+		if (q[1] <= 1 && q[3] >= -1) return false;
+		if (q[0] <= 1 && q[2] >= -1) return false;
+		double minr = Math.hypot(Math.max(0, Math.max(q[0], -q[2])), Math.max(0, Math.max(q[1], -q[3])));
+		double maxr = 0;
+		for (int x : new int[]{q[0], q[2]}) for (int z : new int[]{q[1], q[3]}) maxr = Math.max(maxr, Math.hypot(x, z));
+		if (minr < 47 || maxr > CITY - 1) return false;
+		return !(minr < MID + 2 && maxr > MID - 2);
+	}
+
+	private boolean place(Village.Spec s, int px, int pz, Direction face, boolean checkRoads) {
+		int[] q = Village.worldRect(s, px, pz, face);
+		if (!free(q, checkRoads)) return false;
+		taken.add(q);
+		steps.add(() -> Village.build(l, s, cx + px, h(px, pz) + 1, cz + pz, face));
+		return true;
+	}
+
+	private static Village.Type pickType(java.util.Random r, boolean main) {
+		int k = r.nextInt(100);
+		if (main) return k < 30 ? Village.Type.MAISON : k < 50 ? Village.Type.HAUTE : k < 68 ? Village.Type.ECHOPPE : k < 75 ? Village.Type.BOULANGERIE : k < 90 ? Village.Type.MAISON : Village.Type.CHAUMIERE;
+		return k < 42 ? Village.Type.MAISON : k < 64 ? Village.Type.CHAUMIERE : k < 78 ? Village.Type.HAUTE : k < 86 ? Village.Type.ECHOPPE : k < 91 ? Village.Type.ECURIE : Village.Type.MAISON;
+	}
+
+	private void clutterAt(int dx, int dz, long seed) {
+		steps.add(() -> Village.clutter(l, cx + dx, h(dx, dz) + 1, cz + dz, seed));
+	}
+
+	private void town() {
+		steps.add(() -> ringRoad(MID));
+		// --- bâtiments à rôle, posés en premier
+		place(Village.spec(Village.Type.TAVERNE, 71), 95, -19, Direction.SOUTH, false);
+		place(Village.spec(Village.Type.FORGE, 72), -100, 6, Direction.NORTH, false);
+		place(Village.spec(Village.Type.ECURIE, 73), 5, -100, Direction.WEST, false);
+		place(Village.spec(Village.Type.CHAPELLE, 74), -15, 95, Direction.EAST, false);
+		place(Village.spec(Village.Type.BOULANGERIE, 75), 92, 15, Direction.NORTH, false);
+		// --- place du marché (route est) et parvis de la chapelle (route sud)
+		int[] market = {85, -10, 105, 10}, parvis = {-9, 87, 9, 103};
+		taken.add(market);
+		taken.add(parvis);
+		steps.add(() -> {
+			plaza(market);
+			plaza(parvis);
+			Village.well(l, cx + 95, h(95, -6) + 1, cz - 6);
+			Village.well(l, cx + 5, h(5, 95) + 1, cz + 95);
+			for (int x : new int[]{86, 104}) Village.stall(l, cx + x, h(x, -8) + 1, cz - 8, Direction.SOUTH, x * 13L);
+			for (int x : new int[]{87, 91, 99, 103}) Village.stall(l, cx + x, h(x, 7) + 1, cz + 7, Direction.NORTH, x * 17L);
+			for (int[] p : new int[][]{{85, -3}, {105, -3}, {85, 3}, {105, 3}, {-3, 87}, {3, 103}, {-3, 103}, {3, 87}})
+				Village.lamp(l, cx + p[0], h(p[0], p[1]) + 1, cz + p[1]);
+		});
+		// --- grandes rues : façades alignées des deux côtés
+		for (int a = 0; a < 4; a++) {
+			int sx = a == 0 ? 1 : a == 2 ? -1 : 0, sz = a == 1 ? 1 : a == 3 ? -1 : 0;
+			for (int side : new int[]{-1, 1}) {
+				java.util.Random r = new java.util.Random(a * 31L + side * 7L + 3);
+				int t = 49;
+				while (t < 108) {
+					Village.Type ty = pickType(r, true);
+					Village.Spec s = Village.spec(ty, r.nextLong());
+					int along = t + s.hw(), off = side * 5;
+					int px = sx * along + (sz != 0 ? off : 0), pz = sz * along + (sx != 0 ? off : 0);
+					Direction face = sx != 0 ? (side > 0 ? Direction.NORTH : Direction.SOUTH) : (side > 0 ? Direction.WEST : Direction.EAST);
+					if (place(s, px, pz, face, true)) {
+						int gap = 1 + r.nextInt(4);
+						t += 2 * s.hw() + 1 + gap;
+						if (gap >= 3) {
+							int g = t - gap + 1;
+							clutterAt(sx * g + (sz != 0 ? side * 3 : 0), sz * g + (sx != 0 ? side * 3 : 0), r.nextLong());
+						}
+					} else t += 2;
+				}
 			}
-		return out;
+		}
+		// --- rue circulaire intermédiaire et rocade : maisons des deux côtés, tournées vers la rue
+		ringWalk(MID, 1, 101);
+		ringWalk(MID, -1, 102);
+		ringWalk(CITY, -1, 103);
+		// --- réverbères le long de la rue circulaire, posés après les maisons
+		steps.add(() -> {
+			for (int k = 0; k < 24; k++) {
+				double an = Math.toRadians(k * 15 + 7);
+				int x = (int) Math.round(Math.cos(an) * (MID + 2.5)), z = (int) Math.round(Math.sin(an) * (MID + 2.5));
+				int y = h(x, z) + 1;
+				BlockPos p = new BlockPos(cx + x, y, cz + z);
+				if (l.getBlockState(p).isAir() && l.getBlockState(p.above(3)).isAir()) Village.lamp(l, p.getX(), y, p.getZ());
+			}
+		});
+		// --- vues de test
+		views.clear();
+		views.add(new double[]{cx + 190, base + 122, cz + 190, 135, 30});
+		views.add(new double[]{cx + 110.5, h(110, 0) + 3, cz + 0.5, 90, 4});
+		views.add(new double[]{cx + 110.5, h(108, 14) + 13, cz + 16.5, 140, 26});
+		views.add(new double[]{cx + 8.5, h(8, 95) + 3, cz + 95.5, 90, -8});
+		double an = Math.toRadians(30);
+		int vx = (int) Math.round(Math.cos(an) * MID), vz = (int) Math.round(Math.sin(an) * MID);
+		views.add(new double[]{cx + vx + 0.5, h(vx, vz) + 3, cz + vz + 0.5, 30, 4});
+		views.add(new double[]{cx - 88.5, h(-88, -5) + 5, cz - 5.5, 35, 12});
+		views.add(new double[]{cx - 60.5, h(-60, 0) + 3, cz + 0.5, 270, 3});
+	}
+
+	private void ringWalk(int R, int sideSign, long salt) {
+		java.util.Random r = new java.util.Random(salt);
+		double ang = r.nextDouble() * 0.1;
+		double rr = R + sideSign * 5;
+		while (ang < Math.PI * 2) {
+			Village.Type ty = pickType(r, false);
+			Village.Spec s = Village.spec(ty, r.nextLong());
+			int w = 2 * s.hw() + 1;
+			double mid = ang + (w / 2.0) / rr;
+			int px = (int) Math.round(Math.cos(mid) * rr), pz = (int) Math.round(Math.sin(mid) * rr);
+			double vx = -sideSign * Math.cos(mid), vz = -sideSign * Math.sin(mid);
+			Direction face = Math.abs(vx) > Math.abs(vz) ? (vx > 0 ? Direction.EAST : Direction.WEST) : (vz > 0 ? Direction.SOUTH : Direction.NORTH);
+			if (place(s, px, pz, face, true)) {
+				int gap = 1 + r.nextInt(4);
+				ang += (w + gap) / rr;
+				if (gap >= 3 && r.nextBoolean()) {
+					double ga = ang - (gap - 1) / rr;
+					clutterAt((int) Math.round(Math.cos(ga) * (R + sideSign * 3)), (int) Math.round(Math.sin(ga) * (R + sideSign * 3)), r.nextLong());
+				}
+			} else ang += 2.0 / rr;
+		}
+	}
+
+	/** Place pavée : mélange de pierres, gravier et chemins, sans relief. */
+	private void plaza(int[] q) {
+		for (int x = q[0]; x <= q[2]; x++)
+			for (int z = q[1]; z <= q[3]; z++) {
+				int y = h(x, z);
+				double n = BuildKit.noise(cx + x, 21, cz + z);
+				Block b = n < 0.35 ? Blocks.COBBLESTONE : n < 0.6 ? Blocks.STONE_BRICKS : n < 0.75 ? Blocks.ANDESITE : n < 0.88 ? Blocks.GRAVEL : Blocks.MOSSY_COBBLESTONE;
+				l.setBlock(new BlockPos(cx + x, y, cz + z), b.defaultBlockState(), 2);
+				for (int yy = y + 1; yy <= y + 3; yy++) {
+					BlockPos p = new BlockPos(cx + x, yy, cz + z);
+					if (!l.getBlockState(p).isAir()) l.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+				}
+			}
 	}
 }

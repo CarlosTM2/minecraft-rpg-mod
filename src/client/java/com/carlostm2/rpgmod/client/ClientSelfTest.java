@@ -290,12 +290,7 @@ public final class ClientSelfTest {
 		}
 		regionTick++;
 		var c = com.carlostm2.rpgmod.world.Region.center;
-		double[][] views = {
-				{c.getX() + 190, c.getY() + 110, c.getZ() + 190, 135, 30},
-				{c.getX() + 175, c.getY() - 2, c.getZ() + 9, 90, 2},
-				{c.getX() + 62, c.getY() + 48, c.getZ() + 62, 135, 34},
-				{c.getX() - 138, c.getY() - 4, c.getZ() + 22, 138, 10},
-				{c.getX() + 90, c.getY() + 22, c.getZ() - 150, 20, 8}};
+		double[][] views = com.carlostm2.rpgmod.world.Region.views.toArray(new double[0][]);
 		int k = (regionTick - 1) / 260, ph = (regionTick - 1) % 260;
 		if (k >= views.length) {
 			regionShown = true;
@@ -307,8 +302,14 @@ public final class ClientSelfTest {
 			server(mc, sp -> {
 				var l = (net.minecraft.server.level.ServerLevel) sp.level();
 				var srv = l.getServer();
-				srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack().withSuppressedOutput(), "time set 6000");
-				srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack().withSuppressedOutput(), "weather clear");
+				for (String cmd : new String[]{"time set day", "time set 6000", "weather clear"}) {
+					try {
+						int res = srv.getCommands().getDispatcher().execute(cmd, srv.createCommandSourceStack().withSuppressedOutput());
+						RpgMod.LOGGER.info("CLIENTTEST commande « {} » : {}", cmd, res);
+					} catch (Exception e) {
+						RpgMod.LOGGER.info("CLIENTTEST commande « {} » refusée : {}", cmd, e.getMessage());
+					}
+				}
 				sp.getAbilities().flying = true;
 				sp.onUpdateAbilities();
 				sp.teleportTo(l, v[0], v[1], v[2], java.util.Set.of(), (float) v[3], (float) v[4], false);
