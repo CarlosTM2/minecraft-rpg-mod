@@ -196,10 +196,18 @@ public final class ClientSelfTest {
 				}
 			});
 			case 78 -> shot(mc, "11_monstres");
-			case 80 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.ROYAUMES));
-			case 86 -> shot(mc, "12_royaumes");
-			case 87 -> mc.gui.setScreen(new HoldScreen());
-			case 88 -> {
+			case 79 -> server(mc, sp -> {
+				// Une faille de portail rouge au milieu de la prairie (les monstres sont retirés).
+				var l = (net.minecraft.server.level.ServerLevel) sp.level();
+				for (var e : l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(30))) e.discard();
+				var g = com.carlostm2.rpgmod.dungeon.Gates.create(l, sp.blockPosition().offset(0, -2, 11), 60, com.carlostm2.rpgmod.dungeon.Gates.Rank.S, true);
+				RpgMod.LOGGER.info("CLIENTTEST faille : {}", g.pos);
+			});
+			case 85 -> shot(mc, "11b_faille");
+			case 86 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.ROYAUMES));
+			case 88 -> shot(mc, "12_royaumes");
+			case 89 -> {
+				mc.gui.setScreen(new HoldScreen());
 				mc.options.setCameraType(CameraType.FIRST_PERSON);
 			}
 			default -> {
