@@ -24,6 +24,8 @@ PI = math.pi
 
 # ---------------------------------------------------------------- couleurs
 def hx(h):
+    if isinstance(h, tuple):
+        return h
     h = h.lstrip("#")
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
@@ -668,7 +670,310 @@ def basilic():
     return f
 
 
-FORMS = [golem_de_cristal, scarabee_titan, wyverne, rampant, loup_garou, treant, mante, champignon, fourmi, basilic]
+
+# ---------------------------------------------------------------- familles paramétrées (monstres du bestiaire existants)
+def fourmi_famille(fid, chitin, oeil="#ff5a2a", big_mandibles=False, wings=False, gaster=1.0):
+    f = Form(fid, {"chitin": (chitin, "chitin", False), "oeil": (oeil, "eye", True), "griffe": ("#1f1410", "chitin", False),
+                   "aile": ("#c8d8e0", "membrane", False)}, (1.0, 0.6), "SPIDER",
+             variants=[{}, {"chitin": shift(hx(chitin), dl=-0.12)}, {"chitin": shift(hx(chitin), dh=0.06, dl=0.05)}], shadow=0.6)
+    f.part("thorax", "root", (0, 16, 0), anim=[W("walkbob", amp=0.4, speed=2.0)])
+    f.box("thorax", (-2.5, -3, -4), (5, 4, 8), "chitin")
+    f.part("tete", "thorax", (0, -1, -4), (0.2, 0, 0), [LOOK(0.7)])
+    hs = 1.25 if big_mandibles else 1.0
+    f.box("tete", (-3.5 * hs, -3 * hs, -6), (7 * hs, 6 * hs, 6), "chitin")
+    f.box("tete", (-3.5 * hs - 0.3, -2, -5), (1, 2, 2), "oeil")
+    f.box("tete", (3.5 * hs - 0.7, -2, -5), (1, 2, 2), "oeil")
+    for side in (1, -1):
+        m = f.part("mandibule" + str(side), "tete", (2 * hs * side, 2, -6), (0, 0.4 * side, 0), [W("attack", "y", -0.6 * side), W("idle", "y", 0.15 * side, 2.0)])
+        f.box(m, (-0.5 - 0.5 * side, -0.5, -4 * hs * hs), (2, 1, 4 * hs * hs), "griffe")
+        a = f.part("antenne" + str(side), "tete", (1.5 * side, -3 * hs, -5), (-0.8, 0.3 * side, 0), [W("idle", "x", 0.2, 1.6, side)])
+        f.box(a, (-0.5, -0.5, -5), (1, 1, 5), "chitin")
+        b = f.part(a + "_b", a, (0, 0, -5), (0.9, 0, 0))
+        f.box(b, (-0.5, -0.5, -4), (1, 1, 4), "chitin")
+        if wings:
+            w = f.part("aile" + str(side), "thorax", (1.5 * side, -3, 0), (0.1, 0.25 * side, 0), [W("idle", "y", 0.1 * side, 2.5)])
+            f.box(w, (-2 if side > 0 else -2, 0, 0), (4, 1, 14), "aile")
+    f.part("gastre", "thorax", (0, -1, 4), (-0.3, 0, 0), [W("idle", "x", 0.06, 0.6), W("breathe", amp=0.03 if gaster > 1 else 0, speed=0.6)])
+    f.box("gastre", (-1, -1, 0), (2, 2, 2), "chitin")
+    f.box("gastre", (-4 * gaster, -3 * gaster, 2), (8 * gaster, 7 * gaster, 10 * gaster), "chitin")
+    for i, z in enumerate((-3, 0, 3)):
+        for side in (1, -1):
+            ph = 0 if (i % 2 == 0) == (side > 0) else PI
+            insect_leg(f, "thorax", "patte%d%d" % (i, side), 2 * side, 1, z, side, 6, 8, splay=(i - 1) * -0.5, phase=ph, thick=1)
+    return f
+
+
+def scarabee_famille(fid, chitin, corne="#c9a86a", glow_mark=None, horn=True):
+    mats = {"chitin": (chitin, "chitin", False), "dessous": ("#2b2830", "chitin", False), "corne": (corne, "bone", False),
+            "oeil": ("#ffcf4a", "eye", True), "griffe": ("#1c1a1f", "chitin", False)}
+    if glow_mark:
+        mats["marque"] = (glow_mark, "glowvein", True)
+    f = Form(fid, mats, (1.4, 0.9), "SPIDER", variants=[{}, {"chitin": shift(hx(chitin), dh=0.08)}, {"chitin": shift(hx(chitin), dl=-0.1)}], shadow=0.8)
+    f.part("corps", "root", (0, 15, 1), anim=[W("walkbob", amp=0.5, speed=2.0)])
+    f.box("corps", (-6, -6, -7), (12, 7, 15), "chitin")
+    f.box("corps", (-5, -7.5, -6), (10, 2, 12), "chitin")
+    f.box("corps", (-5, 1, -6), (10, 2, 12), "dessous")
+    if glow_mark:
+        f.box("corps", (-1.5, -8, -3), (3, 1, 6), "marque")
+    f.part("tete", "corps", (0, -1, -7), anim=[LOOK(0.5)])
+    f.box("tete", (-4, -3, -4), (8, 5, 4), "chitin")
+    f.box("tete", (-3.6, -1.5, -4.4), (1, 1, 1), "oeil")
+    f.box("tete", (2.6, -1.5, -4.4), (1, 1, 1), "oeil")
+    if horn:
+        f.part("corne", "tete", (0, -2, -4), (-0.7, 0, 0), [W("attack", "x", -0.6)])
+        f.box("corne", (-1, -1, -6), (2, 2, 6), "corne")
+    else:
+        for side in (1, -1):
+            m = f.part("pince" + str(side), "tete", (2.5 * side, 1, -4), (0, 0.4 * side, 0), [W("idle", "y", 0.12 * side, 1.5)])
+            f.box(m, (-1, -0.5, -4), (2, 1, 4), "corne")
+    for i, z in enumerate((-4, 0, 4)):
+        for side in (1, -1):
+            ph = 0 if (i % 2 == 0) == (side > 0) else PI
+            insect_leg(f, "corps", "patte%d%d" % (i, side), 5 * side, 1, z, side, 6, 8, splay=(i - 1) * -0.35, phase=ph, mat="dessous")
+    return f
+
+
+def lezard_famille(fid, ecaille, dos, ventre, oeil, collerette=None, glow=None, legs=True, segs=5):
+    mats = {"ecaille": (ecaille, "scales", False), "dos": (dos, "scales", False), "ventre": (ventre, "skin", False),
+            "oeil": (oeil, "eye", True), "griffe": ("#2a2018", "bone", False)}
+    if collerette:
+        mats["collerette"] = (collerette, "membrane", False)
+    if glow:
+        mats["braise"] = (glow, "glowvein", True)
+    f = Form(fid, mats, (1.4, 0.9), "SPIDER", variants=[{}, {"ecaille": shift(hx(ecaille), dh=0.07), "dos": shift(hx(dos), dh=0.07)},
+                                                         {"ecaille": shift(hx(ecaille), dl=-0.1), "dos": shift(hx(dos), dl=-0.1)}], shadow=0.8)
+    by = 18 if legs else 21
+    f.part("corps", "root", (0, by, 0), anim=[W("walk", "y", 0.15), W("idle", "y", 0.05, 0.6)])
+    f.box("corps", (-4, -3, -8), (8, 6, 16), "ecaille")
+    f.box("corps", (-3.5, 3, -7), (7, 1, 14), "ventre")
+    if glow:
+        f.box("corps", (-1, -3.5, -6), (2, 1, 12), "braise")
+    for k in range(5):
+        f.box("corps", (-0.5, -4.5, -7 + k * 3), (1, 2, 2), "dos")
+    f.part("tete", "corps", (0, -1, -8), anim=[LOOK(0.7)])
+    f.box("tete", (-3, -2.5, -6), (6, 5, 6), "ecaille")
+    f.box("tete", (-2.5, -1.5, -9), (5, 3, 3), "ecaille")
+    f.box("tete", (-3.4, -2, -5), (1, 1, 2), "oeil")
+    f.box("tete", (2.4, -2, -5), (1, 1, 2), "oeil")
+    f.part("machoire", "tete", (0, 1.5, -5), anim=[W("attack", "x", 0.6)])
+    f.box("machoire", (-2.5, 0, -4), (5, 1, 4), "ventre")
+    if not legs:
+        lang = f.part("langue", "tete", (0, 1, -9), anim=[W("idle", "x", 0.3, 3.0)])
+        f.box(lang, (-0.5, 0, -3), (1, 1, 3), "collerette" if collerette else "ventre")
+    if collerette and legs:
+        for side in (1, -1):
+            c = f.part("collerette" + str(side), "tete", (3 * side, -1, -1), (0, -0.4 * side, -0.3 * side), [W("rage", "y", 0.25 * side, 0.8)])
+            f.box(c, (0 if side > 0 else -5, -4, 0), (5, 7, 1), "collerette")
+    if legs:
+        for i, z in enumerate((-5, 5)):
+            for side in (1, -1):
+                ph = 0 if (i == 0) == (side > 0) else PI
+                l = f.part("patte%d%d" % (i, side), "corps", (4 * side, 1, z), (0, 0, -0.5 * side), [W("walk", "y", 0.5, 1.0, ph), W("walk", "z", 0.2 * side, 1.0, ph + PI / 2)])
+                f.box(l, (0 if side > 0 else -4, -1, -1), (4, 2, 2), "ecaille")
+                b = f.part(l + "_b", l, (4 * side, 0, 0), (0, 0, 1.1 * side))
+                f.box(b, (-1, 0, -1), (2, 4, 2), "ecaille")
+                f.box(b, (-1.5, 4, -2.5), (3, 1, 3), "griffe")
+    prev = "corps"
+    for i in range(segs):
+        w = max(2, 6 - i)
+        q = f.part("queue%d" % i, prev, (0, 0, 8 if i == 0 else 6), (0, 0, 0),
+                   [W("walk", "y", 0.22, 1.0, -i * 0.8), W("idle", "y", 0.15 if not legs else 0.1, 0.7, -i * 0.8)])
+        f.box(q, (-w / 2, -w / 2 + (0 if legs else 0.5), 0), (w, w, 6), "ecaille")
+        if glow and i < 2:
+            f.box(q, (-0.5, -w / 2 - 0.5, 1), (1, 1, 4), "braise")
+        prev = q
+    return f
+
+
+def crabe_famille(fid, carapace, pince, oeil="#1a1a1a"):
+    f = Form(fid, {"carapace": (carapace, "chitin", False), "pince": (pince, "chitin", False), "pattes": (shift(hx(carapace), dl=-0.08), "chitin", False),
+                   "oeil": (oeil, "eye", True), "corail": ("#e86a8a", "leaf", False)}, (1.4, 0.9), "SPIDER",
+             variants=[{}, {"carapace": shift(hx(carapace), dh=0.1)}, {"carapace": "#3a5a6a", "pince": "#5a7a8a"}], shadow=0.9)
+    f.part("corps", "root", (0, 15, 0), anim=[W("walk", "z", 0.08, 1.0), W("breathe", amp=0.015, speed=0.8)])
+    f.box("corps", (-9, -5, -6), (18, 6, 12), "carapace")
+    f.box("corps", (-7, -7, -5), (14, 2, 10), "carapace")
+    f.box("corps", (-8, 1, -5), (16, 2, 10), "pattes")
+    c = f.part("corail", "corps", (3, -7, 1), only=[0])
+    f.box(c, (-1, -3, -1), (2, 3, 2), "corail")
+    f.box(c, (-4, -2, 1), (2, 2, 2), "corail")
+    for side in (1, -1):
+        e = f.part("oeil" + str(side), "corps", (2.5 * side, -5, -5), (0.2, 0, 0.1 * side), [W("idle", "x", 0.15, 1.3, side)])
+        f.box(e, (-0.5, -3, -0.5), (1, 3, 1), "pattes")
+        f.box(e, (-1, -4.5, -1), (2, 2, 2), "oeil")
+        a = f.part("bras" + str(side), "corps", (8 * side, -1, -5), (0, -0.6 * side, -0.2 * side), [W("attack", "y", 0.7 * side), W("idle", "x", 0.08, 0.7, side)])
+        f.box(a, (-1.5, -1.5, -6), (3, 3, 6), "pince")
+        pz = f.part(a + "_p", a, (0, 0, -6), (0, 0.5 * side, 0), [W("rage", "y", 0.15 * side, 2.0)])
+        f.box(pz, (-3, -3, -7), (6, 5, 7), "pince")
+        d = f.part(a + "_d", pz, (0, 2, -7), (0.2, 0, 0), [W("idle", "x", 0.15, 2.0, side)])
+        f.box(d, (-2, 0, -5), (4, 1, 5), "pince")
+        for i, z in enumerate((-2, 1, 4)):
+            ph = 0 if (i % 2 == 0) == (side > 0) else PI
+            insect_leg(f, "corps", "patte%d%d" % (i, side), 8 * side, 0, z, side, 6, 9, splay=(i - 1) * -0.4, phase=ph, mat="pattes")
+    return f
+
+
+def crapaud():
+    f = Form("crapaud_gobeur", {"peau": ("#5a7a3a", "skin", False), "ventre": ("#d8c88a", "skin", False), "pustule": ("#8aa04a", "leaf", False),
+                                "oeil": ("#ffd23a", "eye", True), "langue": ("#d84a6a", "skin", False)}, (0.9, 1.0), "CREEPER",
+             variants=[{}, {"peau": "#7a4a3a", "pustule": "#a05a3a"}, {"peau": "#3a5a7a", "pustule": "#5a8aa0"}, {"peau": "#8a7a2a"}], shadow=0.8, vscale=[1, 1.1, 0.9, 1.2])
+    f.part("corps", "root", (0, 16, 1), (-0.35, 0, 0), [W("walkbob", amp=1.5, speed=1.0), W("breathe", amp=0.04, speed=1.0)])
+    f.box("corps", (-7, -8, -7), (14, 10, 13), "peau")
+    f.box("corps", (-6, 0, -6), (12, 3, 11), "ventre")
+    for (x, y, z) in ((-5, -8.5, -3), (3, -8.5, 0), (-1, -8.5, 3), (5, -6, -4)):
+        f.box("corps", (x, y, z), (2, 1, 2), "pustule")
+    for side in (1, -1):
+        e = f.part("oeil" + str(side), "corps", (4 * side, -8, -5), anim=[W("idle", "y", 0.05, 0.5, side)])
+        f.box(e, (-2, -3, -2), (4, 3, 4), "peau")
+        f.box(e, (-1.5, -3.2, -2.3), (3, 2, 1), "oeil")
+    f.part("bouche", "corps", (0, -1, -7), (0, 0, 0), [W("attack", "x", 0.5)])
+    f.box("bouche", (-6, 0, -1), (12, 2, 1), "ventre")
+    lg = f.part("langue", "bouche", (0, 1, -1), (0.2, 0, 0), [W("attack", "x", -0.8)])
+    f.box(lg, (-1, -0.5, -6), (2, 1, 6), "langue")
+    for side in (1, -1):
+        b = f.part("bras" + str(side), "corps", (5 * side, 1, -5), (0.3, 0, 0.2 * side), [W("walk", "x", 0.5, 1.0, 0 if side > 0 else PI)])
+        f.box(b, (-1.5, 0, -1.5), (3, 7, 3), "peau")
+        f.box(b, (-2.5, 6, -3), (5, 1, 4), "peau")
+        j = f.part("cuisse" + str(side), "root", (5 * side, 18, 4), (0, -0.3 * side, 0), [W("walk", "x", 0.9, 1.0, PI if side > 0 else 0)])
+        f.box(j, (-2.5, -2, -5), (5, 5, 9), "peau")
+        f.box(j, (-3, 4, -6), (6, 2, 6), "peau")
+    return f
+
+
+def volant(fid, corps, aile, oeil, kind="moustique"):
+    mats = {"corps": (corps, "fur" if kind == "chauve" else "chitin", False), "aile": (aile, "membrane", False), "oeil": (oeil, "eye", True),
+            "trompe": ("#2a1a1a", "bone", False), "croc": ("#f0ece0", "bone", False)}
+    f = Form(fid, mats, (0.9, 0.9), "BLAZE", variants=[{}, {"corps": shift(hx(corps), dh=0.08), "aile": shift(hx(aile), dh=0.08)}, {"corps": shift(hx(corps), dl=-0.1)}], shadow=0.5)
+    f.part("corps", "root", (0, 10, 0), (0.25 if kind == "moustique" else 0, 0, 0), [W("bob", amp=1.0, speed=1.6), W("idle", "x", 0.06, 1.0)])
+    if kind == "moustique":
+        f.box("corps", (-2, -2, -3), (4, 4, 6), "corps")
+        f.part("abdo", "corps", (0, 0, 3), (-0.4, 0, 0), [W("idle", "x", 0.1, 1.2)])
+        f.box("abdo", (-2.5, -2, 0), (5, 4, 10), "corps")
+        f.part("tete", "corps", (0, -1, -3), anim=[LOOK(0.8)])
+        f.box("tete", (-2.5, -2.5, -4), (5, 5, 4), "corps")
+        f.box("tete", (-2.8, -2, -4), (2, 2, 2), "oeil")
+        f.box("tete", (0.8, -2, -4), (2, 2, 2), "oeil")
+        t = f.part("trompe", "tete", (0, 1, -4), (0.4, 0, 0), [W("attack", "x", -0.4)])
+        f.box(t, (-0.5, -0.5, -8), (1, 1, 8), "trompe")
+        for side in (1, -1):
+            w = f.part("aile" + str(side), "corps", (1.5 * side, -2, -1), (0, 0, 0), [W("idle", "z", -0.7 * side, 9.0)])
+            f.box(w, (0 if side > 0 else -11, 0, -2), (11, 1, 5), "aile")
+            for i, z in enumerate((-2, 0, 2)):
+                l = f.part("patte%d%d" % (i, side), "corps", (2 * side, 2, z), (0.3 * (i - 1), 0, -0.9 * side), [W("idle", "z", 0.1 * side, 1.0, i)])
+                f.box(l, (0 if side > 0 else -6, -0.5, -0.5), (6, 1, 1), "trompe")
+                b = f.part(l + "_b", l, (6 * side, 0, 0), (0, 0, 1.6 * side))
+                f.box(b, (-0.5, 0, -0.5), (1, 8, 1), "trompe")
+    else:  # chauve-souris
+        f.box("corps", (-3, -3, -3), (6, 8, 5), "corps")
+        f.part("tete", "corps", (0, -3, -0.5), anim=[LOOK(0.8)])
+        f.box("tete", (-3, -5, -3), (6, 5, 5), "corps")
+        f.box("tete", (-1.5, -2.5, -4), (3, 2, 1), "corps")
+        f.box("tete", (-2.5, -3.5, -3.4), (1, 1, 1), "oeil")
+        f.box("tete", (1.5, -3.5, -3.4), (1, 1, 1), "oeil")
+        f.box("tete", (-1.5, -0.5, -3.4), (1, 1, 1), "croc")
+        f.box("tete", (0.5, -0.5, -3.4), (1, 1, 1), "croc")
+        for side in (1, -1):
+            e = f.part("oreille" + str(side), "tete", (2 * side, -5, 0), (0, 0, 0.3 * side))
+            f.box(e, (-1, -4, -0.5), (2, 4, 1), "aile")
+            w = f.part("aile" + str(side), "corps", (3 * side, -2, 0), (0, 0, 0), [W("idle", "z", -0.8 * side, 3.0)])
+            f.box(w, (0 if side > 0 else -9, -0.5, -0.5), (9, 1, 1), "corps")
+            f.box(w, (0 if side > 0 else -9, 0, 0), (9, 9, 1), "aile")
+            w2 = f.part(w + "_b", w, (9 * side, 0, 0), (0, 0, 0.2 * side), [W("idle", "z", -0.5 * side, 3.0, -0.8)])
+            f.box(w2, (0 if side > 0 else -8, 0, 0), (8, 7, 1), "aile")
+            p = f.part("pied" + str(side), "corps", (1.5 * side, 5, 0), (0.4, 0, 0))
+            f.box(p, (-0.5, 0, -0.5), (1, 3, 1), "croc")
+    return f
+
+
+def elementaire(fid, coeur, eclat, kind):
+    f = Form(fid, {"coeur": (coeur, "crystal", True), "eclat": (eclat, "crystal" if kind != "foudre" else "glowvein", kind != "glace"),
+                   "roche": ("#4a4a5a", "stone", False), "oeil": ("#ffffff", "eye", True)}, (0.8, 1.8), "BLAZE",
+             variants=[{}, {"coeur": shift(hx(coeur), dh=0.12), "eclat": shift(hx(eclat), dh=0.12)}], shadow=0.6)
+    f.part("coeur", "root", (0, 8, 0), anim=[W("bob", amp=1.0, speed=1.0), W("idle", "y", 0.3, 0.4)])
+    f.box("coeur", (-3, -4, -3), (6, 8, 6), "coeur")
+    f.box("coeur", (-2, -2, -3.3), (1, 1, 1), "oeil")
+    f.box("coeur", (1, -2, -3.3), (1, 1, 1), "oeil")
+    f.part("tete", "coeur", (0, -4, 0), anim=[LOOK(1.0)])
+    f.box("tete", (-2.5, -4, -2.5), (5, 4, 5), "roche" if kind == "roche" else "eclat")
+    f.part("anneau", "coeur", (0, 0, 0), anim=[W("spin", "y", speed=1.2)])
+    for i in range(6):
+        a = i * PI / 3
+        x, z = math.cos(a) * 7, math.sin(a) * 7
+        e = f.part("eclat%d" % i, "anneau", (x, (i % 2) * 3 - 1, z), (0.3 * math.sin(a), 0, 0.3 * math.cos(a)), [W("bob", amp=0.8, speed=1.3, phase=i)])
+        h = 5 if i % 2 else 3
+        f.box(e, (-1, -h, -1), (2, h * 2, 2), "eclat")
+    f.part("anneau2", "coeur", (0, 6, 0), anim=[W("spin", "y", speed=-0.8)])
+    for i in range(4):
+        a = i * PI / 2 + PI / 4
+        e = f.part("pierre%d" % i, "anneau2", (math.cos(a) * 4, 2, math.sin(a) * 4), (0.4, a, 0))
+        f.box(e, (-1.5, -1.5, -1.5), (3, 3, 3), "roche")
+    return f
+
+
+def feu_follet(fid, coeur, voile):
+    f = Form(fid, {"coeur": (coeur, "crystal", True), "voile": (voile, "membrane", True), "oeil": ("#1a1a2a", "eye", False)}, (0.6, 1.2), "BLAZE",
+             variants=[{}, {"coeur": shift(hx(coeur), dh=0.15), "voile": shift(hx(voile), dh=0.15)}], shadow=0.2)
+    f.part("coeur", "root", (0, 10, 0), anim=[W("bob", amp=1.5, speed=1.2), W("breathe", amp=0.08, speed=2.0)])
+    f.box("coeur", (-3, -3, -3), (6, 6, 6), "coeur")
+    f.box("coeur", (-4, -2, -2), (8, 4, 4), "voile", g=0.3)
+    f.box("coeur", (-2, -1.5, -3.3), (1, 2, 1), "oeil")
+    f.box("coeur", (1, -1.5, -3.3), (1, 2, 1), "oeil")
+    prev = "coeur"
+    for i, w in enumerate((4, 3, 2, 1)):
+        q = f.part("traine%d" % i, prev, (0, 2.5 if i == 0 else 3, 1 if i == 0 else 0.5), (0.25, 0, 0), [W("idle", "z", 0.25, 1.4, -i * 0.7), W("idle", "x", 0.12, 1.0, -i)])
+        f.box(q, (-w / 2, 0, -w / 2), (w, 3, w), "voile")
+        prev = q
+    return f
+
+
+def ver(fid, peau, gueule, segs=6, glow=None):
+    mats = {"peau": (peau, "skin", False), "anneau": (shift(hx(peau), dl=-0.1), "chitin", False), "gueule": (gueule, "skin", False),
+            "dent": ("#f0e8d0", "bone", False)}
+    if glow:
+        mats["lueur"] = (glow, "glowvein", True)
+    f = Form(fid, mats, (1.4, 0.9), "SPIDER", variants=[{}, {"peau": shift(hx(peau), dh=0.08)}, {"peau": shift(hx(peau), dl=-0.12)}], shadow=0.8)
+    f.part("tete", "root", (0, 16, -14), (-0.5, 0, 0), [LOOK(0.6), W("rage", "x", 0.1, 1.0), W("idle", "x", 0.08, 0.6)])
+    f.box("tete", (-5, -5, -6), (10, 10, 6), "anneau")
+    f.box("tete", (-3.5, -3.5, -6.5), (7, 7, 1), "gueule")
+    for (x, y) in ((-3, -4), (2, -4), (-4, 0), (3, 0), (-3, 3), (2, 3), (-0.5, -4.5), (-0.5, 3.5)):
+        f.box("tete", (x, y, -8), (1, 1, 2), "dent")
+    prev = "tete"
+    for i in range(segs):
+        w = 9 - i * (5 / segs)
+        q = f.part("seg%d" % i, prev, (0, 0, 0 if i == 0 else 5), (0.5 / (i + 1) if i < 2 else 0, 0, 0),
+                   [W("walk", "y", 0.15, 1.0, -i * 0.9), W("idle", "y", 0.08, 0.7, -i * 0.9), W("walk", "x", 0.05, 1.0, -i * 0.9 + 1)])
+        f.box(q, (-w / 2, -w / 2, 0), (w, w, 5), "peau" if i % 2 else "anneau")
+        if glow:
+            f.box(q, (-1, -w / 2 - 0.5, 1), (2, 1, 3), "lueur")
+        prev = q
+    return f
+
+
+def serpent(fid, ecaille, ventre, oeil):
+    return lezard_famille(fid, ecaille, shift(hx(ecaille), dl=-0.12), ventre, oeil, collerette="#d84a6a", legs=False, segs=7)
+
+
+EXTRA = [
+    lambda: fourmi_famille("fourmi_guerriere", "#7a2a1a", big_mandibles=True),
+    lambda: fourmi_famille("fourmi_reine", "#5a1a2a", oeil="#ff9a2a", wings=True, gaster=1.4),
+    lambda: scarabee_famille("scarabee_des_sables", "#b08a4a"),
+    lambda: scarabee_famille("scarabee_sacre", "#2a6a8a", corne="#e8c86a", glow_mark="#6affe8", horn=False),
+    lambda: lezard_famille("salamandre_de_feu", "#c0502a", "#5a2a1a", "#f0b05a", "#ffe04a", glow="#ff9a2a"),
+    lambda: serpent("serpent_emeraude", "#2a8a4a", "#d8e0a0", "#ffd23a"),
+    lambda: crabe_famille("crabe_colosse", "#b04a2a", "#c85a32"),
+    lambda: crabe_famille("crabe_des_abysses", "#2a3a5a", "#4a5a8a", oeil="#6affe8"),
+    crapaud,
+    lambda: volant("moustique_geant", "#4a3a2a", "#b8c8d0", "#ff3a2a", "moustique"),
+    lambda: volant("chauve_souris_vampire", "#3a2a2a", "#5a2a32", "#ff2a2a", "chauve"),
+    lambda: elementaire("elementaire_de_glace", "#bfefff", "#8ad8ff", "glace"),
+    lambda: elementaire("elementaire_de_foudre", "#fff6a0", "#ffe04a", "foudre"),
+    lambda: elementaire("eclat_vivant", "#e0a0ff", "#b06aff", "roche"),
+    lambda: feu_follet("feu_follet", "#7affd2", "#3ab0a0"),
+    lambda: feu_follet("ame_errante", "#d8e8ff", "#8a9ab8"),
+    lambda: ver("ver_des_profondeurs", "#8a6a5a", "#5a1a2a", 7),
+    lambda: ver("larve_de_racine", "#d8c8a0", "#6a4a2a", 5, glow=None),
+]
+
+FORMS = [golem_de_cristal, scarabee_titan, wyverne, rampant, loup_garou, treant, mante, champignon, fourmi, basilic] + EXTRA
 
 if __name__ == "__main__":
     meta = {}

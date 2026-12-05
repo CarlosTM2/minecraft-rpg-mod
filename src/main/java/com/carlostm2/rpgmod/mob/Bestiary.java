@@ -184,7 +184,6 @@ public final class Bestiary {
 			// Monstres entièrement custom (modèle propre, voir tools/formes.py et FormRenderer).
 			new Def("golem_de_cristal", Kind.ZOMBIE, 1.0f, 150, 12, 0.21, 12, Hit.SLOW, ItemRarity.EPIQUE, "grottes", 4),
 			new Def("scarabee_titan", Kind.SPIDER, 1.0f, 95, 9, 0.28, 14, Hit.KNOCK, ItemRarity.RARE, "desert", 8),
-			new Def("wyverne_des_falaises", Kind.BLAZE, 1.0f, 85, 9, 0.3, 4, Hit.FIRE, ItemRarity.EPIQUE, "montagne", 5),
 			new Def("rampant_des_abysses", Kind.SPIDER, 1.0f, 60, 8, 0.33, 4, Hit.POISON, ItemRarity.RARE, "grottes", 10)
 	);
 
