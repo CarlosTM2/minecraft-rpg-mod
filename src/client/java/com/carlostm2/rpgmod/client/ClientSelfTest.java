@@ -291,10 +291,11 @@ public final class ClientSelfTest {
 		regionTick++;
 		var c = com.carlostm2.rpgmod.world.Region.center;
 		double[][] views = {
-				{c.getX() + 175, c.getY() + 95, c.getZ() + 175, 135, 28},
+				{c.getX() + 190, c.getY() + 110, c.getZ() + 190, 135, 30},
 				{c.getX() + 175, c.getY() - 2, c.getZ() + 9, 90, 2},
-				{c.getX() + 55, c.getY() + 18, c.getZ() + 75, 145, 14},
-				{c.getX() - 125, c.getY() + 4, c.getZ() + 30, 125, 8}};
+				{c.getX() + 62, c.getY() + 48, c.getZ() + 62, 135, 34},
+				{c.getX() - 138, c.getY() - 4, c.getZ() + 22, 138, 10},
+				{c.getX() + 90, c.getY() + 22, c.getZ() - 150, 20, 8}};
 		int k = (regionTick - 1) / 260, ph = (regionTick - 1) % 260;
 		if (k >= views.length) {
 			regionShown = true;
@@ -305,6 +306,9 @@ public final class ClientSelfTest {
 			double[] v = views[k];
 			server(mc, sp -> {
 				var l = (net.minecraft.server.level.ServerLevel) sp.level();
+				var srv = l.getServer();
+				srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack().withSuppressedOutput(), "time set noon");
+				srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack().withSuppressedOutput(), "weather clear");
 				sp.getAbilities().flying = true;
 				sp.onUpdateAbilities();
 				sp.teleportTo(l, v[0], v[1], v[2], java.util.Set.of(), (float) v[3], (float) v[4], false);
