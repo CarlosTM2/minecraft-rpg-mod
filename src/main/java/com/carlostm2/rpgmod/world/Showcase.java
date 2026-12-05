@@ -81,6 +81,9 @@ public final class Showcase {
 
 	/** Prépare le terrain : vide au-dessus, fondations pleines en dessous (pas de construction qui flotte). */
 	private int prepare(int cx, int cz, int radius, int height) {
+		// Les chunks doivent exister (générés) avant de lire la hauteur du sol.
+		for (int x = (cx - radius - 2) >> 4; x <= (cx + radius + 2) >> 4; x++)
+			for (int z = (cz - radius - 2) >> 4; z <= (cz + radius + 2) >> 4; z++) level.getChunk(x, z);
 		int gy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz);
 		for (int dx = -radius; dx <= radius; dx++)
 			for (int dz = -radius; dz <= radius; dz++) {

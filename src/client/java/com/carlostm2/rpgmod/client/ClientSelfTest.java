@@ -234,8 +234,9 @@ public final class ClientSelfTest {
 	}
 
 	/** Vitrine : construction puis une capture par pièce (et deux gros plans). */
-	private static final int SHOW = 30 + 6 * 120;
-	private static java.util.List<com.carlostm2.rpgmod.world.Showcase.Placed> placed = java.util.List.of();
+	private static final int SHOW = 30 + 6 * 120 + 600;
+	private static volatile java.util.List<com.carlostm2.rpgmod.world.Showcase.Placed> placed = java.util.List.of();
+	private static int waitShift = -1;
 
 	private static void showStep(Minecraft mc, int t) {
 		if (mc.gui.screen() == null) mc.gui.setScreen(new HoldScreen());
@@ -249,7 +250,13 @@ public final class ClientSelfTest {
 			RpgMod.LOGGER.info("CLIENTTEST vitrine construite en {} ms : {}", System.currentTimeMillis() - t0, placed);
 		});
 		if (t < 30) return;
-		int k = (t - 30) / 120, ph = (t - 30) % 120;
+		// La construction prend plusieurs secondes côté serveur : on attend qu'elle soit finie.
+		if (placed.isEmpty() || waitShift < 0) {
+			if (!placed.isEmpty()) waitShift = t - 30;
+			return;
+		}
+		int k = (t - 30 - waitShift) / 120, ph = (t - 30 - waitShift) % 120;
+		if (k >= 6) return;
 		if (ph == 10) server(mc, sp -> {
 			if (placed.isEmpty()) return;
 			double[] v;
