@@ -1,3 +1,1 @@
-asset:data/minecraft/dimension_type/overworld.json
-asset:data/minecraft/worldgen/noise_settings/floating_islands.json
-list:worldgen/placed_feature/(flower|patch_grass)
+net.minecraft.world.level.block.Blocks
