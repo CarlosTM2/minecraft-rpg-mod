@@ -145,13 +145,15 @@ public final class Interiors {
 				table(rm, mx, mz, true);
 				place(rm, spots, 1, s -> hearth(rm, s));
 				place(rm, spots, 1, s -> bed(rm, s));
-				place(rm, spots, 2, s -> storage(rm, s));
-				place(rm, spots, 1, s -> shelf(rm, s, true));
+				place(rm, spots, 3, s -> storage(rm, s));
+				place(rm, spots, 2, s -> shelf(rm, s, true));
 				place(rm, spots, 1, s -> single(rm, s, Blocks.CRAFTING_TABLE.defaultBlockState()));
+				place(rm, spots, 1, s -> single(rm, s, facing(Blocks.SMOKER, s.out().getOpposite())));
 				place(rm, spots, 2, s -> cornerPlant(rm, s));
 			}
 			case CHAMBRE -> {
 				place(rm, spots, 2, s -> bed(rm, s));
+				table(rm, mx, mz, false);
 				place(rm, spots, 1, s -> single(rm, s, facing(Blocks.LECTERN, s.out().getOpposite())));
 				place(rm, spots, 1, s -> single(rm, s, facing(Blocks.LOOM, s.out().getOpposite())));
 				place(rm, spots, 2, s -> shelf(rm, s, true));
@@ -215,8 +217,7 @@ public final class Interiors {
 	private static void reservePath(Room rm, BlockPos from, int mx, int mz) {
 		int x = from.getX(), z = from.getZ();
 		for (int k = 0; k < 40; k++) {
-			for (int dx = -1; dx <= 1; dx++) rm.reserved.add(new BlockPos(x + dx, rm.y, z));
-			for (int dz = -1; dz <= 1; dz++) rm.reserved.add(new BlockPos(x, rm.y, z + dz));
+			rm.reserved.add(new BlockPos(x, rm.y, z));
 			if (x == mx && z == mz) return;
 			if (Math.abs(x - mx) >= Math.abs(z - mz)) x += Integer.signum(mx - x);
 			else z += Integer.signum(mz - z);
@@ -290,12 +291,26 @@ public final class Interiors {
 	// ------------------------------------------------------------------ meubles
 
 	/** Table (dalle haute) avec chaises (escaliers dos à la table) ; {@code big} : table de 2. */
-	private static void table(Room rm, int x, int z, boolean big) {
-		List<BlockPos> top = new ArrayList<>();
-		top.add(new BlockPos(x, rm.y, z));
+	private static void table(Room rm, int px, int pz, boolean big) {
 		boolean alongX = rm.x1 - rm.x0 >= rm.z1 - rm.z0;
-		if (big) top.add(new BlockPos(x + (alongX ? 1 : 0), rm.y, z + (alongX ? 0 : 1)));
-		for (BlockPos t : top) if (!rm.get(t).isAir() || rm.reserved.contains(t) && rm.reserved.size() > 0 && isDoorPath(rm, t)) return;
+		List<BlockPos> top = null;
+		for (int rad = 0; rad <= 4 && top == null; rad++)
+			for (int dx = -rad; dx <= rad && top == null; dx++)
+				for (int dz = -rad; dz <= rad && top == null; dz++) {
+					if (Math.max(Math.abs(dx), Math.abs(dz)) != rad) continue;
+					int x = px + dx, z = pz + dz;
+					List<BlockPos> c = new ArrayList<>();
+					c.add(new BlockPos(x, rm.y, z));
+					if (big) c.add(new BlockPos(x + (alongX ? 1 : 0), rm.y, z + (alongX ? 0 : 1)));
+					boolean ok = true;
+					for (BlockPos t : c) {
+						ok &= t.getX() > rm.x0 && t.getX() < rm.x1 && t.getZ() > rm.z0 && t.getZ() < rm.z1 && rm.free(t);
+						// la table ne colle pas un autre meuble : on garde au moins une case autour
+						for (Direction d : Direction.Plane.HORIZONTAL) ok &= c.contains(t.relative(d)) || !rm.used.contains(t.relative(d));
+					}
+					if (ok) top = c;
+				}
+		if (top == null) return;
 		for (BlockPos t : top) rm.set(t, prop(rm.w.slab().defaultBlockState(), "type", "top"));
 		// Bougie et petit pot sur la table.
 		rm.set(top.get(0).above(), prop(Blocks.CANDLE.defaultBlockState(), "lit", "true"));
@@ -415,5 +430,83 @@ public final class Interiors {
 			rm.set(cells.get(0).above(), Blocks.DECORATED_POT.defaultBlockState());
 			return;
 		}
+	}
+
+	// ------------------------------------------------------------------ extérieur
+
+	/**
+	 * Habillage extérieur au pied des murs d'un bâtiment (murs sur x0..x1, z0..z1, sol en y) : fleurs et buissons sous les
+	 * fenêtres, tonneau et lanterne à côté de la porte, tas de bûches, caisses. Rien devant les portes (2 cases gardées).
+	 */
+	public static void dressOutside(ServerLevel l, int x0, int y, int z0, int x1, int z1, long seed) {
+		Room rm = new Room(l, x0, y, z0, x1, z1, 3, Wood.SPRUCE, seed);
+		List<BlockPos[]> cells = new ArrayList<>(); // {case dehors, case du mur}
+		for (int x = x0; x <= x1; x++) {
+			cells.add(new BlockPos[]{new BlockPos(x, y, z0 - 1), new BlockPos(x, y, z0)});
+			cells.add(new BlockPos[]{new BlockPos(x, y, z1 + 1), new BlockPos(x, y, z1)});
+		}
+		for (int z = z0; z <= z1; z++) {
+			cells.add(new BlockPos[]{new BlockPos(x0 - 1, y, z), new BlockPos(x0, y, z)});
+			cells.add(new BlockPos[]{new BlockPos(x1 + 1, y, z), new BlockPos(x1, y, z)});
+		}
+		// Portes : on garde la case devant et ses voisines, et on note les côtés de porte.
+		List<BlockPos> doorSides = new ArrayList<>();
+		for (BlockPos[] c : cells) {
+			BlockState w = rm.get(c[1]);
+			if (w.getBlock() instanceof DoorBlock || w.isAir()) {
+				BlockPos out = c[0];
+				Direction o = dirBetween(c[1], c[0]);
+				Direction t = o.getClockWise();
+				rm.reserved.add(out);
+				rm.reserved.add(out.relative(o));
+				doorSides.add(out.relative(t));
+				doorSides.add(out.relative(t.getOpposite()));
+			}
+		}
+		int lanterns = 0;
+		for (BlockPos ds : doorSides) {
+			if (lanterns >= 1 || !rm.free(ds) || rm.reserved.contains(ds)) continue;
+			rm.set(ds, facing(Blocks.BARREL, Direction.UP));
+			rm.set(ds.above(), Blocks.LANTERN.defaultBlockState());
+			lanterns++;
+		}
+		for (BlockPos[] c : cells) {
+			BlockPos p = c[0];
+			if (!rm.free(p)) continue;
+			Direction o = dirBetween(c[1], c[0]);
+			boolean window = !rm.get(c[1].above()).canOcclude() && !rm.get(c[1].above()).isAir();
+			float f = rm.r.nextFloat();
+			if (window) {
+				// Massif de fleurs sous la fenêtre.
+				Block[] fl = {Blocks.FLOWERING_AZALEA, Blocks.AZALEA, Blocks.ROSE_BUSH, Blocks.PEONY, Blocks.LILAC};
+				Block b = fl[rm.r.nextInt(fl.length)];
+				if (b == Blocks.ROSE_BUSH || b == Blocks.PEONY || b == Blocks.LILAC) {
+					rm.set(p, prop(b.defaultBlockState(), "half", "lower"));
+					rm.set(p.above(), prop(b.defaultBlockState(), "half", "upper"));
+				} else rm.set(p, b.defaultBlockState());
+				// la terre en dessous, pour que ça pousse « vraiment »
+				l.setBlock(p.below(), Blocks.ROOTED_DIRT.defaultBlockState(), 2);
+			} else if (f < 0.12f) {
+				// Tas de bûches le long du mur, avec un auvent en dalle.
+				BlockPos q = p.relative(o.getClockWise());
+				if (!rm.free(q)) continue;
+				String axis = o.getAxis() == Direction.Axis.X ? "z" : "x";
+				rm.set(p, prop(Blocks.SPRUCE_LOG.defaultBlockState(), "axis", axis));
+				rm.set(q, prop(Blocks.SPRUCE_LOG.defaultBlockState(), "axis", axis));
+				rm.set(p.above(), prop(Blocks.SPRUCE_LOG.defaultBlockState(), "axis", axis));
+				rm.set(q.above(), Blocks.SPRUCE_SLAB.defaultBlockState());
+			} else if (f < 0.2f) {
+				rm.set(p, rm.r.nextBoolean() ? Blocks.HAY_BLOCK.defaultBlockState() : facing(Blocks.BARREL, o));
+			} else if (f < 0.28f) {
+				rm.set(p, Blocks.DECORATED_POT.defaultBlockState());
+			} else if (f < 0.4f) {
+				rm.set(p, rm.r.nextBoolean() ? Blocks.FERN.defaultBlockState() : Blocks.SHORT_GRASS.defaultBlockState());
+			}
+		}
+	}
+
+	private static Direction dirBetween(BlockPos from, BlockPos to) {
+		int dx = to.getX() - from.getX(), dz = to.getZ() - from.getZ();
+		return Math.abs(dx) >= Math.abs(dz) ? (dx > 0 ? Direction.EAST : Direction.WEST) : (dz > 0 ? Direction.SOUTH : Direction.NORTH);
 	}
 }

@@ -596,6 +596,7 @@ public final class Capital {
 			long seed = cx * 31L + cz * 17L + x0 * 7L + z0;
 			try {
 				com.carlostm2.rpgmod.world.Interiors.furnish(l, cx + x0 + 1, y, cz + z0 + 1, cx + x0 + w - 2, cz + z0 + d - 2, 4, kind, wood, seed);
+				com.carlostm2.rpgmod.world.Interiors.dressOutside(l, cx + x0, y, cz + z0, cx + x0 + w - 1, cz + z0 + d - 1, seed + 99);
 				for (int f = 0; f < floors; f++) {
 					int fy = 4 + f * 4;
 					com.carlostm2.rpgmod.world.Interiors.furnish(l, cx + x0, y + fy + 1, cz + z0, cx + x0 + w - 1, cz + z0 + d - 1, 3,

@@ -262,6 +262,7 @@ public final class Showcase {
 		// Intérieur : pièce à vivre au rez-de-chaussée, chambre à l'étage (décoration générique).
 		Interiors.furnish(level, cx - hx + 1, y0, cz - hz + 1, cx + hx - 1, cz + hz - 1, 4, Interiors.Kind.MAISON, Interiors.Wood.SPRUCE, cx * 31L + cz);
 		Interiors.furnish(level, cx - ex + 1, f1 + 1, cz - ez + 1, cx + ex - 1, cz + ez - 1, f2 - f1 - 1, Interiors.Kind.CHAMBRE, Interiors.Wood.SPRUCE, cx * 31L + cz + 1, false);
+		Interiors.dressOutside(level, cx - hx, y0, cz - hz, cx + hx, cz + hz, cx * 31L + cz + 2);
 		// Jardin : terre retournée sur le côté, buissons au pied des murs.
 		for (int dx = -ex; dx <= ex; dx++) {
 			if (noise(dx, 4, cz) < 0.6) set(cx + dx, y0, cz - ez - 1, noise(dx, 5, cz) < 0.5 ? Blocks.AZALEA.defaultBlockState() : Blocks.SHORT_GRASS.defaultBlockState());
