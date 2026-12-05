@@ -15,6 +15,7 @@
   },
   "client": [
     "PlayerModelMixin",
-    "ContainerScreenAccessor"
+    "ContainerScreenAccessor",
+    "MinecraftStopMixin"
   ]
 }

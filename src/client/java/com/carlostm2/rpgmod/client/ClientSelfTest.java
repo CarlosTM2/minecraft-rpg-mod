@@ -32,6 +32,15 @@ import java.util.function.Consumer;
  */
 public final class ClientSelfTest {
 	private static int ticks = -1;
+	private static boolean stopAsked, done;
+
+	/** Vrai tant que le test tourne : l'arrêt demandé est différé (puis relancé à la fin). */
+	public static boolean holdStop() {
+		if (!Boolean.getBoolean("rpgmod.clienttest") || done) return false;
+		if (!stopAsked) RpgMod.LOGGER.info("CLIENTTEST arrêt différé jusqu'à la fin des captures");
+		stopAsked = true;
+		return true;
+	}
 
 	private ClientSelfTest() {
 	}
@@ -185,7 +194,11 @@ public final class ClientSelfTest {
 			case 88 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
 			default -> {
 				if (t >= 90 && t < 90 + DUNGEON_SHOTS.length * 50) dungeonStep(mc, t - 90);
-				if (t == 90 + DUNGEON_SHOTS.length * 50 + 5) RpgMod.LOGGER.info("CLIENTTEST FIN OK");
+				if (t == 90 + DUNGEON_SHOTS.length * 50 + 5) {
+					RpgMod.LOGGER.info("CLIENTTEST FIN OK");
+					done = true;
+					if (stopAsked) mc.stop();
+				}
 			}
 		}
 	}
