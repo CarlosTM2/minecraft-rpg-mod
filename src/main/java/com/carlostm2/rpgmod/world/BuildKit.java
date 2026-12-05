@@ -62,4 +62,28 @@ final class BuildKit {
 				}
 		}
 	}
+
+	/**
+	 * Raccord au terrain : autour d'une emprise rectangulaire [x0..x1]×[z0..z1] dont le sol est à {@code topY}, un talus
+	 * en pente douce (un bloc de moins tous les 1,5 bloc, bord bruité) descend jusqu'au terrain naturel — plus de cube
+	 * de terre posé sur l'eau ou sur la pente.
+	 */
+	static void skirt(net.minecraft.server.level.ServerLevel l, int x0, int z0, int x1, int z1, int topY, int width) {
+		for (int x = x0 - width; x <= x1 + width; x++)
+			for (int z = z0 - width; z <= z1 + width; z++) {
+				int dx = Math.max(0, Math.max(x0 - x, x - x1)), dz = Math.max(0, Math.max(z0 - z, z - z1));
+				if (dx == 0 && dz == 0) continue;
+				double d = Math.sqrt(dx * dx + dz * dz) + (noise(x, 11, z) - 0.5) * 1.5;
+				int target = topY - (int) Math.ceil(d / 1.5);
+				int ground = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
+				if (ground >= target) continue;
+				for (int y = ground + 1; y <= target; y++) {
+					var p = new net.minecraft.core.BlockPos(x, y, z);
+					var st = l.getBlockState(p);
+					if (!st.canBeReplaced()) continue;
+					l.setBlock(p, (y == target ? (noise(x, y, z) < 0.15 ? net.minecraft.world.level.block.Blocks.COARSE_DIRT : net.minecraft.world.level.block.Blocks.GRASS_BLOCK)
+							: y > target - 3 ? net.minecraft.world.level.block.Blocks.DIRT : net.minecraft.world.level.block.Blocks.STONE).defaultBlockState(), 2);
+				}
+			}
+	}
 }

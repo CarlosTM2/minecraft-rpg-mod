@@ -218,6 +218,7 @@ public final class Sites {
 			set(l, b, x, -1, z, top);
 			for (int y = 0; y < above; y++) if (!l.getBlockState(b.offset(x, y, z)).isAir()) set(l, b, x, y, z, Blocks.AIR);
 		}
+		BuildKit.skirt(l, b.getX() - half, b.getZ() - half, b.getX() + half, b.getZ() + half, b.getY() - 1, 7);
 	}
 
 	private static void chest(ServerLevel l, BlockPos b, int x, int y, int z, Direction facing, int level, RandomSource r) {

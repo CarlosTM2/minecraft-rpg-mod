@@ -194,6 +194,7 @@ public final class Ruins {
 				for (int y = 0; y < h; y++) set(l, base.offset(x, y, z), Blocks.AIR.defaultBlockState());
 			}
 		}
+		BuildKit.skirt(l, base.getX(), base.getZ(), base.getX() + w - 1, base.getZ() + d - 1, base.getY() - 1, 6);
 	}
 
 	/** Construit un bâtiment de ce type (public pour les tests). Renvoie la position du coffre. */
