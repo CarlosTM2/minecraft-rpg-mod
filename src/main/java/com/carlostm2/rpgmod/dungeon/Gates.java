@@ -56,6 +56,9 @@ public final class Gates {
 		final long expires;
 		final long breachAt;
 		ArmorStand label;
+		/** Blocs d'origine sous la faille, remis en place à la fermeture. */
+		java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> rift;
+		ServerLevel level;
 		boolean gone;
 		int warned;
 
@@ -80,6 +83,10 @@ public final class Gates {
 
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(Gates::tick);
+		// Arrêt du serveur : on referme les failles (terrain remis en état) avant que les chunks ne soient sauvés.
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
+			for (Gate g : GATES) if (g.level != null) Rift.restore(g.level, g.rift);
+		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> GATES.clear());
 		// Étiquettes restées d'une session précédente : on les retire.
 		ServerEntityEvents.ENTITY_LOAD.register((e, level) -> {
@@ -196,6 +203,12 @@ public final class Gates {
 			g.label = a;
 			l.addFreshEntity(a);
 		}
+		try {
+			g.level = l;
+			g.rift = Rift.build(l, pos, rank, red);
+		} catch (RuntimeException e) {
+			com.carlostm2.rpgmod.RpgMod.LOGGER.warn("Faille du portail : {}", e.toString());
+		}
 		GATES.add(g);
 		l.playSound(null, pos, SoundEvents.PORTAL_TRIGGER, SoundSource.AMBIENT, 1.2f, 0.6f);
 		announce(l, g, Component.literal((red ? "⚠ Un portail ROUGE" : "Un portail") + " de rang " + rank + " (niv. " + level + ") s'est ouvert en "
@@ -222,6 +235,7 @@ public final class Gates {
 
 	static void close(Gate g) {
 		g.gone = true;
+		if (g.level != null) Rift.restore(g.level, g.rift);
 		if (g.label != null) g.label.discard();
 	}
 

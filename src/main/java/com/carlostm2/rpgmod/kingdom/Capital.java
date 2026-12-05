@@ -303,13 +303,32 @@ public final class Capital {
 
 	/** Tour ronde creuse avec créneaux et toit conique en escaliers. */
 	private void roundTower(int tx, int tz, int rad, int height) {
+		roundTower(tx, tz, rad, -1, height, 1, false);
+	}
+
+	/**
+	 * Tour ronde générale : base à {@code y0}, toit conique de {@code steep} couches par bloc de rayon (2 = flèche
+	 * élancée), et si {@code corbels} un rang d'escaliers renversés sous un parapet en débord (mâchicoulis).
+	 */
+	private void roundTower(int tx, int tz, int rad, int y0, int height, int steep, boolean corbels) {
+		if (corbels) {
+			for (int x = -rad - 1; x <= rad + 1; x++)
+				for (int z = -rad - 1; z <= rad + 1; z++) {
+					double d = Math.sqrt(x * x + z * z);
+					if (d <= rad + 0.5 || d > rad + 1.5) continue;
+					Direction in = Math.abs(x) >= Math.abs(z) ? (x > 0 ? Direction.WEST : Direction.EAST) : (z > 0 ? Direction.NORTH : Direction.SOUTH);
+					set(tx + x, height - 2, tz + z, s.roofStairs().defaultBlockState().setValue(StairBlock.FACING, in).setValue(StairBlock.HALF, Half.TOP));
+					set(tx + x, height - 1, tz + z, base());
+					if ((x + z) % 2 == 0) set(tx + x, height, tz + z, base());
+				}
+		}
 		for (int x = -rad - 1; x <= rad + 1; x++) {
 			for (int z = -rad - 1; z <= rad + 1; z++) {
 				double d = Math.sqrt(x * x + z * z);
 				if (d > rad + 0.5) continue;
 				boolean wall = d > rad - 0.7;
-				for (int yy = -1; yy < height; yy++) set(tx + x, yy, tz + z, wall || yy == -1 ? base() : Blocks.AIR);
-				if (wall && (x + z) % 2 == 0) set(tx + x, height, tz + z, base());
+				for (int yy = y0; yy < height; yy++) set(tx + x, yy, tz + z, wall || yy == y0 ? base() : Blocks.AIR);
+				if (wall && !corbels && (x + z) % 2 == 0) set(tx + x, height, tz + z, base());
 				if (wall && height > 6 && (Math.abs(x) == 0 || Math.abs(z) == 0)) {
 					for (int yy : new int[]{4, 9}) if (yy < height - 1) link(tx + x, yy, tz + z, Blocks.IRON_BARS);
 				}
@@ -318,8 +337,8 @@ public final class Capital {
 		// Plancher en haut, puis cône en escaliers (débord d'un bloc).
 		for (int x = -rad; x <= rad; x++) for (int z = -rad; z <= rad; z++) if (x * x + z * z <= rad * rad) set(tx + x, height - 1, tz + z, s.planks());
 		int top = height + 1;
-		for (int k = 0; k <= rad + 1; k++) {
-			double rr = rad + 1 - k;
+		for (int k = 0; k <= (rad + 1) * steep; k++) {
+			double rr = rad + 1 - (double) k / steep;
 			for (int x = -rad - 1; x <= rad + 1; x++) {
 				for (int z = -rad - 1; z <= rad + 1; z++) {
 					double d = Math.sqrt(x * x + z * z);
@@ -337,8 +356,9 @@ public final class Capital {
 				}
 			}
 		}
-		set(tx, top + rad + 2, tz, s.log());
-		set(tx, top + rad + 3, tz, Blocks.END_ROD);
+		int peak = top + (rad + 1) * steep + 1;
+		set(tx, peak, tz, s.log());
+		set(tx, peak + 1, tz, Blocks.END_ROD);
 	}
 
 	/**
@@ -521,36 +541,23 @@ public final class Capital {
 		set(1, 1, z0 + d - 1, log(Direction.Axis.Y));
 		set(-2, 2, z0 + d, stair(Direction.NORTH, true));
 		set(1, 2, z0 + d, stair(Direction.NORTH, true));
-		// Tour carrée centrale qui dépasse tout.
-		int tx0 = -3, tz0 = z0 + 2, tw = 7;
-		int top = 24;
-		for (int x = tx0; x < tx0 + tw; x++) {
-			for (int z = tz0; z < tz0 + tw; z++) {
-				boolean edge = x == tx0 || x == tx0 + tw - 1 || z == tz0 || z == tz0 + tw - 1;
-				boolean corner = (x == tx0 || x == tx0 + tw - 1) && (z == tz0 || z == tz0 + tw - 1);
-				for (int yy = 12; yy < top; yy++) set(x, yy, z, edge ? (corner ? s.base2().defaultBlockState() : base().defaultBlockState()) : Blocks.AIR.defaultBlockState());
-				if (edge && (x + z) % 2 == 0) set(x, top, z, base());
-				if (edge && !corner && (x == tx0 + 3 || z == tz0 + 3)) for (int yy = 15; yy < top - 2; yy += 4) {
-					link(x, yy, z, Blocks.GLASS_PANE);
-					link(x, yy + 1, z, Blocks.GLASS_PANE);
-				}
+		// Donjon rond au centre, qui dépasse tout : mâchicoulis et flèche élancée ; tourelles en encorbellement aux angles.
+		roundTower(0, z0 + 5, 4, 11, 25, 2, true);
+		for (int sx : new int[]{x0, x0 + w - 1}) {
+			roundTower(sx, z0 + d - 1, 2, 7, 15, 2, false);
+			// cul-de-lampe : la tourelle repose sur des consoles en escaliers renversés
+			for (int k = -1; k <= 1; k++) {
+				set(sx + k, 6, z0 + d + 1, s.roofStairs().defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH).setValue(StairBlock.HALF, Half.TOP));
+				set(sx + (sx < 0 ? -2 : 2), 6, z0 + d - 1 + k, s.roofStairs().defaultBlockState().setValue(StairBlock.FACING, sx < 0 ? Direction.EAST : Direction.WEST).setValue(StairBlock.HALF, Half.TOP));
 			}
 		}
-		// Toit pyramidal de la tour.
-		for (int k = 0; k <= 4; k++) {
-			int a = tx0 - 1 + k, b = tx0 + tw - k, c = tz0 - 1 + k, e = tz0 + tw - k;
-			if (a > b) break;
-			for (int x = a; x <= b; x++) {
-				set(x, top + 1 + k, c, stair(Direction.SOUTH, false));
-				set(x, top + 1 + k, e, stair(Direction.NORTH, false));
-			}
-			for (int z = c + 1; z < e; z++) {
-				set(a, top + 1 + k, z, stair(Direction.EAST, false));
-				set(b, top + 1 + k, z, stair(Direction.WEST, false));
-			}
+		// Fenêtres hautes du donjon, sur les quatre côtés.
+		for (int yy = 15; yy < 22; yy += 3) {
+			link(0, yy, z0 + 1, Blocks.GLASS_PANE);
+			link(0, yy, z0 + 9, Blocks.GLASS_PANE);
+			link(-4, yy, z0 + 5, Blocks.GLASS_PANE);
+			link(4, yy, z0 + 5, Blocks.GLASS_PANE);
 		}
-		set(0, top + 6, tz0 + 3, s.treasure());
-		set(0, top + 7, tz0 + 3, Blocks.END_ROD);
 		// Trône et colonnes intérieures.
 		// Trône : siège tourné vers la porte (dossier au nord), accoudoirs, or derrière.
 		set(0, 0, z0 + 2, s.roofStairs().defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH));

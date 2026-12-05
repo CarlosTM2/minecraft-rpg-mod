@@ -260,7 +260,7 @@ public final class ClientSelfTest {
 			int bx = (int) sp.getX() + 40, bz = (int) sp.getZ() - 120;
 			try {
 				var c = com.carlostm2.rpgmod.kingdom.Capital.build(l, new net.minecraft.core.BlockPos(bx, 0, bz), com.carlostm2.rpgmod.kingdom.Kingdom.ALDORIA);
-				list.add(new com.carlostm2.rpgmod.world.Showcase.Placed("capitale", c, 70));
+				list.add(new com.carlostm2.rpgmod.world.Showcase.Placed("capitale", c, 42));
 			} catch (RuntimeException ex) {
 				RpgMod.LOGGER.warn("CLIENTTEST capitale : {}", ex.toString());
 			}

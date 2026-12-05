@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 
 /** Outils communs des constructions « soignées » : dégradés, cercles, escaliers orientés, toits. */
-final class BuildKit {
+public final class BuildKit {
 	interface Setter {
 		void set(int x, int y, int z, BlockState s);
 	}
