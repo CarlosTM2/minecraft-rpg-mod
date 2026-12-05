@@ -351,12 +351,36 @@ public final class Sites {
 		chest(l, b, -2, 0, -6, Direction.SOUTH, lvl + 2, r);
 		chest(l, b, 2, 0, -6, Direction.SOUTH, lvl + 2, r);
 		set(l, b, 0, 0, -6, Blocks.BARREL);
+		Stash.fill(l, b.offset(0, 0, -6), Stash.Theme.BRIGANDS, 1f);
 		set(l, b, 0, 3, -3, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
 		// Feu de camp, tonneaux, bottes de foin, cible.
 		set(l, b, 0, 0, 4, Blocks.CAMPFIRE);
-		for (int[] p : new int[][]{{-6, 2}, {-6, 3}, {6, -2}, {7, -2}}) set(l, b, p[0], 0, p[1], Blocks.BARREL);
+		for (int[] p : new int[][]{{-6, 2}, {-6, 3}, {6, -2}, {7, -2}}) {
+			set(l, b, p[0], 0, p[1], Blocks.BARREL);
+			Stash.fill(l, b.offset(p[0], 0, p[1]), Stash.Theme.CUISINE, 0.6f);
+		}
 		for (int[] p : new int[][]{{6, 5}, {7, 5}, {6, 6}}) set(l, b, p[0], 0, p[1], Blocks.HAY_BLOCK);
 		set(l, b, -7, 0, -2, Blocks.TARGET);
+		// Chambrée sous le chemin de ronde est : lits de paille tête au mur, entre les poteaux.
+		for (int z : new int[]{-5, -4, -2, -1, 1, 2}) {
+			BlockState bed = Interiors.prop(Blocks.STRAW_BED.defaultBlockState(), "facing", "east");
+			set(l, b, 9, 0, z, Interiors.prop(bed, "part", "head"));
+			set(l, b, 8, 0, z, Interiors.prop(bed, "part", "foot"));
+		}
+		// Réserve sous le chemin de ronde ouest : tonneaux empilés (le butin des pillages) et caisses de foin.
+		for (int[] p : new int[][]{{-9, 0, -5}, {-9, 0, -4}, {-9, 1, -5}, {-9, 0, -1}, {-9, 0, 1}, {-9, 1, 1}}) {
+			set(l, b, p[0], p[1], p[2], Blocks.BARREL);
+			Stash.fill(l, b.offset(p[0], p[1], p[2]), Stash.Theme.BRIGANDS, 0.6f);
+		}
+		set(l, b, -9, 0, 2, Blocks.HAY_BLOCK);
+		set(l, b, -9, 0, 4, Blocks.HAY_BLOCK);
+		set(l, b, -9, 1, 4, Blocks.HAY_BLOCK);
+		// Mannequin d'entraînement (poteau, botte de foin, citrouille sculptée) et poste de rémouleur.
+		set(l, b, 4, 0, 7, Blocks.SPRUCE_FENCE);
+		set(l, b, 4, 1, 7, Blocks.HAY_BLOCK);
+		set(l, b, 4, 2, 7, Interiors.prop(Blocks.CARVED_PUMPKIN.defaultBlockState(), "facing", "north"));
+		set(l, b, 8, 0, 4, Interiors.prop(Blocks.GRINDSTONE.defaultBlockState(), "facing", "west"));
+		set(l, b, 8, 0, 5, Blocks.ANVIL);
 		// Cage du prisonnier.
 		for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
 			if (dx == 0 && dz == 0) continue;
@@ -475,6 +499,27 @@ public final class Sites {
 				set(l, c, side, 0, z, Blocks.STONE_BRICK_SLAB);
 				set(l, c, side, 0, z - 1, Blocks.STONE_BRICK_SLAB);
 				set(l, c, side, 1, z, Blocks.SKELETON_SKULL);
+			}
+		}
+		// Niches funéraires creusées dans les longs murs : crânes, bougies, os, urnes, parfois une offrande.
+		for (int side : new int[]{-6, 6}) {
+			for (int z = -11; z <= -1; z += 2) {
+				for (int y : new int[]{1, 3}) {
+					set(l, c, side + Integer.signum(side), y, z, Blocks.STONE_BRICKS);
+					float f = r.nextFloat();
+					if (y == 3) {
+						set(l, c, side, y, z, f < 0.6f ? Interiors.prop(Interiors.prop(Blocks.CANDLE.defaultBlockState(), "lit", "true"), "candles", String.valueOf(1 + r.nextInt(3)))
+								: Blocks.COBWEB.defaultBlockState());
+						continue;
+					}
+					if (f < 0.35f) set(l, c, side, y, z, Interiors.prop(Blocks.SKELETON_SKULL.defaultBlockState(), "rotation", side < 0 ? "12" : "4"));
+					else if (f < 0.55f) set(l, c, side, y, z, Interiors.prop(Blocks.BONE_BLOCK.defaultBlockState(), "axis", "z"));
+					else if (f < 0.75f) set(l, c, side, y, z, Blocks.DECORATED_POT.defaultBlockState());
+					else if (f < 0.9f) {
+						set(l, c, side, y, z, Interiors.prop(Blocks.BARREL.defaultBlockState(), "facing", side < 0 ? "east" : "west"));
+						Stash.fill(l, c.offset(side, y, z), Stash.Theme.CRYPTE, 0.7f);
+					} else set(l, c, side, y, z, Blocks.AIR.defaultBlockState());
+				}
 			}
 		}
 		int lvl = MobLevels.zoneLevel(l, b);

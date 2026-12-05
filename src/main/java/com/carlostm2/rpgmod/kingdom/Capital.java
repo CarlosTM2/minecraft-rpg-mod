@@ -628,8 +628,10 @@ public final class Capital {
 		// Trésor : coffres et pots décorés dans les angles du fond.
 		for (int x : new int[]{-7, 7}) {
 			set(x, 0, zb, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
+			com.carlostm2.rpgmod.world.Stash.fill(l, new BlockPos(cx + x, y, cz + zb), com.carlostm2.rpgmod.world.Stash.Theme.TRESOR, 1f);
 			set(x + (x < 0 ? 1 : -1), 0, zb, Blocks.DECORATED_POT);
 			set(x, 0, zb + 1, Blocks.BARREL);
+			com.carlostm2.rpgmod.world.Stash.fill(l, new BlockPos(cx + x, y, cz + zb + 1), com.carlostm2.rpgmod.world.Stash.Theme.BOUTIQUE, 1f);
 			set(x, 1, zb + 1, Blocks.POTTED_AZALEA);
 		}
 	}
@@ -695,6 +697,7 @@ public final class Capital {
 				set(st[0] + x, 3, st[1] + 1, slab(false));
 			}
 			set(st[0] + 1, 1, st[1], Blocks.BARREL);
+			com.carlostm2.rpgmod.world.Stash.fill(l, new BlockPos(cx + st[0] + 1, y + 1, cz + st[1]), com.carlostm2.rpgmod.world.Stash.Theme.BOUTIQUE, 0.8f);
 		}
 		// Lampadaires le long des routes.
 		for (int t = 11; t < HALF - 3; t += 6) {

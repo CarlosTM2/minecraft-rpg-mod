@@ -51,6 +51,7 @@ public final class Interiors {
 		final int x0, y, z0, x1, z1, h;
 		final Wood w;
 		final Random r;
+		Stash.Theme theme = Stash.Theme.MAISON;
 		final Set<BlockPos> used = new HashSet<>();
 		final Set<BlockPos> reserved = new HashSet<>();
 
@@ -101,6 +102,14 @@ public final class Interiors {
 	public static void furnish(ServerLevel l, int x0, int y, int z0, int x1, int z1, int h, Kind kind, Wood wood, long seed, boolean under) {
 		if (x1 - x0 < 2 || z1 - z0 < 2) return;
 		Room rm = new Room(l, x0, y, z0, x1, z1, h, wood, seed);
+		rm.theme = switch (kind) {
+			case MAISON -> Stash.Theme.CUISINE;
+			case CHAMBRE -> Stash.Theme.MAISON;
+			case TAVERNE -> Stash.Theme.TAVERNE;
+			case FORGE -> Stash.Theme.FORGE;
+			case BIBLIOTHEQUE -> Stash.Theme.BIBLIOTHEQUE;
+			case BOUTIQUE -> Stash.Theme.BOUTIQUE;
+		};
 		// 1. Passages : devant chaque ouverture (porte, trou, échelle) on garde un couloir libre jusqu'au centre.
 		int mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
 		List<Spot> spots = new ArrayList<>();
@@ -376,6 +385,7 @@ public final class Interiors {
 		BlockPos side = head.relative(s.out().getClockWise());
 		if (rm.free(side)) {
 			rm.set(side, facing(Blocks.BARREL, Direction.UP));
+			Stash.fill(rm.l, side, Stash.Theme.MAISON, 0.4f);
 			rm.set(side.above(), prop(Blocks.CANDLE.defaultBlockState(), "candles", "2"));
 		}
 		return true;
@@ -387,12 +397,16 @@ public final class Interiors {
 		float f = rm.r.nextFloat();
 		if (f < 0.4f) {
 			rm.set(p, facing(Blocks.BARREL, s.out().getOpposite()));
-			if (s.tall() && rm.r.nextBoolean()) rm.set(p.above(), facing(Blocks.BARREL, Direction.UP));
-			else rm.set(p.above(), Blocks.DECORATED_POT.defaultBlockState());
+			Stash.fill(rm.l, p, rm.theme, 0.7f);
+			if (s.tall() && rm.r.nextBoolean()) {
+				rm.set(p.above(), facing(Blocks.BARREL, Direction.UP));
+				Stash.fill(rm.l, p.above(), rm.theme, 0.5f);
+			} else rm.set(p.above(), Blocks.DECORATED_POT.defaultBlockState());
 		} else if (f < 0.7f) {
 			rm.set(p, Blocks.HAY_BLOCK.defaultBlockState());
 		} else {
 			rm.set(p, facing(Blocks.CHEST, s.out().getOpposite()));
+			Stash.fill(rm.l, p, rm.theme, 0.8f);
 		}
 		return true;
 	}
@@ -645,7 +659,11 @@ public final class Interiors {
 				rm.set(p.above(), prop(Blocks.SPRUCE_LOG.defaultBlockState(), "axis", axis));
 				rm.set(q.above(), Blocks.SPRUCE_SLAB.defaultBlockState());
 			} else if (f < 0.2f) {
-				rm.set(p, rm.r.nextBoolean() ? Blocks.HAY_BLOCK.defaultBlockState() : facing(Blocks.BARREL, o));
+				if (rm.r.nextBoolean()) rm.set(p, Blocks.HAY_BLOCK.defaultBlockState());
+				else {
+					rm.set(p, facing(Blocks.BARREL, o));
+					Stash.fill(l, p, Stash.Theme.MAISON, 0.35f);
+				}
 			} else if (f < 0.28f) {
 				rm.set(p, Blocks.DECORATED_POT.defaultBlockState());
 			} else if (f < 0.34f) {

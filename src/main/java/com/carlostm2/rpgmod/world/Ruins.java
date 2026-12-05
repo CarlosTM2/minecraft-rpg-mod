@@ -344,6 +344,17 @@ public final class Ruins {
 	}
 
 	/** Butin du coffre, au niveau de la zone : pièces, matériaux, potions, parfois de l'équipement. */
+	/** Marque un coffre : à la première ouverture, son contenu passe par la machine à sous (et compte pour les titres). */
+	public static void markChest(ServerLevel l, BlockPos chest) {
+		if (l.dimension() != Level.OVERWORLD) return;
+		var target = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) l;
+		java.util.List<Long> nl = new java.util.ArrayList<>(target.getAttachedOrCreate(CHESTS));
+		if (nl.contains(chest.asLong())) return;
+		nl.add(chest.asLong());
+		if (nl.size() > 5000) nl.remove(0);
+		target.setAttached(CHESTS, nl);
+	}
+
 	public static void fill(ServerLevel l, BlockPos chest, int level, RandomSource r) {
 		BlockEntity be = l.getBlockEntity(chest);
 		if (!(be instanceof Container c)) return;

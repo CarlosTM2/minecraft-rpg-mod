@@ -414,6 +414,7 @@ public final class Landscape {
 		if (fy > 0) {
 			set(fx, fy, fz, Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.LIT, false));
 			set(fx + 2, fy, fz, Blocks.BARREL);
+			Stash.fill(level, new BlockPos(fx + 2, fy, fz), Stash.Theme.EXPLORATEUR, 1f);
 			set(fx + 2, fy + 1, fz, Blocks.LANTERN);
 			set(fx - 2, fy, fz + 1, Blocks.SKELETON_SKULL);
 		}
