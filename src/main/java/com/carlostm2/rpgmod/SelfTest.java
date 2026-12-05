@@ -326,6 +326,10 @@ public final class SelfTest {
 				next.run();
 				return;
 			}
+			// Épreuves facultatives (parcours, runes, orbes) : logique et trésor.
+			RpgMod.LOGGER.info("SELFTEST épreuves : {}", inst.testTrials(fp));
+			double[] e0 = inst.entryPoint(0);
+			com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(fp, inst.level(), e0[0], e0[1], e0[2]);
 			// Le joueur factice ne charge pas les chunks : on le maintient dans la salle courante.
 			double[] pin = {fp.getX(), fp.getY(), fp.getZ()};
 			com.carlostm2.rpgmod.dungeon.DungeonInstance pinned = inst;
@@ -360,7 +364,10 @@ public final class SelfTest {
 				fp.setHealth(fp.getMaxHealth());
 				int nextRoom = in.currentRoom() + 1;
 				RpgMod.LOGGER.info("SELFTEST donjon salle {} : {} monstres tués", in.currentRoom(), killed);
-				pin[0] = in.roomMinX(nextRoom) + 3.5;
+				double[] e = in.entryPoint(nextRoom);
+				pin[0] = e[0];
+				pin[1] = e[1];
+				pin[2] = e[2];
 				com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(fp, dl, pin[0], pin[1], pin[2]);
 				return true;
 			});

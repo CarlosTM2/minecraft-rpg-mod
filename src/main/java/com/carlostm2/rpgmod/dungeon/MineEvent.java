@@ -83,6 +83,14 @@ final class MineEvent extends ZoneEvent {
 		return true;
 	}
 
+	private int wz() {
+		return d.cz(WAGON_ROOM);
+	}
+
+	private int bz() {
+		return d.cz(d.def.rooms());
+	}
+
 	@Override
 	boolean blocksGate() {
 		return wagonActive();
@@ -93,7 +101,7 @@ final class MineEvent extends ZoneEvent {
 	}
 
 	private double endX() {
-		return d.roomMinX(WAGON_ROOM) + DungeonInstance.ROOM - 1.5;
+		return d.roomMinX(WAGON_ROOM) + d.sizeX(WAGON_ROOM) - 1.5;
 	}
 
 	@Override
@@ -101,20 +109,20 @@ final class MineEvent extends ZoneEvent {
 	void build(DungeonInstance.BlockSetter set) {
 		int x0 = d.roomMinX(WAGON_ROOM);
 		var rail = Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.EAST_WEST);
-		for (int x = x0; x < x0 + DungeonInstance.ROOM; x++) set.set(x, oy() + 1, oz(), rail);
+		for (int x = x0; x < x0 + d.sizeX(WAGON_ROOM); x++) set.set(x, oy() + 1, wz(), rail);
 		// Rails aussi dans la salle du boss : la Reine charge le long de ces lignes.
 		int bx = d.roomMinX(d.def.rooms());
-		for (int x = bx + 1; x < bx + DungeonInstance.BOSS_ROOM - 1; x++)
-			for (int z : new int[]{oz() - 6, oz(), oz() + 6}) set.set(x, oy() + 1, z, rail);
+		for (int x = bx + 1; x < bx + d.sizeX(d.def.rooms()) - 1; x++)
+			for (int z : new int[]{bz() - 6, bz(), bz() + 6}) set.set(x, oy() + 1, z, rail);
 		int dx = x0 + 6;
-		for (int z = oz() - 1; z <= oz() + 1; z++) {
+		for (int z = wz() - 1; z <= wz() + 1; z++) {
 			BlockPos p = new BlockPos(dx, oy() + 1, z);
 			debris.add(p);
-			set.set(dx, oy() + 1, z, z == oz() ? Blocks.COBWEB.defaultBlockState() : Blocks.GRAVEL.defaultBlockState());
+			set.set(dx, oy() + 1, z, z == wz() ? Blocks.COBWEB.defaultBlockState() : Blocks.GRAVEL.defaultBlockState());
 			debris.add(p.above());
 			set.set(dx, oy() + 2, z, Blocks.COBWEB.defaultBlockState());
 		}
-		lever = new BlockPos(x0 + 4, oy() + 1, oz() - 3);
+		lever = new BlockPos(x0 + 4, oy() + 1, wz() - 3);
 		set.set(lever.getX(), lever.getY(), lever.getZ(), Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE, AttachFace.FLOOR));
 		set.set(lever.getX(), lever.getY(), lever.getZ() - 1, Blocks.REDSTONE_LAMP.defaultBlockState());
 	}
@@ -136,7 +144,7 @@ final class MineEvent extends ZoneEvent {
 		Entity w = EntityTypes.CHEST_MINECART.create(level(), EntitySpawnReason.TRIGGERED);
 		if (w == null) w = EntityTypes.MINECART.create(level(), EntitySpawnReason.TRIGGERED);
 		if (w == null) return;
-		w.setPos(x, oy() + 1.0625, oz() + 0.5);
+		w.setPos(x, oy() + 1.0625, wz() + 0.5);
 		w.addTag(WAGON_TAG);
 		w.setYRot(90);
 		level().addFreshEntity(w);
@@ -166,7 +174,7 @@ final class MineEvent extends ZoneEvent {
 				for (BlockPos p : debris) level().setBlock(p, Blocks.AIR.defaultBlockState(), 3);
 				level().setBlock(lever.north(), Blocks.REDSTONE_LAMP.defaultBlockState().setValue(net.minecraft.world.level.block.RedstoneLampBlock.LIT, true), 2);
 				level().playSound(null, lever, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 1f, 0.7f);
-				level().sendParticles(ParticleTypes.CLOUD, debris.get(0).getX() + 0.5, oy() + 1.5, oz() + 0.5, 20, 0.6, 0.6, 0.6, 0.02);
+				level().sendParticles(ParticleTypes.CLOUD, debris.get(0).getX() + 0.5, oy() + 1.5, wz() + 0.5, 20, 0.6, 0.6, 0.6, 0.02);
 				state = State.MOVING;
 				bar.setName(Component.literal("Wagon de minerai"));
 				for (ServerPlayer p : ps) p.sendOverlayMessage(Component.literal("Aiguillage dégagé ! Le wagon avance — protégez-le !").withStyle(ChatFormatting.GREEN));
@@ -184,7 +192,7 @@ final class MineEvent extends ZoneEvent {
 				Mob m = t.create(level(), EntitySpawnReason.MOB_SUMMONED);
 				if (m == null) continue;
 				double side = r.nextBoolean() ? -5.5 : 5.5;
-				m.setPos(Math.min(endX(), progress + 3 + r.nextInt(4)), oy() + 1, oz() + 0.5 + side);
+				m.setPos(Math.min(endX(), progress + 3 + r.nextInt(4)), oy() + 1, wz() + 0.5 + side);
 				d.prepare(m, d.def.level() + 1);
 				level().addFreshEntity(m);
 				d.track(m);
@@ -214,7 +222,7 @@ final class MineEvent extends ZoneEvent {
 
 	/** Le wagon reste exactement sur les rails, à sa position d'escorte. */
 	private void pin() {
-		wagon.setPos(progress, oy() + 1.0625, oz() + 0.5);
+		wagon.setPos(progress, oy() + 1.0625, wz() + 0.5);
 		wagon.setDeltaMovement(Vec3.ZERO);
 	}
 
@@ -246,7 +254,7 @@ final class MineEvent extends ZoneEvent {
 
 	private void tickQueen(Mob q) {
 		int bx = d.roomMinX(d.def.rooms());
-		double xa = bx + 1.5, xb = bx + DungeonInstance.BOSS_ROOM - 1.5;
+		double xa = bx + 1.5, xb = bx + d.sizeX(d.def.rooms()) - 1.5;
 		List<ServerPlayer> ps = d.players();
 		if (ps.isEmpty()) return;
 		if (dash >= 0) {
@@ -302,7 +310,7 @@ final class MineEvent extends ZoneEvent {
 		// Elle vise la ligne de rails la plus proche d'un joueur au hasard.
 		ServerPlayer target = ps.get(level().getRandom().nextInt(ps.size()));
 		double best = Double.MAX_VALUE;
-		for (int z : new int[]{oz() - 6, oz(), oz() + 6}) {
+		for (int z : new int[]{bz() - 6, bz(), bz() + 6}) {
 			double dz = Math.abs(target.getZ() - (z + 0.5));
 			if (dz < best) {
 				best = dz;

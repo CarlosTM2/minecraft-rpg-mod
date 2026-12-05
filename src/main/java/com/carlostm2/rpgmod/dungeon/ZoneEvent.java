@@ -112,8 +112,12 @@ abstract class ZoneEvent {
 		return d.origin.getY();
 	}
 
-	int oz() {
-		return d.origin.getZ();
+	int cx(int room) {
+		return d.cx(room);
+	}
+
+	int cz(int room) {
+		return d.cz(room);
 	}
 
 	List<ServerPlayer> players() {
@@ -126,13 +130,13 @@ abstract class ZoneEvent {
 
 	/** Centre d'une salle (au sol). */
 	Vec3 center(int room) {
-		return new Vec3(d.roomMinX(room) + d.size(room) / 2.0 + 0.5, oy() + 1, oz() + 0.5);
+		return new Vec3(d.cx(room) + 0.5, oy() + 1, d.cz(room) + 0.5);
 	}
 
 	/** Point au hasard dans une salle, à au moins 1 bloc des murs. */
 	Vec3 randomIn(int room) {
-		int s = d.size(room), half = s / 2;
-		return new Vec3(d.roomMinX(room) + 1.5 + rnd().nextInt(s - 3), oy() + 1, oz() - half + 1.5 + rnd().nextInt(s - 3));
+		double[] p = d.freeSpot(room, rnd());
+		return new Vec3(p[0], p[1], p[2]);
 	}
 
 	ServerPlayer randomPlayer() {

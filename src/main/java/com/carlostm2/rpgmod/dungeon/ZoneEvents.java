@@ -53,9 +53,9 @@ final class ZoneEvents {
 
 		@Override
 		void build(DungeonInstance.BlockSetter set) {
-			int x0 = d.roomMinX(ROOM);
+			int x = cx(ROOM), z = cz(ROOM);
 			BlockState fire = Blocks.SOUL_CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false);
-			for (int[] c : new int[][]{{x0 + 3, oz() - 5}, {x0 + 11, oz() - 5}, {x0 + 7, oz() + 5}}) {
+			for (int[] c : new int[][]{{x - 4, z - 5}, {x + 4, z - 5}, {x, z + 5}}) {
 				set.set(c[0], oy() + 1, c[1], fire);
 				braziers.add(new Point(new BlockPos(c[0], oy() + 1, c[1])));
 			}
@@ -152,14 +152,14 @@ final class ZoneEvents {
 
 		@Override
 		void build(DungeonInstance.BlockSetter set) {
-			bell = new BlockPos(d.roomMinX(ROOM) + DungeonInstance.ROOM - 2, oy() + 1, oz() + 5);
+			bell = new BlockPos(d.roomMinX(ROOM) + d.sizeX(ROOM) - 3, oy() + 1, cz(ROOM) + 5);
 			set.set(bell.getX(), bell.getY(), bell.getZ(), Blocks.BELL.defaultBlockState());
 		}
 
 		@Override
 		void afterSpawn(int i) {
 			if (i != ROOM) return;
-			lookout = add(Monsters.BRIGAND_DES_STEPPES, new Vec3(d.roomMinX(ROOM) + 2.5, oy() + 1, oz() - 5.5), d.def.level(), "Guetteur");
+			lookout = add(Monsters.BRIGAND_DES_STEPPES, new Vec3(d.roomMinX(ROOM) + 2.5, oy() + 1, cz(ROOM) - 4.5), d.def.level(), "Guetteur");
 			if (lookout != null) {
 				lookout.setGlowingTag(true);
 				var sp = lookout.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -255,10 +255,11 @@ final class ZoneEvents {
 			if (room != ROOM || --dartCd > 0) return;
 			dartCd = 55;
 			wave++;
-			int x0 = d.roomMinX(ROOM);
-			for (int k = wave % 2; k < 7; k += 2) {
+			int x0 = d.roomMinX(ROOM), lanes = (d.sizeX(ROOM) - 1) / 2;
+			double za = d.roomMinZ(ROOM), zb = d.roomMinZ(ROOM) + d.sizeZ(ROOM);
+			for (int k = wave % 2; k < lanes; k += 2) {
 				double x = x0 + 1.5 + k * 2;
-				line(new Vec3(x, oy() + 1, oz() - 7), new Vec3(x, oy() + 1, oz() + 7), 1.3, 30, RED, q -> {
+				line(new Vec3(x, oy() + 1, za), new Vec3(x, oy() + 1, zb), 1.3, 30, RED, q -> {
 					hurtPct(q, 0.12f);
 					effect(q, MobEffects.POISON, 60, 0);
 				});
@@ -313,8 +314,8 @@ final class ZoneEvents {
 
 		@Override
 		void build(DungeonInstance.BlockSetter set) {
-			int x0 = d.roomMinX(ROOM);
-			for (int[] c : new int[][]{{x0 + 3, oz() - 4}, {x0 + 11, oz() - 4}, {x0 + 3, oz() + 4}, {x0 + 11, oz() + 4}}) {
+			int x = cx(ROOM), z = cz(ROOM);
+			for (int[] c : new int[][]{{x - 4, z - 4}, {x + 4, z - 4}, {x - 4, z + 4}, {x + 4, z + 4}}) {
 				set.set(c[0], oy() + 1, c[1], Blocks.AMETHYST_BLOCK.defaultBlockState());
 				set.set(c[0], oy() + 2, c[1], Blocks.AMETHYST_CLUSTER.defaultBlockState());
 				crystals.add(new Point(new BlockPos(c[0], oy() + 1, c[1])));
@@ -424,12 +425,12 @@ final class ZoneEvents {
 
 		@Override
 		void build(DungeonInstance.BlockSetter set) {
-			int x0 = d.roomMinX(ROOM);
-			for (int[] c : new int[][]{{x0 + 3, oz()}, {x0 + 7, oz() - 4}, {x0 + 11, oz() + 3}})
+			int x0 = d.roomMinX(ROOM), x = cx(ROOM), z = cz(ROOM);
+			for (int[] c : new int[][]{{x - 4, z}, {x, z - 4}, {x + 4, z + 3}})
 				for (int dx = -1; dx <= 1; dx++)
 					for (int dz = -1; dz <= 1; dz++) set.set(c[0] + dx, oy() + 1, c[1] + dz, Blocks.PRISMARINE_BRICKS.defaultBlockState());
 			BlockState lever = Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE, AttachFace.FLOOR);
-			for (BlockPos pos : new BlockPos[]{new BlockPos(x0 + 1, oy() + 1, oz() - 6), new BlockPos(x0 + 13, oy() + 1, oz() + 6)}) {
+			for (BlockPos pos : new BlockPos[]{new BlockPos(x0 + 2, oy() + 1, z - 6), new BlockPos(x0 + d.sizeX(ROOM) - 3, oy() + 1, z + 6)}) {
 				set.set(pos.getX(), pos.getY(), pos.getZ(), lever);
 				valves.add(pos);
 			}
@@ -650,7 +651,7 @@ final class ZoneEvents {
 			if (t != null) spots.add(t.position());
 			for (Vec3 at : spots) {
 				level().sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState()),
-						at.x, oy() + DungeonInstance.H, at.z, 10, 0.5, 0.1, 0.5, 0);
+						at.x, oy() + d.height(ROOM), at.z, 10, 0.5, 0.1, 0.5, 0);
 				circle(at, 1.6, 30, SAND, q -> {
 					hurtPct(q, 0.14f);
 					effect(q, MobEffects.SLOWNESS, 30, 1);
@@ -688,8 +689,9 @@ final class ZoneEvents {
 				for (ServerPlayer p : players()) effect(p, MobEffects.BLINDNESS, 50, 0);
 				Vec3 c = center(d.def.rooms());
 				for (int k = 0; k < 3; k++) {
-					double z = oz() - 8 + k * 8 + 0.5;
-					line(new Vec3(d.roomMinX(d.def.rooms()) + 1, oy() + 1, z), new Vec3(d.roomMinX(d.def.rooms()) + DungeonInstance.BOSS_ROOM - 1, oy() + 1, z), 2, 45, SAND,
+					int br = d.def.rooms();
+					double z = cz(br) - 8 + k * 8 + 0.5;
+					line(new Vec3(d.roomMinX(br), oy() + 1, z), new Vec3(d.roomMinX(br) + d.sizeX(br), oy() + 1, z), 2, 45, SAND,
 							q -> hurtPct(q, 0.2f));
 				}
 				sound(c, SoundEvents.SAND_FALL, 2f, 0.5f);
@@ -812,8 +814,8 @@ final class ZoneEvents {
 
 		@Override
 		void build(DungeonInstance.BlockSetter set) {
-			int x0 = d.roomMinX(ROOM);
-			for (int[] c : new int[][]{{x0 + 2, oz() - 5}, {x0 + 12, oz() - 5}, {x0 + 7, oz() + 5}}) {
+			int x = cx(ROOM), z = cz(ROOM);
+			for (int[] c : new int[][]{{x - 5, z - 5}, {x + 5, z - 5}, {x, z + 5}}) {
 				set.set(c[0], oy() + 1, c[1], Blocks.CRYING_OBSIDIAN.defaultBlockState());
 				rifts.add(new Point(new BlockPos(c[0], oy() + 1, c[1])));
 			}
@@ -869,8 +871,8 @@ final class ZoneEvents {
 		void bossTick(Mob b) {
 			if (!bossPhase && below(b, 0.5)) {
 				bossPhase = true;
-				int bx = d.roomMinX(d.def.rooms());
-				for (int[] c : new int[][]{{bx + 3, oz() - 8}, {bx + 19, oz() - 8}, {bx + 11, oz() + 8}}) {
+				int bx = cx(d.def.rooms()), bz = cz(d.def.rooms());
+				for (int[] c : new int[][]{{bx - 8, bz - 8}, {bx + 8, bz - 8}, {bx, bz + 8}}) {
 					BlockPos p = new BlockPos(c[0], oy() + 1, c[1]);
 					level().setBlock(p, Blocks.CRYING_OBSIDIAN.defaultBlockState(), 3);
 					bossRifts.add(new Point(p));

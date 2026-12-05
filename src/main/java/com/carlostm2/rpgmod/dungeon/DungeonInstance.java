@@ -48,7 +48,7 @@ import java.util.UUID;
  * de départ à la fin.
  */
 public final class DungeonInstance {
-	static final int ROOM = 15, BOSS_ROOM = 23, STEP = 20, H = 6, BOSS_H = 9;
+	static final int H = 8;
 	private static final int FLAGS = 2 | 16;
 
 	final Dungeon def;
@@ -74,8 +74,15 @@ public final class DungeonInstance {
 		this.def = def;
 		this.level = level;
 		this.origin = origin;
+		this.layout = Layout.generate(def.id(), def.rooms(), origin);
+		this.style = Decor.style(def);
+		this.trials = new Trials(this);
 		this.event = ZoneEvent.of(this);
 	}
+
+	final Layout layout;
+	final Decor.Style style;
+	final Trials trials;
 
 	public ServerLevel level() {
 		return level;
@@ -93,21 +100,53 @@ public final class DungeonInstance {
 		return room;
 	}
 
-	public int roomMinX(int i) {
-		return origin.getX() + i * STEP;
+	Layout.Box box(int i) {
+		return layout.rooms.get(Math.max(0, Math.min(i, layout.rooms.size() - 1)));
 	}
 
-	int size(int i) {
-		return i >= def.rooms() ? BOSS_ROOM : ROOM;
+	/** Premier bloc intérieur (x) de la salle i. */
+	public int roomMinX(int i) {
+		return box(i).x0() + 1;
+	}
+
+	/** Premier bloc intérieur (z) de la salle i. */
+	public int roomMinZ(int i) {
+		return box(i).z0() + 1;
+	}
+
+	/** Largeur intérieure en x. */
+	int sizeX(int i) {
+		return box(i).sx() - 2;
+	}
+
+	/** Largeur intérieure en z. */
+	int sizeZ(int i) {
+		return box(i).sz() - 2;
+	}
+
+	int cx(int i) {
+		return box(i).cx();
+	}
+
+	int cz(int i) {
+		return box(i).cz();
 	}
 
 	int height(int i) {
-		return i >= def.rooms() ? BOSS_H : H;
+		return box(i).h();
+	}
+
+	/** Point d'arrivée dans la salle i (juste après la porte), pour l'autotest et les retours à l'entrée. */
+	public double[] entryPoint(int i) {
+		if (i <= 0 || i - 1 >= layout.corridors.size()) return new double[]{cx(0) + 0.5, origin.getY() + 1, cz(0) + 5.5};
+		Layout.Corridor c = layout.corridors.get(i - 1);
+		int[] last = c.cells().get(c.cells().size() - 1);
+		return new double[]{last[0] + c.out().dx * 2 + 0.5, origin.getY() + 1, last[1] + c.out().dz * 2 + 0.5};
 	}
 
 	boolean contains(net.minecraft.world.entity.Entity e) {
-		return e.level() == level && e.getX() >= origin.getX() - 4 && e.getX() <= roomMinX(def.rooms()) + BOSS_ROOM + 4
-				&& Math.abs(e.getZ() - origin.getZ()) < 16 && e.getY() > origin.getY() - 6;
+		return e.level() == level && e.getX() >= layout.minX - 4 && e.getX() <= layout.maxX + 4
+				&& e.getZ() >= layout.minZ - 4 && e.getZ() <= layout.maxZ + 4 && e.getY() > origin.getY() - 14;
 	}
 
 	// ------------------------------------------------------------------ construction
@@ -141,6 +180,11 @@ public final class DungeonInstance {
 	}
 
 	/** Autotest des mécaniques de la mine. */
+	/** Autotest des épreuves facultatives. */
+	public String testTrials(ServerPlayer p) {
+		return trials.test(p);
+	}
+
 	public String testHook() {
 		return event == null ? null : event.testAdvance();
 	}
@@ -155,57 +199,152 @@ public final class DungeonInstance {
 
 	/** Chaque tick (mécaniques fines, comme le wagon de la mine). */
 	void fastTick() {
-		if (ready && !finished && event != null) event.tick();
+		if (!ready || finished) return;
+		if (event != null) event.tick();
+		trials.tick();
 	}
 
 	void build() {
-		Dungeon.Theme t = def.theme();
-		RandomSource r = level.getRandom();
-		int oy = origin.getY(), oz = origin.getZ();
-		for (int i = 0; i <= def.rooms(); i++) {
-			int x0 = roomMinX(i), s = size(i), h = height(i), half = s / 2;
-			for (int x = x0 - 1; x <= x0 + s; x++) {
-				for (int z = oz - half - 1; z <= oz + half + 1; z++) {
-					boolean edge = x == x0 - 1 || x == x0 + s || z == oz - half - 1 || z == oz + half + 1;
-					set(x, oy, z, (x + z) % 7 == 0 ? t.pillar() : t.floor());
-					set(x, oy + h + 1, z, (x - x0) % 4 == 2 && (z - oz) % 4 == 0 && !edge ? t.light() : t.ceiling());
-					for (int y = oy + 1; y <= oy + h; y++) set(x, y, z, edge ? ((y == oy + 1 || y == oy + h) ? t.pillar() : t.wall()) : Blocks.AIR);
-				}
-			}
-			// Piliers dans les coins et décor au sol.
-			for (int[] c : new int[][]{{x0 + 1, oz - half + 1}, {x0 + s - 2, oz - half + 1}, {x0 + 1, oz + half - 1}, {x0 + s - 2, oz + half - 1}}) {
-				for (int y = oy + 1; y <= oy + h; y++) set(c[0], y, c[1], t.pillar());
-				set(c[0], oy + h - 1, c[1] + (c[1] < oz ? 1 : -1), t.light());
-			}
-			if (t.deco() != null) {
-				for (int k = 0; k < s; k++) {
-					int x = x0 + 1 + r.nextInt(s - 2), z = oz - half + 1 + r.nextInt(s - 2);
-					if (Math.abs(z - oz) > 2) set(x, oy + 1, z, t.deco());
-				}
-			}
-			// Couloir vers la salle suivante, fermé par une grille.
-			if (i < def.rooms()) {
-				for (int x = x0 + s; x < roomMinX(i + 1); x++) {
-					for (int z = oz - 2; z <= oz + 2; z++) {
-						set(x, oy, z, t.floor());
-						set(x, oy + 4, z, t.ceiling());
-						for (int y = oy + 1; y <= oy + 3; y++) set(x, y, z, Math.abs(z - oz) == 2 ? t.wall() : Blocks.AIR);
-					}
-				}
-				gate(i, true);
-			}
-		}
-		// Entrée : une petite lumière.
-		set(roomMinX(0) + 1, origin.getY() + 1, oz, Blocks.LANTERN);
+		java.util.Random r = new java.util.Random(def.id().hashCode() * 7L + 3);
+		for (int i = 0; i < layout.rooms.size(); i++) buildRoom(i, r);
+		for (Layout.Corridor c : layout.corridors) buildCorridor(c, r);
+		for (Layout.Trial t : layout.trials) buildCorridor(t.corridor(), r);
+		trials.build(this::set, style, r);
+		for (int i = 0; i < def.rooms() && i < layout.corridors.size(); i++) gate(i, true);
 		if (event != null) event.build(this::set);
 	}
 
-	/** Grille entre la salle i et la suivante. */
-	private void gate(int i, boolean closed) {
-		int x = roomMinX(i) + ROOM + 2;
-		for (int z = origin.getZ() - 1; z <= origin.getZ() + 1; z++) {
-			for (int y = origin.getY() + 1; y <= origin.getY() + 3; y++) set(x, y, z, closed ? Blocks.IRON_BARS : Blocks.AIR);
+	private BlockState floorAt(java.util.Random r) {
+		BlockState[] f = style.floor();
+		return f[r.nextInt(f.length)];
+	}
+
+	/** Une salle : sol varié et frise, murs avec soubassement et bandeau, piliers, lumières, suspensions, objets et pièces de décor. */
+	private void buildRoom(int i, java.util.Random r) {
+		Layout.Box b = layout.rooms.get(i);
+		boolean boss = i == layout.rooms.size() - 1, hall = i == 0;
+		int oy = origin.getY(), h = b.h();
+		for (int x = b.x0(); x <= b.x1(); x++) {
+			for (int z = b.z0(); z <= b.z1(); z++) {
+				boolean edge = x == b.x0() || x == b.x1() || z == b.z0() || z == b.z1();
+				int dw = Math.min(Math.min(x - b.x0(), b.x1() - x), Math.min(z - b.z0(), b.z1() - z));
+				set(x, oy, z, dw == 1 || (boss && dw == 3) ? style.trim() : floorAt(r));
+				set(x, oy - 1, z, style.wall());
+				boolean lamp = !edge && (x - b.cx()) % 6 == 3 && (z - b.cz()) % 6 == 3;
+				set(x, oy + h + 1, z, lamp ? style.light() : style.ceiling());
+				for (int y = oy + 1; y <= oy + h; y++) {
+					BlockState w = y == oy + 1 ? style.wallAlt() : y == oy + h ? style.trim() : style.wall();
+					set(x, y, z, edge ? w : Blocks.AIR.defaultBlockState());
+				}
+			}
 		}
+		// Piliers engagés le long des murs (pas devant les portes), avec une lumière à mi-hauteur.
+		for (int x = b.x0() + 2; x <= b.x1() - 2; x += 4) {
+			if (Math.abs(x - b.cx()) <= 3) continue;
+			for (int z : new int[]{b.z0() + 1, b.z1() - 1}) column(x, z, h, oy);
+		}
+		for (int z = b.z0() + 2; z <= b.z1() - 2; z += 4) {
+			if (Math.abs(z - b.cz()) <= 3) continue;
+			for (int x : new int[]{b.x0() + 1, b.x1() - 1}) column(x, z, h, oy);
+		}
+		// Suspensions au plafond.
+		int hangs = (b.sx() * b.sz()) / 40;
+		for (int k = 0; k < hangs; k++) {
+			int x = b.x0() + 2 + r.nextInt(b.sx() - 4), z = b.z0() + 2 + r.nextInt(b.sz() - 4);
+			int len = 1 + r.nextInt(Math.max(1, h / 3));
+			BlockState hs = style.hanging();
+			boolean lantern = hs.hasProperty(net.minecraft.world.level.block.LanternBlock.HANGING);
+			for (int k2 = 0; k2 < len; k2++) {
+				BlockState put = lantern ? (k2 == len - 1 ? hs : Blocks.IRON_CHAIN.defaultBlockState()) : hs;
+				set(x, oy + h - k2, z, put);
+			}
+		}
+		// Objets au sol sur le pourtour.
+		int props = (b.sx() + b.sz()) / 2;
+		for (int k = 0; k < props; k++) {
+			int x = b.x0() + 2 + r.nextInt(b.sx() - 4), z = b.z0() + 2 + r.nextInt(b.sz() - 4);
+			int dw = Math.min(Math.min(x - b.x0(), b.x1() - x), Math.min(z - b.z0(), b.z1() - z));
+			if (dw > 3 || Math.abs(x - b.cx()) <= 3 || Math.abs(z - b.cz()) <= 3) continue;
+			if ((x - b.x0() == 2 || b.x1() - x == 2) && (z - b.z0()) % 4 == 2) continue;
+			BlockState[] ps = style.props();
+			set(x, oy + 1, z, ps[r.nextInt(ps.length)]);
+		}
+		// Pièces de décor dans les coins.
+		int off = boss ? 6 : 4;
+		int[][] corners = {{b.x0() + off, b.z0() + off}, {b.x1() - off, b.z0() + off}, {b.x0() + off, b.z1() - off}, {b.x1() - off, b.z1() - off}};
+		for (int[] c : corners) if (boss || r.nextInt(4) != 0) style.piece().place(this::set, c[0], oy + 1, c[1], r);
+		if (hall) style.hall().place(this::set, b.cx(), oy + 1, b.cz(), r);
+		if (boss) {
+			// Arène : quatre grandes colonnes lumineuses.
+			int q = b.sx() / 2 - 5;
+			for (int[] c : new int[][]{{-q, -q}, {q, -q}, {-q, q}, {q, q}}) {
+				for (int dx = 0; dx <= 1; dx++)
+					for (int dz = 0; dz <= 1; dz++)
+						for (int y = oy + 1; y <= oy + h; y++)
+							set(b.cx() + c[0] + dx, y, b.cz() + c[1] + dz, (y - oy) % 4 == 0 ? style.light() : style.pillar());
+			}
+		}
+	}
+
+	private void column(int x, int z, int h, int oy) {
+		for (int y = oy + 1; y <= oy + h; y++) set(x, y, z, y == oy + Math.max(3, h / 2) ? style.light() : style.pillar());
+	}
+
+	/** Couloir de 3 blocs de large et 4 de haut le long de sa ligne centrale. */
+	private void buildCorridor(Layout.Corridor c, java.util.Random r) {
+		int oy = origin.getY();
+		java.util.Set<Long> in = new java.util.HashSet<>();
+		for (int[] cell : c.cells())
+			for (int dx = -1; dx <= 1; dx++)
+				for (int dz = -1; dz <= 1; dz++) in.add(BlockPos.asLong(cell[0] + dx, 0, cell[1] + dz));
+		int n = 0;
+		for (int[] cell : c.cells()) {
+			n++;
+			for (int dx = -1; dx <= 1; dx++)
+				for (int dz = -1; dz <= 1; dz++) {
+					int x = cell[0] + dx, z = cell[1] + dz;
+					set(x, oy, z, dx == 0 && dz == 0 ? style.trim() : floorAt(r));
+					set(x, oy + 5, z, n % 5 == 0 && dx == 0 && dz == 0 ? style.light() : style.ceiling());
+					for (int y = oy + 1; y <= oy + 4; y++) set(x, y, z, Blocks.AIR.defaultBlockState());
+				}
+		}
+		for (long key : in) {
+			int x = BlockPos.getX(key), z = BlockPos.getZ(key);
+			for (int dx = -1; dx <= 1; dx++)
+				for (int dz = -1; dz <= 1; dz++) {
+					int qx = x + dx, qz = z + dz;
+					if (in.contains(BlockPos.asLong(qx, 0, qz)) || insideRoom(qx, qz)) continue;
+					set(qx, oy, qz, style.wall());
+					set(qx, oy + 5, qz, style.wall());
+					for (int y = oy + 1; y <= oy + 4; y++) set(qx, y, qz, y == oy + 1 ? style.wallAlt() : style.wall());
+				}
+		}
+	}
+
+	/** Vrai si (x, z) est dans une salle (murs compris). */
+	private boolean insideRoom(int x, int z) {
+		for (Layout.Box b : layout.rooms) if (x >= b.x0() && x <= b.x1() && z >= b.z0() && z <= b.z1()) return true;
+		for (Layout.Trial t : layout.trials) {
+			Layout.Box b = t.box();
+			if (x >= b.x0() && x <= b.x1() && z >= b.z0() && z <= b.z1()) return true;
+		}
+		return false;
+	}
+
+	/** Grille du couloir qui part de la salle i (deux blocs après la porte). */
+	private void gate(int i, boolean closed) {
+		Layout.Corridor c = layout.corridors.get(i);
+		int[] g = c.cells().get(Math.min(2, c.cells().size() - 1));
+		int px = c.out().dz != 0 ? 1 : 0, pz = c.out().dx != 0 ? 1 : 0;
+		for (int k = -1; k <= 1; k++)
+			for (int y = origin.getY() + 1; y <= origin.getY() + 4; y++)
+				set(g[0] + px * k, y, g[1] + pz * k, closed ? Blocks.IRON_BARS.defaultBlockState() : Blocks.AIR.defaultBlockState());
+	}
+
+	private BlockPos gatePos(int i) {
+		Layout.Corridor c = layout.corridors.get(i);
+		int[] g = c.cells().get(Math.min(2, c.cells().size() - 1));
+		return new BlockPos(g[0], origin.getY() + 1, g[1]);
 	}
 
 	// ------------------------------------------------------------------ déroulement
@@ -217,7 +356,8 @@ public final class DungeonInstance {
 			party.add(p.getUUID());
 			refs.put(p.getUUID(), p);
 			returns.put(p.getUUID(), new Return(p.level(), p.getX(), p.getY(), p.getZ()));
-			tp(p, level, roomMinX(0) + 2.5, origin.getY() + 1, origin.getZ() + 0.5);
+			double[] e0 = entryPoint(0);
+			tp(p, level, e0[0], e0[1], e0[2]);
 			p.sendSystemMessage(Component.literal("⚔ " + def.name() + " — niveau " + def.level()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 			p.sendSystemMessage(Component.literal(def.lore()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 			p.sendSystemMessage(leaveButton());
@@ -250,7 +390,6 @@ public final class DungeonInstance {
 		alive.clear();
 		RandomSource r = level.getRandom();
 		int n = players().size();
-		int x0 = roomMinX(i), half = size(i) / 2;
 		if (i >= def.rooms()) {
 			spawnBoss();
 			return;
@@ -264,7 +403,8 @@ public final class DungeonInstance {
 					: def.mobs().get(r.nextInt(def.mobs().size())).get();
 			Mob m = type.create(level, EntitySpawnReason.MOB_SUMMONED);
 			if (m == null) continue;
-			m.setPos(x0 + 3 + r.nextInt(ROOM - 5) + 0.5, origin.getY() + 1, origin.getZ() - half + 2 + r.nextInt(ROOM - 4) + 0.5);
+			double[] at = freeSpot(i, r);
+			m.setPos(at[0], at[1], at[2]);
 			prepare(m, def.level() + i);
 			// Des tailles variées : un grand par salle, des avortons, et un colosse possible à partir de la 2e salle.
 			com.carlostm2.rpgmod.mob.Sizes.Size size = k == 0 ? com.carlostm2.rpgmod.mob.Sizes.Size.GRAND
@@ -281,6 +421,19 @@ public final class DungeonInstance {
 		}
 	}
 
+	/** Case libre (pieds et tête dans l'air, sol dessous) dans la salle i. */
+	double[] freeSpot(int i, RandomSource r) {
+		Layout.Box b = box(i);
+		int oy = origin.getY();
+		for (int k = 0; k < 12; k++) {
+			int x = b.x0() + 3 + r.nextInt(Math.max(1, b.sx() - 6)), z = b.z0() + 3 + r.nextInt(Math.max(1, b.sz() - 6));
+			BlockPos p = new BlockPos(x, oy + 1, z);
+			if (level.getBlockState(p).isAir() && level.getBlockState(p.above()).isAir() && !level.getBlockState(p.below()).isAir())
+				return new double[]{x + 0.5, oy + 1, z + 0.5};
+		}
+		return new double[]{b.cx() + 0.5, oy + 1, b.cz() + 0.5};
+	}
+
 	void prepare(Mob m, int lvl) {
 		((AttachmentTarget) m).setAttached(MobLevels.LEVEL, lvl);
 		MobLevels.apply(m, lvl);
@@ -294,8 +447,7 @@ public final class DungeonInstance {
 	private void spawnBoss() {
 		Mob b = def.boss().get().create(level, EntitySpawnReason.MOB_SUMMONED);
 		if (b == null) return;
-		int cx = roomMinX(def.rooms()) + BOSS_ROOM / 2;
-		b.setPos(cx + 0.5, origin.getY() + 1, origin.getZ() + 0.5);
+		b.setPos(cx(def.rooms()) + 0.5, origin.getY() + 1, cz(def.rooms()) + 0.5);
 		prepare(b, def.level() + 2);
 		if (!(b instanceof Bosses.Boss)) {
 			// Boss « élite » des donjons indépendants : un monstre géant, bien plus solide.
@@ -366,12 +518,12 @@ public final class DungeonInstance {
 				p.sendOverlayMessage(Component.literal(room + 1 < def.rooms() ? "La grille s'ouvre…" : "La grille s'ouvre… le boss vous attend.")
 						.withStyle(ChatFormatting.GREEN));
 			}
-			level.playSound(null, new BlockPos(roomMinX(room) + ROOM + 2, origin.getY() + 1, origin.getZ()), SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1f, 0.8f);
+			level.playSound(null, gatePos(room), SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1f, 0.8f);
 		}
 		if (waiting) {
 			int next = room + 1;
 			for (ServerPlayer p : ps) {
-				if (p.getX() >= roomMinX(next) + 1) {
+				if (box(next).inside(p.getX(), p.getZ(), 0.5)) {
 					spawnRoom(next);
 					break;
 				}
@@ -423,7 +575,7 @@ public final class DungeonInstance {
 			com.carlostm2.rpgmod.title.Titles.count(p, "donjon_" + def.id(), 1);
 		}
 		if (onWin != null) onWin.run();
-		level.playSound(null, new BlockPos(roomMinX(def.rooms()) + BOSS_ROOM / 2, origin.getY() + 1, origin.getZ()),
+		level.playSound(null, new BlockPos(cx(def.rooms()), origin.getY() + 1, cz(def.rooms())),
 				SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, 1f);
 	}
 
@@ -439,7 +591,8 @@ public final class DungeonInstance {
 	boolean respawn(ServerPlayer p) {
 		if (!party.contains(p.getUUID()) || finished) return false;
 		refs.put(p.getUUID(), p);
-		tp(p, level, roomMinX(0) + 2.5, origin.getY() + 1, origin.getZ() + 0.5);
+		double[] e0 = entryPoint(0);
+		tp(p, level, e0[0], e0[1], e0[2]);
 		p.sendSystemMessage(Component.literal("Tu reviens à l'entrée du donjon.").withStyle(ChatFormatting.GRAY));
 		p.sendSystemMessage(leaveButton());
 		return true;
@@ -457,10 +610,11 @@ public final class DungeonInstance {
 	void close() {
 		if (eliteBar != null) eliteBar.removeAllPlayers();
 		if (event != null) event.close();
+		trials.close();
 		for (Mob m : alive) if (!m.isRemoved()) m.discard();
 		for (net.minecraft.world.entity.Entity e : level.getEntitiesOfClass(Mob.class,
-				new net.minecraft.world.phys.AABB(origin.getX() - 4, origin.getY() - 4, origin.getZ() - 16,
-						roomMinX(def.rooms()) + BOSS_ROOM + 4, origin.getY() + 14, origin.getZ() + 16), m -> m.entityTags().contains(Dungeons.MOB_TAG))) {
+				new net.minecraft.world.phys.AABB(layout.minX - 4, origin.getY() - 14, layout.minZ - 4,
+						layout.maxX + 4, origin.getY() + 20, layout.maxZ + 4), m -> m.entityTags().contains(Dungeons.MOB_TAG))) {
 			e.discard();
 		}
 		for (UUID id : party) {
