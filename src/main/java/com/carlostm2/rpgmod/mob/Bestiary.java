@@ -180,8 +180,20 @@ public final class Bestiary {
 			new Def("bandit_masque", Kind.VINDICATOR, 0.95f, 32, 6, 0.33, 2, Hit.STEAL, ItemRarity.COMMUN, "taiga", 20),
 			new Def("mante_geante", Kind.SPIDER, 1.35f, 60, 9, 0.34, 4, Hit.BLEED, ItemRarity.RARE, "plaines", 8),
 			new Def("salamandre_de_feu", Kind.SPIDER, 0.85f, 40, 7, 0.34, 4, Hit.FIRE, ItemRarity.COMMUN, "nether", 20),
-			new Def("basilic_des_sables", Kind.SPIDER, 1.6f, 110, 11, 0.28, 10, Hit.SLOW, ItemRarity.EPIQUE, "desert", 4)
+			new Def("basilic_des_sables", Kind.SPIDER, 1.6f, 110, 11, 0.28, 10, Hit.SLOW, ItemRarity.EPIQUE, "desert", 4),
+			// Monstres entièrement custom (modèle propre, voir tools/formes.py et FormRenderer).
+			new Def("golem_de_cristal", Kind.ZOMBIE, 1.0f, 150, 12, 0.21, 12, Hit.SLOW, ItemRarity.EPIQUE, "grottes", 4),
+			new Def("scarabee_titan", Kind.SPIDER, 1.0f, 95, 9, 0.28, 14, Hit.KNOCK, ItemRarity.RARE, "desert", 8),
+			new Def("wyverne_des_falaises", Kind.BLAZE, 1.0f, 85, 9, 0.3, 4, Hit.FIRE, ItemRarity.EPIQUE, "montagne", 5),
+			new Def("rampant_des_abysses", Kind.SPIDER, 1.0f, 60, 8, 0.33, 4, Hit.POISON, ItemRarity.RARE, "grottes", 10)
 	);
+
+	/** Hitbox des monstres à forme custom (largeur, hauteur), quand celle du modèle de base ne colle pas. */
+	private static final Map<String, float[]> BOX = Map.of(
+			"golem_de_cristal", new float[]{1.5f, 2.5f},
+			"scarabee_titan", new float[]{1.8f, 1.2f},
+			"wyverne_des_falaises", new float[]{1.6f, 1.4f},
+			"rampant_des_abysses", new float[]{1.2f, 0.7f});
 
 	private static final Map<Def, EntityType<? extends Mob>> TYPES = new LinkedHashMap<>();
 	private static final Map<EntityType<?>, Def> BY_TYPE = new HashMap<>();
@@ -249,6 +261,11 @@ public final class Bestiary {
 			case SKELETON -> 1.99f;
 			default -> 1.95f;
 		};
+		float[] box = BOX.get(d.id());
+		if (box != null) {
+			w = box[0];
+			h = box[1];
+		}
 		EntityType type = FabricEntityType.Builder.createMob(f, MobCategory.MONSTER, b -> b
 						.spawnPlacement(SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules)
 						.defaultAttributes(attrs(d)))

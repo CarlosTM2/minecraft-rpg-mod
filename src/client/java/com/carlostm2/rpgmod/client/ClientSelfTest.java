@@ -172,15 +172,23 @@ public final class ClientSelfTest {
 			case 68 -> shot(mc, "10_capitale");
 			case 70 -> server(mc, sp -> {
 				var l = (net.minecraft.server.level.ServerLevel) sp.level();
-				var types = java.util.List.of(com.carlostm2.rpgmod.mob.Monsters.CHEVALIER_DECHU, com.carlostm2.rpgmod.mob.Monsters.CULTISTE_DU_NEANT,
-						com.carlostm2.rpgmod.mob.Monsters.SORCIERE_DES_MARAIS, com.carlostm2.rpgmod.mob.Monsters.ROI_DES_GOULES,
-						com.carlostm2.rpgmod.mob.Monsters.BETE_DES_BADLANDS, com.carlostm2.rpgmod.mob.Monsters.MOMIE_DES_SABLES);
-				sp.teleportTo(l, sp.getX(), sp.getY() - 23, sp.getZ() + 0.0, java.util.Set.of(), 0f, 10f, false);
+				// Les monstres à forme custom : petits devant, grands derrière.
+				String[] ids = {"fourmi_soldat", "champignon_rodeur", "mante_geante", "rampant_des_abysses", "basilic_des_sables",
+						"golem_de_cristal", "scarabee_titan", "wyverne_des_falaises", "loup_garou", "treant_corrompu"};
+				sp.teleportTo(l, sp.getX(), sp.getY() - 20, sp.getZ() + 0.0, java.util.Set.of(), 0f, 16f, false);
 				var base = sp.blockPosition();
-				for (int i = 0; i < types.size(); i++) {
-					var m = types.get(i).create(l, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				for (int x = -14; x <= 14; x++)
+					for (int z = 4; z <= 20; z++) {
+						var g = base.offset(x, -3, z);
+						l.setBlockAndUpdate(g, net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
+						for (int y = -2; y < 6; y++) l.setBlockAndUpdate(base.offset(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+					}
+				for (int i = 0; i < ids.length; i++) {
+					var et = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(RpgMod.id(ids[i]));
+					var m = (net.minecraft.world.entity.Mob) et.create(l, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
 					if (m == null) continue;
-					m.setPos(base.getX() + 0.5 - 7.5 + i * 3, base.getY(), base.getZ() + 9.5);
+					boolean back = i >= 5;
+					m.setPos(base.getX() + 0.5 + (i % 5 - 2) * (back ? 5.0 : 3.2), base.getY() - 2, base.getZ() + (back ? 15.5 : 8.5));
 					m.setNoAi(true);
 					m.setYRot(180);
 					m.setYHeadRot(180);

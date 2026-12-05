@@ -544,5 +544,7 @@
   "entity.rpgmod.bandit_masque": "Masked Bandit",
   "entity.rpgmod.mante_geante": "Giant Mantis",
   "entity.rpgmod.salamandre_de_feu": "Fire Salamander",
-  "entity.rpgmod.basilic_des_sables": "Sand Basilisk"
+  "entity.rpgmod.basilic_des_sables": "Sand Basilisk",
+  "entity.rpgmod.scarabee_titan": "Titan Beetle",
+  "entity.rpgmod.rampant_des_abysses": "Abyssal Crawler"
 }

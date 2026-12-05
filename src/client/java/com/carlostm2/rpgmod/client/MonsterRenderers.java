@@ -65,7 +65,16 @@ public final class MonsterRenderers {
 		};
 	}
 
+	/** Si le monstre a une forme custom (assets/rpgmod/formes), l'enregistre avec et renvoie true. */
+	static boolean form(EntityType<?> type, String id) {
+		FormRenderer.Form f = FormRenderer.load(id);
+		if (f == null) return false;
+		EntityRendererRegistry.register((EntityType) type, (EntityRendererProvider) ctx -> new FormRenderer.Renderer(ctx, f));
+		return true;
+	}
+
 	private static void zombie(EntityType<?> type, String texture, float scale) {
+		if (form(type, texture)) return;
 		Identifier t = tex(texture);
 		EntityRendererRegistry.register((EntityType) type, (EntityRendererProvider) ctx -> new ZombieRenderer(ctx) {
 			{
@@ -87,6 +96,7 @@ public final class MonsterRenderers {
 	}
 
 	private static void skeleton(EntityType<?> type, String texture) {
+		if (form(type, texture)) return;
 		Identifier t = tex(texture);
 		EntityRendererRegistry.register((EntityType) type, (EntityRendererProvider) ctx -> new SkeletonRenderer(ctx) {
 			{
@@ -200,7 +210,7 @@ public final class MonsterRenderers {
 			}
 		});
 		Identifier scorpion = tex("scorpion_geant");
-		EntityRendererRegistry.register((EntityType) Monsters.SCORPION_GEANT, (EntityRendererProvider) ctx -> new SpiderRenderer(ctx) {
+		if (!form(Monsters.SCORPION_GEANT, "scorpion_geant")) EntityRendererRegistry.register((EntityType) Monsters.SCORPION_GEANT, (EntityRendererProvider) ctx -> new SpiderRenderer(ctx) {
 			{
 				addLayer(eyes(this, "scorpion_geant"));
 			}
@@ -237,6 +247,7 @@ public final class MonsterRenderers {
 			String n = e.getKey().id();
 			EntityType<?> type = e.getValue();
 			Identifier t = tex(n);
+			if (form(type, n)) continue;
 			switch (e.getKey().kind()) {
 				case ZOMBIE -> zombie(type, n, 1f);
 				case SKELETON -> skeleton(type, n);

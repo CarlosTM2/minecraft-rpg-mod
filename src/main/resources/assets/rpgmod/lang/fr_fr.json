@@ -544,5 +544,7 @@
   "entity.rpgmod.bandit_masque": "Bandit masqué",
   "entity.rpgmod.mante_geante": "Mante géante",
   "entity.rpgmod.salamandre_de_feu": "Salamandre de feu",
-  "entity.rpgmod.basilic_des_sables": "Basilic des sables"
+  "entity.rpgmod.basilic_des_sables": "Basilic des sables",
+  "entity.rpgmod.scarabee_titan": "Scarabée titan",
+  "entity.rpgmod.rampant_des_abysses": "Rampant des abysses"
 }
