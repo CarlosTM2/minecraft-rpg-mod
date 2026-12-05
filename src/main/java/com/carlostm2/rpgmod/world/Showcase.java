@@ -542,6 +542,21 @@ public final class Showcase {
 	 * Construit les quatre pièces de la vitrine vers l'est à partir de (x, z), et renvoie leur position et leur taille
 	 * pour cadrer les captures.
 	 */
+	/** Tour de mage ronde posée au sol en (x, z) (utilisée par les paysages). */
+	public static void towerAt(ServerLevel level, int x, int z) {
+		new Showcase(level, x * 31L + z).tower(x, z);
+	}
+
+	/** Maison à colombages posée au sol en (x, z). */
+	public static void houseAt(ServerLevel level, int x, int z) {
+		new Showcase(level, x * 17L + z).house(x, z);
+	}
+
+	/** Chemin naturel entre deux points. */
+	public static void pathAt(ServerLevel level, int x0, int z0, int x1, int z1) {
+		new Showcase(level, 7).path(x0, z0, x1, z1);
+	}
+
 	/** Point de vue pour une capture : en biais et en hauteur, regard vers le cœur de la construction (x, y, z, lacet, tangage). */
 	public static double[] view(Placed p) {
 		double d = p.size() * 1.25 + 8;

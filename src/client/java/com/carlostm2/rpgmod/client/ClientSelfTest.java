@@ -234,9 +234,10 @@ public final class ClientSelfTest {
 	}
 
 	/** Vitrine : construction puis une capture par pièce (et deux gros plans). */
-	private static final int SHOW = 30 + 12 * 120 + 900;
+	private static final int SHOW = 30 + 20 * 120 + 3000;
 	private static volatile java.util.List<com.carlostm2.rpgmod.world.Showcase.Placed> placed = java.util.List.of();
 	private static int waitShift = -1;
+	private static java.util.List<double[]> land = java.util.List.of();
 
 	private static void showStep(Minecraft mc, int t) {
 		if (mc.gui.screen() == null) mc.gui.setScreen(new HoldScreen());
@@ -272,6 +273,13 @@ public final class ClientSelfTest {
 				var c = com.carlostm2.rpgmod.world.Ruins.build(l, at, rk, rnd);
 				list.add(new com.carlostm2.rpgmod.world.Showcase.Placed(rk.name(), c == null ? at : c, 11));
 			}
+			long tl = System.currentTimeMillis();
+			try {
+				land = com.carlostm2.rpgmod.world.Landscape.build(l, (int) sp.getX() + 40, (int) sp.getZ() + 320);
+			} catch (RuntimeException ex) {
+				RpgMod.LOGGER.warn("CLIENTTEST paysage : {}", ex.toString());
+			}
+			RpgMod.LOGGER.info("CLIENTTEST paysage construit en {} ms, {} vues", System.currentTimeMillis() - tl, land.size());
 			placed = list;
 			RpgMod.LOGGER.info("CLIENTTEST vitrine construite en {} ms : {}", System.currentTimeMillis() - t0, placed);
 		});
@@ -282,11 +290,12 @@ public final class ClientSelfTest {
 			return;
 		}
 		int k = (t - 30 - waitShift) / 120, ph = (t - 30 - waitShift) % 120;
-		if (k >= placed.size() + 2) return;
+		if (k >= placed.size() + 2 + land.size()) return;
 		if (ph == 10) server(mc, sp -> {
 			if (placed.isEmpty()) return;
 			double[] v;
-			if (k < placed.size()) v = com.carlostm2.rpgmod.world.Showcase.view(placed.get(k));
+			if (k >= placed.size() + 2) v = land.get(k - placed.size() - 2).clone();
+			else if (k < placed.size()) v = com.carlostm2.rpgmod.world.Showcase.view(placed.get(k));
 			else {
 				// Gros plans : pied de la tour, puis sous la coupole du temple.
 				var p = placed.get(k == placed.size() ? 2 : 3);

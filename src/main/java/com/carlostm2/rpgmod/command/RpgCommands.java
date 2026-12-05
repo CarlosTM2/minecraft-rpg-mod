@@ -136,6 +136,15 @@ public final class RpgCommands {
 									ctx.getSource().sendSuccess(() -> Component.literal("Effets des sorts des autres joueurs complets."), false);
 									return 1;
 								})))
+						.then(Commands.literal("paysage")
+								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+								.executes(ctx -> {
+									var src = ctx.getSource();
+									var pos = src.getPosition();
+									var v = com.carlostm2.rpgmod.world.Landscape.build(src.getLevel(), (int) pos.x + 10, (int) pos.z);
+									src.sendSuccess(() -> Component.literal("Paysage sculpté vers l'est (240 × 110 blocs) : canyon, rivière, cascade, grotte, pont et village."), true);
+									return 1;
+								}))
 						.then(Commands.literal("vitrine")
 								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 								.executes(ctx -> {
