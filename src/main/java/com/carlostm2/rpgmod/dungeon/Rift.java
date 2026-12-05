@@ -46,6 +46,11 @@ final class Rift {
 				int gy = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getX() + x, c.getZ() + z) - 1;
 				if (Math.abs(gy - (c.getY() - 1)) > 3) continue;
 				BlockPos g = new BlockPos(c.getX() + x, gy, c.getZ() + z);
+				// Sur l'eau : pas de dalle flottante, on calcine le fond si l'eau est peu profonde.
+				if (!l.getFluidState(g).isEmpty()) {
+					g = ground(l, g.getX(), gy, g.getZ());
+					if (g == null || gy - g.getY() > 4) continue;
+				}
 				float f = r.nextFloat();
 				Block b = d < 2 ? (f < 0.5 ? Blocks.BLACKSTONE : Blocks.BASALT) : d < 4 ? (f < 0.3 ? Blocks.COBBLED_DEEPSLATE : f < 0.55 ? Blocks.BLACKSTONE : f < 0.65 ? pal[2] : Blocks.TUFF)
 						: (f < 0.5 ? Blocks.COARSE_DIRT : f < 0.7 ? Blocks.GRAVEL : null);
@@ -62,10 +67,15 @@ final class Rift {
 			int h = 2 + r.nextInt(4) + (rank.ordinal() >= 4 ? 1 : 0);
 			double lean = 0.25 + r.nextFloat() * 0.25;
 			double px = c.getX() + 0.5 + Math.cos(a) * rad, pz = c.getZ() + 0.5 + Math.sin(a) * rad;
+			// L'éclat part du vrai sol (fond de l'eau compris, jusqu'à 8 blocs sous la surface) : il émerge de l'eau.
+			BlockPos foot = ground(l, (int) Math.floor(px), c.getY() + 1, (int) Math.floor(pz));
+			if (foot == null || c.getY() - foot.getY() > 8) continue;
+			int y0 = foot.getY() + 1;
+			h += c.getY() - y0;
 			BlockPos last = null;
 			for (int y = 0; y < h; y++) {
-				int bx = (int) Math.floor(px + Math.cos(a) * lean * y), bz = (int) Math.floor(pz + Math.sin(a) * lean * y);
-				BlockPos p = new BlockPos(bx, c.getY() + y, bz);
+				int bx = (int) Math.floor(px + Math.cos(a) * lean * Math.max(0, y0 + y - c.getY())), bz = (int) Math.floor(pz + Math.sin(a) * lean * Math.max(0, y0 + y - c.getY()));
+				BlockPos p = new BlockPos(bx, y0 + y, bz);
 				put(l, saved, p, (y < h / 2 ? pal[0] : pal[1]).defaultBlockState());
 				// pied épaissi
 				if (y == 0) for (Direction dir : Direction.Plane.HORIZONTAL) if (r.nextFloat() < 0.5f) put(l, saved, p.relative(dir), pal[0].defaultBlockState());
@@ -81,6 +91,16 @@ final class Rift {
 			put(l, saved, p, pal[r.nextInt(2)].defaultBlockState());
 		}
 		return saved;
+	}
+
+	/** Premier bloc solide (hors fluide, feuillage, herbe) en descendant depuis y, sur 12 blocs ; null si aucun. */
+	private static BlockPos ground(ServerLevel l, int x, int y, int z) {
+		for (int yy = y; yy > y - 12; yy--) {
+			BlockPos p = new BlockPos(x, yy, z);
+			BlockState st = l.getBlockState(p);
+			if (st.isSolid() && l.getFluidState(p).isEmpty() && !st.is(net.minecraft.tags.BlockTags.LEAVES)) return p;
+		}
+		return null;
 	}
 
 	private static void put(ServerLevel l, Map<BlockPos, BlockState> saved, BlockPos p, BlockState st) {
