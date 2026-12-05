@@ -1,1 +1,1 @@
-net.minecraft.world.entity.LivingEntity
+net.minecraft.world.level.block.Blocks
