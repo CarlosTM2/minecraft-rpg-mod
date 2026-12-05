@@ -432,6 +432,9 @@ public final class Sites {
 			set(l, b, g[0] + 1, -1, g[1], Blocks.COARSE_DIRT);
 			set(l, b, g[0] + 1, 0, g[1], Blocks.STONE_BRICK_SLAB);
 		}
+		// Deux arbres morts tordus aux coins du cimetière.
+		Trees.grow(l, b.getX() - 9, b.getY(), b.getZ() + 7, Trees.Kind.MORT, 1, b.asLong());
+		Trees.grow(l, b.getX() + 10, b.getY(), b.getZ() - 4, Trees.Kind.MORT, 0, b.asLong() + 1);
 		// Allée de l'entrée du cimetière au portique.
 		for (int z = 4; z <= 10; z++) for (int x = -1; x <= 1; x++) set(l, b, x, -1, z, (x + z) % 3 == 0 ? Blocks.GRAVEL : Blocks.DIRT_PATH);
 		// Socle à degrés (9×9) puis mausolée 7×7 : pilastres d'angle avec base et chapiteau, murs en dégradé usé.

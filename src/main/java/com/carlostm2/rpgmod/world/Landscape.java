@@ -255,7 +255,8 @@ public final class Landscape {
 				if (t <= y0 + 4 || !get(x, t, z).is(Blocks.GRASS_BLOCK)) continue;
 				if (Math.abs(z - riverZ(x)) < halfWidth(x, t) + 7) continue;
 				double n = hash(x, 50, z);
-				if (n < 0.012) spruce(x, t + 1, z, 7 + r.nextInt(6));
+				// Arbres custom : épicéas de tailles variées, quelques bouleaux en lisière.
+				if (n < 0.012) Trees.grow(level, ox + x, t + 1, oz + z, n < 0.003 ? Trees.Kind.BOULEAU : Trees.Kind.EPICEA, n < 0.006 ? 2 : n < 0.009 ? 1 : 0, (long) x * 7919 + z);
 				else if (n < 0.016) boulder(x, t, z, 1.6 + r.nextDouble() * 1.6);
 				else if (n < 0.09) set(x, t + 1, z, n < 0.05 ? Blocks.SHORT_GRASS : Blocks.FERN);
 			}

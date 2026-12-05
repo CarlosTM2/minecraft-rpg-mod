@@ -227,6 +227,29 @@ public final class Showcase {
 						set(cx + dx, y, cz + dz, dz == 0 ? beam : Blocks.CALCITE.defaultBlockState());
 			}
 		}
+		// Lucarnes sur le pan sud : fenêtre en avancée, joues en enduit, petit toit à deux pans avec débord.
+		for (int dxc : new int[]{-3, 3}) {
+			int x = cx + dxc, front = cz + rz - 1;
+			for (int j = 0; j <= 3; j++) {
+				int z = front - j;
+				for (int y = f2 + 2; y <= f2 + 3; y++) {
+					set(x - 1, y, z, j == 0 ? beam : Blocks.CALCITE.defaultBlockState());
+					set(x + 1, y, z, j == 0 ? beam : Blocks.CALCITE.defaultBlockState());
+					set(x, y, z, j == 0 ? Blocks.GLASS_PANE.defaultBlockState() : Blocks.AIR.defaultBlockState());
+				}
+				set(x, f2 + 4, z, j == 0 ? beam : Blocks.AIR.defaultBlockState());
+				set(x - 1, f2 + 4, z, stair(Blocks.DARK_OAK_STAIRS, Direction.EAST, false));
+				set(x + 1, f2 + 4, z, stair(Blocks.DARK_OAK_STAIRS, Direction.WEST, false));
+				set(x - 2, f2 + 3, z, stair(Blocks.DARK_OAK_STAIRS, Direction.EAST, false));
+				set(x + 2, f2 + 3, z, stair(Blocks.DARK_OAK_STAIRS, Direction.WEST, false));
+				set(x, f2 + 5, z, Blocks.DARK_OAK_SLAB);
+			}
+			// débord du petit toit devant la fenêtre, et appui
+			set(x - 1, f2 + 4, front + 1, stair(Blocks.DARK_OAK_STAIRS, Direction.EAST, false));
+			set(x + 1, f2 + 4, front + 1, stair(Blocks.DARK_OAK_STAIRS, Direction.WEST, false));
+			set(x, f2 + 5, front + 1, Blocks.DARK_OAK_SLAB);
+			set(x, f2 + 1, front + 1, stair(Blocks.SPRUCE_STAIRS, Direction.NORTH, true));
+		}
 		// Fenêtres : vitres, volets ouverts, appui en escalier ; porte encadrée de lanternes.
 		for (int dx : new int[]{-4, 4}) {
 			for (int sgn : new int[]{-1, 1}) {
@@ -581,6 +604,20 @@ public final class Showcase {
 		out.add(new Placed("temple", new BlockPos(at[2][0], s.lastY, at[2][1]), 34));
 		s.worldTree(at[3][0], at[3][1]);
 		out.add(new Placed("arbre", new BlockPos(at[3][0], s.lastY, at[3][1]), 60));
+		// Arbres custom : une rangée de chaque essence (grand chêne, chêne, épicéa, bouleau, cerisier, arbre mort).
+		Trees.Kind[] kinds = {Trees.Kind.CHENE, Trees.Kind.CHENE, Trees.Kind.EPICEA, Trees.Kind.BOULEAU, Trees.Kind.CERISIER, Trees.Kind.MORT};
+		int[] sizes = {2, 1, 2, 1, 1, 1};
+		int tz = z + 70, ty = 0;
+		for (int i = 0; i < kinds.length; i++) {
+			int tx = x + i * 14;
+			level.getChunk(tx >> 4, tz >> 4);
+			int gy = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, tx, tz);
+			// petite pelouse sous chaque arbre pour juger l'arbre seul
+			for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) level.setBlock(new BlockPos(tx + dx, gy - 1, tz + dz), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+			Trees.grow(level, tx, gy, tz, kinds[i], sizes[i], 77L + i);
+			ty = Math.max(ty, gy);
+		}
+		out.add(new Placed("arbres", new BlockPos(x + 35, ty, tz), 40));
 		return out;
 	}
 }
