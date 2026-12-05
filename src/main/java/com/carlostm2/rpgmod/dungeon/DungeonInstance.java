@@ -250,11 +250,56 @@ public final class DungeonInstance {
 		return 2 + Math.floorMod(def.id().hashCode() + i * 7, 3);
 	}
 
-	/** Vrai si la case (x, z) de la salle est pleine (hors de la forme arrondie). */
+	/** Univers « naturels » : grottes aux parois irrégulières plutôt que salles bâties. */
+	boolean organic() {
+		return switch (def.id()) {
+			case "mine_abandonnee", "caverne_de_cristal", "glacier_hurlant", "racines_de_l_ancien" -> true;
+			default -> false;
+		};
+	}
+
+	/** Distance normalisée au centre (super-ellipse) : 0 au centre, 1 sur le mur. */
+	private static double shapeDist(Layout.Box b, int x, int z) {
+		double hx = (b.sx() - 2) / 2.0, hz = (b.sz() - 2) / 2.0;
+		double ax = Math.abs(x - b.cx()) / hx, az = Math.abs(z - b.cz()) / hz;
+		return Math.pow(Math.pow(ax, 2.6) + Math.pow(az, 2.6), 1 / 2.6);
+	}
+
+	/**
+	 * Vrai si la case (x, z) est pleine. Salles bâties : coins arrondis. Grottes : parois en super-ellipse déformées par un
+	 * bruit doux (pas deux mètres de mur pareils), sauf dans l'axe des portes.
+	 */
 	private boolean solid(Layout.Box b, int rc, int x, int z) {
+		if (x <= b.x0() || x >= b.x1() || z <= b.z0() || z >= b.z1()) return true;
+		if (organic()) {
+			// Dans l'axe des portes, le passage reste ouvert jusqu'au mur.
+			if (Math.abs(x - b.cx()) <= 2 || Math.abs(z - b.cz()) <= 2) return false;
+			double n = smooth(x, z) - 0.5;
+			return shapeDist(b, x, z) + n * 0.32 > 0.98;
+		}
 		int hx = (b.sx() - 2) / 2, hz = (b.sz() - 2) / 2;
 		int dx = Math.max(0, Math.abs(x - b.cx()) - (hx - rc)), dz = Math.max(0, Math.abs(z - b.cz()) - (hz - rc));
 		return dx * dx + dz * dz > rc * rc;
+	}
+
+	/** Bruit lissé (interpolation d'une grille de 4 blocs) pour des parois qui ondulent au lieu de grésiller. */
+	private static double smooth(int x, int z) {
+		int gx = Math.floorDiv(x, 4), gz = Math.floorDiv(z, 4);
+		double fx = (Math.floorMod(x, 4)) / 4.0, fz = (Math.floorMod(z, 4)) / 4.0;
+		double a = noise(gx, 7, gz), b2 = noise(gx + 1, 7, gz), c = noise(gx, 7, gz + 1), d = noise(gx + 1, 7, gz + 1);
+		fx = fx * fx * (3 - 2 * fx);
+		fz = fz * fz * (3 - 2 * fz);
+		return (a * (1 - fx) + b2 * fx) * (1 - fz) + (c * (1 - fx) + d * fx) * fz;
+	}
+
+	/** Hauteur de plafond au-dessus du niveau h (voûte en gradins, ou dôme irrégulier pour les grottes). */
+	private int lift(Layout.Box b, int x, int z, int vault) {
+		if (organic()) {
+			double d = Math.min(1, shapeDist(b, x, z));
+			return (int) Math.round(Math.max(0, (1 - d * d) * (vault + 1) + (smooth(x + 31, z - 17) - 0.5) * 2));
+		}
+		int dw = Math.min(Math.min(x - b.x0(), b.x1() - x), Math.min(z - b.z0(), b.z1() - z));
+		return Math.min(vault, Math.max(0, (dw - 2) / 2));
 	}
 
 	/** Bruit déterministe 0..1 (pour les dégradés : jamais de bandes régulières). */
@@ -299,7 +344,7 @@ public final class DungeonInstance {
 		boolean boss = i == layout.rooms.size() - 1, hall = i == 0;
 		int oy = origin.getY(), h = b.h(), rc = cornerRadius(i);
 		int vault = h >= 9 ? 3 : 2;
-		int top = oy + h + vault;
+		int top = oy + h + vault + (organic() ? 2 : 0);
 		for (int x = b.x0(); x <= b.x1(); x++) {
 			for (int z = b.z0(); z <= b.z1(); z++) {
 				boolean edge = x == b.x0() || x == b.x1() || z == b.z0() || z == b.z1();
@@ -316,17 +361,28 @@ public final class DungeonInstance {
 				// Usure du sol près des murs.
 				set(x, oy, z, dw == 1 && noise(x, oy, z) < 0.35 ? extra.palette()[extra.palette().length - 1]
 						: (boss && dw == 3) || dw == 1 ? style.trim() : floorAt(r));
-				// Voûte en gradins : plus haute vers le centre.
-				int lift = Math.min(vault, Math.max(0, (dw - 2) / 2));
+				// Voûte en gradins (ou dôme de grotte) : plus haute vers le centre.
+				int lift = lift(b, x, z, vault);
 				int ceil = oy + h + 1 + lift;
+				// Grottes : sol bosselé contre les parois.
+				if (organic() && shapeDist(b, x, z) > 0.8 && noise(x, oy + 2, z) < 0.4) set(x, oy + 1, z, wallAt(x, oy + 1, z, h, true));
 				for (int y = oy + 1; y < ceil; y++) set(x, y, z, Blocks.AIR.defaultBlockState());
-				boolean lamp = Math.floorMod(x - b.cx(), 4) == 2 && Math.floorMod(z - b.cz(), 4) == 2 && lift == vault;
+				boolean lamp = Math.floorMod(x - b.cx(), 4) == 2 && Math.floorMod(z - b.cz(), 4) == 2 && lift >= vault - (organic() ? 1 : 0);
 				set(x, ceil, z, lamp ? style.light() : style.ceiling());
 				for (int y = ceil + 1; y <= top + 1; y++) set(x, y, z, style.ceiling());
 			}
 		}
-		// Bords des gradins de la voûte : escaliers à l'envers (moulure).
-		for (int x = b.x0() + 1; x < b.x1(); x++) {
+		// Bords des gradins de la voûte : escaliers à l'envers (moulure). Grottes : stalactites.
+		if (organic()) {
+			for (int k = 0; k < (b.sx() * b.sz()) / 25; k++) {
+				int x = b.x0() + 2 + r.nextInt(b.sx() - 4), z = b.z0() + 2 + r.nextInt(b.sz() - 4);
+				if (solid(b, rc, x, z)) continue;
+				int ceilY = oy + h + 1 + lift(b, x, z, vault);
+				int len = 1 + r.nextInt(3);
+				for (int k2 = 0; k2 < len; k2++) set(x, ceilY - 1 - k2, z, k2 == len - 1 ? style.hanging() : wallAt(x, ceilY - 1 - k2, z, h, true));
+			}
+		}
+		for (int x = b.x0() + 1; x < b.x1() && !organic(); x++) {
 			for (int z = b.z0() + 1; z < b.z1(); z++) {
 				if (solid(b, rc, x, z)) continue;
 				int dw = Math.min(Math.min(x - b.x0(), b.x1() - x), Math.min(z - b.z0(), b.z1() - z));
@@ -337,7 +393,7 @@ public final class DungeonInstance {
 			}
 		}
 		// Corniche sur consoles le long des murs, à deux blocs sous le plafond.
-		for (int x = b.x0() + 1; x < b.x1(); x++) {
+		for (int x = b.x0() + 1; x < b.x1() && !organic(); x++) {
 			for (int z = b.z0() + 1; z < b.z1(); z++) {
 				if (solid(b, rc, x, z)) continue;
 				boolean nextToWall = solid(b, rc, x + 1, z) || solid(b, rc, x - 1, z) || solid(b, rc, x, z + 1) || solid(b, rc, x, z - 1)
@@ -351,13 +407,17 @@ public final class DungeonInstance {
 		// Poutres dans le sens de la plus petite portée (plus crédible), tous les 5 blocs.
 		boolean alongZ = b.sz() <= b.sx();
 		int span = alongZ ? b.sx() : b.sz();
-		for (int k = -span / 2 + 3; k <= span / 2 - 3; k++) {
+		boolean beams = !organic() || def.id().equals("mine_abandonnee");
+		for (int k = -span / 2 + 3; k <= span / 2 - 3 && beams; k++) {
 			if (Math.floorMod(k, 5) != 0) continue;
 			int len = alongZ ? b.sz() : b.sx();
 			for (int t = 1; t < len - 1; t++) {
 				int x = alongZ ? b.cx() + k : (alongZ ? 0 : b.x0() + t), z = alongZ ? b.z0() + t : b.cz() + k;
 				if (solid(b, rc, x, z)) continue;
 				set(x, oy + h + 1, z, style.pillar());
+				// Mine : étais de bois sous les poutres, contre les parois.
+				if (organic() && (solid(b, rc, x + (alongZ ? 0 : 1), z + (alongZ ? 1 : 0)) || solid(b, rc, x - (alongZ ? 0 : 1), z - (alongZ ? 1 : 0))))
+					for (int y = oy + 1; y <= oy + h; y++) set(x, y, z, style.pillar());
 			}
 		}
 		// Mosaïque au centre : losange de frise et rosace (au sol, ne gêne pas les combats).
@@ -368,21 +428,30 @@ public final class DungeonInstance {
 				else if (m == 0) set(b.cx(), oy, b.cz(), style.light());
 			}
 		// Piliers engagés le long des murs droits (pas devant les portes) : base, fût avec lumière, chapiteau.
-		for (int x = b.x0() + 2; x <= b.x1() - 2; x += 4) {
+		for (int x = b.x0() + 2; x <= b.x1() - 2 && !organic(); x += 4) {
 			if (Math.abs(x - b.cx()) <= 3) continue;
 			for (int z : new int[]{b.z0() + 1, b.z1() - 1}) if (!solid(b, rc, x, z)) column(b, x, z, h, oy);
 		}
-		for (int z = b.z0() + 2; z <= b.z1() - 2; z += 4) {
+		for (int z = b.z0() + 2; z <= b.z1() - 2 && !organic(); z += 4) {
 			if (Math.abs(z - b.cz()) <= 3) continue;
 			for (int x : new int[]{b.x0() + 1, b.x1() - 1}) if (!solid(b, rc, x, z)) column(b, x, z, h, oy);
 		}
+		// Grottes : taches lumineuses incrustées dans les parois (lichen, cristaux, givre…).
+		if (organic()) {
+			for (int x = b.x0() + 1; x < b.x1(); x++)
+				for (int z = b.z0() + 1; z < b.z1(); z++) {
+					if (!solid(b, rc, x, z) || noise(x, oy + 9, z) > 0.07) continue;
+					boolean face = !solid(b, rc, x + 1, z) || !solid(b, rc, x - 1, z) || !solid(b, rc, x, z + 1) || !solid(b, rc, x, z - 1);
+					if (face) set(x, oy + 2 + (int) (noise(x, 3, z) * (h - 3)), z, style.light());
+				}
+		}
 		// Appliques lumineuses dans les murs, entre les piliers.
-		for (int x = b.x0() + 4; x <= b.x1() - 4; x += 4) {
+		for (int x = b.x0() + 4; x <= b.x1() - 4 && !organic(); x += 4) {
 			if (Math.abs(x - b.cx()) <= 2) continue;
 			if (!solid(b, rc, x, b.z0() + 1)) set(x, oy + 3, b.z0(), style.light());
 			if (!solid(b, rc, x, b.z1() - 1)) set(x, oy + 3, b.z1(), style.light());
 		}
-		for (int z = b.z0() + 4; z <= b.z1() - 4; z += 4) {
+		for (int z = b.z0() + 4; z <= b.z1() - 4 && !organic(); z += 4) {
 			if (Math.abs(z - b.cz()) <= 2) continue;
 			if (!solid(b, rc, b.x0() + 1, z)) set(b.x0(), oy + 3, z, style.light());
 			if (!solid(b, rc, b.x1() - 1, z)) set(b.x1(), oy + 3, z, style.light());
@@ -392,12 +461,14 @@ public final class DungeonInstance {
 		for (int k = 0; k < hangs; k++) {
 			int x = b.x0() + 3 + r.nextInt(b.sx() - 6), z = b.z0() + 3 + r.nextInt(b.sz() - 6);
 			if (solid(b, rc, x, z)) continue;
-			int len = 1 + r.nextInt(Math.max(1, h / 3));
+			int dwh = Math.min(Math.min(x - b.x0(), b.x1() - x), Math.min(z - b.z0(), b.z1() - z));
+			int ceilY = oy + h + 1 + lift(b, x, z, vault);
+			int len = 1 + r.nextInt(Math.max(1, h / 3)) + (ceilY - oy - h - 1);
 			BlockState hs = style.hanging();
 			boolean lantern = hs.hasProperty(net.minecraft.world.level.block.LanternBlock.HANGING);
 			for (int k2 = 0; k2 < len; k2++) {
 				BlockState put = lantern ? (k2 == len - 1 ? hs : Blocks.IRON_CHAIN.defaultBlockState()) : hs;
-				set(x, oy + h - k2, z, put);
+				set(x, ceilY - 1 - k2, z, put);
 			}
 		}
 		// Objets au sol sur le pourtour (jamais dans les allées qui mènent aux portes).
@@ -413,16 +484,21 @@ public final class DungeonInstance {
 		// Pièces de décor près des coins, et une petite scène qui raconte quelque chose.
 		int off = boss ? 7 : 4 + rc / 2;
 		int[][] corners = {{b.x0() + off, b.z0() + off}, {b.x1() - off, b.z0() + off}, {b.x0() + off, b.z1() - off}, {b.x1() - off, b.z1() - off}};
+		if (organic()) {
+			int ox = (b.sx() - 2) / 4, oz2 = (b.sz() - 2) / 4;
+			corners = new int[][]{{b.cx() - ox - 1, b.cz() - oz2 - 1}, {b.cx() + ox + 1, b.cz() - oz2 - 1}, {b.cx() - ox - 1, b.cz() + oz2 + 1}, {b.cx() + ox + 1, b.cz() + oz2 + 1}};
+		}
 		int story = r.nextInt(4);
 		for (int k = 0; k < 4; k++) {
 			int[] c = corners[k];
+			if (solid(b, rc, c[0], c[1])) continue;
 			if (k == story && !boss) extra.story().place(this::set, c[0], oy + 1, c[1], r);
 			else if (boss || r.nextInt(4) != 0) style.piece().place(this::set, c[0], oy + 1, c[1], r);
 		}
 		if (hall) style.hall().place(this::set, b.cx(), oy + 1, b.cz(), r);
 		if (boss) {
 			// Arène : quatre grandes colonnes lumineuses avec base et chapiteau en escaliers.
-			int q = b.sx() / 2 - 6;
+			int q = b.sx() / 2 - 8;
 			for (int[] c : new int[][]{{-q, -q}, {q, -q}, {-q, q}, {q, q}}) {
 				int x0 = b.cx() + c[0], z0 = b.cz() + c[1];
 				for (int dx = 0; dx <= 1; dx++)

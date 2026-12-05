@@ -112,7 +112,8 @@ final class MineEvent extends ZoneEvent {
 		for (int x = x0; x < x0 + d.sizeX(WAGON_ROOM); x++) set.set(x, oy() + 1, wz(), rail);
 		// Rails aussi dans la salle du boss : la Reine charge le long de ces lignes.
 		int bx = d.roomMinX(d.def.rooms());
-		for (int x = bx + 1; x < bx + d.sizeX(d.def.rooms()) - 1; x++)
+		int bcx = d.cx(d.def.rooms());
+		for (int x = bcx - 10; x <= bcx + 10; x++)
 			for (int z : new int[]{bz() - 6, bz(), bz() + 6}) set.set(x, oy() + 1, z, rail);
 		int dx = x0 + 6;
 		for (int z = wz() - 1; z <= wz() + 1; z++) {
@@ -254,7 +255,7 @@ final class MineEvent extends ZoneEvent {
 
 	private void tickQueen(Mob q) {
 		int bx = d.roomMinX(d.def.rooms());
-		double xa = bx + 1.5, xb = bx + d.sizeX(d.def.rooms()) - 1.5;
+		double xa = d.cx(d.def.rooms()) - 9.5, xb = d.cx(d.def.rooms()) + 10.5;
 		List<ServerPlayer> ps = d.players();
 		if (ps.isEmpty()) return;
 		if (dash >= 0) {
