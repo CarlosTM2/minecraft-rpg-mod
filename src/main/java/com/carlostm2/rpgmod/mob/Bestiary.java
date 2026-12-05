@@ -116,7 +116,7 @@ public final class Bestiary {
 			new Def("troglodyte", Kind.ZOMBIE, 0.9f, 30, 5, 0.3, 2, Hit.BLIND, ItemRarity.COMMUN, "grottes", 28),
 			new Def("ver_des_profondeurs", Kind.SPIDER, 1.3f, 50, 7, 0.28, 6, Hit.HUNGER, ItemRarity.RARE, "grottes", 12),
 			new Def("chauve_souris_vampire", Kind.BLAZE, 0.5f, 14, 3, 0.32, 0, Hit.DRAIN, ItemRarity.COMMUN, "grottes", 22),
-			new Def("golem_de_cristal", Kind.ZOMBIE, 1.6f, 100, 9, 0.2, 12, Hit.KNOCK, ItemRarity.EPIQUE, "grottes", 5),
+			new Def("golem_de_cristal", Kind.ZOMBIE, 1.1f, 100, 9, 0.2, 12, Hit.KNOCK, ItemRarity.EPIQUE, "grottes", 5),
 			new Def("mineur_maudit", Kind.SKELETON, 1.0f, 28, 4, 0.27, 3, Hit.HUNGER, ItemRarity.COMMUN, "grottes", 24),
 			new Def("fourmi_reine", Kind.SPIDER, 1.8f, 140, 10, 0.24, 10, Hit.POISON, ItemRarity.LEGENDAIRE, "grottes", 2),
 			new Def("chevalier_de_l_ombre", Kind.VINDICATOR, 1.15f, 70, 10, 0.3, 8, Hit.DARK, ItemRarity.EPIQUE, "grottes", 5),
@@ -182,7 +182,6 @@ public final class Bestiary {
 			new Def("salamandre_de_feu", Kind.SPIDER, 0.85f, 40, 7, 0.34, 4, Hit.FIRE, ItemRarity.COMMUN, "nether", 20),
 			new Def("basilic_des_sables", Kind.SPIDER, 1.6f, 110, 11, 0.28, 10, Hit.SLOW, ItemRarity.EPIQUE, "desert", 4),
 			// Monstres entièrement custom (modèle propre, voir tools/formes.py et FormRenderer).
-			new Def("golem_de_cristal", Kind.ZOMBIE, 1.0f, 150, 12, 0.21, 12, Hit.SLOW, ItemRarity.EPIQUE, "grottes", 4),
 			new Def("scarabee_titan", Kind.SPIDER, 1.0f, 95, 9, 0.28, 14, Hit.KNOCK, ItemRarity.RARE, "desert", 8),
 			new Def("rampant_des_abysses", Kind.SPIDER, 1.0f, 60, 8, 0.33, 4, Hit.POISON, ItemRarity.RARE, "grottes", 10)
 	);
