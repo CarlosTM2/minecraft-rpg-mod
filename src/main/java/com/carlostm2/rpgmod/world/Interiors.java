@@ -33,10 +33,13 @@ public final class Interiors {
 	public enum Kind { MAISON, CHAMBRE, TAVERNE, FORGE, BIBLIOTHEQUE, BOUTIQUE }
 
 	/** Bois de la pièce : planches, escalier (chaises), dalle (tables), étagère murale, rondin écorcé (poutres). */
-	public record Wood(Block planks, Block dark, Block stairs, Block slab, Block shelf, Block beam) {
-		public static final Wood SPRUCE = new Wood(Blocks.SPRUCE_PLANKS, Blocks.DARK_OAK_PLANKS, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, Blocks.SPRUCE_SHELF, Blocks.STRIPPED_SPRUCE_LOG);
-		public static final Wood OAK = new Wood(Blocks.OAK_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.OAK_STAIRS, Blocks.OAK_SLAB, Blocks.OAK_SHELF, Blocks.STRIPPED_OAK_LOG);
-		public static final Wood DARK = new Wood(Blocks.DARK_OAK_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB, Blocks.DARK_OAK_SHELF, Blocks.STRIPPED_DARK_OAK_LOG);
+	public record Wood(Block planks, Block dark, Block stairs, Block slab, Block shelf, Block beam, Block trapdoor, Block fence) {
+		public static final Wood SPRUCE = new Wood(Blocks.SPRUCE_PLANKS, Blocks.DARK_OAK_PLANKS, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, Blocks.SPRUCE_SHELF, Blocks.STRIPPED_SPRUCE_LOG,
+				Blocks.SPRUCE_TRAPDOOR, Blocks.SPRUCE_FENCE);
+		public static final Wood OAK = new Wood(Blocks.OAK_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.OAK_STAIRS, Blocks.OAK_SLAB, Blocks.OAK_SHELF, Blocks.STRIPPED_OAK_LOG,
+				Blocks.OAK_TRAPDOOR, Blocks.OAK_FENCE);
+		public static final Wood DARK = new Wood(Blocks.DARK_OAK_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB, Blocks.DARK_OAK_SHELF, Blocks.STRIPPED_DARK_OAK_LOG,
+				Blocks.DARK_OAK_TRAPDOOR, Blocks.DARK_OAK_FENCE);
 	}
 
 	/** Une place libre contre un mur : la case d'air, la direction du mur (vers l'extérieur), et si le mur est plein sur 2 de haut. */
@@ -144,6 +147,8 @@ public final class Interiors {
 			case MAISON -> {
 				table(rm, mx, mz, true);
 				place(rm, spots, 1, s -> hearth(rm, s));
+				place(rm, spots, 1, s -> sofa(rm, s));
+				place(rm, spots, 1, s -> cabinets(rm, s, 3));
 				place(rm, spots, 1, s -> bed(rm, s));
 				place(rm, spots, 3, s -> storage(rm, s));
 				place(rm, spots, 2, s -> shelf(rm, s, true));
@@ -154,6 +159,8 @@ public final class Interiors {
 			case CHAMBRE -> {
 				place(rm, spots, 2, s -> bed(rm, s));
 				table(rm, mx, mz, false);
+				place(rm, spots, 1, s -> lamp(rm, s));
+				place(rm, spots, 1, s -> cabinets(rm, s, 2));
 				place(rm, spots, 1, s -> single(rm, s, facing(Blocks.LECTERN, s.out().getOpposite())));
 				place(rm, spots, 1, s -> single(rm, s, facing(Blocks.LOOM, s.out().getOpposite())));
 				place(rm, spots, 2, s -> shelf(rm, s, true));
@@ -163,9 +170,11 @@ public final class Interiors {
 			case TAVERNE -> {
 				for (int x = x0 + 2; x <= x1 - 2; x += 4)
 					for (int z = z0 + 2; z <= z1 - 2; z += 4) table(rm, x, z, false);
+				place(rm, spots, 1, s -> cabinets(rm, s, 4));
 				place(rm, spots, 4, s -> storage(rm, s));
 				place(rm, spots, 2, s -> shelf(rm, s, false));
 				place(rm, spots, 1, s -> hearth(rm, s));
+				place(rm, spots, 1, s -> sofa(rm, s));
 				place(rm, spots, 1, s -> cornerPlant(rm, s));
 			}
 			case FORGE -> {
@@ -181,6 +190,8 @@ public final class Interiors {
 				table(rm, mx, mz, true);
 				place(rm, spots, 1, s -> single(rm, s, facing(Blocks.LECTERN, s.out().getOpposite())));
 				for (int i = 0; i < 12; i++) place(rm, spots, 1, s -> books(rm, s));
+				place(rm, spots, 2, s -> lamp(rm, s));
+				place(rm, spots, 1, s -> sofa(rm, s));
 				place(rm, spots, 2, s -> cornerPlant(rm, s));
 			}
 			case BOUTIQUE -> {
@@ -190,11 +201,16 @@ public final class Interiors {
 				place(rm, spots, 1, s -> cornerPlant(rm, s));
 			}
 		}
-		// 4. Lumière : lustre au centre (et un second dans les grandes pièces).
+		// 4. Lumière : lustre au centre (et deux de plus dans les grandes pièces : ventilateurs de plafond en taverne).
 		chandelier(rm, mx, mz);
 		if (x1 - x0 >= 9) {
-			chandelier(rm, x0 + (x1 - x0) / 4, mz);
-			chandelier(rm, x1 - (x1 - x0) / 4, mz);
+			if (kind == Kind.TAVERNE) {
+				ceilingFan(rm, x0 + (x1 - x0) / 4, mz);
+				ceilingFan(rm, x1 - (x1 - x0) / 4, mz);
+			} else {
+				chandelier(rm, x0 + (x1 - x0) / 4, mz);
+				chandelier(rm, x1 - (x1 - x0) / 4, mz);
+			}
 		}
 	}
 
@@ -432,6 +448,139 @@ public final class Interiors {
 		}
 	}
 
+	// ------------------------------------------------------------------ astuces de builders
+
+	/** Trappe ouverte plaquée contre le côté {@code side} de la case. */
+	private static BlockState flatTrap(Room rm, Direction side) {
+		// Une trappe ouverte orientée vers F a son panneau du côté opposé à F.
+		return prop(prop(rm.w.trapdoor().defaultBlockState(), "open", "true"), "facing", side.getOpposite().getSerializedName());
+	}
+
+	/**
+	 * Placards de cuisine : rangée de blocs contre le mur, une trappe fermée posée dessus (plan de travail) et une trappe
+	 * ouverte plaquée devant (porte du placard). Un pot ou une bougie sur le plan de travail.
+	 */
+	private static boolean cabinets(Room rm, Spot s, int n) {
+		Direction along = s.out().getClockWise(), in = s.out().getOpposite();
+		List<BlockPos> cells = new ArrayList<>();
+		for (int k = 0; k < n; k++) {
+			BlockPos c = s.pos().relative(along, k);
+			if (!rm.free(c) || !rm.solidWall(c.relative(s.out())) || !rm.free(c.relative(in))) break;
+			cells.add(c);
+		}
+		if (cells.size() < 2) return false;
+		for (BlockPos c : cells) {
+			rm.set(c, rm.w.planks().defaultBlockState());
+			rm.set(c.above(), prop(prop(rm.w.trapdoor().defaultBlockState(), "half", "bottom"), "facing", in.getSerializedName()));
+			rm.l.setBlock(c.relative(in), flatTrap(rm, s.out()), 2);
+			rm.used.add(c.relative(in).immutable());
+		}
+		// L'évier : un chaudron d'eau au bout du plan de travail.
+		BlockPos end = cells.get(cells.size() - 1).relative(along);
+		if (rm.free(end) && rm.solidWall(end.relative(s.out()))) rm.set(end, Blocks.WATER_CAULDRON.defaultBlockState());
+		return true;
+	}
+
+	/** Canapé : 2 ou 3 escaliers dos au mur, accoudoirs en trappes ouvertes aux deux bouts, coussin = pot devant. */
+	private static boolean sofa(Room rm, Spot s) {
+		if (s.corner()) return false;
+		Direction along = s.out().getClockWise();
+		int n = rm.r.nextBoolean() ? 3 : 2;
+		List<BlockPos> seat = new ArrayList<>();
+		for (int k = 0; k < n; k++) {
+			BlockPos c = s.pos().relative(along, k);
+			if (!rm.free(c) || !rm.solidWall(c.relative(s.out()))) return false;
+			seat.add(c);
+		}
+		BlockPos a = s.pos().relative(along, -1), b = s.pos().relative(along, n);
+		if (!rm.free(a) || !rm.free(b)) return false;
+		for (BlockPos c : seat) rm.set(c, prop(prop(rm.w.stairs().defaultBlockState(), "facing", s.out().getSerializedName()), "half", "bottom"));
+		// accoudoirs : panneau du côté du canapé
+		rm.set(a, flatTrap(rm, along));
+		rm.set(b, flatTrap(rm, along.getOpposite()));
+		// table basse devant : une dalle basse avec une bougie
+		BlockPos front = seat.get(seat.size() / 2).relative(s.out().getOpposite(), 2);
+		if (rm.free(front)) {
+			rm.set(front, prop(rm.w.slab().defaultBlockState(), "type", "bottom"));
+		}
+		return true;
+	}
+
+	/** Lampadaire de coin : barrière surmontée d'une lanterne. */
+	private static boolean lamp(Room rm, Spot s) {
+		if (!s.corner() && rm.r.nextFloat() < 0.6f) return false;
+		if (!rm.get(s.pos().above()).isAir()) return false;
+		rm.set(s.pos(), rm.w.fence().defaultBlockState());
+		rm.set(s.pos().above(), Blocks.LANTERN.defaultBlockState());
+		return true;
+	}
+
+	/** « Ventilateur » de plafond : un bloc au plafond, quatre trappes fermées autour, une lanterne dessous. */
+	private static void ceilingFan(Room rm, int x, int z) {
+		int top = rm.y + rm.h - 1;
+		BlockPos c = new BlockPos(x, top, z);
+		if (!rm.get(c.above()).isSolid() || !rm.get(c).isAir()) return;
+		rm.l.setBlock(c, rm.w.planks().defaultBlockState(), 2);
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			BlockPos t = c.relative(d);
+			if (rm.get(t).isAir()) rm.l.setBlock(t, prop(prop(rm.w.trapdoor().defaultBlockState(), "half", "top"), "facing", d.getSerializedName()), 2);
+		}
+		if (rm.get(c.below()).isAir() && rm.y + 2 < top) rm.l.setBlock(c.below(), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), 2);
+	}
+
+	// ------------------------------------------------------------------ patine des façades
+
+	/**
+	 * Patine (« weathering ») d'une façade en pierre sur la boîte x0..x1, y0..y1, z0..z1 : par amas (jamais en bandes
+	 * horizontales), plus forte au pied des murs (mousse), aux angles et autour des ouvertures (fissures), comme le font
+	 * les builders professionnels. Ne touche que les blocs qui ont une variante usée.
+	 */
+	public static void weather(ServerLevel l, int x0, int y0, int z0, int x1, int y1, int z1, long seed) {
+		Random r = new Random(seed);
+		for (int x = x0; x <= x1; x++)
+			for (int z = z0; z <= z1; z++) {
+				if (x != x0 && x != x1 && z != z0 && z != z1) continue;
+				boolean corner = (x == x0 || x == x1) && (z == z0 || z == z1);
+				for (int y = y0; y <= y1; y++) {
+					BlockPos p = new BlockPos(x, y, z);
+					BlockState st = l.getBlockState(p);
+					Block mossy = mossyOf(st.getBlock()), cracked = crackedOf(st.getBlock());
+					if (mossy == null && cracked == null) continue;
+					double base = 1.0 - Math.min(1.0, (y - y0) / 3.0);
+					boolean nearCorner = corner || (x == x0 || x == x1) && (z <= z0 + 1 || z >= z1 - 1) || (z == z0 || z == z1) && (x <= x0 + 1 || x >= x1 - 1);
+					boolean nearOpening = false;
+					for (Direction d : Direction.values()) {
+						BlockState n = l.getBlockState(p.relative(d));
+						if (!n.canOcclude() && !n.isAir() || n.getBlock() instanceof DoorBlock) nearOpening = true;
+					}
+					// amas : bruit de valeur à grosse maille, pour des taches et non des bandes
+					double cluster = BuildKit.noise(x / 2, y / 2 + 11, z / 2);
+					double wgt = base * 0.55 + (nearCorner ? 0.25 : 0) + (nearOpening ? 0.3 : 0) + (cluster - 0.5) * 0.6;
+					if (wgt < 0.45 || r.nextFloat() > 0.85f) continue;
+					Block pick = base > 0.4 && mossy != null ? mossy : cracked != null ? cracked : mossy;
+					if (pick != null) l.setBlock(p, pick.defaultBlockState(), 2);
+				}
+			}
+	}
+
+	private static Block mossyOf(Block b) {
+		if (b == Blocks.STONE_BRICKS) return Blocks.MOSSY_STONE_BRICKS;
+		if (b == Blocks.COBBLESTONE) return Blocks.MOSSY_COBBLESTONE;
+		return null;
+	}
+
+	private static Block crackedOf(Block b) {
+		if (b == Blocks.STONE_BRICKS) return Blocks.CRACKED_STONE_BRICKS;
+		if (b == Blocks.DEEPSLATE_BRICKS) return Blocks.CRACKED_DEEPSLATE_BRICKS;
+		if (b == Blocks.DEEPSLATE_TILES) return Blocks.CRACKED_DEEPSLATE_TILES;
+		if (b == Blocks.POLISHED_BLACKSTONE_BRICKS) return Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS;
+		if (b == Blocks.NETHER_BRICKS) return Blocks.CRACKED_NETHER_BRICKS;
+		if (b == Blocks.MOSSY_STONE_BRICKS) return Blocks.CRACKED_STONE_BRICKS;
+		if (b == Blocks.MUD_BRICKS) return Blocks.PACKED_MUD;
+		if (b == Blocks.CUT_RED_SANDSTONE) return Blocks.RED_SANDSTONE;
+		return null;
+	}
+
 	// ------------------------------------------------------------------ extérieur
 
 	/**
@@ -499,7 +648,17 @@ public final class Interiors {
 				rm.set(p, rm.r.nextBoolean() ? Blocks.HAY_BLOCK.defaultBlockState() : facing(Blocks.BARREL, o));
 			} else if (f < 0.28f) {
 				rm.set(p, Blocks.DECORATED_POT.defaultBlockState());
-			} else if (f < 0.4f) {
+			} else if (f < 0.34f) {
+				// Banc de jardin : deux escaliers dos au mur, accoudoirs en trappes ouvertes.
+				Direction t = o.getClockWise();
+				BlockPos q = p.relative(t), a = p.relative(t.getOpposite()), b = q.relative(t);
+				if (!rm.free(q) || !rm.free(a) || !rm.free(b)) continue;
+				BlockState seat = prop(prop(Blocks.SPRUCE_STAIRS.defaultBlockState(), "facing", o.getOpposite().getSerializedName()), "half", "bottom");
+				rm.set(p, seat);
+				rm.set(q, seat);
+				rm.set(a, flatTrap(rm, t));
+				rm.set(b, flatTrap(rm, t.getOpposite()));
+			} else if (f < 0.44f) {
 				rm.set(p, rm.r.nextBoolean() ? Blocks.FERN.defaultBlockState() : Blocks.SHORT_GRASS.defaultBlockState());
 			}
 		}
