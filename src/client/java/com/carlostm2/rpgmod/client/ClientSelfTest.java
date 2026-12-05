@@ -250,7 +250,7 @@ public final class ClientSelfTest {
 	}
 
 	/** Vitrine : construction puis une capture par pièce (et deux gros plans). */
-	private static final int SHOW = 30 + 25 * 120 + 3000;
+	private static final int SHOW = 30 + 28 * 120 + 3000;
 	private static volatile java.util.List<com.carlostm2.rpgmod.world.Showcase.Placed> placed = java.util.List.of();
 	private static int waitShift = -1;
 	private static java.util.List<double[]> land = java.util.List.of();
@@ -306,11 +306,11 @@ public final class ClientSelfTest {
 			return;
 		}
 		int k = (t - 30 - waitShift) / 120, ph = (t - 30 - waitShift) % 120;
-		if (k >= placed.size() + 6 + land.size()) return;
+		if (k >= placed.size() + 9 + land.size()) return;
 		if (ph == 10) server(mc, sp -> {
 			if (placed.isEmpty()) return;
 			double[] v;
-			if (k >= placed.size() + 6) v = land.get(k - placed.size() - 6).clone();
+			if (k >= placed.size() + 9) v = land.get(k - placed.size() - 9).clone();
 			else if (k < placed.size()) v = com.carlostm2.rpgmod.world.Showcase.view(placed.get(k));
 			else if (k >= placed.size() + 2) {
 				// Intérieurs : pièce à vivre et chambre de la maison, puis la taverne de la capitale.
@@ -318,7 +318,39 @@ public final class ClientSelfTest {
 				int i = k - placed.size() - 2;
 				if (i == 0) v = new double[]{h.getX() + 4.5, h.getY() + 2.3, h.getZ() + 2.5, 128, 22};
 				else if (i == 1) v = new double[]{h.getX() + 5.5, h.getY() + 6.6, h.getZ() + 3.5, 130, 18};
-				else if (i == 3) {
+				else if (i >= 4) {
+					var c = placed.stream().filter(p -> p.name().equals("capitale")).findFirst().map(com.carlostm2.rpgmod.world.Showcase.Placed::base).orElse(h);
+					var lv = (net.minecraft.server.level.ServerLevel) sp.level();
+					if (i == 4) v = new double[]{c.getX() + 0.5, c.getY() + 2.6, c.getZ() - 15.5, 180, 10}; // salle du trône
+					else if (i == 5) {
+						// Les cinq boss alignés au sud de la capitale, immobiles, face à la caméra.
+						var ids = new net.minecraft.world.entity.EntityType<?>[]{com.carlostm2.rpgmod.mob.Monsters.ROI_DES_GOULES, com.carlostm2.rpgmod.mob.Monsters.COLOSSE_DE_LA_FORET,
+								com.carlostm2.rpgmod.mob.Monsters.YETI_ALPHA, com.carlostm2.rpgmod.mob.Monsters.GARDIEN_DES_SABLES, com.carlostm2.rpgmod.mob.Monsters.HERAUT_DU_NEANT};
+						int bz = c.getZ() + 60;
+						for (int n = 0; n < ids.length; n++) {
+							int bx = c.getX() + (n - 2) * 8;
+							lv.getChunk(bx >> 4, bz >> 4);
+							int gy = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+							var m = (net.minecraft.world.entity.Mob) ids[n].create(lv, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+							if (m == null) continue;
+							m.setPos(bx + 0.5, gy, bz + 0.5);
+							m.setNoAi(true);
+							m.setYRot(180);
+							m.setYHeadRot(180);
+							m.setYBodyRot(180);
+							lv.addFreshEntity(m);
+						}
+						int gy = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getX(), bz);
+						v = new double[]{c.getX() + 0.5, gy + 6, bz - 24.5, 0, 8};
+					} else {
+						// Une faille de portail (rang S, rouge) à l'est.
+						int gx = c.getX() + 70, gz = c.getZ() + 60;
+						lv.getChunk(gx >> 4, gz >> 4);
+						int gy = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, gx, gz);
+						com.carlostm2.rpgmod.dungeon.Gates.create(lv, new net.minecraft.core.BlockPos(gx, gy, gz), 60, com.carlostm2.rpgmod.dungeon.Gates.Rank.S, true);
+						v = new double[]{gx - 9.5, gy + 6, gz - 9.5, -45, 25};
+					}
+				} else if (i == 3) {
 					// Façade de la taverne vue de la rue : patine, habillage au pied des murs.
 					var c = placed.stream().filter(p -> p.name().equals("capitale")).findFirst().map(com.carlostm2.rpgmod.world.Showcase.Placed::base).orElse(h);
 					v = new double[]{c.getX() - 11.5, c.getY() + 3.5, c.getZ() - 1.5, 125, 14};

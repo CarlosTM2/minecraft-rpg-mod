@@ -559,23 +559,79 @@ public final class Capital {
 			link(-4, yy, z0 + 5, Blocks.GLASS_PANE);
 			link(4, yy, z0 + 5, Blocks.GLASS_PANE);
 		}
-		// Trône et colonnes intérieures.
-		// Trône : siège tourné vers la porte (dossier au nord), accoudoirs, or derrière.
-		set(0, 0, z0 + 2, s.roofStairs().defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH));
-		set(-1, 0, z0 + 2, s.trapdoor().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.WEST).setValue(TrapDoorBlock.OPEN, true));
-		set(1, 0, z0 + 2, s.trapdoor().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST).setValue(TrapDoorBlock.OPEN, true));
-		set(0, 0, z0 + 1, s.treasure());
-		set(0, 1, z0 + 1, s.treasure());
-		set(-1, 1, z0 + 1, lantern(false));
-		set(1, 1, z0 + 1, lantern(false));
-		for (int z = z0 + 3; z < z0 + d - 2; z += 3) {
-			for (int yy = 0; yy < 4; yy++) {
-				set(-4, yy, z, log(Direction.Axis.Y));
-				set(4, yy, z, log(Direction.Axis.Y));
+		throneRoom(x0, z0, w, d);
+	}
+
+	/**
+	 * Salle du trône : estrade à deux marches au fond, trône à accoudoirs et haut dossier doré sous un dais, allée en
+	 * marqueterie rouge et or de la porte au trône, colonnes avec base et chapiteau, bancs de la cour le long des murs,
+	 * grands lustres en croix, coffres du trésor de part et d'autre.
+	 */
+	private void throneRoom(int x0, int z0, int w, int d) {
+		int zb = z0 + 1, ze = z0 + d - 2; // intérieur : z0+1 .. z0+d-2
+		// Allée : centre rouge, liseré doré, du seuil jusqu'aux marches.
+		for (int z = z0 + 4; z <= ze; z++)
+			for (int x = -2; x <= 2; x++) set(x, -1, z, Math.abs(x) == 2 ? Blocks.STRIPPED_DARK_OAK_WOOD : Math.abs(x) == 1 ? Blocks.CRIMSON_PLANKS : Blocks.CRIMSON_PLANKS);
+		for (int z = z0 + 4; z <= ze; z += 2) {
+			set(-2, -1, z, Blocks.GOLD_BLOCK);
+			set(2, -1, z, Blocks.GOLD_BLOCK);
+		}
+		// Estrade : deux niveaux (bloc plein puis dalle), marches en escaliers sur le devant et les côtés.
+		for (int x = -4; x <= 4; x++)
+			for (int z = zb; z <= zb + 2; z++) {
+				boolean front = z == zb + 2, side = Math.abs(x) == 4;
+				if (front || side) set(x, 0, z, s.roofStairs().defaultBlockState().setValue(StairBlock.FACING, front ? Direction.NORTH : x < 0 ? Direction.EAST : Direction.WEST));
+				else set(x, 0, z, s.floor());
+			}
+		for (int x = -2; x <= 2; x++) set(x, 1, zb + 1, s.roofSlab().defaultBlockState());
+		for (int x = -2; x <= 2; x++) set(x, 1, zb, s.floor());
+		// Trône sur l'estrade : siège (escalier dos au mur), accoudoirs en trappes, dossier doré en deux blocs, couronne.
+		set(0, 2, zb, s.roofStairs().defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH));
+		set(-1, 2, zb, s.trapdoor().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.WEST).setValue(TrapDoorBlock.OPEN, true));
+		set(1, 2, zb, s.trapdoor().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST).setValue(TrapDoorBlock.OPEN, true));
+		set(0, 2, zb - 1, s.treasure());
+		set(0, 3, zb - 1, s.treasure());
+		// Dais : auvent d'escaliers renversés au-dessus du trône.
+		for (int x = -1; x <= 1; x++) set(x, 3, zb, s.roofStairs().defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH).setValue(StairBlock.HALF, Half.TOP));
+		// Lampadaires de part et d'autre du trône.
+		for (int x : new int[]{-3, 3}) {
+			set(x, 1, zb, s.fence());
+			set(x, 2, zb, lantern(false));
+		}
+		// Colonnes : base (escaliers à l'endroit) et chapiteau (escaliers renversés) sur les quatre faces.
+		for (int z = z0 + 4; z < z0 + d - 2; z += 3)
+			for (int cxp : new int[]{-5, 5}) {
+				for (int yy = 0; yy < 4; yy++) set(cxp, yy, z, log(Direction.Axis.Y));
+				for (Direction dd : Direction.Plane.HORIZONTAL) {
+					int ax = cxp + dd.getStepX(), az = z + dd.getStepZ();
+					if (Math.abs(ax) <= 2) continue; // ne pas empiéter sur l'allée
+					set(ax, 0, az, s.roofStairs().defaultBlockState().setValue(StairBlock.FACING, dd.getOpposite()));
+					set(ax, 3, az, s.roofStairs().defaultBlockState().setValue(StairBlock.FACING, dd.getOpposite()).setValue(StairBlock.HALF, Half.TOP));
+				}
+			}
+		// Bancs de la cour le long des murs est et ouest (escaliers dos au mur, accoudoirs en trappes).
+		for (int side : new int[]{-1, 1}) {
+			int bx = side * ((w - 3) / 2);
+			for (int z = z0 + 5; z <= z0 + 7; z++) set(bx, 0, z, s.roofStairs().defaultBlockState().setValue(StairBlock.FACING, side < 0 ? Direction.WEST : Direction.EAST));
+			set(bx, 0, z0 + 4, s.trapdoor().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH).setValue(TrapDoorBlock.OPEN, true));
+			set(bx, 0, z0 + 8, s.trapdoor().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH).setValue(TrapDoorBlock.OPEN, true));
+		}
+		// Grands lustres en croix : chaîne centrale, quatre bras en barrière, cinq lanternes suspendues.
+		for (int z = z0 + 5; z <= ze - 1; z += 4) {
+			set(0, 3, z, Blocks.IRON_CHAIN);
+			set(0, 2, z, lantern(true));
+			for (Direction dd : Direction.Plane.HORIZONTAL) {
+				set(dd.getStepX(), 3, z + dd.getStepZ(), s.fence());
+				set(dd.getStepX(), 2, z + dd.getStepZ(), lantern(true));
 			}
 		}
-		set(-3, 0, z0 + 1, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
-		set(3, 0, z0 + 1, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
+		// Trésor : coffres et pots décorés dans les angles du fond.
+		for (int x : new int[]{-7, 7}) {
+			set(x, 0, zb, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
+			set(x + (x < 0 ? 1 : -1), 0, zb, Blocks.DECORATED_POT);
+			set(x, 0, zb + 1, Blocks.BARREL);
+			set(x, 1, zb + 1, Blocks.POTTED_AZALEA);
+		}
 	}
 
 	/** Décoration intérieure de chaque maison : rez-de-chaussée selon le métier, chambres aux étages. */
@@ -590,6 +646,14 @@ public final class Capital {
 				{-19, 17, 7, 6, 1, com.carlostm2.rpgmod.world.Interiors.Kind.MAISON},
 				{12, 17, 8, 6, 2, com.carlostm2.rpgmod.world.Interiors.Kind.BOUTIQUE}};
 		var wood = com.carlostm2.rpgmod.world.Interiors.Wood.SPRUCE;
+		try {
+			com.carlostm2.rpgmod.world.Interiors.furnish(l, cx - 9, y + 5, cz - 24, cx + 9, cz - 14, 3, com.carlostm2.rpgmod.world.Interiors.Kind.BIBLIOTHEQUE,
+					com.carlostm2.rpgmod.world.Interiors.Wood.DARK, cx * 13L + cz, true);
+			com.carlostm2.rpgmod.world.Interiors.furnish(l, cx - 9, y + 9, cz - 24, cx + 9, cz - 14, 3, com.carlostm2.rpgmod.world.Interiors.Kind.CHAMBRE,
+					com.carlostm2.rpgmod.world.Interiors.Wood.DARK, cx * 13L + cz + 1, false);
+		} catch (RuntimeException e) {
+			com.carlostm2.rpgmod.RpgMod.LOGGER.warn("Intérieur du palais : {}", e.toString());
+		}
 		for (Object[] h : list) {
 			int x0 = (int) h[0], z0 = (int) h[1], w = (int) h[2], d = (int) h[3], floors = (int) h[4];
 			var kind = (com.carlostm2.rpgmod.world.Interiors.Kind) h[5];
