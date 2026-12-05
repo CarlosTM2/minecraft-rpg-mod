@@ -182,9 +182,44 @@ public final class ClientSelfTest {
 			case 80 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.ROYAUMES));
 			case 86 -> shot(mc, "12_royaumes");
 			case 87 -> mc.gui.setScreen(null);
-			case 88 -> RpgMod.LOGGER.info("CLIENTTEST FIN OK");
+			case 88 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
 			default -> {
+				if (t >= 90 && t < 90 + DUNGEON_SHOTS.length * 50) dungeonStep(mc, t - 90);
+				if (t == 90 + DUNGEON_SHOTS.length * 50 + 5) RpgMod.LOGGER.info("CLIENTTEST FIN OK");
 			}
 		}
+	}
+
+	/** Donjon, salle (-1 = épreuve 0, -2 = épreuve 1). */
+	private static final Object[][] DUNGEON_SHOTS = {
+			{"crypte_des_marais", 0}, {"crypte_des_marais", 1}, {"crypte_des_marais", -1}, {"crypte_des_marais", 3},
+			{"tombeau_des_sables", 2}, {"tombeau_des_sables", -2}, {"glacier_hurlant", 1}, {"caverne_de_cristal", 2},
+			{"citadelle_du_neant", 5}, {"ruines_de_la_jungle", -1}, {"mine_abandonnee", 1}, {"temple_englouti", 0}};
+
+	/** Toutes les 50 ticks : (re)lance le donjon si besoin, place la caméra, puis capture. */
+	private static void dungeonStep(Minecraft mc, int t) {
+		int k = t / 50, ph = t % 50;
+		String id = (String) DUNGEON_SHOTS[k][0];
+		int room = (Integer) DUNGEON_SHOTS[k][1];
+		boolean fresh = k == 0 || !id.equals(DUNGEON_SHOTS[k - 1][0]);
+		if (ph == 0) server(mc, sp -> {
+			sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+			if (fresh) com.carlostm2.rpgmod.dungeon.Dungeons.leave(sp);
+		});
+		if (ph == 3 && fresh) server(mc, sp -> RpgMod.LOGGER.info("CLIENTTEST donjon {} lancé={}", id, com.carlostm2.rpgmod.dungeon.Dungeons.start(sp, id)));
+		if (ph == 25) server(mc, sp -> {
+			var inst = com.carlostm2.rpgmod.dungeon.Dungeons.instanceOf(sp);
+			if (inst == null) {
+				RpgMod.LOGGER.info("CLIENTTEST donjon {} pas prêt", id);
+				return;
+			}
+			double[] v = room >= 0 ? inst.view(room) : inst.trialView(-room - 1);
+			if (v == null) return;
+			sp.getAbilities().flying = true;
+			sp.onUpdateAbilities();
+			sp.teleportTo(inst.level(), v[0], v[1], v[2], java.util.Set.of(), (float) v[3], (float) v[4], false);
+			for (var m : inst.aliveMobs()) m.setNoAi(true);
+		});
+		if (ph == 48) shot(mc, "20_" + id + "_" + room);
 	}
 }

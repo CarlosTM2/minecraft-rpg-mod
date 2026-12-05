@@ -180,6 +180,27 @@ public final class DungeonInstance {
 	}
 
 	/** Autotest des mécaniques de la mine. */
+	/** Point de vue pour les captures : d'un coin de la salle vers son centre (x, y, z, lacet, tangage). */
+	public double[] view(int room) {
+		Layout.Box b = box(room);
+		double x = b.x0() + 2.5, z = b.z0() + 2.5, y = origin.getY() + Math.min(b.h() - 1, 7);
+		double yaw = Math.toDegrees(Math.atan2(-(b.cx() + 0.5 - x), b.cz() + 0.5 - z));
+		return new double[]{x, y, z, yaw, 28};
+	}
+
+	/** Point de vue d'une épreuve : depuis l'entrée, dans l'axe de la salle. */
+	public double[] trialView(int k) {
+		if (k >= layout.trials.size()) return null;
+		Layout.Trial t = layout.trials.get(k);
+		int[] a = Trials.at(t, 0, 0), b = Trials.at(t, Trials.length(t) - 1, 0);
+		double yaw = Math.toDegrees(Math.atan2(-(b[0] - a[0]), b[1] - a[1]));
+		return new double[]{a[0] + 0.5, origin.getY() + 4, a[1] + 0.5, yaw, 22};
+	}
+
+	public int trialCount() {
+		return layout.trials.size();
+	}
+
 	/** Autotest des épreuves facultatives. */
 	public String testTrials(ServerPlayer p) {
 		return trials.test(p);
