@@ -154,6 +154,144 @@ public final class Showcase {
 		}
 	}
 
+
+	// ------------------------------------------------------------------ 1 bis. maison à colombages
+
+	private void door(int x, int y, int z, Direction facing) {
+		BlockState d = Blocks.SPRUCE_DOOR.defaultBlockState().setValue(net.minecraft.world.level.block.DoorBlock.FACING, facing);
+		set(x, y, z, d.setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER));
+		set(x, y + 1, z, d.setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+	}
+
+	private void shutter(int x, int y, int z, Direction facing) {
+		set(x, y, z, Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(net.minecraft.world.level.block.TrapDoorBlock.FACING, facing)
+				.setValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN, true));
+	}
+
+	/**
+	 * Maison à colombages : rez-de-chaussée en pierre usée, étage en encorbellement (dépasse d'un bloc), pans de bois et
+	 * enduit, toit à deux pans avec débord d'un bloc et sous-face en escaliers, cheminée qui fume, volets et appuis.
+	 */
+	private void house(int cx, int cz) {
+		int y0 = prepare(cx, cz, 12, 20);
+		int hx = 6, hz = 4; // rez-de-chaussée : 13 × 9
+		Block[] stone = {Blocks.MOSSY_COBBLESTONE, Blocks.COBBLESTONE, Blocks.STONE_BRICKS, Blocks.STONE_BRICKS};
+		BlockState beam = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState();
+		// Rez-de-chaussée en pierre (4 blocs), plinthe d'escaliers.
+		for (int dx = -hx; dx <= hx; dx++)
+			for (int dz = -hz; dz <= hz; dz++) {
+				boolean edge = Math.abs(dx) == hx || Math.abs(dz) == hz;
+				set(cx + dx, y0 - 1, cz + dz, Blocks.SPRUCE_PLANKS);
+				for (int y = 0; y < 4; y++) set(cx + dx, y0 + y, cz + dz, edge ? grad(stone, cx + dx, y, cz + dz, y / 4.0, 1.4) : Blocks.AIR.defaultBlockState());
+			}
+		// Étage en encorbellement : un bloc de plus de chaque côté, posé sur des consoles.
+		int ex = hx + 1, ez = hz + 1, f1 = y0 + 4, f2 = y0 + 8;
+		for (int dx = -ex; dx <= ex; dx++)
+			for (int dz = -ez; dz <= ez; dz++) {
+				boolean edge = Math.abs(dx) == ex || Math.abs(dz) == ez;
+				boolean corner = Math.abs(dx) == ex && Math.abs(dz) == ez;
+				set(cx + dx, f1, cz + dz, edge ? beam.setValue(RotatedPillarBlock.AXIS, Math.abs(dz) == ez ? Direction.Axis.X : Direction.Axis.Z) : Blocks.SPRUCE_PLANKS.defaultBlockState());
+				for (int y = f1 + 1; y < f2; y++) {
+					if (!edge) {
+						set(cx + dx, y, cz + dz, Blocks.AIR);
+						continue;
+					}
+					// Pans de bois : poteaux tous les 3 blocs, croix de saint André, enduit entre.
+					int along = Math.abs(dz) == ez ? dx : dz;
+					boolean post = corner || Math.floorMod(along, 3) == 0;
+					boolean brace = !post && (Math.floorMod(along, 3) == y - f1 || Math.floorMod(-along, 3) == y - f1) && y < f2 - 1;
+					set(cx + dx, y, cz + dz, post ? beam : brace ? Blocks.STRIPPED_SPRUCE_WOOD.defaultBlockState()
+							: (noise(cx + dx, y, cz + dz) < 0.12 ? Blocks.MUSHROOM_STEM.defaultBlockState() : Blocks.CALCITE.defaultBlockState()));
+				}
+				set(cx + dx, f2, cz + dz, edge ? beam.setValue(RotatedPillarBlock.AXIS, Math.abs(dz) == ez ? Direction.Axis.X : Direction.Axis.Z) : Blocks.SPRUCE_PLANKS.defaultBlockState());
+				// Consoles sous l'encorbellement.
+				if (edge && !corner && Math.floorMod(Math.abs(dz) == ez ? dx : dz, 2) == 0)
+					set(cx + dx, f1 - 1, cz + dz, stair(Blocks.SPRUCE_STAIRS, out(Math.abs(dx) == ex ? dx : 0, Math.abs(dz) == ez ? dz : 0).getOpposite(), true));
+			}
+		// Toit à deux pans (faîte selon x), débord d'un bloc, sous-face en escaliers à l'envers.
+		int rz = ez + 1;
+		for (int k = 0; k <= rz; k++) {
+			int y = f2 + 1 + k;
+			for (int dx = -ex - 1; dx <= ex + 1; dx++) {
+				if (k < rz) {
+					set(cx + dx, y, cz - rz + k, stair(Blocks.DARK_OAK_STAIRS, Direction.SOUTH, false));
+					set(cx + dx, y, cz + rz - k, stair(Blocks.DARK_OAK_STAIRS, Direction.NORTH, false));
+					if (k == 0) {
+						set(cx + dx, y - 1, cz - rz, stair(Blocks.DARK_OAK_STAIRS, Direction.NORTH, true));
+						set(cx + dx, y - 1, cz + rz, stair(Blocks.DARK_OAK_STAIRS, Direction.SOUTH, true));
+					}
+				} else set(cx + dx, y, cz, Blocks.DARK_OAK_SLAB);
+				// Pignons : remplissage en enduit et poutres, en retrait du débord.
+				if (Math.abs(dx) == ex)
+					for (int dz = -rz + k + 1; dz <= rz - k - 1; dz++)
+						set(cx + dx, y, cz + dz, dz == 0 ? beam : Blocks.CALCITE.defaultBlockState());
+			}
+		}
+		// Fenêtres : vitres, volets ouverts, appui en escalier ; porte encadrée de lanternes.
+		for (int dx : new int[]{-4, 4}) {
+			for (int sgn : new int[]{-1, 1}) {
+				int z = cz + sgn * hz, z2 = cz + sgn * ez;
+				Direction o = sgn > 0 ? Direction.SOUTH : Direction.NORTH;
+				set(cx + dx, y0 + 1, z, Blocks.GLASS_PANE);
+				set(cx + dx, y0 + 2, z, Blocks.GLASS_PANE);
+				set(cx + dx, y0, z + sgn, stair(Blocks.STONE_BRICK_STAIRS, o.getOpposite(), true));
+				set(cx + dx, f1 + 2, z2, Blocks.GLASS_PANE);
+				set(cx + dx, f1 + 3, z2, Blocks.GLASS_PANE);
+				shutter(cx + dx - 1, f1 + 2, z2 + sgn, o);
+				shutter(cx + dx + 1, f1 + 2, z2 + sgn, o);
+				set(cx + dx, f1 + 1, z2 + sgn, stair(Blocks.SPRUCE_STAIRS, o.getOpposite(), true));
+			}
+		}
+		door(cx, y0, cz + hz, Direction.NORTH);
+		set(cx, y0 + 2, cz + hz, stair(Blocks.STONE_BRICK_STAIRS, Direction.NORTH, true));
+		for (int s2 : new int[]{-1, 1}) {
+			set(cx + s2, y0 + 2, cz + hz + 1, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+			set(cx + s2, y0 + 3, cz + hz + 1, Blocks.SPRUCE_FENCE);
+		}
+		set(cx, y0 - 1, cz + hz + 1, stair(Blocks.COBBLESTONE_STAIRS, Direction.NORTH, false));
+		// Cheminée en briques qui traverse le toit et fume.
+		for (int y = y0; y <= f2 + rz + 2; y++) {
+			set(cx + ex - 2, y, cz - 1, Blocks.BRICKS);
+			set(cx + ex - 2, y, cz, Blocks.BRICKS);
+		}
+		set(cx + ex - 2, f2 + rz + 3, cz - 1, Blocks.CAMPFIRE);
+		set(cx + ex - 2, f2 + rz + 3, cz, Blocks.BRICK_STAIRS.defaultBlockState());
+		// Intérieur : table, tonneaux, lit de paille, lanterne.
+		set(cx - 3, y0, cz - 2, Blocks.BARREL);
+		set(cx - 4, y0, cz - 2, Blocks.BARREL);
+		set(cx - 3, y0 + 1, cz - 2, Blocks.CANDLE);
+		set(cx + 1, y0, cz - 1, Blocks.SPRUCE_FENCE);
+		set(cx + 1, y0 + 1, cz - 1, Blocks.SPRUCE_PRESSURE_PLATE);
+		set(cx + 4, y0, cz + 2, Blocks.HAY_BLOCK);
+		set(cx, y0 + 3, cz, Blocks.IRON_CHAIN);
+		set(cx, y0 + 2, cz, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+		// Jardin : terre retournée sur le côté, buissons au pied des murs.
+		for (int dx = -ex; dx <= ex; dx++) {
+			if (noise(dx, 4, cz) < 0.6) set(cx + dx, y0, cz - ez - 1, noise(dx, 5, cz) < 0.5 ? Blocks.AZALEA.defaultBlockState() : Blocks.SHORT_GRASS.defaultBlockState());
+		}
+	}
+
+	/** Chemin naturel entre deux points : il serpente (jamais plus de 7 blocs droits), bords mêlés de terre et de gravier. */
+	private void path(int x0, int z0, int x1, int z1) {
+		double len = Math.hypot(x1 - x0, z1 - z0);
+		for (double t = 0; t <= 1; t += 0.5 / len) {
+			double x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t;
+			double nx = -(z1 - z0) / len, nz = (x1 - x0) / len;
+			double wob = Math.sin(t * len / 5.5) * 1.8;
+			x += nx * wob;
+			z += nz * wob;
+			for (int w = -1; w <= 1; w++) {
+				int bx = (int) Math.floor(x + nx * w), bz = (int) Math.floor(z + nz * w);
+				int gy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz) - 1;
+				BlockState cur = level.getBlockState(new BlockPos(bx, gy, bz));
+				if (!cur.is(Blocks.GRASS_BLOCK) && !cur.is(Blocks.DIRT) && !cur.is(Blocks.COARSE_DIRT) && !cur.is(Blocks.SAND) && !cur.is(Blocks.RED_SAND)) continue;
+				double n = noise(bx, 2, bz);
+				set(bx, gy, bz, w == 0 ? (n < 0.8 ? Blocks.DIRT_PATH : Blocks.GRAVEL) : n < 0.45 ? Blocks.COARSE_DIRT : n < 0.7 ? Blocks.DIRT_PATH : Blocks.GRASS_BLOCK);
+				set(bx, gy + 1, bz, Blocks.AIR);
+			}
+		}
+	}
+
 	// ------------------------------------------------------------------ 2. moyen : tour de mage ronde
 
 	private void tower(int cx, int cz) {
@@ -213,11 +351,13 @@ public final class Showcase {
 		// Toit conique en ardoise : anneaux de rayon décroissant, bords en escaliers, flèche lumineuse.
 		int ry = y0 + H + 2, steps = 11;
 		for (int k = 0; k <= steps; k++) {
-			double rr = (R + 0.5) * (1 - k / (double) steps);
-			for (int dx = -R - 1; dx <= R + 1; dx++)
-				for (int dz = -R - 1; dz <= R + 1; dz++) {
+			// Profil en cloche : le cône se resserre vite en bas puis s'effile (plus élégant qu'une droite).
+			double rr = (R + 1.5) * Math.pow(1 - k / (double) steps, 1.6);
+			for (int dx = -R - 2; dx <= R + 2; dx++)
+				for (int dz = -R - 2; dz <= R + 2; dz++) {
 					if (!inCircle(dx, dz, rr)) continue;
 					boolean edge = !inCircle(dx, dz, rr - 1);
+					if (k == 0 && edge) set(cx + dx, ry - 1, cz + dz, stair(Blocks.DEEPSLATE_TILE_STAIRS, out(dx, dz), true));
 					set(cx + dx, ry + k, cz + dz, edge ? stair(Blocks.DEEPSLATE_TILE_STAIRS, out(dx, dz).getOpposite(), false) : Blocks.DEEPSLATE_TILES.defaultBlockState());
 				}
 		}
@@ -415,9 +555,12 @@ public final class Showcase {
 	public static java.util.List<Placed> buildAll(ServerLevel level, int x, int z) {
 		Showcase s = new Showcase(level, 1234);
 		java.util.List<Placed> out = new java.util.ArrayList<>();
-		int[][] at = {{x + 20, z}, {x + 50, z}, {x + 95, z}, {x + 160, z}};
+		int[][] at = {{x + 20, z}, {x + 60, z}, {x + 105, z}, {x + 170, z}};
 		s.well(at[0][0], at[0][1]);
 		out.add(new Placed("puits", new BlockPos(at[0][0], s.lastY, at[0][1]), 8));
+		s.house(x + 38, z + 16);
+		out.add(new Placed("maison", new BlockPos(x + 38, s.lastY, z + 16), 16));
+		s.path(at[0][0] + 3, at[0][1] + 3, x + 38, z + 16 + 6);
 		s.tower(at[1][0], at[1][1]);
 		out.add(new Placed("tour", new BlockPos(at[1][0], s.lastY, at[1][1]), 36));
 		s.temple(at[2][0], at[2][1]);

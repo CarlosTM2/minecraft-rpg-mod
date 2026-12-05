@@ -538,14 +538,23 @@ public final class DungeonInstance {
 			for (int dx = -1; dx <= 1; dx++)
 				for (int dz = -1; dz <= 1; dz++) in.add(BlockPos.asLong(cell[0] + dx, 0, cell[1] + dz));
 		int n = 0;
-		for (int[] cell : c.cells()) {
+		List<int[]> cells = c.cells();
+		for (int ci = 0; ci < cells.size(); ci++) {
+			int[] cell = cells.get(ci);
 			n++;
+			int[] nb = cells.get(ci + 1 < cells.size() ? ci + 1 : Math.max(0, ci - 1));
+			int ddx = Integer.signum(nb[0] - cell[0]), ddz = Integer.signum(nb[1] - cell[1]);
 			for (int dx = -1; dx <= 1; dx++)
 				for (int dz = -1; dz <= 1; dz++) {
 					int x = cell[0] + dx, z = cell[1] + dz;
 					set(x, oy, z, dx == 0 && dz == 0 ? style.trim() : floorAt(r));
-					// Arches régulières le long du couloir.
-					if (n % 4 == 0 && (dx != 0 || dz != 0) && !(dx == 0 && dz == 0)) set(x, oy + 4, z, style.trim());
+					// Arches régulières : escaliers à l'envers dans les angles du plafond (arc en plein cintre).
+					int lat = ddx != 0 ? dz : dx;
+					boolean across = ddx != 0 ? dx == 0 : dz == 0;
+					if (n % 4 == 0 && across && lat != 0) {
+						Direction toWall = ddx != 0 ? (lat > 0 ? Direction.SOUTH : Direction.NORTH) : (lat > 0 ? Direction.EAST : Direction.WEST);
+						set(x, oy + 4, z, stair(toWall, true));
+					}
 					set(x, oy + 5, z, n % 5 == 0 && dx == 0 && dz == 0 ? style.light() : style.ceiling());
 					for (int y = oy + 1; y <= oy + 4; y++) set(x, y, z, Blocks.AIR.defaultBlockState());
 				}

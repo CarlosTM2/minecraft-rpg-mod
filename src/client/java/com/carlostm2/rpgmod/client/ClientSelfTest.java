@@ -234,7 +234,7 @@ public final class ClientSelfTest {
 	}
 
 	/** Vitrine : construction puis une capture par pièce (et deux gros plans). */
-	private static final int SHOW = 30 + 6 * 120 + 600;
+	private static final int SHOW = 30 + 7 * 120 + 600;
 	private static volatile java.util.List<com.carlostm2.rpgmod.world.Showcase.Placed> placed = java.util.List.of();
 	private static int waitShift = -1;
 
@@ -256,15 +256,15 @@ public final class ClientSelfTest {
 			return;
 		}
 		int k = (t - 30 - waitShift) / 120, ph = (t - 30 - waitShift) % 120;
-		if (k >= 6) return;
+		if (k >= 7) return;
 		if (ph == 10) server(mc, sp -> {
 			if (placed.isEmpty()) return;
 			double[] v;
-			if (k < 4) v = com.carlostm2.rpgmod.world.Showcase.view(placed.get(k));
+			if (k < 5) v = com.carlostm2.rpgmod.world.Showcase.view(placed.get(k));
 			else {
 				// Gros plans : pied de la tour, puis sous la coupole du temple.
-				var p = placed.get(k == 4 ? 1 : 2);
-				v = k == 4 ? new double[]{p.base().getX() - 9.5, p.base().getY() + 3, p.base().getZ() + 9.5, -135, 5}
+				var p = placed.get(k == 5 ? 2 : 3);
+				v = k == 5 ? new double[]{p.base().getX() - 9.5, p.base().getY() + 3, p.base().getZ() + 9.5, -135, 5}
 						: new double[]{p.base().getX() + 0.5, p.base().getY() + 2, p.base().getZ() + 5.5, 180, -35};
 			}
 			// Caméra dans le relief (falaise, colline) : on la monte jusqu'à l'air libre, puis on la recule si besoin.
