@@ -41,7 +41,10 @@ public final class Sizes {
 
 	public static final String TAG = "rpgmod_taille_";
 	private static final Identifier HP = RpgMod.id("taille_pv"), DMG = RpgMod.id("taille_degats"), SPD = RpgMod.id("taille_vitesse"),
-			SCALE = RpgMod.id("taille_echelle");
+			SCALE = RpgMod.id("taille_echelle"), STEP = RpgMod.id("taille_pas"), KB = RpgMod.id("taille_recul"), PUNCH = RpgMod.id("taille_frappe"),
+			JITTER = RpgMod.id("taille_variation");
+	/** Taille totale maximale (le modèle reste lisible et passe encore sous un plafond de grotte haut). */
+	private static final double MAX_SCALE = 3.0;
 
 	private Sizes() {
 	}
@@ -60,8 +63,15 @@ public final class Sizes {
 	public static void roll(Mob m, int level, RandomSource r) {
 		if (m instanceof Bosses.Boss || m instanceof net.minecraft.world.entity.monster.cubemob.Slime || m.hasCustomName()) return;
 		if (m.entityTags().stream().anyMatch(t -> t.startsWith(TAG))) return;
+		// Pas deux monstres pareils : ±7 % de taille, sans effet sur les stats.
+		var sc = m.getAttribute(Attributes.SCALE);
+		if (sc != null && sc.getModifier(JITTER) == null)
+			sc.addOrReplacePermanentModifier(new AttributeModifier(JITTER, (r.nextDouble() - 0.5) * 0.14, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		double f = r.nextDouble();
 		Size s = f < 0.004 + level / 20000.0 && level >= 14 ? Size.COLOSSE : f < 0.06 ? Size.GRAND : f < 0.14 ? Size.MINUSCULE : null;
+		// Un colosse n'apparaît que s'il a la place (sinon il serait coincé dans la roche) : il devient « grand ».
+		if (s == Size.COLOSSE && !roomFor(m, Size.COLOSSE.scale)) s = Size.GRAND;
+		if (s == Size.GRAND && !roomFor(m, Size.GRAND.scale)) s = null;
 		if (s == null) return;
 		m.addTag(TAG + s.id);
 		apply(m, s);
@@ -90,11 +100,38 @@ public final class Sizes {
 		if (s != null) apply(m, s);
 	}
 
+	/** Vrai si la boîte du monstre agrandie de {@code k} tient dans l'air libre là où il apparaît. */
+	private static boolean roomFor(Mob m, double k) {
+		var bb = m.getBoundingBox();
+		double w = bb.getXsize() * k, h = bb.getYsize() * k;
+		var big = new net.minecraft.world.phys.AABB(m.getX() - w / 2, m.getY(), m.getZ() - w / 2, m.getX() + w / 2, m.getY() + h, m.getZ() + w / 2);
+		return m.level().noCollision(big);
+	}
+
 	private static void apply(Mob m, Size s) {
-		mod(m.getAttribute(Attributes.SCALE), SCALE, s.scale - 1);
+		// L'échelle de base (bestiaire, variation) compte : un troll déjà énorme ne dépasse pas MAX_SCALE en colosse.
+		var sc = m.getAttribute(Attributes.SCALE);
+		double scale = s.scale;
+		if (sc != null) {
+			sc.removeModifier(SCALE);
+			double base = Math.max(0.1, sc.getValue());
+			if (base * scale > MAX_SCALE) scale = Math.max(1.0, MAX_SCALE / base);
+		}
+		mod(sc, SCALE, scale - 1);
+		// Les grands enjambent les marches et ne reculent presque plus sous les coups ; les colosses projettent.
+		if (s != Size.MINUSCULE) {
+			setAdd(m.getAttribute(Attributes.STEP_HEIGHT), STEP, s == Size.COLOSSE ? 0.9 : 0.4);
+			setAdd(m.getAttribute(Attributes.KNOCKBACK_RESISTANCE), KB, s == Size.COLOSSE ? 0.8 : 0.3);
+			if (s == Size.COLOSSE) setAdd(m.getAttribute(Attributes.ATTACK_KNOCKBACK), PUNCH, 1.0);
+		}
 		mod(m.getAttribute(Attributes.MAX_HEALTH), HP, s.health);
 		mod(m.getAttribute(Attributes.ATTACK_DAMAGE), DMG, s.damage);
 		mod(m.getAttribute(Attributes.MOVEMENT_SPEED), SPD, s.speed);
+	}
+
+	private static void setAdd(AttributeInstance inst, Identifier id, double v) {
+		if (inst == null) return;
+		inst.addOrReplacePermanentModifier(new AttributeModifier(id, v, AttributeModifier.Operation.ADD_VALUE));
 	}
 
 	private static void mod(AttributeInstance inst, Identifier id, double v) {

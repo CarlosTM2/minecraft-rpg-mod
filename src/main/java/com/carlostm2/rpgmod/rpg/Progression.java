@@ -12,9 +12,12 @@ public final class Progression {
 	private Progression() {
 	}
 
-	/** XP nécessaire pour passer du niveau donné au suivant. */
+	/**
+	 * XP nécessaire pour passer du niveau donné au suivant. Calibré pour ≈ 8 monstres de son niveau au niveau 1, ≈ 40 au
+	 * niveau 50 et ≈ 64 au niveau 99 (le nombre de combats monte doucement, comme dans les MMO classiques).
+	 */
 	public static int xpToNext(int level) {
-		return 50 + 30 * level + 3 * level * level;
+		return (int) Math.round(60 + 40 * level + 4.0 * level * level + 0.04 * level * level * level);
 	}
 
 	/** Points de stats gagnés en atteignant ce niveau : 3, plus 5 tous les 10 niveaux. */

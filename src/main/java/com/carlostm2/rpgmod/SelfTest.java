@@ -232,6 +232,7 @@ public final class SelfTest {
 			for (int i = 0; i < 400; i++) {
 				var z = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
 				if (z == null) continue;
+				z.setPos(fp.getX(), fp.getY() + 80, fp.getZ());
 				com.carlostm2.rpgmod.mob.Sizes.roll(z, 40, level.getRandom());
 				if (com.carlostm2.rpgmod.mob.Sizes.of(z) != null) big++;
 				if (com.carlostm2.rpgmod.mob.Sizes.of(z) == com.carlostm2.rpgmod.mob.Sizes.Size.COLOSSE

@@ -115,9 +115,16 @@ public final class MobLevels {
 	/** PV +8 % par niveau, dégâts +3 % par niveau, un peu d'armure (équilibrage v2 : moins punitif). */
 	public static void apply(LivingEntity mob, int level) {
 		int l = Math.max(0, level - 1);
-		set(mob, Attributes.MAX_HEALTH, HEALTH, 0.08 * l, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-		set(mob, Attributes.ATTACK_DAMAGE, DAMAGE, 0.03 * l, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		// Courbes légèrement quadratiques : 3 coups pour tuer au début, 8-9 vers le niveau 90 (au lieu d'un plateau à 4-5),
+		// et un danger qui monte avec les zones. Voir la bible, « Équilibrage ».
+		set(mob, Attributes.MAX_HEALTH, HEALTH, healthMult(l) - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		set(mob, Attributes.ATTACK_DAMAGE, DAMAGE, 0.03 * l + 0.0002 * l * l, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		set(mob, Attributes.ARMOR, ARMOR, 0.10 * l, AttributeModifier.Operation.ADD_VALUE);
+	}
+
+	/** Multiplicateur de PV d'un monstre de niveau l (1 au niveau 0, ≈ 8 au niveau 50, ≈ 20 au niveau 100). */
+	public static double healthMult(int l) {
+		return 1 + 0.08 * l + 0.0012 * l * l;
 	}
 
 	private static void set(LivingEntity e, Holder<net.minecraft.world.entity.ai.attributes.Attribute> a, Identifier id, double v, AttributeModifier.Operation op) {
