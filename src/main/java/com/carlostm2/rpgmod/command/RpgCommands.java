@@ -145,6 +145,17 @@ public final class RpgCommands {
 									src.sendSuccess(() -> Component.literal("Paysage sculpté vers l'est (240 × 110 blocs) : canyon, rivière, cascade, grotte, pont et village."), true);
 									return 1;
 								}))
+						.then(Commands.literal("region")
+								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+								.executes(ctx -> {
+									// Région de 500 × 500 centrée sur le joueur : construite en plusieurs centaines de ticks.
+									var src = ctx.getSource();
+									var p = src.getPosition();
+									com.carlostm2.rpgmod.world.Region.start(src.getLevel(), (int) Math.floor(p.x), (int) Math.floor(p.z));
+									src.sendSuccess(() -> Component.literal("Construction d'une région de 500 × 500 lancée ("
+											+ com.carlostm2.rpgmod.world.Region.total + " étapes, une par tick). Attention : tout le terrain autour de toi va changer."), true);
+									return 1;
+								}))
 						.then(Commands.literal("formes")
 								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 								.executes(ctx -> {

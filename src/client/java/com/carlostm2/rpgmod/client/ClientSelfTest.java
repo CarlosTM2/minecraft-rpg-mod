@@ -218,7 +218,12 @@ public final class ClientSelfTest {
 				if (t >= 90 && t < 90 + SHOW) showStep(mc, t - 90);
 				int d0 = 90 + SHOW;
 				if (t >= d0 && t < d0 + DUNGEON_SHOTS.length * 260) dungeonStep(mc, t - d0);
-				if (t == d0 + DUNGEON_SHOTS.length * 260 + 5) {
+				int rEnd = d0 + DUNGEON_SHOTS.length * 260 + 5;
+				if (t >= rEnd && !regionShown) {
+					regionStep(mc);
+					return;
+				}
+				if (t == rEnd + regionHold) {
 					RpgMod.LOGGER.info("CLIENTTEST classe reçue : {}", RpgAttachments.get(mc.player).rpgClass());
 					RpgMod.LOGGER.info("CLIENTTEST FIN OK");
 					mc.gui.setScreen(null);
@@ -259,6 +264,54 @@ public final class ClientSelfTest {
 	private static volatile java.util.List<com.carlostm2.rpgmod.world.Showcase.Placed> placed = java.util.List.of();
 	private static int waitShift = -1;
 	private static java.util.List<double[]> land = java.util.List.of();
+
+	private static boolean regionStarted, regionShown;
+	private static int regionHold, regionTick;
+
+	/**
+	 * Région de 500 × 500 : on lance le chantier loin du reste, on attend qu'il soit fini (le test « retient » son
+	 * compteur pendant ce temps), puis quatre vues : vue aérienne, porte est, colline du château, pont et rivière.
+	 */
+	private static void regionStep(Minecraft mc) {
+		regionHold++;
+		if (!regionStarted) {
+			regionStarted = true;
+			server(mc, sp -> {
+				var l = (net.minecraft.server.level.ServerLevel) sp.level();
+				int x = (int) sp.getX() + 1400, z = (int) sp.getZ();
+				com.carlostm2.rpgmod.world.Region.start(l, x, z);
+				RpgMod.LOGGER.info("CLIENTTEST région lancée en {} {} ({} étapes)", x, z, com.carlostm2.rpgmod.world.Region.total);
+			});
+			return;
+		}
+		if (!com.carlostm2.rpgmod.world.Region.done) {
+			if (regionHold % 200 == 0) RpgMod.LOGGER.info("CLIENTTEST région : {}/{}", com.carlostm2.rpgmod.world.Region.progress, com.carlostm2.rpgmod.world.Region.total);
+			return;
+		}
+		regionTick++;
+		var c = com.carlostm2.rpgmod.world.Region.center;
+		double[][] views = {
+				{c.getX() + 175, c.getY() + 95, c.getZ() + 175, 135, 28},
+				{c.getX() + 175, c.getY() - 2, c.getZ() + 9, 90, 2},
+				{c.getX() + 55, c.getY() + 18, c.getZ() + 75, 145, 14},
+				{c.getX() - 125, c.getY() + 4, c.getZ() + 30, 125, 8}};
+		int k = (regionTick - 1) / 260, ph = (regionTick - 1) % 260;
+		if (k >= views.length) {
+			regionShown = true;
+			return;
+		}
+		if (ph == 0) {
+			if (k == 0) mc.options.renderDistance().set(20);
+			double[] v = views[k];
+			server(mc, sp -> {
+				var l = (net.minecraft.server.level.ServerLevel) sp.level();
+				sp.getAbilities().flying = true;
+				sp.onUpdateAbilities();
+				sp.teleportTo(l, v[0], v[1], v[2], java.util.Set.of(), (float) v[3], (float) v[4], false);
+			});
+		}
+		if (ph == 250) shot(mc, "40_region_" + k);
+	}
 
 	private static void showStep(Minecraft mc, int t) {
 		if (mc.gui.screen() == null) mc.gui.setScreen(new HoldScreen());
