@@ -632,6 +632,9 @@ public final class Showcase {
 		Mills.windmill(level, wx, wy, wz, Direction.SOUTH);
 		Mills.fields(level, wx - 12, wy, wz + 9, 25, 16, 99L);
 		out.add(new Placed("moulin_vent", new BlockPos(wx, wy + 6, wz), 26));
+		// Manoir en L (massing, toits croisés, tour héros, cave, jardin).
+		BlockPos manor = Manor.build(level, x + 180, z + 60);
+		out.add(new Placed("manoir", manor.above(6), 30));
 		return out;
 	}
 }

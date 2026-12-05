@@ -255,7 +255,7 @@ public final class ClientSelfTest {
 	}
 
 	/** Vitrine : construction puis une capture par pièce (et deux gros plans). */
-	private static final int SHOW = 30 + 34 * 120 + 3000;
+	private static final int SHOW = 30 + 35 * 120 + 3000;
 	private static volatile java.util.List<com.carlostm2.rpgmod.world.Showcase.Placed> placed = java.util.List.of();
 	private static int waitShift = -1;
 	private static java.util.List<double[]> land = java.util.List.of();
