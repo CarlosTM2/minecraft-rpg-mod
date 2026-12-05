@@ -618,6 +618,18 @@ public final class Showcase {
 			ty = Math.max(ty, gy);
 		}
 		out.add(new Placed("arbres", new BlockPos(x + 35, ty, tz), 40));
+		// Moulins : à eau (roue à aubes dans son bief) et à vent (ailes en treillis et toile).
+		int mx = x + 100, mz = z + 70;
+		level.getChunk(mx >> 4, mz >> 4);
+		int my = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mx, mz);
+		Mills.waterMill(level, mx, my, mz);
+		out.add(new Placed("moulin_eau", new BlockPos(mx + 3, my, mz), 22));
+		int wx = x + 140, wz = z + 70;
+		level.getChunk(wx >> 4, wz >> 4);
+		int wy = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, wx, wz);
+		Mills.windmill(level, wx, wy, wz, Direction.SOUTH);
+		Mills.fields(level, wx - 12, wy, wz + 9, 25, 16, 99L);
+		out.add(new Placed("moulin_vent", new BlockPos(wx, wy + 6, wz), 26));
 		return out;
 	}
 }

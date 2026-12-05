@@ -174,6 +174,7 @@ public final class Capital {
 		j.steps.add(b::buildings);
 		j.steps.add(b::decor);
 		j.steps.add(b::interiors);
+		j.steps.add(b::outskirts);
 		j.steps.add(b::finish);
 		j.steps.add(() -> b.people(k));
 		return j;
@@ -633,6 +634,16 @@ public final class Capital {
 			set(x, 0, zb + 1, Blocks.BARREL);
 			com.carlostm2.rpgmod.world.Stash.fill(l, new BlockPos(cx + x, y, cz + zb + 1), com.carlostm2.rpgmod.world.Stash.Theme.BOUTIQUE, 1f);
 			set(x, 1, zb + 1, Blocks.POTTED_AZALEA);
+		}
+	}
+
+	/** Campagne autour de la ville : champs en parcelles irriguées à l'est, moulin à vent au-delà, bosquet au nord. */
+	private void outskirts() {
+		try {
+			com.carlostm2.rpgmod.world.Mills.fields(l, cx + HALF + 6, y, cz - 12, 25, 26, cx * 7L + cz);
+			com.carlostm2.rpgmod.world.Mills.windmill(l, cx + HALF + 42, y, cz, Direction.WEST);
+		} catch (RuntimeException e) {
+			com.carlostm2.rpgmod.RpgMod.LOGGER.warn("Campagne de la capitale : {}", e.toString());
 		}
 	}
 
