@@ -47,7 +47,7 @@ public final class FormRenderer {
 
 	/** La forme lue depuis le JSON. */
 	public record Form(String id, int texW, int texH, int variants, boolean glow, float shadow, LayerDefinition layer, Map<String, List<Anim>> anims,
-			Map<String, java.util.Set<Integer>> only, float[] variantScale) {
+			Map<String, java.util.Set<Integer>> only, float[] variantScale, float scale) {
 	}
 
 	private static final Map<String, Form> CACHE = new HashMap<>();
@@ -123,7 +123,7 @@ public final class FormRenderer {
 			float[] r = vec(j.get("variantScale"), variants);
 			for (int i = 0; i < variants; i++) if (r[i] > 0) vs[i] = r[i];
 		}
-		return new Form(id, (int) tex[0], (int) tex[1], variants, j.has("glow") && j.get("glow").getAsBoolean(), num(j, "shadow", 0.5f), layer, anims, only, vs);
+		return new Form(id, (int) tex[0], (int) tex[1], variants, j.has("glow") && j.get("glow").getAsBoolean(), num(j, "shadow", 0.5f), layer, anims, only, vs, num(j, "scale", 1f));
 	}
 
 	/** État de rendu : graine de variante et animation d'attaque en plus. */
@@ -196,11 +196,13 @@ public final class FormRenderer {
 	public static class Renderer extends MobRenderer<Mob, State, Model> {
 		private final Identifier[] textures;
 		private final float[] variantScale;
+		private final float formScale;
 
 		public Renderer(EntityRendererProvider.Context ctx, Form f) {
 			super(ctx, new Model(f.layer().bakeRoot(), f), f.shadow());
 			textures = new Identifier[f.variants()];
 			variantScale = f.variantScale();
+			formScale = f.scale();
 			for (int i = 0; i < textures.length; i++)
 				textures[i] = RpgMod.id("textures/entity/formes/" + f.id() + (i == 0 ? "" : "_" + i) + ".png");
 			if (f.glow()) {
@@ -235,7 +237,7 @@ public final class FormRenderer {
 		@Override
 		protected void scale(State s, PoseStack pose) {
 			super.scale(s, pose);
-			float k = variantScale[s.variant];
+			float k = variantScale[s.variant] * formScale;
 			if (k != 1f) pose.scale(k, k, k);
 		}
 	}

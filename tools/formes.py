@@ -58,8 +58,9 @@ def shift(c, dh=0.0, ds=1.0, dl=0.0):
 
 # ---------------------------------------------------------------- description
 class Form:
-    def __init__(self, id, mats, hitbox, ai, variants=None, shadow=0.6, vscale=None):
+    def __init__(self, id, mats, hitbox, ai, variants=None, shadow=0.6, vscale=None, scale=1.0):
         self.vscale = vscale
+        self.scale = scale
         self.id = id
         self.mats = mats  # nom -> (couleur, motif, lumineux)
         self.parts = []
@@ -255,7 +256,7 @@ def emit(form):
         img.save(os.path.join(tdir, form.id + ("" if i == 0 else "_%d" % i) + ".png"))
         if i == 0 and any_glow:
             glow.save(os.path.join(tdir, form.id + "_lueur.png"))
-    out = {"tex": [tw, th], "variants": len(form.variants), **({"variantScale": form.vscale} if form.vscale else {}), "glow": any_glow, "shadow": form.shadow, "parts": []}
+    out = {"tex": [tw, th], "variants": len(form.variants), **({"variantScale": form.vscale} if form.vscale else {}), **({"scale": form.scale} if form.scale != 1.0 else {}), "glow": any_glow, "shadow": form.shadow, "parts": []}
     for p in form.parts:
         q = {k: p[k] for k in ("name", "parent", "pivot", "rot")}
         if "scale" in p:
@@ -973,7 +974,203 @@ EXTRA = [
     lambda: ver("larve_de_racine", "#d8c8a0", "#6a4a2a", 5, glow=None),
 ]
 
-FORMS = [golem_de_cristal, scarabee_titan, wyverne, rampant, loup_garou, treant, mante, champignon, fourmi, basilic] + EXTRA
+
+# ---------------------------------------------------------------- boss (modèle d'environ 2 blocs, agrandi par "scale")
+def roi_des_goules():
+    f = Form("roi_des_goules", {
+        "peau": ("#8a9a7a", "skin", False), "os": ("#e0d8c0", "bone", False), "cape": ("#4a1f2a", "fur", False),
+        "couronne": ("#c9a43a", "metal", False), "gemme": ("#7affb0", "crystal", True), "oeil": ("#9aff6a", "eye", True),
+    }, (1.3, 4.2), "ZOMBIE", variants=[{}], shadow=1.4, scale=2.0)
+    for side in (1, -1):
+        l = f.part("jambe" + str(side), "root", (2.5 * side, 12, 0), anim=[W("walk", "x", 0.6, 1.0, 0 if side > 0 else PI)])
+        f.box(l, (-1, 0, -1), (2, 11, 2), "peau")
+        f.box(l, (-1.5, 10, -3), (3, 2, 4), "peau")
+    f.part("bassin", "root", (0, 12, 0), anim=[W("walkbob", amp=0.6, speed=2.0)])
+    f.box("bassin", (-3.5, -3, -2), (7, 4, 4), "cape")
+    f.part("torse", "bassin", (0, -3, 0), (0.5, 0, 0), [W("idle", "x", 0.05, 0.6), W("attack", "x", 0.3)])
+    f.box("torse", (-4, -11, -2.5), (8, 11, 5), "peau")
+    for k in range(3):
+        f.box("torse", (-3.5, -9 + k * 2.5, -3), (7, 1, 1), "os")
+    f.box("torse", (-5, -12, -3), (10, 2, 6), "cape", g=0.2)
+    c = f.part("cape", "torse", (0, -11, 2.5), (0.15, 0, 0), [W("walk", "x", 0.15, 1.0), W("idle", "x", 0.05, 0.8)])
+    f.box(c, (-5, 0, 0), (10, 17, 1), "cape")
+    f.part("tete", "torse", (0, -11, -1), (-0.45, 0, 0), [LOOK(0.8), W("rage", "z", 0.06, 1.0)])
+    f.box("tete", (-3, -6, -3.5), (6, 6, 6), "peau")
+    f.box("tete", (-2, -4, -3.7), (1, 1, 1), "oeil")
+    f.box("tete", (1, -4, -3.7), (1, 1, 1), "oeil")
+    f.box("tete", (-3.5, -7, -3.5), (7, 1, 7), "couronne")
+    for (x, z) in ((-3.5, -3.5), (2.5, -3.5), (-3.5, 2.5), (2.5, 2.5), (-0.5, -3.6)):
+        f.box("tete", (x, -9 if x != -0.5 else -10, z), (1, 2 if x != -0.5 else 3, 1), "couronne")
+    f.box("tete", (-0.5, -8, -3.9), (1, 1, 1), "gemme")
+    j = f.part("machoire", "tete", (0, 0, -1), anim=[W("attack", "x", 0.6), W("rage", "x", 0.12, 1.0)])
+    f.box(j, (-2.5, 0, -3), (5, 2, 4), "os")
+    for side in (1, -1):
+        a = f.part("bras" + str(side), "torse", (5 * side, -10, 0), (-0.3, 0, 0.12 * side), [W("walk", "x", 0.6, 1.0, PI if side > 0 else 0), W("attack", "x", -1.6)])
+        f.box(a, (-1, -1, -1), (2, 12, 2), "peau")
+        f.box(a, (-1.5, -2, -1.5), (3, 3, 3), "os")
+        b = f.part(a + "_b", a, (0, 11, 0), (-0.4, 0, 0))
+        f.box(b, (-1, 0, -1), (2, 10, 2), "peau")
+        for k in (-1, 0, 1):
+            g = f.part(b + "_g%d" % k, b, (k * 0.8, 10, -0.5), (-0.4, 0, 0))
+            f.box(g, (-0.5, 0, -0.5), (1, 4, 1), "os")
+    return f
+
+
+def colosse():
+    f = Form("colosse_de_la_foret", {
+        "pierre": ("#6a6a5e", "stone", False), "mousse": ("#4f7a2a", "leaf", False), "bois": ("#5a4430", "bark", False),
+        "feuille": ("#3f6a2a", "leaf", False), "oeil": ("#ffd24a", "eye", True), "coeur": ("#ffb43a", "glowvein", True),
+    }, (1.8, 5.8), "ZOMBIE", shadow=1.8, scale=2.9)
+    for side in (1, -1):
+        l = f.part("jambe" + str(side), "root", (4 * side, 14, 0), anim=[W("walk", "x", 0.5, 1.0, 0 if side > 0 else PI)])
+        f.box(l, (-3, 0, -3), (6, 10, 6), "pierre")
+        f.box(l, (-3.5, 0, -3.5), (7, 2, 7), "mousse")
+    f.part("corps", "root", (0, 14, 0), anim=[W("walk", "z", 0.05), W("idle", "x", 0.02, 0.5)])
+    f.box("corps", (-6, -6, -4), (12, 6, 8), "pierre")
+    f.box("corps", (-8, -15, -5), (16, 10, 10), "pierre")
+    f.box("corps", (-8.5, -16, -5.5), (17, 2, 11), "mousse")
+    f.box("corps", (-1, -13, -5.3), (2, 7, 1), "coeur")
+    f.box("corps", (-8.5, -9, 2), (4, 5, 4), "mousse")
+    t = f.part("arbre", "corps", (2, -15, 3), (-0.3, 0, 0.2), [W("idle", "z", 0.04, 0.5)])
+    f.box(t, (-1, -8, -1), (2, 8, 2), "bois")
+    f.box(t, (-4, -12, -4), (8, 5, 8), "feuille")
+    f.box(t, (-3, -14, -2), (5, 2, 5), "feuille")
+    f.box(t, (1, -10, 1), (4, 3, 4), "feuille")
+    f.part("tete", "corps", (0, -15, -3), anim=[LOOK(0.6)])
+    f.box("tete", (-3, -5, -3), (6, 5, 5), "pierre")
+    f.box("tete", (-3.5, -4, -3.5), (7, 1, 2), "pierre")
+    f.box("tete", (-2, -2.5, -3.3), (1, 1, 1), "oeil")
+    f.box("tete", (1, -2.5, -3.3), (1, 1, 1), "oeil")
+    for side in (1, -1):
+        a = f.part("bras" + str(side), "corps", (9 * side, -13, 0), (0, 0, -0.08 * side), [W("walk", "x", 0.5, 1.0, PI if side > 0 else 0), W("attack", "x", -1.4)])
+        f.box(a, (-4, -4, -3), (8, 4, 6), "pierre")
+        f.box(a, (-4.5, -4.5, -3.5), (9, 2, 7), "mousse")
+        f.box(a, (-2.5, 0, -2.5), (5, 10, 5), "bois")
+        b = f.part(a + "_b", a, (0, 9, 0), (-0.2, 0, 0))
+        f.box(b, (-3.5, 0, -3.5), (7, 9, 7), "pierre")
+        f.box(b, (-4, 8, -4), (8, 3, 8), "pierre")
+    return f
+
+
+def yeti_alpha():
+    f = Form("yeti_alpha", {
+        "fourrure": ("#e8eef2", "fur", False), "fourrure2": ("#b8c4cc", "fur", False), "peau": ("#5a7a9a", "skin", False),
+        "corne": ("#d8cfb8", "bone", False), "glace": ("#a8e8ff", "crystal", True), "oeil": ("#ff4a3a", "eye", True),
+    }, (1.5, 4.8), "ZOMBIE", shadow=1.6, scale=2.55)
+    for side in (1, -1):
+        l = f.part("jambe" + str(side), "root", (3.5 * side, 15, 1), anim=[W("walk", "x", 0.6, 1.0, 0 if side > 0 else PI)])
+        f.box(l, (-2.5, 0, -2.5), (5, 8, 5), "fourrure")
+        f.box(l, (-3, 7, -4), (6, 2, 6), "peau")
+    f.part("corps", "root", (0, 15, 1), (0.6, 0, 0), [W("walkbob", amp=0.6, speed=2.0), W("idle", "x", 0.04, 0.6), W("attack", "x", 0.3)])
+    f.box("corps", (-5, -6, -4), (10, 6, 8), "fourrure")
+    f.box("corps", (-7, -16, -5), (14, 10, 10), "fourrure")
+    f.box("corps", (-4, -14, -5.4), (8, 7, 1), "peau")
+    for k, (x, rz) in enumerate(((-3, -0.3), (0, 0), (3, 0.3))):
+        sp = f.part("pic%d" % k, "corps", (x, -15, 3), (0.5, 0, rz))
+        f.box(sp, (-1, -5 - (k == 1) * 2, -1), (2, 5 + (k == 1) * 2, 2), "glace")
+    f.part("tete", "corps", (0, -16, -2), (-0.6, 0, 0), [LOOK(0.8), W("rage", "z", 0.08, 1.0)])
+    f.box("tete", (-4, -6, -4), (8, 7, 7), "fourrure")
+    f.box("tete", (-3, -4.5, -4.4), (6, 5, 1), "peau")
+    f.box("tete", (-2, -3.5, -4.6), (1, 1, 1), "oeil")
+    f.box("tete", (1, -3.5, -4.6), (1, 1, 1), "oeil")
+    j = f.part("machoire", "tete", (0, 0.5, -3), anim=[W("attack", "x", 0.7), W("rage", "x", 0.15, 1.0)])
+    f.box(j, (-3, 0, -1.5), (6, 2, 4), "peau")
+    for side in (1, -1):
+        c = f.part("corne" + str(side), "tete", (3.5 * side, -5, -1), (0, 0, -0.8 * side))
+        f.box(c, (-1, -4, -1), (2, 4, 2), "corne")
+        cb = f.part(c + "_b", c, (0, -4, 0), (-0.6, 0, 0.9 * side))
+        f.box(cb, (-0.5, -4, -0.5), (1, 4, 1), "corne")
+        a = f.part("bras" + str(side), "corps", (8 * side, -14, 0), (-0.55, 0, -0.08 * side), [W("walk", "x", 0.7, 1.0, PI if side > 0 else 0), W("attack", "x", -1.5)])
+        f.box(a, (-2.5, -2, -2.5), (5, 12, 5), "fourrure")
+        b = f.part(a + "_b", a, (0, 10, 0), (-0.3, 0, 0))
+        f.box(b, (-3, 0, -3), (6, 10, 6), "fourrure2")
+        f.box(b, (-3.5, 9, -3.5), (7, 3, 7), "peau")
+    return f
+
+
+def gardien_des_sables():
+    f = Form("gardien_des_sables", {
+        "gres": ("#d8c08a", "stone", False), "gres2": ("#b89a62", "stone", False), "or": ("#e8c04a", "metal", False),
+        "lapis": ("#2a5ab0", "metal", False), "rune": ("#5affe8", "glowvein", True), "oeil": ("#5affe8", "eye", True), "tissu": ("#f0ece0", "skin", False),
+    }, (1.4, 4.4), "ZOMBIE", shadow=1.4, scale=2.0)
+    for side in (1, -1):
+        l = f.part("jambe" + str(side), "root", (2.5 * side, 12, 0), anim=[W("walk", "x", 0.6, 1.0, 0 if side > 0 else PI)])
+        f.box(l, (-2, 0, -2), (4, 12, 4), "gres")
+        f.box(l, (-2.3, 5, -2.3), (4, 4, 4), "or", g=0.3)
+    f.part("torse", "root", (0, 12, 0), anim=[W("walk", "y", 0.06), W("idle", "x", 0.02, 0.5)])
+    f.box("torse", (-4, -2, -3), (8, 4, 6), "tissu")
+    f.box("torse", (-4.2, -3, -3.2), (8, 1, 6), "or", g=0.2)
+    f.box("torse", (-5, -13, -3), (10, 11, 6), "gres")
+    f.box("torse", (-5.5, -13, -3.5), (11, 3, 7), "or")
+    f.box("torse", (-5.5, -11, -3.6), (11, 1, 7), "lapis")
+    f.box("torse", (-0.5, -9, -3.3), (1, 6, 1), "rune")
+    f.part("tete", "torse", (0, -13, 0), anim=[LOOK(0.8)])
+    f.box("tete", (-3, -6, -3), (6, 6, 6), "gres2")
+    f.box("tete", (-1.5, -3, -8), (3, 3, 5), "gres2")
+    f.box("tete", (-3.5, -6.5, -1), (7, 8, 4), "lapis")
+    f.box("tete", (-3.6, -6.6, 0), (7, 1, 3), "or")
+    f.box("tete", (-2, -4, -3.2), (1, 1, 1), "oeil")
+    f.box("tete", (1, -4, -3.2), (1, 1, 1), "oeil")
+    for side in (1, -1):
+        e = f.part("oreille" + str(side), "tete", (2 * side, -6, -0.5), (0, 0, 0.15 * side))
+        f.box(e, (-1, -6, -1), (2, 6, 2), "gres2")
+        a = f.part("bras" + str(side), "torse", (6 * side, -12, 0), (-0.2 if side > 0 else 0, 0, 0.05 * side),
+                   [W("walk", "x", 0.5 if side < 0 else 0.1, 1.0, PI if side > 0 else 0), W("attack", "x", -1.4)])
+        f.box(a, (-1.5, -1, -1.5), (3, 11, 3), "gres")
+        f.box(a, (-2, 6, -2), (4, 3, 4), "or")
+        if side > 0:
+            b = f.part("baton", a, (0, 10, 0), (0.1, 0, -0.05))
+            f.box(b, (-0.5, -14, -0.5), (1, 26, 1), "or")
+            f.box(b, (-1.5, -17, -1.5), (3, 3, 3), "rune")
+            f.box(b, (-2.5, -15, -0.5), (5, 1, 1), "or")
+    return f
+
+
+def heraut_du_neant():
+    f = Form("heraut_du_neant", {
+        "robe": ("#2a2240", "skin", False), "robe2": ("#3a2a5a", "fur", False), "masque": ("#e8e0f0", "bone", False),
+        "corne": ("#2a2238", "chitin", False), "neant": ("#c06aff", "glowvein", True), "oeil": ("#ff4aff", "eye", True),
+        "eclat": ("#a04aff", "crystal", True),
+    }, (1.4, 5.2), "ZOMBIE", shadow=1.2, scale=2.0)
+    f.part("corps", "root", (0, 8, 0), anim=[W("bob", amp=1.2, speed=0.8), W("idle", "z", 0.03, 0.5)])
+    f.box("corps", (-4, 0, -3), (8, 6, 6), "robe")
+    f.box("corps", (-5, -12, -3.5), (10, 12, 7), "robe")
+    f.box("corps", (-6.5, -12.5, -4), (13, 3, 8), "robe2")
+    f.box("corps", (-0.5, -10, -3.8), (1, 9, 1), "neant")
+    prev = "corps"
+    for i, (w, h) in enumerate(((6, 5), (4, 4), (2, 3))):
+        q = f.part("traine%d" % i, prev, (0, 6 if i == 0 else 5 if i == 1 else 4, 0), (0.1, 0, 0), [W("idle", "z", 0.12, 1.0, -i), W("idle", "x", 0.08, 0.8, -i)])
+        f.box(q, (-w / 2, 0, -w / 2), (w, h, w), "robe" if i < 2 else "neant")
+        prev = q
+    f.part("tete", "corps", (0, -12, -0.5), anim=[LOOK(0.8)])
+    f.box("tete", (-4, -8, -4), (8, 8, 8), "robe2")
+    f.box("tete", (-3, -6.5, -4.4), (6, 6, 1), "masque")
+    f.box("tete", (-2, -4.5, -4.6), (1, 1, 1), "oeil")
+    f.box("tete", (1, -4.5, -4.6), (1, 1, 1), "oeil")
+    for side in (1, -1):
+        c = f.part("corne" + str(side), "tete", (3 * side, -7, 0), (-0.3, 0, 0.5 * side))
+        f.box(c, (-1, -6, -1), (2, 6, 2), "corne")
+        cb = f.part(c + "_b", c, (0, -6, 0), (0, 0, -0.8 * side))
+        f.box(cb, (-0.5, -5, -0.5), (1, 5, 1), "corne")
+        for k, (py, ln, amp) in enumerate(((-11, 12, 1.4), (-6, 9, 0.9))):
+            a = f.part("bras%d%s" % (k, side), "corps", ((6 if k == 0 else 5) * side, py, -0.5), (-0.4 - 0.2 * k, 0, (0.25 + 0.3 * k) * side),
+                       [W("idle", "x", 0.12, 0.9, k + side), W("attack", "x", -amp)])
+            f.box(a, (-1.5, -1, -1.5), (3, ln, 3), "robe")
+            f.box(a, (-1, ln - 1, -1), (2, 3, 2), "masque")
+            for g in (-1, 1):
+                cl = f.part(a + "_g%d" % g, a, (g * 0.7, ln + 1, -0.5), (-0.5, 0, 0.2 * g))
+                f.box(cl, (-0.5, 0, -0.5), (1, 4, 1), "neant")
+    f.part("halo", "tete", (0, -4, 4), anim=[W("spin", "z", speed=1.0)])
+    for i in range(6):
+        a = i * PI / 3
+        e = f.part("eclat%d" % i, "halo", (math.cos(a) * 8, math.sin(a) * 8, 0), (0, 0, a))
+        f.box(e, (-1, -2.5, -0.5), (2, 5, 1), "eclat")
+    return f
+
+
+BOSSES = [roi_des_goules, colosse, yeti_alpha, gardien_des_sables, heraut_du_neant]
+
+FORMS = [golem_de_cristal, scarabee_titan, wyverne, rampant, loup_garou, treant, mante, champignon, fourmi, basilic] + EXTRA + BOSSES
 
 if __name__ == "__main__":
     meta = {}

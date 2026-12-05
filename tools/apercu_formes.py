@@ -45,7 +45,10 @@ def faces_of(c, tex):
 
 def render(fid, yaw, pitch=-0.42, size=320, variant=""):
     j = json.load(open(os.path.join(ROOT, "formes", fid + ".json")))
-    tex = Image.open(os.path.join(ROOT, "textures", "entity", "formes", fid + variant + ".png")).convert("RGBA")
+    tp = os.path.join(ROOT, "textures", "entity", "formes", fid + variant + ".png")
+    if not os.path.exists(tp):
+        tp = os.path.join(ROOT, "textures", "entity", "formes", fid + ".png")
+    tex = Image.open(tp).convert("RGBA")
     mats = {"root": ([[1, 0, 0], [0, 1, 0], [0, 0, 1]], [0, 0, 0])}
     quads = []
     for p in j["parts"]:
