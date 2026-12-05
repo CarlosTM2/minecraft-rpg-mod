@@ -251,13 +251,39 @@ public final class DungeonInstance {
 				int dw = Math.min(Math.min(x - b.x0(), b.x1() - x), Math.min(z - b.z0(), b.z1() - z));
 				set(x, oy, z, dw == 1 || (boss && dw == 3) ? style.trim() : floorAt(r));
 				set(x, oy - 1, z, style.wall());
-				boolean lamp = !edge && (x - b.cx()) % 6 == 3 && (z - b.cz()) % 6 == 3;
+				boolean lamp = !edge && Math.floorMod(x - b.cx(), 4) == 2 && Math.floorMod(z - b.cz(), 4) == 2;
 				set(x, oy + h + 1, z, lamp ? style.light() : style.ceiling());
 				for (int y = oy + 1; y <= oy + h; y++) {
 					BlockState w = y == oy + 1 ? style.wallAlt() : y == oy + h ? style.trim() : style.wall();
 					set(x, y, z, edge ? w : Blocks.AIR.defaultBlockState());
 				}
 			}
+		}
+		// Mosaïque au centre : losange de frise et rosace (au sol, ne gêne pas les combats).
+		for (int dx = -4; dx <= 4; dx++)
+			for (int dz = -4; dz <= 4; dz++) {
+				int m = Math.abs(dx) + Math.abs(dz);
+				if (m == 4 || m == 2) set(b.cx() + dx, oy, b.cz() + dz, style.trim());
+				else if (m == 0) set(b.cx(), oy, b.cz(), style.light());
+			}
+		// Poutres au plafond et corniche le long des murs.
+		for (int x = b.x0() + 1; x <= b.x1() - 1; x++) {
+			for (int z = b.z0() + 1; z <= b.z1() - 1; z++) {
+				int dw = Math.min(Math.min(x - b.x0(), b.x1() - x), Math.min(z - b.z0(), b.z1() - z));
+				if (Math.floorMod(x - b.cx(), 5) == 0 && dw > 0) set(x, oy + h, z, style.pillar());
+				if (dw == 1) set(x, oy + h - 1, z, style.trim());
+			}
+		}
+		// Appliques lumineuses dans les murs, entre les piliers.
+		for (int x = b.x0() + 4; x <= b.x1() - 4; x += 4) {
+			if (Math.abs(x - b.cx()) <= 2) continue;
+			set(x, oy + 3, b.z0(), style.light());
+			set(x, oy + 3, b.z1(), style.light());
+		}
+		for (int z = b.z0() + 4; z <= b.z1() - 4; z += 4) {
+			if (Math.abs(z - b.cz()) <= 2) continue;
+			set(b.x0(), oy + 3, z, style.light());
+			set(b.x1(), oy + 3, z, style.light());
 		}
 		// Piliers engagés le long des murs (pas devant les portes), avec une lumière à mi-hauteur.
 		for (int x = b.x0() + 2; x <= b.x1() - 2; x += 4) {
@@ -281,7 +307,7 @@ public final class DungeonInstance {
 			}
 		}
 		// Objets au sol sur le pourtour.
-		int props = (b.sx() + b.sz()) / 2;
+		int props = b.sx() + b.sz();
 		for (int k = 0; k < props; k++) {
 			int x = b.x0() + 2 + r.nextInt(b.sx() - 4), z = b.z0() + 2 + r.nextInt(b.sz() - 4);
 			int dw = Math.min(Math.min(x - b.x0(), b.x1() - x), Math.min(z - b.z0(), b.z1() - z));
@@ -325,6 +351,8 @@ public final class DungeonInstance {
 				for (int dz = -1; dz <= 1; dz++) {
 					int x = cell[0] + dx, z = cell[1] + dz;
 					set(x, oy, z, dx == 0 && dz == 0 ? style.trim() : floorAt(r));
+					// Arches régulières le long du couloir.
+					if (n % 4 == 0 && (dx != 0 || dz != 0) && !(dx == 0 && dz == 0)) set(x, oy + 4, z, style.trim());
 					set(x, oy + 5, z, n % 5 == 0 && dx == 0 && dz == 0 ? style.light() : style.ceiling());
 					for (int y = oy + 1; y <= oy + 4; y++) set(x, y, z, Blocks.AIR.defaultBlockState());
 				}
