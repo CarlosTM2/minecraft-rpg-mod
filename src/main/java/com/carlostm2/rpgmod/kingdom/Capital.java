@@ -660,6 +660,9 @@ public final class Capital {
 				{12, 17, 8, 6, 2, com.carlostm2.rpgmod.world.Interiors.Kind.BOUTIQUE}};
 		var wood = com.carlostm2.rpgmod.world.Interiors.Wood.SPRUCE;
 		try {
+			// Salle forte sous la salle du trône : antichambre, grille de fer, coffres du trésor.
+			com.carlostm2.rpgmod.world.Underground.cellar(l, cx - 8, cz - 23, cx + 8, cz - 15, y, cx - 7, cz - 15,
+					com.carlostm2.rpgmod.world.Underground.Kind.SALLE_FORTE, cx * 3L + cz);
 			com.carlostm2.rpgmod.world.Interiors.furnish(l, cx - 9, y + 5, cz - 24, cx + 9, cz - 14, 3, com.carlostm2.rpgmod.world.Interiors.Kind.BIBLIOTHEQUE,
 					com.carlostm2.rpgmod.world.Interiors.Wood.DARK, cx * 13L + cz, true);
 			com.carlostm2.rpgmod.world.Interiors.furnish(l, cx - 9, y + 9, cz - 24, cx + 9, cz - 14, 3, com.carlostm2.rpgmod.world.Interiors.Kind.CHAMBRE,
@@ -672,6 +675,11 @@ public final class Capital {
 			var kind = (com.carlostm2.rpgmod.world.Interiors.Kind) h[5];
 			long seed = cx * 31L + cz * 17L + x0 * 7L + z0;
 			try {
+				// Sous chaque maison, une cave voûtée (cellier, ou cave à fûts sous la taverne), trappe dans un coin.
+				var under = kind == com.carlostm2.rpgmod.world.Interiors.Kind.TAVERNE ? com.carlostm2.rpgmod.world.Underground.Kind.TAVERNE
+						: com.carlostm2.rpgmod.world.Underground.Kind.CELLIER;
+				com.carlostm2.rpgmod.world.Underground.cellar(l, cx + x0 + 1, cz + z0 + 1, cx + x0 + w - 2, cz + z0 + d - 2, y,
+						cx + x0 + w - 2, cz + z0 + 2, under, seed + 5);
 				com.carlostm2.rpgmod.world.Interiors.furnish(l, cx + x0 + 1, y, cz + z0 + 1, cx + x0 + w - 2, cz + z0 + d - 2, 4, kind, wood, seed);
 				com.carlostm2.rpgmod.world.Interiors.dressOutside(l, cx + x0, y, cz + z0, cx + x0 + w - 1, cz + z0 + d - 1, seed + 99);
 				com.carlostm2.rpgmod.world.Interiors.weather(l, cx + x0, y, cz + z0, cx + x0 + w - 1, y + 3, cz + z0 + d - 1, seed + 7);

@@ -255,7 +255,7 @@ public final class ClientSelfTest {
 	}
 
 	/** Vitrine : construction puis une capture par pièce (et deux gros plans). */
-	private static final int SHOW = 30 + 33 * 120 + 3000;
+	private static final int SHOW = 30 + 34 * 120 + 3000;
 	private static volatile java.util.List<com.carlostm2.rpgmod.world.Showcase.Placed> placed = java.util.List.of();
 	private static int waitShift = -1;
 	private static java.util.List<double[]> land = java.util.List.of();
@@ -311,11 +311,11 @@ public final class ClientSelfTest {
 			return;
 		}
 		int k = (t - 30 - waitShift) / 120, ph = (t - 30 - waitShift) % 120;
-		if (k >= placed.size() + 11 + land.size()) return;
+		if (k >= placed.size() + 12 + land.size()) return;
 		if (ph == 10) server(mc, sp -> {
 			if (placed.isEmpty()) return;
 			double[] v;
-			if (k >= placed.size() + 11) v = land.get(k - placed.size() - 11).clone();
+			if (k >= placed.size() + 12) v = land.get(k - placed.size() - 12).clone();
 			else if (k < placed.size()) v = com.carlostm2.rpgmod.world.Showcase.view(placed.get(k));
 			else if (k >= placed.size() + 2) {
 				// Intérieurs : pièce à vivre et chambre de la maison, puis la taverne de la capitale.
@@ -323,7 +323,11 @@ public final class ClientSelfTest {
 				int i = k - placed.size() - 2;
 				if (i == 0) v = new double[]{h.getX() + 4.5, h.getY() + 2.3, h.getZ() + 2.5, 128, 22};
 				else if (i == 1) v = new double[]{h.getX() + 5.5, h.getY() + 6.6, h.getZ() + 3.5, 130, 18};
-				else if (i >= 7) {
+				else if (i == 9) {
+					// Cave à fûts sous la taverne de la capitale.
+					var c = placed.stream().filter(p -> p.name().equals("capitale")).findFirst().map(com.carlostm2.rpgmod.world.Showcase.Placed::base).orElse(h);
+					v = new double[]{c.getX() - 22.5, c.getY() - 4.4, c.getZ() - 10.5, -90, 6};
+				} else if (i >= 7) {
 					// Intérieurs des sites : niches de la crypte, chambrée du fort.
 					String want = i == 7 ? "CRYPTE" : "FORT";
 					var sb = placed.stream().filter(p -> p.name().equals(want)).findFirst().map(com.carlostm2.rpgmod.world.Showcase.Placed::base).orElse(h);

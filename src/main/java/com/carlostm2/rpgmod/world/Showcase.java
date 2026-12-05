@@ -282,6 +282,8 @@ public final class Showcase {
 		// Échelle vers l'étage dans le coin nord-ouest (trémie dans le plancher).
 		for (int y = y0; y <= f1; y++)
 			set(cx - hx + 1, y, cz - hz + 1, Interiors.prop(Blocks.LADDER.defaultBlockState(), "facing", "east"));
+		// Cellier voûté sous la maison, trappe près de la porte.
+		Underground.cellar(level, cx - hx + 1, cz - hz + 1, cx + hx - 1, cz + hz - 1, y0, cx + hx - 1, cz + hz - 1, Underground.Kind.CELLIER, cx * 31L + cz + 4);
 		// Intérieur : pièce à vivre au rez-de-chaussée, chambre à l'étage (décoration générique).
 		Interiors.furnish(level, cx - hx + 1, y0, cz - hz + 1, cx + hx - 1, cz + hz - 1, 4, Interiors.Kind.MAISON, Interiors.Wood.SPRUCE, cx * 31L + cz);
 		Interiors.furnish(level, cx - ex + 1, f1 + 1, cz - ez + 1, cx + ex - 1, cz + ez - 1, f2 - f1 - 1, Interiors.Kind.CHAMBRE, Interiors.Wood.SPRUCE, cx * 31L + cz + 1, false);
