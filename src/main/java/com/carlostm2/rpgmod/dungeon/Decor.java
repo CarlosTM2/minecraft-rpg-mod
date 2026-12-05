@@ -194,7 +194,7 @@ final class Decor {
 					spike(Blocks.BLUE_ICE, Blocks.SEA_LANTERN, 7));
 			case "citadelle_du_neant" -> new Style(bs(Blocks.POLISHED_BLACKSTONE, Blocks.POLISHED_BLACKSTONE, Blocks.OBSIDIAN, Blocks.BLACKSTONE, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS),
 					b(Blocks.PURPUR_BLOCK), b(Blocks.POLISHED_BLACKSTONE_BRICKS), b(Blocks.CHISELED_POLISHED_BLACKSTONE), b(Blocks.OBSIDIAN), b(Blocks.BLACKSTONE),
-					b(Blocks.CRYING_OBSIDIAN), b(Blocks.IRON_CHAIN),
+					b(Blocks.PEARLESCENT_FROGLIGHT), hangingLantern(Blocks.SOUL_LANTERN),
 					bs(Blocks.SCULK_VEIN, Blocks.SCULK, Blocks.END_ROD, Blocks.CANDLE, Blocks.CHORUS_FLOWER),
 					b(Blocks.OBSIDIAN),
 					pickOne(spike(Blocks.OBSIDIAN, Blocks.CRYING_OBSIDIAN, 5), statue(Blocks.PURPUR_PILLAR, Blocks.OBSIDIAN, Blocks.DRAGON_HEAD), spike(Blocks.PURPUR_BLOCK, Blocks.END_ROD, 4)),
