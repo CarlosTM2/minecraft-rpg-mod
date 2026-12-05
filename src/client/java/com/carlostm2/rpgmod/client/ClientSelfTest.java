@@ -307,7 +307,7 @@ public final class ClientSelfTest {
 			server(mc, sp -> {
 				var l = (net.minecraft.server.level.ServerLevel) sp.level();
 				var srv = l.getServer();
-				srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack().withSuppressedOutput(), "time set noon");
+				srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack().withSuppressedOutput(), "time set 6000");
 				srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack().withSuppressedOutput(), "weather clear");
 				sp.getAbilities().flying = true;
 				sp.onUpdateAbilities();

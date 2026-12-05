@@ -79,7 +79,7 @@ public final class Region {
 				terrainColumn(xa + 1);
 			});
 		}
-		steps.add(() -> com.carlostm2.rpgmod.kingdom.Capital.build(l, new BlockPos(cx, 0, cz), com.carlostm2.rpgmod.kingdom.Kingdom.ALDORIA));
+		steps.add(() -> com.carlostm2.rpgmod.kingdom.Capital.build(l, new BlockPos(cx, 0, cz), com.carlostm2.rpgmod.kingdom.Kingdom.ALDORIA, base + 13));
 		for (int a = 0; a < 4; a++) {
 			int aa = a;
 			steps.add(() -> road(aa));

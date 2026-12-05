@@ -148,13 +148,25 @@ public final class Capital {
 		}
 	}
 
+	/** Construit la capitale avec un niveau de sol imposé (la région sculpte son plateau avant). */
+	public static BlockPos build(ServerLevel l, BlockPos c, Kingdom k, int groundY) {
+		Job j = plan(l, c, k, groundY);
+		while (j.step()) {
+		}
+		return j.center;
+	}
+
 	public static Job plan(ServerLevel l, BlockPos c, Kingdom k) {
+		return plan(l, c, k, Integer.MIN_VALUE);
+	}
+
+	static Job plan(ServerLevel l, BlockPos c, Kingdom k, int forcedY) {
 		int[] hs = new int[9];
 		int i = 0;
 		for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
 			hs[i++] = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getX() + dx * 20, c.getZ() + dz * 20);
 		java.util.Arrays.sort(hs);
-		int y = Math.max(hs[4], l.getSeaLevel() + 2);
+		int y = forcedY != Integer.MIN_VALUE ? forcedY : Math.max(hs[4], l.getSeaLevel() + 2);
 		Capital b = new Capital(l, k, c.getX(), y, c.getZ());
 		Job j = new Job(new BlockPos(c.getX(), y, c.getZ()), k);
 		int R = HALF + 3;
