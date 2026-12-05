@@ -195,8 +195,10 @@ public final class ClientSelfTest {
 				mc.options.setCameraType(CameraType.FIRST_PERSON);
 			}
 			default -> {
-				if (t >= 90 && t < 90 + DUNGEON_SHOTS.length * 260) dungeonStep(mc, t - 90);
-				if (t == 90 + DUNGEON_SHOTS.length * 260 + 5) {
+				if (t >= 90 && t < 90 + SHOW) showStep(mc, t - 90);
+				int d0 = 90 + SHOW;
+				if (t >= d0 && t < d0 + DUNGEON_SHOTS.length * 260) dungeonStep(mc, t - d0);
+				if (t == d0 + DUNGEON_SHOTS.length * 260 + 5) {
 					RpgMod.LOGGER.info("CLIENTTEST FIN OK");
 					mc.gui.setScreen(null);
 					done = true;
@@ -229,6 +231,38 @@ public final class ClientSelfTest {
 		public boolean shouldCloseOnEsc() {
 			return false;
 		}
+	}
+
+	/** Vitrine : construction puis une capture par pièce (et deux gros plans). */
+	private static final int SHOW = 30 + 6 * 120;
+	private static java.util.List<com.carlostm2.rpgmod.world.Showcase.Placed> placed = java.util.List.of();
+
+	private static void showStep(Minecraft mc, int t) {
+		if (mc.gui.screen() == null) mc.gui.setScreen(new HoldScreen());
+		if (t == 0) server(mc, sp -> {
+			sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+			sp.getAbilities().flying = true;
+			sp.onUpdateAbilities();
+			var l = (net.minecraft.server.level.ServerLevel) sp.level();
+			long t0 = System.currentTimeMillis();
+			placed = com.carlostm2.rpgmod.world.Showcase.buildAll(l, (int) sp.getX() + 40, (int) sp.getZ() + 60);
+			RpgMod.LOGGER.info("CLIENTTEST vitrine construite en {} ms : {}", System.currentTimeMillis() - t0, placed);
+		});
+		if (t < 30) return;
+		int k = (t - 30) / 120, ph = (t - 30) % 120;
+		if (ph == 10) server(mc, sp -> {
+			if (placed.isEmpty()) return;
+			double[] v;
+			if (k < 4) v = com.carlostm2.rpgmod.world.Showcase.view(placed.get(k));
+			else {
+				// Gros plans : pied de la tour, puis sous la coupole du temple.
+				var p = placed.get(k == 4 ? 1 : 2);
+				v = k == 4 ? new double[]{p.base().getX() - 9.5, p.base().getY() + 3, p.base().getZ() + 9.5, -135, 5}
+						: new double[]{p.base().getX() + 0.5, p.base().getY() + 2, p.base().getZ() + 5.5, 180, -35};
+			}
+			sp.teleportTo((net.minecraft.server.level.ServerLevel) sp.level(), v[0], v[1], v[2], java.util.Set.of(), (float) v[3], (float) v[4], false);
+		});
+		if (ph == 115) shot(mc, "30_vitrine_" + k);
 	}
 
 	/** Donjon, salle (-1 = épreuve 0, -2 = épreuve 1). */

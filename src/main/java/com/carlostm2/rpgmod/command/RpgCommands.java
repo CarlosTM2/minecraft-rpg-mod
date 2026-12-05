@@ -136,6 +136,15 @@ public final class RpgCommands {
 									ctx.getSource().sendSuccess(() -> Component.literal("Effets des sorts des autres joueurs complets."), false);
 									return 1;
 								})))
+						.then(Commands.literal("vitrine")
+								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+								.executes(ctx -> {
+									var src = ctx.getSource();
+									var pos = src.getPosition();
+									var list = com.carlostm2.rpgmod.world.Showcase.buildAll(src.getLevel(), (int) pos.x, (int) pos.z);
+									src.sendSuccess(() -> Component.literal("Vitrine construite vers l'est : " + list.size() + " constructions (puits, tour, temple, arbre-monde)."), true);
+									return 1;
+								}))
 						.then(Commands.literal("pregen")
 								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 								.then(Commands.literal("stop").executes(ctx -> {

@@ -187,6 +187,11 @@ public final class DungeonInstance {
 	public double[] view(int room) {
 		Layout.Box b = box(room);
 		double x = b.x0() + 2.5, z = b.z0() + 2.5, y = origin.getY() + Math.min(b.h() - 1, 7);
+		if (organic() || solid(b, cornerRadius(room), (int) x, (int) z)) {
+			x = b.cx() - (b.sx() - 2) / 3.0 + 0.5;
+			z = b.cz() - (b.sz() - 2) / 3.0 + 0.5;
+			y = origin.getY() + Math.min(b.h() - 2, 6);
+		}
 		double yaw = Math.toDegrees(Math.atan2(-(b.cx() + 0.5 - x), b.cz() + 0.5 - z));
 		return new double[]{x, y, z, yaw, 28};
 	}
