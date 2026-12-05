@@ -60,7 +60,7 @@ final class Rift {
 				if (!l.getBlockState(up).isAir() && l.getBlockState(up).canBeReplaced()) put(l, saved, up, Blocks.AIR.defaultBlockState());
 			}
 		// Éclats : 7 pointes penchées vers l'extérieur autour d'un cœur libre (on entre au centre).
-		int n = 7;
+		int n = 7, shards = 0;
 		for (int i = 0; i < n; i++) {
 			double a = i * Math.PI * 2 / n + r.nextFloat() * 0.5;
 			double rad = 2.6 + r.nextFloat() * 1.4;
@@ -73,6 +73,7 @@ final class Rift {
 			int y0 = foot.getY() + 1;
 			h += c.getY() - y0;
 			BlockPos last = null;
+			shards++;
 			for (int y = 0; y < h; y++) {
 				int bx = (int) Math.floor(px + Math.cos(a) * lean * Math.max(0, y0 + y - c.getY())), bz = (int) Math.floor(pz + Math.sin(a) * lean * Math.max(0, y0 + y - c.getY()));
 				BlockPos p = new BlockPos(bx, y0 + y, bz);
@@ -84,8 +85,8 @@ final class Rift {
 			if (last != null && rank != Gates.Rank.E)
 				put(l, saved, last.above(), Blocks.AMETHYST_CLUSTER.defaultBlockState().setValue(AmethystClusterBlock.FACING, Direction.UP));
 		}
-		// Débris en lévitation au-dessus de la faille.
-		for (int i = 0; i < 4 + rank.ordinal(); i++) {
+		// Débris en lévitation au-dessus de la faille (seulement si la faille a pris racine : pas au-dessus d'un lac profond).
+		for (int i = 0; shards >= 3 && i < 4 + rank.ordinal(); i++) {
 			double a = r.nextFloat() * Math.PI * 2, rad = 1.5 + r.nextFloat() * 3;
 			BlockPos p = new BlockPos((int) Math.floor(c.getX() + 0.5 + Math.cos(a) * rad), c.getY() + 4 + r.nextInt(4), (int) Math.floor(c.getZ() + 0.5 + Math.sin(a) * rad));
 			put(l, saved, p, pal[r.nextInt(2)].defaultBlockState());
