@@ -256,15 +256,12 @@ public final class Showcase {
 		}
 		set(cx + ex - 2, f2 + rz + 3, cz - 1, Blocks.CAMPFIRE);
 		set(cx + ex - 2, f2 + rz + 3, cz, Blocks.BRICK_STAIRS.defaultBlockState());
-		// Intérieur : table, tonneaux, lit de paille, lanterne.
-		set(cx - 3, y0, cz - 2, Blocks.BARREL);
-		set(cx - 4, y0, cz - 2, Blocks.BARREL);
-		set(cx - 3, y0 + 1, cz - 2, Blocks.CANDLE);
-		set(cx + 1, y0, cz - 1, Blocks.SPRUCE_FENCE);
-		set(cx + 1, y0 + 1, cz - 1, Blocks.SPRUCE_PRESSURE_PLATE);
-		set(cx + 4, y0, cz + 2, Blocks.HAY_BLOCK);
-		set(cx, y0 + 3, cz, Blocks.IRON_CHAIN);
-		set(cx, y0 + 2, cz, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+		// Échelle vers l'étage dans le coin nord-ouest (trémie dans le plancher).
+		for (int y = y0; y <= f1; y++)
+			set(cx - hx + 1, y, cz - hz + 1, Interiors.prop(Blocks.LADDER.defaultBlockState(), "facing", "east"));
+		// Intérieur : pièce à vivre au rez-de-chaussée, chambre à l'étage (décoration générique).
+		Interiors.furnish(level, cx - hx + 1, y0, cz - hz + 1, cx + hx - 1, cz + hz - 1, 4, Interiors.Kind.MAISON, Interiors.Wood.SPRUCE, cx * 31L + cz);
+		Interiors.furnish(level, cx - ex + 1, f1 + 1, cz - ez + 1, cx + ex - 1, cz + ez - 1, f2 - f1 - 1, Interiors.Kind.CHAMBRE, Interiors.Wood.SPRUCE, cx * 31L + cz + 1, false);
 		// Jardin : terre retournée sur le côté, buissons au pied des murs.
 		for (int dx = -ex; dx <= ex; dx++) {
 			if (noise(dx, 4, cz) < 0.6) set(cx + dx, y0, cz - ez - 1, noise(dx, 5, cz) < 0.5 ? Blocks.AZALEA.defaultBlockState() : Blocks.SHORT_GRASS.defaultBlockState());

@@ -173,6 +173,7 @@ public final class Capital {
 		j.steps.add(b::ramparts);
 		j.steps.add(b::buildings);
 		j.steps.add(b::decor);
+		j.steps.add(b::interiors);
 		j.steps.add(b::finish);
 		j.steps.add(() -> b.people(k));
 		return j;
@@ -577,6 +578,35 @@ public final class Capital {
 		set(3, 0, z0 + 1, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH));
 	}
 
+	/** Décoration intérieure de chaque maison : rez-de-chaussée selon le métier, chambres aux étages. */
+	private void interiors() {
+		Object[][] list = {
+				{13, -13, 9, 7, 1, com.carlostm2.rpgmod.world.Interiors.Kind.FORGE},
+				{-24, -14, 11, 8, 2, com.carlostm2.rpgmod.world.Interiors.Kind.TAVERNE},
+				{14, -24, 8, 6, 1, com.carlostm2.rpgmod.world.Interiors.Kind.BOUTIQUE},
+				{-22, -24, 8, 6, 1, com.carlostm2.rpgmod.world.Interiors.Kind.MAISON},
+				{11, 6, 8, 7, 1, com.carlostm2.rpgmod.world.Interiors.Kind.BIBLIOTHEQUE},
+				{-19, 6, 7, 7, 2, com.carlostm2.rpgmod.world.Interiors.Kind.MAISON},
+				{-19, 17, 7, 6, 1, com.carlostm2.rpgmod.world.Interiors.Kind.MAISON},
+				{12, 17, 8, 6, 2, com.carlostm2.rpgmod.world.Interiors.Kind.BOUTIQUE}};
+		var wood = com.carlostm2.rpgmod.world.Interiors.Wood.SPRUCE;
+		for (Object[] h : list) {
+			int x0 = (int) h[0], z0 = (int) h[1], w = (int) h[2], d = (int) h[3], floors = (int) h[4];
+			var kind = (com.carlostm2.rpgmod.world.Interiors.Kind) h[5];
+			long seed = cx * 31L + cz * 17L + x0 * 7L + z0;
+			try {
+				com.carlostm2.rpgmod.world.Interiors.furnish(l, cx + x0 + 1, y, cz + z0 + 1, cx + x0 + w - 2, cz + z0 + d - 2, 4, kind, wood, seed);
+				for (int f = 0; f < floors; f++) {
+					int fy = 4 + f * 4;
+					com.carlostm2.rpgmod.world.Interiors.furnish(l, cx + x0, y + fy + 1, cz + z0, cx + x0 + w - 1, cz + z0 + d - 1, 3,
+							com.carlostm2.rpgmod.world.Interiors.Kind.CHAMBRE, wood, seed + f + 1, f < floors - 1);
+				}
+			} catch (RuntimeException e) {
+				com.carlostm2.rpgmod.RpgMod.LOGGER.warn("Intérieur de maison : {}", e.toString());
+			}
+		}
+	}
+
 	private void buildings() {
 		palace();
 		house(13, -13, 9, 7, Direction.SOUTH, 1, false, true);   // forge
@@ -587,21 +617,6 @@ public final class Capital {
 		house(-19, 6, 7, 7, Direction.NORTH, 2, false, true);
 		house(-19, 17, 7, 6, Direction.EAST, 1, false, false);
 		house(12, 17, 8, 6, Direction.WEST, 2, false, true);
-		// Forge : enclume, haut fourneau, établi, bassin de lave sous verre.
-		set(15, 0, -11, Blocks.ANVIL);
-		set(19, 0, -11, Blocks.BLAST_FURNACE.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH));
-		set(17, 0, -11, Blocks.SMITHING_TABLE);
-		// Taverne : tonneaux et tables.
-		for (int x = -22; x <= -16; x += 3) {
-			link(x, 0, -11, s.fence());
-			set(x, 1, -11, Blocks.OAK_PRESSURE_PLATE);
-		}
-		set(-23, 0, -13, Blocks.BARREL);
-		set(-23, 1, -13, Blocks.BARREL);
-		set(-15, 0, -13, Blocks.BARREL);
-		set(13, 0, 8, Blocks.LECTERN.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
-		set(17, 0, 8, Blocks.BOOKSHELF);
-		set(17, 1, 8, Blocks.BOOKSHELF);
 	}
 
 	/** Étals du marché, lampadaires, jardinières, arbres. */
