@@ -267,6 +267,14 @@ public final class ClientSelfTest {
 				v = k == 4 ? new double[]{p.base().getX() - 9.5, p.base().getY() + 3, p.base().getZ() + 9.5, -135, 5}
 						: new double[]{p.base().getX() + 0.5, p.base().getY() + 2, p.base().getZ() + 5.5, 180, -35};
 			}
+			// Caméra dans le relief (falaise, colline) : on la monte jusqu'à l'air libre, puis on la recule si besoin.
+			var lvl = sp.level();
+			for (int n = 0; n < 60; n++) {
+				var bp = net.minecraft.core.BlockPos.containing(v[0], v[1], v[2]);
+				if (lvl.getBlockState(bp).isAir() && lvl.getBlockState(bp.above()).isAir()) break;
+				v[1] += 1;
+				v[4] += 0.8;
+			}
 			sp.teleportTo((net.minecraft.server.level.ServerLevel) sp.level(), v[0], v[1], v[2], java.util.Set.of(), (float) v[3], (float) v[4], false);
 		});
 		if (ph == 115) shot(mc, "30_vitrine_" + k);
