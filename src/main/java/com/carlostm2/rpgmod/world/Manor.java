@@ -348,7 +348,8 @@ public final class Manor {
 				set(x, 1, z, Blocks.DARK_OAK_FENCE);
 				set(x, 2, z, Blocks.LANTERN);
 			}
-		Trees.grow(l, ox + 20, y, oz + 18, Trees.Kind.CHENE, 1, ox + 5L);
-		Trees.grow(l, ox + 2, y, oz + 22, Trees.Kind.CERISIER, 1, ox + 6L);
+		// Les arbres encadrent le manoir (derrière et sur les côtés), ils ne le masquent jamais depuis l'allée.
+		Trees.grow(l, ox + 22, y, oz - 3, Trees.Kind.CHENE, 1, ox + 5L);
+		Trees.grow(l, ox - 5, y, oz + 13, Trees.Kind.CERISIER, 1, ox + 6L);
 	}
 }
