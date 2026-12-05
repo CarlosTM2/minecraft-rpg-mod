@@ -223,7 +223,7 @@ public final class FormRenderer {
 		public void extractRenderState(Mob e, State s, float pt) {
 			super.extractRenderState(e, s, pt);
 			s.variant = Math.floorMod(e.getUUID().hashCode(), textures.length);
-			s.attack = e.getAttackAnim(pt);
+			s.attack = e.getSwingAnimation(pt);
 			s.aggressive = e.isAggressive();
 		}
 

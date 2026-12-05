@@ -162,6 +162,12 @@ public final class Capital {
 			int xa = x, xb = Math.min(R, x + 2);
 			j.steps.add(() -> b.terrain(xa, xb));
 		}
+		// Talus autour de la ville : la colline est taillée en pente, rien ne reste suspendu au-dessus des remparts.
+		for (int x = -R - 12; x <= R + 12; x += 6) {
+			int xa = x, xb = Math.min(R + 12, x + 5);
+			j.steps.add(() -> com.carlostm2.rpgmod.world.BuildKit.cut(l, c.getX() - R, c.getZ() - R, c.getX() + R, c.getZ() + R, y - 1, 12,
+					c.getX() + xa, c.getX() + xb));
+		}
 		j.steps.add(b::streets);
 		j.steps.add(b::fountain);
 		j.steps.add(b::ramparts);

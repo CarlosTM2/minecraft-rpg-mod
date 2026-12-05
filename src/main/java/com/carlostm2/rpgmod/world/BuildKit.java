@@ -86,4 +86,34 @@ final class BuildKit {
 				}
 			}
 	}
+
+	/**
+	 * Déblai : vide tout ce qui dépasse le sol {@code topY} sur l'emprise jusqu'en haut de chaque colonne (plus de morceau
+	 * de colline ni d'arbre qui flotte), puis taille un talus autour (un bloc de plus tous les 1,3 bloc, bord bruité)
+	 * jusqu'au terrain naturel. Le sol neuf mis à nu reçoit de l'herbe.
+	 */
+	public static void cut(net.minecraft.server.level.ServerLevel l, int x0, int z0, int x1, int z1, int topY, int width) {
+		cut(l, x0, z0, x1, z1, topY, width, x0 - width, x1 + width);
+	}
+
+	/** Même déblai, limité aux colonnes x de {@code xa} à {@code xb} (pour le faire par tranches). */
+	public static void cut(net.minecraft.server.level.ServerLevel l, int x0, int z0, int x1, int z1, int topY, int width, int xa, int xb) {
+		for (int x = Math.max(xa, x0 - width); x <= Math.min(xb, x1 + width); x++)
+			for (int z = z0 - width; z <= z1 + width; z++) {
+				int dx = Math.max(0, Math.max(x0 - x, x - x1)), dz = Math.max(0, Math.max(z0 - z, z - z1));
+				double d = Math.sqrt(dx * dx + dz * dz);
+				int keep = dx == 0 && dz == 0 ? topY : topY + (int) Math.floor(d / 1.3 + (noise(x, 7, z) - 0.5) * 1.6);
+				int top = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
+				if (top <= keep + 1) continue;
+				for (int y = keep + 1; y <= top; y++) {
+					var p = new net.minecraft.core.BlockPos(x, y, z);
+					if (!l.getBlockState(p).isAir()) l.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+				}
+				// Un arbre coupé au ras du talus : on enlève aussi ses feuilles voisines au-dessus.
+				var g = new net.minecraft.core.BlockPos(x, keep, z);
+				var st = l.getBlockState(g);
+				if (st.is(net.minecraft.world.level.block.Blocks.DIRT) || st.is(net.minecraft.world.level.block.Blocks.STONE) && d > 0 && noise(x, 3, z) < 0.5)
+					l.setBlock(g, net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+			}
+	}
 }

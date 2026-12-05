@@ -216,8 +216,8 @@ public final class Sites {
 		for (int x = -half; x <= half; x++) for (int z = -half; z <= half; z++) {
 			for (int y = -6; y < -1; y++) if (l.getBlockState(b.offset(x, y, z)).canBeReplaced()) set(l, b, x, y, z, Blocks.DIRT);
 			set(l, b, x, -1, z, top);
-			for (int y = 0; y < above; y++) if (!l.getBlockState(b.offset(x, y, z)).isAir()) set(l, b, x, y, z, Blocks.AIR);
 		}
+		BuildKit.cut(l, b.getX() - half, b.getZ() - half, b.getX() + half, b.getZ() + half, b.getY() - 1, 10);
 		BuildKit.skirt(l, b.getX() - half, b.getZ() - half, b.getX() + half, b.getZ() + half, b.getY() - 1, 7);
 	}
 

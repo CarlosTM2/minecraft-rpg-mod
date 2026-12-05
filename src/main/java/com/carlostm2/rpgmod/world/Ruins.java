@@ -191,9 +191,9 @@ public final class Ruins {
 					if (l.getBlockState(p).canBeReplaced()) set(l, p, Blocks.DIRT.defaultBlockState());
 				}
 				set(l, base.offset(x, -1, z), floor.defaultBlockState());
-				for (int y = 0; y < h; y++) set(l, base.offset(x, y, z), Blocks.AIR.defaultBlockState());
 			}
 		}
+		BuildKit.cut(l, base.getX(), base.getZ(), base.getX() + w - 1, base.getZ() + d - 1, base.getY() - 1, 8);
 		BuildKit.skirt(l, base.getX(), base.getZ(), base.getX() + w - 1, base.getZ() + d - 1, base.getY() - 1, 6);
 	}
 
