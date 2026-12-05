@@ -77,7 +77,9 @@ public final class Landscape {
 	double halfWidth(int x, int y) {
 		double w0 = 8 + 4 * Math.sin(x / 23.0) + 2 * Math.sin(x / 9.0);
 		double h = y - bedY();
-		double terrace = 2.2 * Math.floor(h / 7.0);
+		// Quelques replats irréguliers (pas d'escalier régulier : la hauteur des gradins varie avec x).
+		double step = 10 + 3 * Math.sin(x / 31.0);
+		double terrace = 1.6 * Math.floor(h / step);
 		return w0 + h * 0.32 + terrace;
 	}
 
@@ -102,13 +104,14 @@ public final class Landscape {
 	/** Bancs de roche inclinés : épaisseurs variables, quelques bandes claires (calcite) ou rosées (granite). */
 	BlockState rock(int x, int y, int z) {
 		double warp = y + 3 * Math.sin(x / 29.0) + 2 * Math.sin(z / 17.0) + fbm(x / 20.0, y / 20.0, z / 20.0) * 2;
-		int band = (int) Math.floor(warp / 3.0);
+		int band = (int) Math.floor(warp / 4.0);
 		double h = hash(band, 77, 5);
 		if (y < bedY() + 4) return (hash(x, y, z) < 0.5 ? Blocks.DEEPSLATE : Blocks.COBBLED_DEEPSLATE).defaultBlockState();
-		Block b = h < 0.36 ? Blocks.STONE : h < 0.56 ? Blocks.ANDESITE : h < 0.70 ? Blocks.TUFF : h < 0.78 ? Blocks.GRANITE : h < 0.84 ? Blocks.CALCITE
-				: h < 0.92 ? Blocks.DRIPSTONE_BLOCK : Blocks.STONE;
-		// Grain de la roche : quelques blocs voisins dans le même banc.
-		if (hash(x, y, z) < 0.12) b = b == Blocks.STONE ? Blocks.ANDESITE : Blocks.STONE;
+		// Bancs cohérents, peu de couleurs vives (la calcite blanche lit comme de la neige : rare et fine).
+		Block b = h < 0.42 ? Blocks.STONE : h < 0.64 ? Blocks.ANDESITE : h < 0.80 ? Blocks.TUFF : h < 0.86 ? Blocks.GRANITE : h < 0.88 ? Blocks.CALCITE
+				: h < 0.95 ? Blocks.DRIPSTONE_BLOCK : Blocks.STONE;
+		// Grain de la roche : de rares blocs voisins dans le même banc.
+		if (hash(x, y, z) < 0.06) b = b == Blocks.STONE ? Blocks.ANDESITE : Blocks.STONE;
 		return b.defaultBlockState();
 	}
 
@@ -147,12 +150,13 @@ public final class Landscape {
 		l.bridge(172);
 		l.village(200);
 		List<double[]> views = new ArrayList<>();
-		views.add(l.view(-30, y0 + 55, -60, LEN / 2, y0 + 10, 0));
+		views.add(l.view(-24, l.bedY() + 34, (int) l.riverZ(0), 110, l.bedY() + 6, (int) l.riverZ(110)));
 		views.add(l.view(20, l.bedY() + 3, (int) l.riverZ(20), 90, l.bedY() + 14, (int) l.riverZ(90)));
-		views.add(l.view(100, y0 + 8, (int) l.riverZ(100) - 2, 118, y0 + 20, (int) l.riverZ(118) + 20));
+		int wfz = (int) (l.riverZ(118) - l.halfWidth(118, y0 + 20));
+		views.add(l.view(104, l.bedY() + 6, (int) l.riverZ(104) + 6, 118, y0 + 12, wfz));
 		int cz = (int) (l.riverZ(caveX) + l.halfWidth(caveX, l.bedY() + 8));
 		views.add(l.view(caveX - 4, l.bedY() + 9, cz - 12, caveX, l.bedY() + 8, cz + 6));
-		views.add(l.view(caveX, l.bedY() + 12, cz + 14, caveX + 14, l.bedY() + 6, cz + 26));
+		views.add(l.view(caveX - 10, l.bedY() + 12, cz + 22, caveX + 10, l.bedY() + 5, cz + 36));
 		views.add(l.view(150, l.bedY() + 4, (int) l.riverZ(150), 172, l.bedY() + 20, (int) l.riverZ(172)));
 		views.add(l.view(185, y0 + 48, -40, 205, y0 + 30, -20));
 		return views;
@@ -181,10 +185,12 @@ public final class Landscape {
 					if (surface == Integer.MIN_VALUE) surface = y;
 					int depth = surface - y;
 					boolean exposedBelow = !solidAt(x, y - 1, z, pt);
+					boolean exposedSide = !solidAt(x + 1, y, z, pt) || !solidAt(x - 1, y, z, pt) || !solidAt(x, y, z + 1, pt) || !solidAt(x, y, z - 1, pt);
 					BlockState st;
 					// Sol : herbe puis terre sur les replats ; roche nue sur les parois.
 					if (depth == 0 && y >= bedY() + 3) st = hash(x, y, z) < 0.12 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
-					else if (depth <= 2 && y >= bedY() + 3 && !exposedBelow) st = Blocks.DIRT.defaultBlockState();
+					// La terre ne se voit jamais sur une paroi : sous un replat, la face reste en roche.
+					else if (depth <= 2 && y >= bedY() + 3 && !exposedBelow && !exposedSide) st = Blocks.DIRT.defaultBlockState();
 					else if (exposedBelow) st = (hash(x, y, z) < 0.6 ? Blocks.COBBLED_DEEPSLATE : Blocks.DEEPSLATE).defaultBlockState(); // dessous des surplombs : plus sombre
 					else st = rock(x, y, z);
 					set(x, y, z, st);
@@ -313,8 +319,9 @@ public final class Landscape {
 	private void cave(int cx) {
 		int base = bedY() + 2;
 		int wall = (int) Math.round(riverZ(cx) + halfWidth(cx, base + 4));
-		int ccz = wall + 22, ccy = base + 8;
-		double RX = 20, RY = 10, RZ = 15;
+		// La salle est creusée loin derrière la paroi et sous le plateau, pour garder un vrai plafond rocheux.
+		int ccz = wall + 30, ccy = base + 8;
+		double RX = 18, RY = 9, RZ = 13;
 		int minY = Integer.MAX_VALUE;
 		for (int dx = -26; dx <= 26; dx++)
 			for (int dz = -24; dz <= 22; dz++)
@@ -323,7 +330,7 @@ public final class Landscape {
 					double e = Math.sqrt(dx * dx / (RX * RX) + dy * dy / (RY * RY) + dz * dz / (RZ * RZ));
 					// Tunnel d'entrée : ellipse qui rejoint la paroi, bord déchiqueté.
 					double tz = (z - wall) / 22.0;
-					boolean tunnel = z <= ccz && z >= wall - 3 && Math.sqrt(dx * dx / 36.0 + (y - (base + 4)) * (y - (base + 4)) / 25.0) < 1 + 0.25 * fbm(x / 5.0, y / 5.0, z / 5.0) - tz * 0.1;
+					boolean tunnel = z <= ccz - 8 && z >= wall - 3 && Math.sqrt(dx * dx / 36.0 + (y - (base + 4)) * (y - (base + 4)) / 25.0) < 1 + 0.25 * fbm(x / 5.0, y / 5.0, z / 5.0) - tz * 0.1;
 					if (e + 0.35 * fbm(x / 9.0, y / 7.0, z / 9.0) < 1 || tunnel) {
 						if (y < base) continue;
 						set(x, y, z, Blocks.AIR);
@@ -387,15 +394,17 @@ public final class Landscape {
 			}
 		}
 		// Géode dans la paroi du fond.
-		int gx = cx + 14, gy = ccy, gz = ccz + 12;
+		int gx = cx + 16, gy = ccy + 2, gz = ccz + 14;
+		if (air(gx, gy, gz)) gx += 4;
 		for (int dx = -3; dx <= 3; dx++)
 			for (int dy = -3; dy <= 3; dy++)
 				for (int dz = -3; dz <= 3; dz++) {
 					double d = Math.sqrt(dx * dx + dy * dy + dz * dz);
 					if (d > 3.4) continue;
 					BlockState cur = get(gx + dx, gy + dy, gz + dz);
-					if (d > 2.6 && !cur.isAir()) set(gx + dx, gy + dy, gz + dz, Blocks.SMOOTH_BASALT);
-					else if (d > 1.8 && !cur.isAir()) set(gx + dx, gy + dy, gz + dz, Blocks.CALCITE);
+					if (cur.isAir()) continue; // la géode reste dans la roche, visible seulement par une fissure
+					if (d > 2.6) set(gx + dx, gy + dy, gz + dz, Blocks.SMOOTH_BASALT);
+					else if (d > 1.8) set(gx + dx, gy + dy, gz + dz, Blocks.CALCITE);
 					else if (d > 1.0) set(gx + dx, gy + dy, gz + dz, hash(dx, dy, dz) < 0.3 ? Blocks.BUDDING_AMETHYST : Blocks.AMETHYST_BLOCK);
 					else set(gx + dx, gy + dy, gz + dz, Blocks.AMETHYST_CLUSTER);
 				}
@@ -459,7 +468,8 @@ public final class Landscape {
 									: BuildKit.grad(pal, ox + x + dx, y, oz + z, t, 1.6));
 						}
 					}
-					if (!pier && soffit > bedY()) set(x + dx, soffit, z, BuildKit.stair(Blocks.STONE_BRICK_STAIRS, m < 0 ? Direction.NORTH : Direction.SOUTH, true));
+					// Rouleau de l'arc (voussoirs) dans une pierre plus claire, clé au sommet.
+					if (!pier && soffit > bedY()) set(x + dx, soffit, z, Math.abs(m) < 1 ? Blocks.CHISELED_STONE_BRICKS : Blocks.POLISHED_ANDESITE);
 					for (int y = deck + 1; y <= deck + 4; y++) set(x + dx, y, z, Blocks.AIR);
 				}
 				if (Math.abs(dx) == 3) {
