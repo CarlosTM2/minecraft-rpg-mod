@@ -251,7 +251,7 @@ public final class ClientSelfTest {
 			int bx = (int) sp.getX() + 40, bz = (int) sp.getZ() - 120;
 			try {
 				var c = com.carlostm2.rpgmod.kingdom.Capital.build(l, new net.minecraft.core.BlockPos(bx, 0, bz), com.carlostm2.rpgmod.kingdom.Kingdom.ALDORIA);
-				list.add(new com.carlostm2.rpgmod.world.Showcase.Placed("capitale", c, 90));
+				list.add(new com.carlostm2.rpgmod.world.Showcase.Placed("capitale", c, 70));
 			} catch (RuntimeException ex) {
 				RpgMod.LOGGER.warn("CLIENTTEST capitale : {}", ex.toString());
 			}
@@ -263,14 +263,14 @@ public final class ClientSelfTest {
 				l.getChunk(xs[i] >> 4, bz >> 4);
 				at = new net.minecraft.core.BlockPos(xs[i], l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, xs[i], bz), bz);
 				com.carlostm2.rpgmod.world.Sites.build(l, at, kinds[i], rnd);
-				list.add(new com.carlostm2.rpgmod.world.Showcase.Placed(kinds[i].name(), at, 22));
+				list.add(new com.carlostm2.rpgmod.world.Showcase.Placed(kinds[i].name(), at, 13));
 			}
 			for (var rk : new com.carlostm2.rpgmod.world.Ruins.Kind[]{com.carlostm2.rpgmod.world.Ruins.Kind.TOUR, com.carlostm2.rpgmod.world.Ruins.Kind.SANCTUAIRE}) {
 				int rx = bx + (rk == com.carlostm2.rpgmod.world.Ruins.Kind.TOUR ? 240 : 290);
 				l.getChunk(rx >> 4, bz >> 4);
 				var at = new net.minecraft.core.BlockPos(rx, l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, rx, bz), bz);
 				var c = com.carlostm2.rpgmod.world.Ruins.build(l, at, rk, rnd);
-				list.add(new com.carlostm2.rpgmod.world.Showcase.Placed(rk.name(), c == null ? at : c, 16));
+				list.add(new com.carlostm2.rpgmod.world.Showcase.Placed(rk.name(), c == null ? at : c, 11));
 			}
 			placed = list;
 			RpgMod.LOGGER.info("CLIENTTEST vitrine construite en {} ms : {}", System.currentTimeMillis() - t0, placed);
@@ -300,6 +300,22 @@ public final class ClientSelfTest {
 				if (lvl.getBlockState(bp).isAir() && lvl.getBlockState(bp.above()).isAir()) break;
 				v[1] += 1;
 				v[4] += 0.8;
+			}
+			// Feuillage entre la caméra et la construction : on monte jusqu'à voir par-dessus les arbres.
+			if (k < placed.size()) {
+				var tgt = placed.get(k).base().getCenter().add(0, placed.get(k).size() * 0.3, 0);
+				for (int up = 0; up < 6; up++) {
+					var cam = new net.minecraft.world.phys.Vec3(v[0], v[1], v[2]);
+					int blocked = 0;
+					for (double t = 0.05; t < 0.75; t += 0.02) {
+						var q = cam.add(tgt.subtract(cam).scale(t));
+						if (!lvl.getBlockState(net.minecraft.core.BlockPos.containing(q)).isAir()) blocked++;
+					}
+					if (blocked <= 2) break;
+					v[1] += 5;
+					double dx = tgt.x - v[0], dy = tgt.y - v[1], dz = tgt.z - v[2];
+					v[4] = -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+				}
 			}
 			sp.teleportTo((net.minecraft.server.level.ServerLevel) sp.level(), v[0], v[1], v[2], java.util.Set.of(), (float) v[3], (float) v[4], false);
 		});
