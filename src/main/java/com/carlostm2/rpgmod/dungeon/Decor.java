@@ -245,6 +245,109 @@ final class Decor {
 		};
 	}
 
+	/**
+	 * Matériaux de relief d'un univers : palette des murs du plus clair au plus sombre (dégradé + usure), escaliers et
+	 * dalles pour les corniches, les consoles et les voûtes, et une petite scène qui raconte quelque chose.
+	 */
+	record Extra(BlockState[] palette, Block stairs, Block slab, Piece story) {
+	}
+
+	static Extra extra(Dungeon def) {
+		return switch (def.id()) {
+			case "crypte_des_marais" -> new Extra(bs(Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.MOSSY_COBBLESTONE, Blocks.MUD_BRICKS),
+					Blocks.MOSSY_STONE_BRICK_STAIRS, Blocks.STONE_BRICK_SLAB, (s, x, y, z, r) -> {
+						// Cercueil éventré : dalles, os et crâne renversés.
+						sarcophagus(Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_PLANKS).place(s, x, y, z, r);
+						s.set(x + 1, y + 1, z, b(Blocks.AIR));
+						s.set(x + 1, y, z + 1, b(Blocks.BONE_BLOCK));
+						s.set(x + 2, y, z + 1, b(Blocks.SKELETON_SKULL));
+						s.set(x, y, z + 1, b(Blocks.CANDLE));
+					});
+			case "racines_de_l_ancien" -> new Extra(bs(Blocks.STRIPPED_DARK_OAK_WOOD, Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_WOOD, Blocks.DARK_OAK_LOG, Blocks.ROOTED_DIRT, Blocks.MOSS_BLOCK),
+					Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB, (s, x, y, z, r) -> {
+						// Racine géante qui perce le sol.
+						for (int k = 0; k < 4; k++) s.set(x + k, y + (k == 1 || k == 2 ? 1 : 0), z, log(Blocks.DARK_OAK_LOG, Direction.Axis.X));
+						s.set(x + 1, y, z, b(Blocks.ROOTED_DIRT));
+						s.set(x + 2, y, z, b(Blocks.ROOTED_DIRT));
+						s.set(x + 1, y + 2, z, b(Blocks.MOSS_CARPET));
+					});
+			case "tombeau_des_sables" -> new Extra(bs(Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SANDSTONE, Blocks.SANDSTONE, Blocks.CHISELED_SANDSTONE, Blocks.SAND),
+					Blocks.SANDSTONE_STAIRS, Blocks.CUT_SANDSTONE_SLAB, (s, x, y, z, r) -> {
+						// Offrandes : jarres et or devant un petit autel.
+						s.set(x, y, z, b(Blocks.CHISELED_SANDSTONE));
+						s.set(x, y + 1, z, b(Blocks.CANDLE));
+						s.set(x + 1, y, z, b(Blocks.DECORATED_POT));
+						s.set(x - 1, y, z, b(Blocks.DECORATED_POT));
+						s.set(x, y, z + 1, b(Blocks.RAW_GOLD_BLOCK));
+					});
+			case "glacier_hurlant" -> new Extra(bs(Blocks.SNOW_BLOCK, Blocks.POLISHED_DIORITE, Blocks.PACKED_ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE, Blocks.BLUE_ICE),
+					Blocks.POLISHED_DIORITE_STAIRS, Blocks.POLISHED_DIORITE_SLAB, (s, x, y, z, r) -> {
+						// Explorateur gelé : armure de glace et lance plantée.
+						s.set(x, y, z, b(Blocks.ICE));
+						s.set(x, y + 1, z, b(Blocks.SKELETON_SKULL));
+						s.set(x + 1, y, z, b(Blocks.SPRUCE_FENCE));
+						s.set(x + 1, y + 1, z, b(Blocks.SPRUCE_FENCE));
+						s.set(x - 1, y, z, b(Blocks.SNOW));
+					});
+			case "citadelle_du_neant" -> new Extra(bs(Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.POLISHED_BLACKSTONE, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, Blocks.BLACKSTONE, Blocks.OBSIDIAN),
+					Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Blocks.POLISHED_BLACKSTONE_BRICK_SLAB, (s, x, y, z, r) -> {
+						// Autel du Néant : obsidienne pleureuse, bougies, cristaux de purpur.
+						s.set(x, y, z, b(Blocks.CRYING_OBSIDIAN));
+						s.set(x, y + 1, z, b(Blocks.END_ROD));
+						s.set(x + 1, y, z, b(Blocks.CANDLE));
+						s.set(x - 1, y, z, b(Blocks.CANDLE));
+						s.set(x, y, z + 1, b(Blocks.SCULK));
+					});
+			case "mine_abandonnee" -> new Extra(bs(Blocks.DEEPSLATE_TILES, Blocks.DEEPSLATE_BRICKS, Blocks.DEEPSLATE_BRICKS, Blocks.CRACKED_DEEPSLATE_BRICKS, Blocks.COBBLED_DEEPSLATE, Blocks.TUFF),
+					Blocks.DEEPSLATE_BRICK_STAIRS, Blocks.DEEPSLATE_BRICK_SLAB, (s, x, y, z, r) -> {
+						// Chantier abandonné : établi, rails tordus, tonneau renversé.
+						s.set(x, y, z, b(Blocks.CRAFTING_TABLE));
+						s.set(x + 1, y, z, b(Blocks.BARREL));
+						s.set(x + 1, y + 1, z, b(Blocks.LANTERN));
+						s.set(x, y, z + 1, b(Blocks.RAIL));
+						s.set(x - 1, y, z, b(Blocks.GRAVEL));
+					});
+			case "repaire_des_brigands" -> new Extra(bs(Blocks.STRIPPED_SPRUCE_WOOD, Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_WOOD, Blocks.SPRUCE_LOG, Blocks.COARSE_DIRT),
+					Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, (s, x, y, z, r) -> {
+						// Table de jeu : tonneaux en guise de tabourets, butin au milieu.
+						s.set(x, y, z, b(Blocks.SPRUCE_FENCE));
+						s.set(x, y + 1, z, b(Blocks.SPRUCE_PRESSURE_PLATE));
+						s.set(x + 1, y, z, b(Blocks.BARREL));
+						s.set(x - 1, y, z, b(Blocks.BARREL));
+						s.set(x, y, z + 1, b(Blocks.RAW_GOLD_BLOCK));
+					});
+			case "ruines_de_la_jungle" -> new Extra(bs(Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.MOSSY_COBBLESTONE, Blocks.MOSS_BLOCK),
+					Blocks.MOSSY_STONE_BRICK_STAIRS, Blocks.MOSSY_STONE_BRICK_SLAB, (s, x, y, z, r) -> {
+						// Colonne effondrée envahie de mousse.
+						for (int k = 0; k < 4; k++) s.set(x + k, y, z, b(k % 2 == 0 ? Blocks.CHISELED_STONE_BRICKS : Blocks.MOSSY_STONE_BRICKS));
+						s.set(x + 1, y + 1, z, b(Blocks.MOSS_CARPET));
+						s.set(x + 3, y + 1, z, b(Blocks.FERN));
+					});
+			case "caverne_de_cristal" -> new Extra(bs(Blocks.CALCITE, Blocks.CALCITE, Blocks.TUFF_BRICKS, Blocks.TUFF, Blocks.SMOOTH_BASALT, Blocks.AMETHYST_BLOCK),
+					Blocks.TUFF_BRICK_STAIRS, Blocks.TUFF_BRICK_SLAB, (s, x, y, z, r) -> {
+						// Géode éclatée.
+						s.set(x, y, z, b(Blocks.BUDDING_AMETHYST));
+						s.set(x, y + 1, z, b(Blocks.AMETHYST_CLUSTER));
+						s.set(x + 1, y, z, b(Blocks.CALCITE));
+						s.set(x - 1, y, z, b(Blocks.SMOOTH_BASALT));
+						s.set(x, y, z + 1, b(Blocks.LARGE_AMETHYST_BUD));
+					});
+			case "temple_englouti" -> new Extra(bs(Blocks.PRISMARINE_BRICKS, Blocks.PRISMARINE_BRICKS, Blocks.PRISMARINE, Blocks.PRISMARINE, Blocks.DARK_PRISMARINE, Blocks.WET_SPONGE),
+					Blocks.PRISMARINE_BRICK_STAIRS, Blocks.PRISMARINE_BRICK_SLAB, (s, x, y, z, r) -> {
+						// Statue renversée et flaque.
+						s.set(x, y - 1, z, b(Blocks.WATER));
+						s.set(x + 1, y - 1, z, b(Blocks.WATER));
+						s.set(x, y, z + 1, b(Blocks.DARK_PRISMARINE));
+						s.set(x + 1, y, z + 1, b(Blocks.PRISMARINE_BRICKS));
+						s.set(x + 2, y, z + 1, b(Blocks.SEA_LANTERN));
+					});
+			default -> {
+				Dungeon.Theme t = def.theme();
+				yield new Extra(bs(t.wall(), t.wall(), t.pillar(), t.pillar()), Blocks.STONE_BRICK_STAIRS, Blocks.STONE_BRICK_SLAB, (s, x, y, z, r) -> s.set(x, y, z, b(t.pillar())));
+			}
+		};
+	}
+
 	static Piece pickOne(Piece... ps) {
 		return (s, x, y, z, r) -> ps[r.nextInt(ps.length)].place(s, x, y, z, r);
 	}

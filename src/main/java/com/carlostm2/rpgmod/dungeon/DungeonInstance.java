@@ -14,6 +14,7 @@ import com.carlostm2.rpgmod.world.MobLevels;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -76,12 +77,14 @@ public final class DungeonInstance {
 		this.origin = origin;
 		this.layout = Layout.generate(def.id(), def.rooms(), origin);
 		this.style = Decor.style(def);
+		this.extra = Decor.extra(def);
 		this.trials = new Trials(this);
 		this.event = ZoneEvent.of(this);
 	}
 
 	final Layout layout;
 	final Decor.Style style;
+	final Decor.Extra extra;
 	final Trials trials;
 
 	public ServerLevel level() {
@@ -240,23 +243,121 @@ public final class DungeonInstance {
 		return f[r.nextInt(f.length)];
 	}
 
-	/** Une salle : sol varié et frise, murs avec soubassement et bandeau, piliers, lumières, suspensions, objets et pièces de décor. */
+	/** Rayon d'arrondi des coins de la salle i (les salles ne sont pas des boîtes : coins coupés, arène presque ronde). */
+	private int cornerRadius(int i) {
+		if (i == layout.rooms.size() - 1) return 8;
+		if (i == 0) return 3;
+		return 2 + Math.floorMod(def.id().hashCode() + i * 7, 3);
+	}
+
+	/** Vrai si la case (x, z) de la salle est pleine (hors de la forme arrondie). */
+	private boolean solid(Layout.Box b, int rc, int x, int z) {
+		int hx = (b.sx() - 2) / 2, hz = (b.sz() - 2) / 2;
+		int dx = Math.max(0, Math.abs(x - b.cx()) - (hx - rc)), dz = Math.max(0, Math.abs(z - b.cz()) - (hz - rc));
+		return dx * dx + dz * dz > rc * rc;
+	}
+
+	/** Bruit déterministe 0..1 (pour les dégradés : jamais de bandes régulières). */
+	private static double noise(int x, int y, int z) {
+		long h = x * 3129871L ^ z * 116129781L ^ y * 1431655765L;
+		h = h * h * 42317861L + h * 11L;
+		return ((h >> 16) & 0xFFFF) / 65535.0;
+	}
+
+	/** Bloc de mur dégradé : plus sombre et plus usé en bas et dans les angles, plus propre en haut. */
+	private BlockState wallAt(int x, int y, int z, int h, boolean corner) {
+		BlockState[] pal = extra.palette();
+		double t = (y - origin.getY() - 1) / (double) Math.max(1, h - 1);
+		double v = (1 - t) * (pal.length - 1) * 0.75 + (noise(x, y, z) - 0.5) * 2.2 + (corner ? 1 : 0);
+		return pal[Math.max(0, Math.min(pal.length - 1, (int) Math.round(v)))];
+	}
+
+	private BlockState stair(Direction facing, boolean top) {
+		BlockState st = extra.stairs().defaultBlockState();
+		if (st.hasProperty(net.minecraft.world.level.block.StairBlock.FACING)) st = st.setValue(net.minecraft.world.level.block.StairBlock.FACING, facing);
+		if (top && st.hasProperty(net.minecraft.world.level.block.StairBlock.HALF))
+			st = st.setValue(net.minecraft.world.level.block.StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP);
+		return st;
+	}
+
+	/** Direction du mur le plus proche (vers l'extérieur de la salle). */
+	private static Direction wallSide(Layout.Box b, int x, int z) {
+		int w = x - b.x0(), e = b.x1() - x, n = z - b.z0(), so = b.z1() - z;
+		int m = Math.min(Math.min(w, e), Math.min(n, so));
+		if (m == w) return Direction.WEST;
+		if (m == e) return Direction.EAST;
+		if (m == n) return Direction.NORTH;
+		return Direction.SOUTH;
+	}
+
+	/**
+	 * Une salle « vivante » : coins arrondis, murs en dégradé usé, corniche sur consoles, piliers avec base et chapiteau,
+	 * voûte en gradins au plafond, poutres dans le sens de la plus petite portée, mosaïque, objets et petites scènes.
+	 */
 	private void buildRoom(int i, java.util.Random r) {
 		Layout.Box b = layout.rooms.get(i);
 		boolean boss = i == layout.rooms.size() - 1, hall = i == 0;
-		int oy = origin.getY(), h = b.h();
+		int oy = origin.getY(), h = b.h(), rc = cornerRadius(i);
+		int vault = h >= 9 ? 3 : 2;
+		int top = oy + h + vault;
 		for (int x = b.x0(); x <= b.x1(); x++) {
 			for (int z = b.z0(); z <= b.z1(); z++) {
 				boolean edge = x == b.x0() || x == b.x1() || z == b.z0() || z == b.z1();
+				boolean full = edge || solid(b, rc, x, z);
 				int dw = Math.min(Math.min(x - b.x0(), b.x1() - x), Math.min(z - b.z0(), b.z1() - z));
-				set(x, oy, z, dw == 1 || (boss && dw == 3) ? style.trim() : floorAt(r));
 				set(x, oy - 1, z, style.wall());
-				boolean lamp = !edge && Math.floorMod(x - b.cx(), 4) == 2 && Math.floorMod(z - b.cz(), 4) == 2;
-				set(x, oy + h + 1, z, lamp ? style.light() : style.ceiling());
-				for (int y = oy + 1; y <= oy + h; y++) {
-					BlockState w = y == oy + 1 ? style.wallAlt() : y == oy + h ? style.trim() : style.wall();
-					set(x, y, z, edge ? w : Blocks.AIR.defaultBlockState());
+				if (full) {
+					// Masse murale (pleine dans les coins arrondis) jusqu'au sommet de la voûte.
+					set(x, oy, z, style.wall());
+					boolean corner = !edge;
+					for (int y = oy + 1; y <= top + 1; y++) set(x, y, z, wallAt(x, y, z, h, corner));
+					continue;
 				}
+				// Usure du sol près des murs.
+				set(x, oy, z, dw == 1 && noise(x, oy, z) < 0.35 ? extra.palette()[extra.palette().length - 1]
+						: (boss && dw == 3) || dw == 1 ? style.trim() : floorAt(r));
+				// Voûte en gradins : plus haute vers le centre.
+				int lift = Math.min(vault, Math.max(0, (dw - 2) / 2));
+				int ceil = oy + h + 1 + lift;
+				for (int y = oy + 1; y < ceil; y++) set(x, y, z, Blocks.AIR.defaultBlockState());
+				boolean lamp = Math.floorMod(x - b.cx(), 4) == 2 && Math.floorMod(z - b.cz(), 4) == 2 && lift == vault;
+				set(x, ceil, z, lamp ? style.light() : style.ceiling());
+				for (int y = ceil + 1; y <= top + 1; y++) set(x, y, z, style.ceiling());
+			}
+		}
+		// Bords des gradins de la voûte : escaliers à l'envers (moulure).
+		for (int x = b.x0() + 1; x < b.x1(); x++) {
+			for (int z = b.z0() + 1; z < b.z1(); z++) {
+				if (solid(b, rc, x, z)) continue;
+				int dw = Math.min(Math.min(x - b.x0(), b.x1() - x), Math.min(z - b.z0(), b.z1() - z));
+				int lift = Math.min(vault, Math.max(0, (dw - 2) / 2));
+				if (lift == 0 || (dw - 2) % 2 != 0) continue;
+				// Première case d'un nouveau gradin : on habille la marche du gradin d'en dessous.
+				set(x, oy + h + lift, z, stair(wallSide(b, x, z).getOpposite(), true));
+			}
+		}
+		// Corniche sur consoles le long des murs, à deux blocs sous le plafond.
+		for (int x = b.x0() + 1; x < b.x1(); x++) {
+			for (int z = b.z0() + 1; z < b.z1(); z++) {
+				if (solid(b, rc, x, z)) continue;
+				boolean nextToWall = solid(b, rc, x + 1, z) || solid(b, rc, x - 1, z) || solid(b, rc, x, z + 1) || solid(b, rc, x, z - 1)
+						|| x == b.x0() + 1 || x == b.x1() - 1 || z == b.z0() + 1 || z == b.z1() - 1;
+				if (!nextToWall) continue;
+				Direction side = wallSide(b, x, z);
+				set(x, oy + h, z, style.trim());
+				if (Math.floorMod(x + z, 3) == 0) set(x, oy + h - 1, z, stair(side.getOpposite(), true));
+			}
+		}
+		// Poutres dans le sens de la plus petite portée (plus crédible), tous les 5 blocs.
+		boolean alongZ = b.sz() <= b.sx();
+		int span = alongZ ? b.sx() : b.sz();
+		for (int k = -span / 2 + 3; k <= span / 2 - 3; k++) {
+			if (Math.floorMod(k, 5) != 0) continue;
+			int len = alongZ ? b.sz() : b.sx();
+			for (int t = 1; t < len - 1; t++) {
+				int x = alongZ ? b.cx() + k : (alongZ ? 0 : b.x0() + t), z = alongZ ? b.z0() + t : b.cz() + k;
+				if (solid(b, rc, x, z)) continue;
+				set(x, oy + h + 1, z, style.pillar());
 			}
 		}
 		// Mosaïque au centre : losange de frise et rosace (au sol, ne gêne pas les combats).
@@ -266,38 +367,31 @@ public final class DungeonInstance {
 				if (m == 4 || m == 2) set(b.cx() + dx, oy, b.cz() + dz, style.trim());
 				else if (m == 0) set(b.cx(), oy, b.cz(), style.light());
 			}
-		// Poutres au plafond et corniche le long des murs.
-		for (int x = b.x0() + 1; x <= b.x1() - 1; x++) {
-			for (int z = b.z0() + 1; z <= b.z1() - 1; z++) {
-				int dw = Math.min(Math.min(x - b.x0(), b.x1() - x), Math.min(z - b.z0(), b.z1() - z));
-				if (Math.floorMod(x - b.cx(), 5) == 0 && dw > 0) set(x, oy + h, z, style.pillar());
-				if (dw == 1) set(x, oy + h - 1, z, style.trim());
-			}
+		// Piliers engagés le long des murs droits (pas devant les portes) : base, fût avec lumière, chapiteau.
+		for (int x = b.x0() + 2; x <= b.x1() - 2; x += 4) {
+			if (Math.abs(x - b.cx()) <= 3) continue;
+			for (int z : new int[]{b.z0() + 1, b.z1() - 1}) if (!solid(b, rc, x, z)) column(b, x, z, h, oy);
+		}
+		for (int z = b.z0() + 2; z <= b.z1() - 2; z += 4) {
+			if (Math.abs(z - b.cz()) <= 3) continue;
+			for (int x : new int[]{b.x0() + 1, b.x1() - 1}) if (!solid(b, rc, x, z)) column(b, x, z, h, oy);
 		}
 		// Appliques lumineuses dans les murs, entre les piliers.
 		for (int x = b.x0() + 4; x <= b.x1() - 4; x += 4) {
 			if (Math.abs(x - b.cx()) <= 2) continue;
-			set(x, oy + 3, b.z0(), style.light());
-			set(x, oy + 3, b.z1(), style.light());
+			if (!solid(b, rc, x, b.z0() + 1)) set(x, oy + 3, b.z0(), style.light());
+			if (!solid(b, rc, x, b.z1() - 1)) set(x, oy + 3, b.z1(), style.light());
 		}
 		for (int z = b.z0() + 4; z <= b.z1() - 4; z += 4) {
 			if (Math.abs(z - b.cz()) <= 2) continue;
-			set(b.x0(), oy + 3, z, style.light());
-			set(b.x1(), oy + 3, z, style.light());
+			if (!solid(b, rc, b.x0() + 1, z)) set(b.x0(), oy + 3, z, style.light());
+			if (!solid(b, rc, b.x1() - 1, z)) set(b.x1(), oy + 3, z, style.light());
 		}
-		// Piliers engagés le long des murs (pas devant les portes), avec une lumière à mi-hauteur.
-		for (int x = b.x0() + 2; x <= b.x1() - 2; x += 4) {
-			if (Math.abs(x - b.cx()) <= 3) continue;
-			for (int z : new int[]{b.z0() + 1, b.z1() - 1}) column(x, z, h, oy);
-		}
-		for (int z = b.z0() + 2; z <= b.z1() - 2; z += 4) {
-			if (Math.abs(z - b.cz()) <= 3) continue;
-			for (int x : new int[]{b.x0() + 1, b.x1() - 1}) column(x, z, h, oy);
-		}
-		// Suspensions au plafond.
+		// Suspensions au plafond (lanternes au bout de leur chaîne, racines, toiles…).
 		int hangs = (b.sx() * b.sz()) / 40;
 		for (int k = 0; k < hangs; k++) {
-			int x = b.x0() + 2 + r.nextInt(b.sx() - 4), z = b.z0() + 2 + r.nextInt(b.sz() - 4);
+			int x = b.x0() + 3 + r.nextInt(b.sx() - 6), z = b.z0() + 3 + r.nextInt(b.sz() - 6);
+			if (solid(b, rc, x, z)) continue;
 			int len = 1 + r.nextInt(Math.max(1, h / 3));
 			BlockState hs = style.hanging();
 			boolean lantern = hs.hasProperty(net.minecraft.world.level.block.LanternBlock.HANGING);
@@ -306,35 +400,53 @@ public final class DungeonInstance {
 				set(x, oy + h - k2, z, put);
 			}
 		}
-		// Objets au sol sur le pourtour.
+		// Objets au sol sur le pourtour (jamais dans les allées qui mènent aux portes).
 		int props = b.sx() + b.sz();
 		for (int k = 0; k < props; k++) {
 			int x = b.x0() + 2 + r.nextInt(b.sx() - 4), z = b.z0() + 2 + r.nextInt(b.sz() - 4);
 			int dw = Math.min(Math.min(x - b.x0(), b.x1() - x), Math.min(z - b.z0(), b.z1() - z));
-			if (dw > 3 || Math.abs(x - b.cx()) <= 3 || Math.abs(z - b.cz()) <= 3) continue;
+			if (dw > 3 || Math.abs(x - b.cx()) <= 3 || Math.abs(z - b.cz()) <= 3 || solid(b, rc, x, z)) continue;
 			if ((x - b.x0() == 2 || b.x1() - x == 2) && (z - b.z0()) % 4 == 2) continue;
 			BlockState[] ps = style.props();
 			set(x, oy + 1, z, ps[r.nextInt(ps.length)]);
 		}
-		// Pièces de décor dans les coins.
-		int off = boss ? 6 : 4;
+		// Pièces de décor près des coins, et une petite scène qui raconte quelque chose.
+		int off = boss ? 7 : 4 + rc / 2;
 		int[][] corners = {{b.x0() + off, b.z0() + off}, {b.x1() - off, b.z0() + off}, {b.x0() + off, b.z1() - off}, {b.x1() - off, b.z1() - off}};
-		for (int[] c : corners) if (boss || r.nextInt(4) != 0) style.piece().place(this::set, c[0], oy + 1, c[1], r);
+		int story = r.nextInt(4);
+		for (int k = 0; k < 4; k++) {
+			int[] c = corners[k];
+			if (k == story && !boss) extra.story().place(this::set, c[0], oy + 1, c[1], r);
+			else if (boss || r.nextInt(4) != 0) style.piece().place(this::set, c[0], oy + 1, c[1], r);
+		}
 		if (hall) style.hall().place(this::set, b.cx(), oy + 1, b.cz(), r);
 		if (boss) {
-			// Arène : quatre grandes colonnes lumineuses.
-			int q = b.sx() / 2 - 5;
+			// Arène : quatre grandes colonnes lumineuses avec base et chapiteau en escaliers.
+			int q = b.sx() / 2 - 6;
 			for (int[] c : new int[][]{{-q, -q}, {q, -q}, {-q, q}, {q, q}}) {
+				int x0 = b.cx() + c[0], z0 = b.cz() + c[1];
 				for (int dx = 0; dx <= 1; dx++)
 					for (int dz = 0; dz <= 1; dz++)
-						for (int y = oy + 1; y <= oy + h; y++)
-							set(b.cx() + c[0] + dx, y, b.cz() + c[1] + dz, (y - oy) % 4 == 0 ? style.light() : style.pillar());
+						for (int y = oy + 1; y <= oy + h + 1; y++)
+							set(x0 + dx, y, z0 + dz, (y - oy) % 4 == 0 ? style.light() : style.pillar());
+				for (Direction d : Direction.Plane.HORIZONTAL) {
+					for (int k = 0; k <= 1; k++) {
+						int bx = x0 + (d.getStepX() > 0 ? 2 : d.getStepX() < 0 ? -1 : k), bz = z0 + (d.getStepZ() > 0 ? 2 : d.getStepZ() < 0 ? -1 : k);
+						set(bx, oy + 1, bz, stair(d.getOpposite(), false));
+						set(bx, oy + h, bz, stair(d.getOpposite(), true));
+					}
+				}
 			}
 		}
 	}
 
-	private void column(int x, int z, int h, int oy) {
+	/** Pilier engagé : base en escalier, fût avec une lumière, chapiteau en console. */
+	private void column(Layout.Box b, int x, int z, int h, int oy) {
 		for (int y = oy + 1; y <= oy + h; y++) set(x, y, z, y == oy + Math.max(3, h / 2) ? style.light() : style.pillar());
+		Direction in = wallSide(b, x, z).getOpposite();
+		int ix = x + in.getStepX(), iz = z + in.getStepZ();
+		set(ix, oy + 1, iz, stair(in.getOpposite(), false));
+		set(ix, oy + h - 1, iz, stair(in.getOpposite(), true));
 	}
 
 	/** Couloir de 3 blocs de large et 4 de haut le long de sa ligne centrale. */
