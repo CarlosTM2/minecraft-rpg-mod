@@ -190,16 +190,46 @@ public final class ClientSelfTest {
 			case 78 -> shot(mc, "11_monstres");
 			case 80 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.ROYAUMES));
 			case 86 -> shot(mc, "12_royaumes");
-			case 87 -> mc.gui.setScreen(null);
-			case 88 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
+			case 87 -> mc.gui.setScreen(new HoldScreen());
+			case 88 -> {
+				mc.options.setCameraType(CameraType.FIRST_PERSON);
+				mc.options.hideGui = true;
+			}
 			default -> {
 				if (t >= 90 && t < 90 + DUNGEON_SHOTS.length * 50) dungeonStep(mc, t - 90);
 				if (t == 90 + DUNGEON_SHOTS.length * 50 + 5) {
 					RpgMod.LOGGER.info("CLIENTTEST FIN OK");
+					mc.gui.setScreen(null);
+					mc.options.hideGui = false;
 					done = true;
 					if (stopAsked) mc.stop();
 				}
 			}
+		}
+	}
+
+	/** Écran invisible : l'outil de CI attend qu'aucun écran ne soit ouvert avant de quitter le monde. */
+	static final class HoldScreen extends net.minecraft.client.gui.screens.Screen {
+		HoldScreen() {
+			super(net.minecraft.network.chat.Component.literal(""));
+		}
+
+		@Override
+		public void extractBackground(net.minecraft.client.gui.GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+		}
+
+		@Override
+		public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+		}
+
+		@Override
+		public boolean isPauseScreen() {
+			return false;
+		}
+
+		@Override
+		public boolean shouldCloseOnEsc() {
+			return false;
 		}
 	}
 
