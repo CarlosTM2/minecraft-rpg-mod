@@ -145,6 +145,34 @@ public final class RpgCommands {
 									src.sendSuccess(() -> Component.literal("Paysage sculpté vers l'est (240 × 110 blocs) : canyon, rivière, cascade, grotte, pont et village."), true);
 									return 1;
 								}))
+						.then(Commands.literal("formes")
+								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+								.executes(ctx -> {
+									// Galerie des monstres à forme custom : en rangées devant le joueur, immobiles, pour les admirer.
+									var src = ctx.getSource();
+									var l = src.getLevel();
+									var pos = src.getPosition();
+									int n = 0;
+									for (var e : com.carlostm2.rpgmod.mob.Bestiary.all().entrySet()) {
+										String id = e.getKey().id();
+										if (RpgCommands.class.getResource("/assets/rpgmod/formes/" + id + ".json") == null) continue;
+										var m = e.getValue().create(l, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+										if (m == null) continue;
+										double x = pos.x + (n % 6 - 2.5) * 4.5, z = pos.z + 6 + (n / 6) * 5;
+										int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
+										m.setPos(x, y, z);
+										m.setNoAi(true);
+										m.setPersistenceRequired();
+										m.setYRot(180);
+										m.setYHeadRot(180);
+										m.setCustomName(Component.translatable("entity.rpgmod." + id));
+										l.addFreshEntity(m);
+										n++;
+									}
+									int total = n;
+									src.sendSuccess(() -> Component.literal(total + " monstres à forme custom placés devant toi (sans IA)."), true);
+									return 1;
+								}))
 						.then(Commands.literal("vitrine")
 								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 								.executes(ctx -> {

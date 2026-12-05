@@ -163,7 +163,7 @@ public final class ClientSelfTest {
 			case 56 -> shot(mc, "05a_monstres");
 			case 58 -> server(mc, sp -> {
 				var l = (net.minecraft.server.level.ServerLevel) sp.level();
-				com.carlostm2.rpgmod.kingdom.Capital.build(l, sp.blockPosition().offset(0, 0, -45), com.carlostm2.rpgmod.kingdom.Kingdom.PYRRHOS);
+				// (La capitale est construite et photographiée dans la vitrine : ici on ne fait que monter la caméra.)
 				sp.getAbilities().mayfly = true;
 				sp.getAbilities().flying = true;
 				sp.onUpdateAbilities();
