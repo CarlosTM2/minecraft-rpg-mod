@@ -303,12 +303,13 @@ public final class ClientSelfTest {
 			}
 			// Feuillage entre la caméra et la construction : on monte jusqu'à voir par-dessus les arbres.
 			if (k < placed.size()) {
-				var tgt = placed.get(k).base().getCenter().add(0, placed.get(k).size() * 0.3, 0);
+				var pb = placed.get(k).base();
+				var tgt = new net.minecraft.world.phys.Vec3(pb.getX() + 0.5, pb.getY() + placed.get(k).size() * 0.3, pb.getZ() + 0.5);
 				for (int up = 0; up < 6; up++) {
 					var cam = new net.minecraft.world.phys.Vec3(v[0], v[1], v[2]);
 					int blocked = 0;
-					for (double t = 0.05; t < 0.75; t += 0.02) {
-						var q = cam.add(tgt.subtract(cam).scale(t));
+					for (double f = 0.05; f < 0.75; f += 0.02) {
+						var q = cam.add(tgt.subtract(cam).scale(f));
 						if (!lvl.getBlockState(net.minecraft.core.BlockPos.containing(q)).isAir()) blocked++;
 					}
 					if (blocked <= 2) break;
