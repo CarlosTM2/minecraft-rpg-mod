@@ -271,10 +271,11 @@ public final class Caves {
 				for (int x = -10; x <= 10; x++)
 					for (int z = -9; z <= 9; z++) {
 						double n = BuildKit.noise(b.getX() + x, 17, b.getZ() + z);
-						if (n > 0.22) continue;
+						// rideaux clairsemés, jamais devant l'allée centrale ni la plateforme
+						if (n > 0.1 || Math.abs(x) <= 2) continue;
 						for (int yy = cy + 10; yy > cy + 2; yy--) {
 							if (!l.getBlockState(b.offset(x, yy, cz + z)).isAir() && l.getBlockState(b.offset(x, yy - 1, cz + z)).isAir()) {
-								int len = 2 + (int) (n * 20);
+								int len = 2 + (int) (n * 30);
 								for (int k = 1; k <= len && yy - k > cy; k++) {
 									boolean end = k == len;
 									BlockState v = Interiors.prop(Interiors.prop(end ? Blocks.CAVE_VINES.defaultBlockState() : Blocks.CAVE_VINES_PLANT.defaultBlockState(), "berries", n < 0.1 ? "true" : "false"), end ? "age" : "berries", end ? "25" : (n < 0.1 ? "true" : "false"));
