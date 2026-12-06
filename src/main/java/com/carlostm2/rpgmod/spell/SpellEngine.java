@@ -42,6 +42,14 @@ public final class SpellEngine {
 		return d.clazz().orElse(null) == s.clazz() && d.level() >= s.level();
 	}
 
+	/** Comme {@link #unlocked(RpgData, Spell)}, plus les sorts de la deuxième classe (jusqu'au niveau 60, sans ultime). */
+	public static boolean unlocked(Player p, Spell s) {
+		RpgData d = RpgAttachments.get(p);
+		if (unlocked(d, s)) return true;
+		return !s.ultimate() && s.level() <= com.carlostm2.rpgmod.rpg.Ascension.SECOND_SPELL_LEVEL
+				&& RpgAttachments.secondClass(p).orElse(null) == s.clazz();
+	}
+
 	public static void cast(ServerPlayer p, int slot) {
 		if (slot < 0 || slot >= SpellData.SLOTS || !p.isAlive() || p.isSpectator()) return;
 		RpgData d = RpgAttachments.get(p);
@@ -51,7 +59,7 @@ public final class SpellEngine {
 			hint(p, slot == SpellData.ULT_SLOT ? "Ultime débloqué au niveau 50." : "Aucun sort dans cet emplacement (K > Sorts).");
 			return;
 		}
-		if (!unlocked(d, s)) return;
+		if (!unlocked(p, s)) return;
 		if (com.carlostm2.rpgmod.item.Gear.classWeapon(p) == null) {
 			hint(p, "Il faut une arme de " + s.clazz().displayName + " en main pour lancer ses sorts.");
 			return;
@@ -178,7 +186,7 @@ public final class SpellEngine {
 		RpgData d = RpgAttachments.get(p);
 		if (!spellId.isEmpty()) {
 			Spell s = Spells.get(spellId);
-			if (s == null || s.ultimate() || !unlocked(d, s)) return;
+			if (s == null || s.ultimate() || !unlocked(p, s)) return;
 		}
 		setSpells(p, spells(p).withSlot(slot, spellId));
 	}

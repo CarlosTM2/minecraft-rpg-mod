@@ -33,8 +33,8 @@ import java.util.Map;
  * les monstres restent en bas de leur palier pour bien démarrer.
  */
 public final class MobLevels {
-	/** Niveau maximum des zones (celui des joueurs s'arrête à 100 ; Nether et End au-delà viendront plus tard). */
-	public static final int V1_MAX_LEVEL = 100;
+	/** Niveau maximum des zones : 200 comme les joueurs (Nether 100 à 140, End 150 à 200). */
+	public static final int V1_MAX_LEVEL = 200;
 	private static final int SPAWN_SAFE_RADIUS = 300;
 
 	public static final AttachmentType<Integer> LEVEL = AttachmentRegistry.create(RpgMod.id("mob_level"), b -> b
@@ -118,7 +118,10 @@ public final class MobLevels {
 		// Courbes légèrement quadratiques : 3 coups pour tuer au début, 8-9 vers le niveau 90 (au lieu d'un plateau à 4-5),
 		// et un danger qui monte avec les zones. Voir la bible, « Équilibrage ».
 		set(mob, Attributes.MAX_HEALTH, HEALTH, healthMult(l) - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-		set(mob, Attributes.ATTACK_DAMAGE, DAMAGE, 0.03 * l + 0.0002 * l * l, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		// Au-delà de 100, les dégâts ne gardent que leur part linéaire : le joueur gagne surtout de l'armure et des PV
+		// par l'équipement et l'Éveil, il ne faut pas que les monstres le tuent en deux coups.
+		int q = Math.min(l, 99);
+		set(mob, Attributes.ATTACK_DAMAGE, DAMAGE, 0.03 * l + 0.0002 * q * q, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		set(mob, Attributes.ARMOR, ARMOR, 0.10 * l, AttributeModifier.Operation.ADD_VALUE);
 	}
 
@@ -140,8 +143,8 @@ public final class MobLevels {
 		if (level.dimension() == RpgDims.ARCHIPEL) return com.carlostm2.rpgmod.world.Archipel.zoneLevel(pos);
 		int[] range = TIERS.get(level.getBiome(pos).unwrapKey().orElse(null));
 		if (range == null) {
-			if (level.dimension() == Level.NETHER) range = new int[]{100, 120};
-			else if (level.dimension() == Level.END) range = new int[]{150, 180};
+			if (level.dimension() == Level.NETHER) range = new int[]{100, 140};
+			else if (level.dimension() == Level.END) range = new int[]{150, 200};
 			else range = new int[]{1, 20};
 		}
 		double n = noise(level.getSeed(), pos.getX(), pos.getZ());

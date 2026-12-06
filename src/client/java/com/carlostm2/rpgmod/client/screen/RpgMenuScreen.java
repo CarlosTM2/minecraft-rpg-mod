@@ -372,9 +372,12 @@ public class RpgMenuScreen extends Screen {
 				{"Puissance des sorts", String.format("+%d %%", Stats.total(p, Stat.INTELLIGENCE))},
 				{"Vitesse d'attaque", String.format("+%.1f %%", 0.5 * Stats.total(p, Stat.AGILITE))},
 				{"Critique", String.format("%.1f %%", 0.2 * Stats.total(p, Stat.CHANCE))},
+				{"Ascension", com.carlostm2.rpgmod.rpg.RpgAttachments.mastery(p) ? "Maîtrise"
+						: com.carlostm2.rpgmod.rpg.RpgAttachments.awakening(p).map(a -> a.displayName)
+						.orElse(com.carlostm2.rpgmod.rpg.RpgAttachments.secondClass(p).map(k -> "+ " + k.displayName).orElse("—"))},
 		};
 		for (int i = 0; i < lines.length; i++) {
-			int y = top + 44 + i * 12;
+			int y = top + 44 + i * 11;
 			g.text(font, lines[i][0], x + 6, y, MUTED, false);
 			g.text(font, lines[i][1], left + W - 14 - font.width(lines[i][1]), y, TEXT, false);
 		}

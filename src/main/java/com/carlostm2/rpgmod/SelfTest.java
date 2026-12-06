@@ -69,6 +69,32 @@ public final class SelfTest {
 		RpgMod.LOGGER.info("SELFTEST keepInventory = {}", keep);
 		if (!keep) error("keepInventory désactivé", new IllegalStateException());
 
+		// Ascension : niveau 150 (deuxième classe), niveau 200 (Éveil orienté par l'élément), sorts de la deuxième classe.
+		try {
+			var saved = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp);
+			com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, com.carlostm2.rpgmod.rpg.RpgData.DEFAULT.withClass("guerrier").withProgress(149, 0, 0));
+			com.carlostm2.rpgmod.rpg.Progression.addXp(fp, com.carlostm2.rpgmod.rpg.Progression.xpToNext(149) + 5);
+			com.carlostm2.rpgmod.rpg.Ascension.chooseSecond(fp, "mage");
+			com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, com.carlostm2.rpgmod.rpg.Element.FEU);
+			int xp = 0;
+			for (int l = 150; l < 200; l++) xp += com.carlostm2.rpgmod.rpg.Progression.xpToNext(l);
+			com.carlostm2.rpgmod.rpg.Progression.addXp(fp, xp);
+			int lvl = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp).level();
+			String ev = com.carlostm2.rpgmod.rpg.RpgAttachments.awakeningId(fp);
+			var mageSpell = com.carlostm2.rpgmod.spell.Spells.of(com.carlostm2.rpgmod.rpg.RpgClass.MAGE).get(0);
+			boolean spell = com.carlostm2.rpgmod.spell.SpellEngine.unlocked(fp, mageSpell);
+			RpgMod.LOGGER.info("SELFTEST ascension : niveau {}, deuxième classe {}, Éveil {}, sort de mage {} ({} XP du 150 au 200)", lvl,
+					com.carlostm2.rpgmod.rpg.RpgAttachments.secondClass(fp).map(c -> c.id).orElse("-"), ev, spell, xp);
+			if (lvl != 200 || !ev.equals("berserker") || !spell) error("ascension", new IllegalStateException(lvl + " " + ev + " " + spell));
+			com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, saved);
+			com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, null);
+			com.carlostm2.rpgmod.rpg.RpgAttachments.setSecondClass(fp, null);
+			com.carlostm2.rpgmod.rpg.RpgAttachments.setAwakening(fp, "");
+			com.carlostm2.rpgmod.rpg.StatEffects.apply(fp);
+		} catch (RuntimeException e) {
+			error("ascension", e);
+		}
+
 		// Objets : toutes les armes, toutes les raretés.
 		try {
 			for (WeaponKind k : WeaponKind.values()) {

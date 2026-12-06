@@ -6,8 +6,8 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Niveaux, XP et points de stats. */
 public final class Progression {
-	/** Niveau maximum (V2). */
-	public static final int MAX_LEVEL = 100;
+	/** Niveau maximum : deuxième classe au 150, Éveil ou Maîtrise au 200 (voir {@link Ascension}). */
+	public static final int MAX_LEVEL = 200;
 
 	private Progression() {
 	}
@@ -17,7 +17,9 @@ public final class Progression {
 	 * niveau 50 et ≈ 64 au niveau 99 (le nombre de combats monte doucement, comme dans les MMO classiques).
 	 */
 	public static int xpToNext(int level) {
-		return (int) Math.round(60 + 40 * level + 4.0 * level * level + 0.04 * level * level * level);
+		// Au-delà de 100, le terme cubique ralentit : ≈ 64 combats au 99, ≈ 90 au 199 (les monstres valent plus d'XP).
+		int c = Math.min(level, 100);
+		return (int) Math.round(60 + 40 * level + 4.0 * level * level + 0.04 * c * c * c + 0.02 * Math.max(0, level - 100) * c * c);
 	}
 
 	/** Points de stats gagnés en atteignant ce niveau : 3, plus 5 tous les 10 niveaux. */
@@ -41,6 +43,7 @@ public final class Progression {
 		}
 		if (level >= MAX_LEVEL) xp = 0;
 		RpgAttachments.set(player, d.withProgress(level, xp, points));
+		if (gained > 0) Ascension.onLevelUp(player, level - gained, level);
 
 		if (gained > 0) {
 			player.sendSystemMessage(Component.literal("Niveau " + level + " ! ")

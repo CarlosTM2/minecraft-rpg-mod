@@ -363,7 +363,7 @@ public final class Ruins {
 		if (!sealed.contains(chest.asLong())) sealed.add(chest.asLong());
 		if (sealed.size() > 8000) sealed.remove(0);
 		sealedTarget.setAttached(SEALED, sealed);
-		level = Math.max(1, Math.min(100, level));
+		level = Math.max(1, Math.min(com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL, level));
 		List<ItemStack> loot = new ArrayList<>();
 		loot.addAll(Economy.coins(Math.round((20 + level * level / 2f) * (0.6f + r.nextFloat()))));
 		// Matériaux de la tranche de niveau.
@@ -387,7 +387,7 @@ public final class Ruins {
 		int gear = r.nextFloat() < 0.6f ? (r.nextFloat() < 0.2f ? 2 : 1) : 0;
 		for (int k = 0; k < gear; k++) {
 			ItemRarity rarity = Loot.rollRarity(r, level, 25);
-			int lv = Math.max(1, Math.min(100, level + r.nextInt(4) - 2));
+			int lv = Math.max(1, Math.min(com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL, level + r.nextInt(4) - 2));
 			float f = r.nextFloat();
 			ItemStack st;
 			if (f < 0.3f) st = FreeGear.armor(r.nextInt(4), lv, rarity, r);

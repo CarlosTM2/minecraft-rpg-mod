@@ -116,7 +116,7 @@ public final class MysteryMerchant {
 	private static void rollOffers(RandomSource r, int level, ServerPlayer p) {
 		OFFERS.clear();
 		SOLD.clear();
-		int lvl = Math.max(5, Math.min(100, level));
+		int lvl = Math.max(5, Math.min(com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL, level));
 		List<Offer> pool = new ArrayList<>();
 		ItemStack unique = FreeGear.randomUniqueAtLeast(lvl, ItemRarity.EPIQUE, r);
 		if (!unique.isEmpty()) pool.add(new Offer("Objet unique : " + unique.getHoverName().getString(), 3000 + lvl * lvl * 12, unique::copy));

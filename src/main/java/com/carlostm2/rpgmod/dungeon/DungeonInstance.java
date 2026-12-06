@@ -853,7 +853,7 @@ public final class DungeonInstance {
 			p.sendSystemMessage(Component.literal("✔ " + def.name() + " terminé ! Retour dans 10 secondes.").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD));
 			Progression.addXp(p, 2 * Progression.xpToNext(Math.min(Progression.MAX_LEVEL - 1, def.level())));
 			Economy.give(p, def.level() * def.level() * 4 + 100);
-			int lvl = Math.min(100, def.level() + 2);
+			int lvl = Math.min(com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL, def.level() + 2);
 			ItemRarity rarity = Loot.rollRarity(r, lvl, 60);
 			if (rarity.ordinal() < ItemRarity.RARE.ordinal()) rarity = ItemRarity.RARE;
 			ItemStack prize;

@@ -69,7 +69,7 @@ public final class Loot {
 		}
 		ItemRarity rarity = rollRarity(r, mobLevel, luck);
 		// Niveau de l'objet ≈ niveau du monstre (de -2 à +1).
-		int level = Math.max(1, Math.min(100, mobLevel + r.nextInt(4) - 2));
+		int level = Math.max(1, Math.min(com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL, mobLevel + r.nextInt(4) - 2));
 		float kind = r.nextFloat();
 		if (kind < 0.30f) {
 			// Pièce d'armure de panoplie.

@@ -43,7 +43,7 @@ public class SummonSealItem extends Item {
 		Vec3 look = p.getLookAngle();
 		Vec3 at = p.position().add(new Vec3(look.x, 0, look.z).normalize().scale(6));
 		mob.setPos(at.x, p.getY(), at.z);
-		int lvl = Math.max(minLevel, Math.min(100, RpgAttachments.get(p).level()));
+		int lvl = Math.max(minLevel, Math.min(com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL, RpgAttachments.get(p).level()));
 		((AttachmentTarget) mob).setAttached(MobLevels.LEVEL, lvl);
 		MobLevels.apply(mob, lvl);
 		mob.setHealth(mob.getMaxHealth());

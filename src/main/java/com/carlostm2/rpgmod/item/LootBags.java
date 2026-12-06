@@ -148,7 +148,7 @@ public final class LootBags {
 	private static ItemStack gear(ServerPlayer p, int lvl, ItemRarity min, Tier t, RandomSource r) {
 		ItemRarity ra = Loot.rollRarity(r, lvl, t.luck);
 		if (ra.ordinal() < min.ordinal()) ra = min;
-		int level = Math.max(1, Math.min(100, lvl + r.nextInt(5) - 2));
+		int level = Math.max(1, Math.min(com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL, lvl + r.nextInt(5) - 2));
 		float f = r.nextFloat();
 		if (f < 0.35f) return RpgItems.create(com.carlostm2.rpgmod.prof.Recipes.classWeapon(p), level, ra, r);
 		if (f < 0.7f) {

@@ -132,6 +132,19 @@ public final class Titles {
 			t("champion_" + k.id, "Champion de " + k.name, L, false, "Être Exalté auprès de " + k.name, b(Stat.VITALITE, 3, Stat.CHANCE, 2),
 					p -> c(p, "exalte_" + k.id) >= 1);
 		}
+		// Ascension (niveaux 150 et 200).
+		t("double_voie", "Double voie", E, false, "Prendre une deuxième classe au niveau 150", b(Stat.FORCE, 2, Stat.INTELLIGENCE, 2),
+				p -> RpgAttachments.secondClass(p).isPresent());
+		t("eveille", "Éveillé", L, false, "Atteindre l'Éveil au niveau 200", b(Stat.VITALITE, 4, Stat.FORCE, 3, Stat.INTELLIGENCE, 3),
+				p -> RpgAttachments.awakening(p).isPresent());
+		for (com.carlostm2.rpgmod.rpg.RpgClass c : com.carlostm2.rpgmod.rpg.RpgClass.values()) {
+			t("maitre_" + c.id, "Maître " + c.displayName, L, false, "Atteindre le niveau 200 sans deuxième classe (" + c.displayName + ")",
+					b(Stat.VITALITE, 4, Stat.FORCE, 4, Stat.SAGESSE, 2), p -> RpgAttachments.mastery(p) && RpgAttachments.get(p).clazz().orElse(null) == c);
+			// Légende : un seul joueur par classe sur le serveur, le premier au niveau 200.
+			t("legende_" + c.id, "Légende des " + c.displayName + "s", M, true, "Être le premier du serveur au niveau 200 en " + c.displayName,
+					b(Stat.VITALITE, 6, Stat.FORCE, 6, Stat.INTELLIGENCE, 6, Stat.CHANCE, 4),
+					p -> lvl(p) >= 200 && RpgAttachments.get(p).clazz().orElse(null) == c && firstOwner(p.level().getServer(), "legende_" + c.id) == null);
+		}
 		t("disciplines", "Discipliné", E, false, "Finir les quêtes quotidiennes 7 jours d'affilée", b(Stat.SAGESSE, 3, Stat.VITALITE, 2), p -> c(p, "serie_7") >= 1);
 		t("enfant_lune_de_sang", "Enfant de la lune de sang", E, true, "Abattre 100 monstres pendant des lunes de sang", b(Stat.FORCE, 3, Stat.CHANCE, 2), p -> c(p, "lune_de_sang") >= 100);
 		t("tueur_de_titans", "Tueur de titans", L, false, "Participer à la chute d'un boss mondial", b(Stat.FORCE, 4, Stat.VITALITE, 4), p -> c(p, "boss_mondiaux") >= 1);

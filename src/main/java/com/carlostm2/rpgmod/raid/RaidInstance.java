@@ -378,7 +378,7 @@ public final class RaidInstance {
 			}
 			Progression.addXp(p, 4 * Progression.xpToNext(Math.min(Progression.MAX_LEVEL - 1, def.level())));
 			Economy.give(p, def.level() * def.level() * 10 + 500);
-			int lvl = Math.min(100, def.level() + 3);
+			int lvl = Math.min(com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL, def.level() + 3);
 			java.util.List<ItemStack> chest = new java.util.ArrayList<>();
 			for (int k = 0; k < 2; k++) {
 				ItemRarity rarity = Loot.rollRarity(r, lvl, 120);

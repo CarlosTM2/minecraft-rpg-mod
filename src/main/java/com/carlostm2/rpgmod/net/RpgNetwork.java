@@ -61,6 +61,7 @@ public final class RpgNetwork {
 		player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Élément choisi : ")
 				.append(net.minecraft.network.chat.Component.literal(e.displayName).withStyle(st -> st.withColor(e.color))));
 		player.level().sendParticles(net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1, player.getZ(), 40, 0.5, 0.8, 0.5, 0.3);
+		if (d.level() >= com.carlostm2.rpgmod.rpg.Ascension.AWAKEN_LEVEL) com.carlostm2.rpgmod.rpg.Ascension.awaken(player);
 	}
 
 	private static void chooseClass(ServerPlayer player, String classId) {

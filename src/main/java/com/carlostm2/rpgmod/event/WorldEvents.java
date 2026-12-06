@@ -167,7 +167,7 @@ public final class WorldEvents {
 
 	public static Mob spawnWorldBossAt(ServerLevel ow, BlockPos pos) {
 		int zone = MobLevels.zoneLevel(ow, pos);
-		int level = Math.min(100, zone + 10);
+		int level = Math.min(com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL, zone + 10);
 		List<EntityType<? extends Mob>> pool = List.of(Monsters.ROI_DES_GOULES, Monsters.COLOSSE_DE_LA_FORET, Monsters.YETI_ALPHA,
 				Monsters.GARDIEN_DES_SABLES, Monsters.HERAUT_DU_NEANT);
 		EntityType<? extends Mob> type = pool.get(Math.min(pool.size() - 1, level / 22));
@@ -227,7 +227,7 @@ public final class WorldEvents {
 			if (p == null) continue;
 			float share = total <= 0 ? 0 : e.getValue() / total;
 			if (share < 0.02f) continue;
-			int lvl = Math.min(100, level);
+			int lvl = Math.min(com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL, level);
 			Economy.give(p, (int) ((500 + level * level * 8) * (0.5 + share)));
 			Progression.addXp(p, Progression.xpToNext(Math.max(1, RpgAttachments.get(p).level())) / 2);
 			ItemRarity rarity = r.nextFloat() < 0.12f ? ItemRarity.LEGENDAIRE : ItemRarity.EPIQUE;

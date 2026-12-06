@@ -1,0 +1,138 @@
+package com.carlostm2.rpgmod.rpg;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+
+/**
+ * Les paliers après le niveau 100 : deuxième classe au niveau 150, Éveil (hybrides) ou Maîtrise (classe unique) au
+ * niveau 200. La deuxième classe donne la moitié de ses bonus de classe et ses sorts jusqu'au niveau
+ * {@link #SECOND_SPELL_LEVEL} (pas son ultime) : elle complète la classe principale sans la remplacer.
+ */
+public final class Ascension {
+	public static final int SECOND_CLASS_LEVEL = 150, AWAKEN_LEVEL = 200, SECOND_SPELL_LEVEL = 60;
+
+	private Ascension() {
+	}
+
+	/** Appelé à chaque passage de niveau. */
+	public static void onLevelUp(ServerPlayer p, int from, int to) {
+		if (from < SECOND_CLASS_LEVEL && to >= SECOND_CLASS_LEVEL && RpgAttachments.secondClass(p).isEmpty()) offerSecondClass(p);
+		if (from < AWAKEN_LEVEL && to >= AWAKEN_LEVEL) awaken(p);
+	}
+
+	/** Message cliquable : la liste des classes possibles en deuxième classe. */
+	public static void offerSecondClass(ServerPlayer p) {
+		RpgClass main = RpgAttachments.get(p).clazz().orElse(null);
+		if (main == null) return;
+		p.sendSystemMessage(Component.literal("✦ Niveau " + SECOND_CLASS_LEVEL + " : tu peux prendre une DEUXIÈME CLASSE ✦").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+		p.sendSystemMessage(Component.literal("Elle ajoute la moitié de ses bonus et ses sorts jusqu'au niveau " + SECOND_SPELL_LEVEL
+				+ ". Au niveau 200 : un Éveil pour les deux classes, ou la Maîtrise si tu restes " + main.displayName + ". Choix définitif.").withStyle(ChatFormatting.GRAY));
+		MutableComponent line = Component.literal("Choisir : ").withStyle(ChatFormatting.YELLOW);
+		for (RpgClass c : RpgClass.values()) {
+			if (c == main) continue;
+			line.append(Component.literal("[" + c.displayName + "] ")
+					.withStyle(st -> st.withColor(c.color & 0xFFFFFF)
+							.withClickEvent(new ClickEvent.RunCommand("/rpg classe2 " + c.id))
+							.withHoverEvent(new HoverEvent.ShowText(Component.literal(c.description)))));
+		}
+		p.sendSystemMessage(line);
+		p.sendSystemMessage(Component.literal("[Rester " + main.displayName + " pur → Maîtrise]").withStyle(st -> st.withColor(ChatFormatting.AQUA)
+				.withClickEvent(new ClickEvent.RunCommand("/rpg classe2 aucune"))
+				.withHoverEvent(new HoverEvent.ShowText(Component.literal("Au niveau 200, Maîtrise de ta classe et titre de maître.")))));
+	}
+
+	/** /rpg classe2 &lt;classe&gt; (ou « aucune »). */
+	public static void chooseSecond(ServerPlayer p, String id) {
+		RpgData d = RpgAttachments.get(p);
+		RpgClass main = d.clazz().orElse(null);
+		if (main == null) return;
+		if (d.level() < SECOND_CLASS_LEVEL) {
+			p.sendSystemMessage(Component.literal("La deuxième classe se choisit au niveau " + SECOND_CLASS_LEVEL + ".").withStyle(ChatFormatting.RED));
+			return;
+		}
+		if (RpgAttachments.secondClass(p).isPresent() || !RpgAttachments.awakeningId(p).isEmpty()) {
+			p.sendSystemMessage(Component.literal("Ton choix est déjà fait.").withStyle(ChatFormatting.RED));
+			return;
+		}
+		if (id.equals("aucune")) {
+			p.sendSystemMessage(Component.literal("Tu restes " + main.displayName + " : au niveau 200, tu obtiendras sa Maîtrise.").withStyle(ChatFormatting.AQUA));
+			if (d.level() >= AWAKEN_LEVEL) awaken(p);
+			return;
+		}
+		RpgClass c = RpgClass.byId(id).orElse(null);
+		if (c == null || c == main) {
+			p.sendSystemMessage(Component.literal("Classe inconnue.").withStyle(ChatFormatting.RED));
+			return;
+		}
+		RpgAttachments.setSecondClass(p, c);
+		StatEffects.apply(p);
+		p.sendSystemMessage(Component.literal("Deuxième classe : ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
+				.append(Component.literal(c.displayName).withStyle(st -> st.withColor(c.color & 0xFFFFFF))));
+		p.level().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, p.getX(), p.getY() + 1, p.getZ(), 50, 0.5, 0.9, 0.5, 0.3);
+		// Ses sorts : cliquer pour les placer dans un emplacement.
+		MutableComponent line = Component.literal("Sorts de " + c.displayName + " disponibles : ").withStyle(ChatFormatting.YELLOW);
+		for (var s : com.carlostm2.rpgmod.spell.Spells.of(c)) {
+			if (s.ultimate() || s.level() > SECOND_SPELL_LEVEL) continue;
+			line.append(Component.literal("[" + s.name() + "] ").withStyle(st -> st.withColor(ChatFormatting.WHITE)
+					.withClickEvent(new ClickEvent.SuggestCommand("/rpg sort 4 " + s.id()))
+					.withHoverEvent(new HoverEvent.ShowText(Component.literal(s.description() + "\nClique, puis choisis l'emplacement (1 à 4).")))));
+		}
+		p.sendSystemMessage(line);
+		if (d.level() >= AWAKEN_LEVEL) awaken(p);
+	}
+
+	/** Niveau 200 : Éveil (hybride) ou Maîtrise (classe unique). */
+	public static void awaken(ServerPlayer p) {
+		if (!RpgAttachments.awakeningId(p).isEmpty()) return;
+		RpgData d = RpgAttachments.get(p);
+		RpgClass main = d.clazz().orElse(null);
+		if (main == null) return;
+		var srv = p.level().getServer();
+		if (RpgAttachments.secondClass(p).isEmpty()) {
+			RpgAttachments.setAwakening(p, "maitrise");
+			StatEffects.apply(p);
+			announce(p, Component.literal(p.getName().getString() + " a atteint la MAÎTRISE du " + main.displayName + " !").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
+			return;
+		}
+		Element e = RpgAttachments.element(p).orElse(null);
+		if (e == null) {
+			p.sendSystemMessage(Component.literal("Ton Éveil t'attend : choisis d'abord ton élément (menu K).").withStyle(ChatFormatting.GOLD));
+			return;
+		}
+		Awakening a = Awakening.forElement(main, e);
+		RpgAttachments.setAwakening(p, a.id());
+		StatEffects.apply(p);
+		p.setHealth(p.getMaxHealth());
+		announce(p, Component.literal("✦ ÉVEIL ✦ " + p.getName().getString() + " devient ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
+				.append(Component.literal(a.displayName).withStyle(st -> st.withColor(e.color))));
+		p.sendSystemMessage(Component.literal(a.description).withStyle(ChatFormatting.GRAY));
+		for (Awakening h : Awakening.of(main, true))
+			p.sendSystemMessage(Component.literal("Un Éveil caché existe pour ta classe : " + h.displayName + " — " + h.condition + ".").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
+	}
+
+	private static void announce(ServerPlayer p, Component msg) {
+		var srv = p.level().getServer();
+		if (srv != null) for (ServerPlayer o : srv.getPlayerList().getPlayers()) o.sendSystemMessage(msg);
+		p.level().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, 1f);
+		p.level().sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 120, 0.6, 1.4, 0.6, 0.15);
+	}
+
+	/** Résumé pour /rpg ascension. */
+	public static void status(ServerPlayer p) {
+		RpgData d = RpgAttachments.get(p);
+		p.sendSystemMessage(Component.literal("— Ascension —").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+		p.sendSystemMessage(Component.literal("Niveau " + d.level() + " / " + Progression.MAX_LEVEL).withStyle(ChatFormatting.YELLOW));
+		p.sendSystemMessage(Component.literal("Deuxième classe (niv. " + SECOND_CLASS_LEVEL + ") : "
+				+ RpgAttachments.secondClass(p).map(c -> c.displayName).orElse(d.level() >= SECOND_CLASS_LEVEL ? "à choisir" : "—")).withStyle(ChatFormatting.GRAY));
+		String ev = RpgAttachments.mastery(p) ? "Maîtrise" : RpgAttachments.awakening(p).map(a -> a.displayName).orElse("—");
+		p.sendSystemMessage(Component.literal("Éveil (niv. " + AWAKEN_LEVEL + ") : " + ev).withStyle(ChatFormatting.GRAY));
+		if (d.level() >= SECOND_CLASS_LEVEL && RpgAttachments.secondClass(p).isEmpty() && RpgAttachments.awakeningId(p).isEmpty()) offerSecondClass(p);
+	}
+}

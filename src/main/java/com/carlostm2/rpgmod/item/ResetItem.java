@@ -42,6 +42,9 @@ public class ResetItem extends Item {
 				return InteractionResult.FAIL;
 			}
 			RpgAttachments.setElement(p, null);
+			// L'Éveil suit l'élément : il se réoriente quand le nouvel élément est choisi (la Maîtrise reste).
+			if (!RpgAttachments.mastery(p)) RpgAttachments.setAwakening(p, "");
+			StatEffects.apply(p);
 			p.sendSystemMessage(Component.literal("Ton élément s'est dissipé. Choisis-en un nouveau dans le menu (K > Personnage).")
 					.withStyle(ChatFormatting.AQUA));
 			sl.sendParticles(ParticleTypes.ENCHANT, p.getX(), p.getY() + 1, p.getZ(), 60, 0.6, 0.8, 0.6, 0.6);
@@ -52,6 +55,8 @@ public class ResetItem extends Item {
 			}
 			RpgAttachments.set(p, RpgData.DEFAULT);
 			RpgAttachments.setElement(p, null);
+			RpgAttachments.setSecondClass(p, null);
+			RpgAttachments.setAwakening(p, "");
 			SpellEngine.reset(p);
 			StatEffects.apply(p);
 			p.setHealth(p.getMaxHealth());

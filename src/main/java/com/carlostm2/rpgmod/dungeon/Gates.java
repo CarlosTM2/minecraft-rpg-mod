@@ -183,7 +183,7 @@ public final class Gates {
 
 	/** Crée un portail (public pour les tests). */
 	public static Gate create(ServerLevel l, BlockPos pos, int zoneLevel, Rank rank, boolean red) {
-		int level = Math.min(100, rank == Rank.S ? zoneLevel + 8 : zoneLevel);
+		int level = Math.min(com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL, rank == Rank.S ? zoneLevel + 8 : zoneLevel);
 		Dungeon base = null;
 		for (Dungeon d : Dungeons.all()) if (!d.story() && (base == null || Math.abs(d.level() - level) < Math.abs(base.level() - level))) base = d;
 		String name = (red ? "Portail rouge" : "Portail") + " de rang " + rank;
@@ -255,7 +255,7 @@ public final class Gates {
 			if (m == null) continue;
 			int x = g.pos.getX() + r.nextInt(9) - 4, z = g.pos.getZ() + r.nextInt(9) - 4;
 			m.setPos(x + 0.5, l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5);
-			int lvl = boss ? Math.min(100, g.level + 2) : g.level;
+			int lvl = boss ? Math.min(com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL, g.level + 2) : g.level;
 			((AttachmentTarget) m).setAttached(MobLevels.LEVEL, lvl);
 			MobLevels.apply(m, lvl);
 			m.setHealth(m.getMaxHealth());

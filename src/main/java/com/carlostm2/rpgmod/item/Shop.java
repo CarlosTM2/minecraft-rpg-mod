@@ -113,7 +113,7 @@ public final class Shop {
 				p -> 100 + RpgAttachments.get(p).level() * RpgAttachments.get(p).level() * 6,
 				p -> new ItemStack(Items.BUNDLE),
 				(p, r) -> {
-					int lvl = Math.max(1, Math.min(100, RpgAttachments.get(p).level() + r.nextInt(5) - 2));
+					int lvl = Math.max(1, Math.min(com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL, RpgAttachments.get(p).level() + r.nextInt(5) - 2));
 					ItemRarity rarity = Loot.rollRarity(r, lvl, 0);
 					float k = r.nextFloat();
 					if (k < 0.2f) return FreeGear.armor(r.nextInt(4), lvl, rarity, r);

@@ -426,7 +426,7 @@ public final class TowerInstance {
 			p.sendSystemMessage(Component.literal("✔ Étage " + floor + " franchi ! +" + Economy.format(coins) + ". La porte nord est ouverte.")
 					.withStyle(ChatFormatting.GREEN));
 			if (floor % 10 == 0) {
-				int il = Math.max(1, Math.min(100, floor));
+				int il = Math.max(1, Math.min(com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL, floor));
 				ItemRarity rarity = Loot.rollRarity(r, il, 60 + floor);
 				if (rarity.ordinal() < ItemRarity.RARE.ordinal()) rarity = ItemRarity.RARE;
 				if (rarity == ItemRarity.MYTHIQUE && r.nextFloat() > 0.3f) rarity = ItemRarity.LEGENDAIRE;

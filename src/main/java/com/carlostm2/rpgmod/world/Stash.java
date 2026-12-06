@@ -51,7 +51,7 @@ public final class Stash {
 		if (!(be instanceof Container c)) return;
 		RandomSource r = RandomSource.create(pos.asLong() * 31 + t.ordinal());
 		if (r.nextFloat() > chance) return;
-		int level = Math.max(1, Math.min(100, MobLevels.zoneLevel(l, pos)));
+		int level = Math.max(1, Math.min(com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL, MobLevels.zoneLevel(l, pos)));
 		List<ItemStack> loot = roll(t, level, r);
 		List<Integer> slots = new ArrayList<>();
 		for (int i = 0; i < c.getContainerSize(); i++) slots.add(i);
@@ -210,7 +210,7 @@ public final class Stash {
 	private static void gear(List<ItemStack> out, RandomSource r, int level, float p, boolean weapon, int luck) {
 		if (r.nextFloat() >= p) return;
 		ItemRarity rarity = Loot.rollRarity(r, level, luck);
-		int lv = Math.max(1, Math.min(100, level + r.nextInt(4) - 2));
+		int lv = Math.max(1, Math.min(com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL, level + r.nextInt(4) - 2));
 		float f = weapon ? 1f : r.nextFloat();
 		ItemStack st;
 		if (f < 0.3f) st = FreeGear.armor(r.nextInt(4), lv, rarity, r);

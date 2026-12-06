@@ -22,6 +22,44 @@ public final class RpgAttachments {
 			.copyOnDeath()
 			.syncWith(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8, AttachmentSyncPredicate.targetOnly()));
 
+	/** Deuxième classe, choisie au niveau 150 ("" = aucune). */
+	public static final AttachmentType<String> SECOND_CLASS = AttachmentRegistry.create(RpgMod.id("classe2"), b -> b
+			.persistent(com.mojang.serialization.Codec.STRING)
+			.initializer(() -> "")
+			.copyOnDeath()
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8, AttachmentSyncPredicate.targetOnly()));
+
+	/** Éveil obtenu au niveau 200 (id d'Awakening, "maitrise", ou "" = aucun). */
+	public static final AttachmentType<String> AWAKENING = AttachmentRegistry.create(RpgMod.id("eveil"), b -> b
+			.persistent(com.mojang.serialization.Codec.STRING)
+			.initializer(() -> "")
+			.copyOnDeath()
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8, AttachmentSyncPredicate.targetOnly()));
+
+	public static java.util.Optional<RpgClass> secondClass(Player player) {
+		return RpgClass.byId(((AttachmentTarget) player).getAttachedOrElse(SECOND_CLASS, ""));
+	}
+
+	public static void setSecondClass(Player player, RpgClass c) {
+		((AttachmentTarget) player).setAttached(SECOND_CLASS, c == null ? "" : c.id);
+	}
+
+	public static String awakeningId(Player player) {
+		return ((AttachmentTarget) player).getAttachedOrElse(AWAKENING, "");
+	}
+
+	public static java.util.Optional<Awakening> awakening(Player player) {
+		return Awakening.byId(awakeningId(player));
+	}
+
+	public static boolean mastery(Player player) {
+		return "maitrise".equals(awakeningId(player));
+	}
+
+	public static void setAwakening(Player player, String id) {
+		((AttachmentTarget) player).setAttached(AWAKENING, id == null ? "" : id);
+	}
+
 	public static java.util.Optional<Element> element(Player player) {
 		return Element.byId(((AttachmentTarget) player).getAttachedOrElse(ELEMENT, ""));
 	}

@@ -58,6 +58,26 @@ public final class RpgCommands {
 									com.carlostm2.rpgmod.party.Parties.leave(ctx.getSource().getPlayerOrException());
 									return 1;
 								})))
+						.then(Commands.literal("ascension").executes(ctx -> {
+							com.carlostm2.rpgmod.rpg.Ascension.status(ctx.getSource().getPlayerOrException());
+							return 1;
+						}))
+						.then(Commands.literal("classe2")
+								.then(Commands.argument("classe", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx -> {
+									com.carlostm2.rpgmod.rpg.Ascension.chooseSecond(ctx.getSource().getPlayerOrException(),
+											com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "classe"));
+									return 1;
+								})))
+						.then(Commands.literal("sort")
+								.then(Commands.argument("emplacement", IntegerArgumentType.integer(1, 4))
+										.then(Commands.argument("id", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx -> {
+											ServerPlayer p = ctx.getSource().getPlayerOrException();
+											int slot = IntegerArgumentType.getInteger(ctx, "emplacement") - 1;
+											String id = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "id");
+											com.carlostm2.rpgmod.spell.SpellEngine.setSlot(p, slot, id);
+											p.sendSystemMessage(Component.literal("Sort placé en touche " + (slot + 1) + ".").withStyle(net.minecraft.ChatFormatting.GREEN));
+											return 1;
+										}))))
 						.then(Commands.literal("quitter").executes(ctx -> {
 							ServerPlayer p = ctx.getSource().getPlayerOrException();
 							if (!com.carlostm2.rpgmod.tower.Towers.leave(p)) com.carlostm2.rpgmod.dungeon.Dungeons.leave(p);
@@ -237,6 +257,8 @@ public final class RpgCommands {
 									ServerPlayer p = ctx.getSource().getPlayerOrException();
 									RpgAttachments.set(p, RpgData.DEFAULT);
 									RpgAttachments.setElement(p, null);
+									RpgAttachments.setSecondClass(p, null);
+									RpgAttachments.setAwakening(p, "");
 									com.carlostm2.rpgmod.spell.SpellEngine.reset(p);
 									StatEffects.apply(p);
 									ctx.getSource().sendSuccess(() -> Component.literal("Données RPG remises à zéro."), false);
