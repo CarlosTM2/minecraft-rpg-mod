@@ -30,6 +30,12 @@ public final class RpgEvents {
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (source.getEntity() instanceof ServerPlayer killer && !(entity instanceof Player)) {
 				Passives.onKill(killer, entity);
+				// Conditions des Éveils cachés : le Wither tué à l'arc en plein jour (Élu d'Apollon), les Gardiens anciens (Élu de Poséidon).
+				if (entity.getType() == net.minecraft.world.entity.EntityTypes.WITHER && source.is(net.minecraft.world.damagesource.DamageTypes.ARROW)
+						&& !killer.level().isDarkOutside())
+					com.carlostm2.rpgmod.title.Titles.count(killer, "wither_arc_jour", 1);
+				if (entity.getType() == net.minecraft.world.entity.EntityTypes.ELDER_GUARDIAN) com.carlostm2.rpgmod.title.Titles.count(killer, "gardiens_anciens", 1);
+				Ascension.checkHidden(killer);
 				com.carlostm2.rpgmod.quest.Quests.onKill(killer, entity);
 				// Les titres de chasse comptent les monstres hostiles, pas les animaux.
 				if (entity instanceof net.minecraft.world.entity.monster.Enemy) {

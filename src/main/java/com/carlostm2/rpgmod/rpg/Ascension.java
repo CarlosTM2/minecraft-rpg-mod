@@ -85,6 +85,7 @@ public final class Ascension {
 					.withHoverEvent(new HoverEvent.ShowText(Component.literal(s.description() + "\nClique, puis choisis l'emplacement (1 à 4).")))));
 		}
 		p.sendSystemMessage(line);
+		hint(p);
 		if (d.level() >= AWAKEN_LEVEL) awaken(p);
 	}
 
@@ -107,7 +108,7 @@ public final class Ascension {
 			p.sendSystemMessage(Component.literal("Ton Éveil t'attend : choisis d'abord ton élément (menu K).").withStyle(ChatFormatting.GOLD));
 			return;
 		}
-		Awakening a = Awakening.forElement(main, e);
+		Awakening a = hiddenFor(p).orElse(Awakening.forElement(main, e));
 		RpgAttachments.setAwakening(p, a.id());
 		StatEffects.apply(p);
 		p.setHealth(p.getMaxHealth());
@@ -118,6 +119,50 @@ public final class Ascension {
 		p.sendSystemMessage(Component.literal("Passif d'Éveil — " + ps.displayName + " : ").withStyle(ChatFormatting.GOLD).append(Component.literal(ps.text).withStyle(ChatFormatting.YELLOW)));
 		for (Awakening h : Awakening.of(main, true))
 			p.sendSystemMessage(Component.literal("Un Éveil caché existe pour ta classe : " + h.displayName + " — " + h.condition + ".").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
+	}
+
+	/** Éveil caché dont toutes les conditions sont remplies (seuls ceux qui ont leur quête codée). */
+	public static java.util.Optional<Awakening> hiddenFor(ServerPlayer p) {
+		RpgClass main = RpgAttachments.get(p).clazz().orElse(null);
+		RpgClass second = RpgAttachments.secondClass(p).orElse(null);
+		Element e = RpgAttachments.element(p).orElse(null);
+		var t = com.carlostm2.rpgmod.title.Titles.data(p);
+		if (main == RpgClass.CHASSEUR && second == RpgClass.MOINE && e == Element.LUMIERE && t.counter("wither_arc_jour") >= 1)
+			return java.util.Optional.of(Awakening.ELU_D_APOLLON);
+		if (main == RpgClass.LANCIER && second == RpgClass.MAGE && e == Element.EAU && t.counter("gardiens_anciens") >= 3
+				&& p.getInventory().contains(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TRIDENT)))
+			return java.util.Optional.of(Awakening.ELU_DE_POSEIDON);
+		return java.util.Optional.empty();
+	}
+
+	/**
+	 * Quête d'un Éveil caché : quand le joueur remplit la première condition (élément + deuxième classe), un message lui
+	 * indique la suite ; quand tout est rempli, l'Éveil caché remplace son Éveil de base (même déjà éveillé).
+	 */
+	public static void checkHidden(ServerPlayer p) {
+		var h = hiddenFor(p);
+		if (h.isEmpty()) return;
+		String cur = RpgAttachments.awakeningId(p);
+		if (cur.equals(h.get().id())) return;
+		if (RpgAttachments.get(p).level() < AWAKEN_LEVEL) {
+			p.sendSystemMessage(Component.literal("✦ Les conditions de l'Éveil caché « " + h.get().displayName + " » sont réunies : il t'attend au niveau 200.").withStyle(ChatFormatting.LIGHT_PURPLE));
+			return;
+		}
+		RpgAttachments.setAwakening(p, "");
+		awaken(p);
+	}
+
+	/** Premier indice d'une quête cachée (après le choix de la deuxième classe ou de l'élément). */
+	public static void hint(ServerPlayer p) {
+		RpgClass main = RpgAttachments.get(p).clazz().orElse(null);
+		RpgClass second = RpgAttachments.secondClass(p).orElse(null);
+		Element e = RpgAttachments.element(p).orElse(null);
+		String msg = null;
+		if (main == RpgClass.CHASSEUR && second == RpgClass.MOINE && e == Element.LUMIERE)
+			msg = "Quête cachée — Élu d'Apollon : abats le Wither avec tes flèches, en plein jour.";
+		else if (main == RpgClass.LANCIER && second == RpgClass.MAGE && e == Element.EAU)
+			msg = "Quête cachée — Élu de Poséidon : vaincs les trois Gardiens anciens d'un monument océanique et garde un trident sur toi.";
+		if (msg != null) p.sendSystemMessage(Component.literal("✦ " + msg).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
 	}
 
 	private static void announce(ServerPlayer p, Component msg) {
