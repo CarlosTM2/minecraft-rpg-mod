@@ -287,8 +287,8 @@ public final class Region {
 		for (int ox = -2; ox <= 2; ox++)
 			for (int oz = -2; oz <= 2; oz++)
 				for (int oy = 0; oy <= H + 1; oy++) {
-					var st = l.getBlockState(new BlockPos(x + ox, y + oy, z + oz));
-					if (st.blocksMotion()) return; // fleurs et herbes ne comptent pas
+					BlockPos q = new BlockPos(x + ox, y + oy, z + oz);
+					if (!l.getBlockState(q).getCollisionShape(l, q).isEmpty()) return; // fleurs et herbes ne comptent pas
 				}
 		java.util.Random r = new java.util.Random(seed);
 		for (int k = 0; k <= H; k++) {
