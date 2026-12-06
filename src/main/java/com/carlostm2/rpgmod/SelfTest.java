@@ -95,6 +95,16 @@ public final class SelfTest {
 			error("ascension", e);
 		}
 
+		// Boss cachés : création des deux entités.
+		try {
+			var bt = com.carlostm2.rpgmod.mob.Monsters.GARDIEN_DU_TEMPS.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			var be = com.carlostm2.rpgmod.mob.Monsters.GARDIEN_DE_L_ESPACE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			RpgMod.LOGGER.info("SELFTEST boss cachés : {} {}", bt != null, be != null);
+			if (bt == null || be == null) error("boss cachés", new IllegalStateException());
+		} catch (RuntimeException e) {
+			error("boss cachés", e);
+		}
+
 		// Objets : toutes les armes, toutes les raretés.
 		try {
 			for (WeaponKind k : WeaponKind.values()) {

@@ -1168,7 +1168,95 @@ def heraut_du_neant():
     return f
 
 
-BOSSES = [roi_des_goules, colosse, yeti_alpha, gardien_des_sables, heraut_du_neant]
+def gardien_du_temps():
+    f = Form("gardien_du_temps", {
+        "laiton": ("#b08a3a", "metal", False), "laiton2": ("#7a5a22", "metal", False), "robe": ("#3a2e48", "skin", False),
+        "sable": ("#f0d080", "glowvein", True), "verre": ("#cfe8f0", "crystal", True), "oeil": ("#ffe28a", "eye", True),
+        "visage": ("#d8d0c0", "bone", False),
+    }, (1.4, 5.0), "ZOMBIE", shadow=1.2, scale=2.0)
+    f.part("corps", "root", (0, 8, 0), anim=[W("bob", amp=0.8, speed=0.6), W("idle", "y", 0.05, 0.3)])
+    f.box("corps", (-4, -12, -3), (8, 12, 6), "robe")
+    f.box("corps", (-5, -13, -3.5), (10, 3, 7), "laiton")
+    f.box("corps", (-5, -1, -3.5), (10, 2, 7), "laiton2")
+    # sablier sur la poitrine
+    f.box("corps", (-1.5, -10, -3.8), (3, 1, 1), "laiton")
+    f.box("corps", (-1, -9, -3.9), (2, 2, 1), "verre")
+    f.box("corps", (-0.5, -7, -3.9), (1, 1, 1), "sable")
+    f.box("corps", (-1, -6, -3.9), (2, 2, 1), "sable")
+    f.box("corps", (-1.5, -4, -3.8), (3, 1, 1), "laiton")
+    prev = "corps"
+    for i, w in enumerate((7, 5, 3)):
+        q = f.part("pan%d" % i, prev, (0, 0 if i == 0 else 4, 0), (0.05, 0, 0), [W("idle", "x", 0.06, 0.7, -i)])
+        f.box(q, (-w / 2, 0, -w / 2 + 0.5), (w, 4, w - 1), "robe" if i < 2 else "sable")
+        prev = q
+    f.part("tete", "corps", (0, -13, 0), anim=[LOOK(0.7)])
+    f.box("tete", (-3.5, -7, -3.5), (7, 7, 7), "laiton2")
+    f.box("tete", (-2.5, -5.5, -3.8), (5, 4, 1), "visage")
+    f.box("tete", (-1.8, -4.5, -4), (1, 1, 1), "oeil")
+    f.box("tete", (0.8, -4.5, -4), (1, 1, 1), "oeil")
+    f.box("tete", (-4, -8, -4), (8, 1.5, 8), "laiton")
+    for side in (1, -1):
+        a = f.part("bras" + str(side), "corps", (5.5 * side, -11, 0), (-0.2, 0, 0.15 * side), [W("idle", "x", 0.1, 0.8, side), W("attack", "x", -1.3)])
+        f.box(a, (-1.5, -1, -1.5), (3, 11, 3), "robe")
+        f.box(a, (-2, 0, -2), (4, 2, 4), "laiton")
+        f.box(a, (-1.5, 9, -1.5), (3, 2, 3), "laiton2")
+    # deux aiguilles d'horloge qui tournent derrière lui, et un cadran de 12 marques
+    f.part("cadran", "corps", (0, -10, 4.5), anim=[W("spin", "z", speed=0.25)])
+    for i in range(12):
+        a = i * PI / 6
+        m = f.part("marque%d" % i, "cadran", (math.cos(a) * 10, math.sin(a) * 10, 0), (0, 0, a))
+        f.box(m, (-0.5, -1.5, -0.5), (1, 3 if i % 3 == 0 else 2, 1), "sable" if i % 3 == 0 else "laiton")
+    h = f.part("aiguille_h", "corps", (0, -10, 4.8), anim=[W("spin", "z", speed=0.5)])
+    f.box(h, (-0.5, -6, -0.5), (1, 6, 1), "laiton")
+    mn = f.part("aiguille_m", "corps", (0, -10, 5.1), anim=[W("spin", "z", speed=1.6)])
+    f.box(mn, (-0.5, -9, -0.5), (1, 9, 1), "sable")
+    return f
+
+
+def gardien_de_l_espace():
+    f = Form("gardien_de_l_espace", {
+        "vide": ("#141a3a", "skin", False), "vide2": ("#232a5a", "fur", False), "etoile": ("#e8f0ff", "glowvein", True),
+        "nebuleuse": ("#8a5aff", "crystal", True), "planete": ("#4ab0ff", "crystal", True), "anneau": ("#e0b070", "metal", False),
+        "oeil": ("#9ae8ff", "eye", True),
+    }, (1.6, 5.6), "ZOMBIE", shadow=1.4, scale=2.1)
+    f.part("corps", "root", (0, 6, 0), anim=[W("bob", amp=1.6, speed=0.5)])
+    f.box("corps", (-5, -14, -3.5), (10, 14, 7), "vide")
+    f.box("corps", (-6, -15, -4), (12, 4, 8), "vide2")
+    for (x, y) in ((-3, -12), (2, -9), (-1, -6), (3, -4), (-4, -3), (0, -11)):
+        f.box("corps", (x, y, -3.8), (1, 1, 1), "etoile")
+    f.box("corps", (-0.5, -13, -3.7), (1, 10, 1), "nebuleuse")
+    # traîne de poussière d'étoiles
+    prev = "corps"
+    for i, w in enumerate((8, 6, 4, 2)):
+        q = f.part("traine%d" % i, prev, (0, 0 if i == 0 else 3, 0), (0.08, 0, 0), [W("idle", "z", 0.1, 0.9, -i), W("idle", "x", 0.08, 0.7, -i)])
+        f.box(q, (-w / 2, 0, -w / 2), (w, 3, w), "vide2" if i < 2 else "nebuleuse")
+        prev = q
+    f.part("tete", "corps", (0, -15, 0), anim=[LOOK(0.6)])
+    f.box("tete", (-4, -8, -4), (8, 8, 8), "vide")
+    f.box("tete", (-3, -5, -4.3), (6, 1, 1), "oeil")
+    for (x, y) in ((-3, -7), (2, -2), (-1, -1)):
+        f.box("tete", (x, y, -4.2), (1, 1, 1), "etoile")
+    f.part("couronne", "tete", (0, -9, 0), anim=[W("spin", "y", speed=0.6)])
+    for i in range(8):
+        a = i * PI / 4
+        e = f.part("pointe%d" % i, "couronne", (math.cos(a) * 4, 0, math.sin(a) * 4))
+        f.box(e, (-0.5, -3 if i % 2 == 0 else -2, -0.5), (1, 3 if i % 2 == 0 else 2, 1), "nebuleuse")
+    for side in (1, -1):
+        a = f.part("bras" + str(side), "corps", (6.5 * side, -13, 0), (-0.3, 0, 0.3 * side), [W("idle", "x", 0.1, 0.6, side), W("attack", "x", -1.4)])
+        f.box(a, (-2, -1, -2), (4, 13, 4), "vide2")
+        f.box(a, (-1, 4, -2.2), (1, 1, 1), "etoile")
+        f.box(a, (-2.5, 11, -2.5), (5, 3, 5), "vide")
+    # planètes en orbite, l'une avec un anneau
+    for k, (r, sp, sz, mat) in enumerate(((13, 0.5, 4, "planete"), (17, -0.3, 3, "anneau"), (10, 0.9, 2, "nebuleuse"))):
+        o = f.part("orbite%d" % k, "corps", (0, -8, 0), (0.3 * (k - 1), k * 2.1, 0), [W("spin", "y", speed=sp)])
+        pl = f.part("planete%d" % k, o, (r, 0, 0))
+        f.box(pl, (-sz / 2, -sz / 2, -sz / 2), (sz, sz, sz), mat)
+        if k == 0:
+            f.box(pl, (-sz, -0.25, -sz), (sz * 2, 0.5, sz * 2), "anneau")
+    return f
+
+
+BOSSES = [roi_des_goules, colosse, yeti_alpha, gardien_des_sables, heraut_du_neant, gardien_du_temps, gardien_de_l_espace]
 
 FORMS = [golem_de_cristal, scarabee_titan, wyverne, rampant, loup_garou, treant, mante, champignon, fourmi, basilic] + EXTRA + BOSSES
 

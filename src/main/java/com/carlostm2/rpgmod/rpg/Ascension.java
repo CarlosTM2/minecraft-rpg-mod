@@ -25,6 +25,7 @@ public final class Ascension {
 	public static void onLevelUp(ServerPlayer p, int from, int to) {
 		if (from < SECOND_CLASS_LEVEL && to >= SECOND_CLASS_LEVEL && RpgAttachments.secondClass(p).isEmpty()) offerSecondClass(p);
 		if (from < AWAKEN_LEVEL && to >= AWAKEN_LEVEL) awaken(p);
+		if (from < Fusion.LEVEL && to >= Fusion.LEVEL) Fusion.offer(p);
 	}
 
 	/** Message cliquable : la liste des classes possibles en deuxième classe. */
@@ -127,6 +128,11 @@ public final class Ascension {
 		RpgClass second = RpgAttachments.secondClass(p).orElse(null);
 		Element e = RpgAttachments.element(p).orElse(null);
 		var t = com.carlostm2.rpgmod.title.Titles.data(p);
+		Fusion.Kind fu = Fusion.fusion(p).orElse(null);
+		if (main == RpgClass.MAGE && fu == Fusion.Kind.VIDE) return java.util.Optional.of(Awakening.MAGE_DU_VIDE);
+		if (main == RpgClass.INVOCATEUR && fu == Fusion.Kind.VIDE) return java.util.Optional.of(Awakening.INVOCATEUR_DU_VIDE);
+		if (main == RpgClass.GARDIEN && fu == Fusion.Kind.ABIME) return java.util.Optional.of(Awakening.GARDIEN_DE_L_ABIME);
+		if (main == RpgClass.VOLEUR && e == Element.FOUDRE && Fusion.has(p, Fusion.Hidden.TEMPS)) return java.util.Optional.of(Awakening.CHRONOMANCIEN);
 		if (main == RpgClass.CHASSEUR && second == RpgClass.MOINE && e == Element.LUMIERE && t.counter("wither_arc_jour") >= 1)
 			return java.util.Optional.of(Awakening.ELU_D_APOLLON);
 		if (main == RpgClass.LANCIER && second == RpgClass.MAGE && e == Element.EAU && t.counter("gardiens_anciens") >= 3
@@ -181,6 +187,8 @@ public final class Ascension {
 				+ RpgAttachments.secondClass(p).map(c -> c.displayName).orElse(d.level() >= SECOND_CLASS_LEVEL ? "à choisir" : "—")).withStyle(ChatFormatting.GRAY));
 		String ev = RpgAttachments.mastery(p) ? "Maîtrise" : RpgAttachments.awakening(p).map(a -> a.displayName).orElse("—");
 		p.sendSystemMessage(Component.literal("Éveil (niv. " + AWAKEN_LEVEL + ") : " + ev).withStyle(ChatFormatting.GRAY));
+		p.sendSystemMessage(Component.literal(Fusion.summary(p)).withStyle(ChatFormatting.GRAY));
+		Fusion.offer(p);
 		var ps = AwakeningPassives.of(p);
 		if (ps != null) p.sendSystemMessage(Component.literal("Passif : " + ps.displayName + " — " + ps.text).withStyle(ChatFormatting.YELLOW));
 		if (d.level() >= SECOND_CLASS_LEVEL && RpgAttachments.secondClass(p).isEmpty() && RpgAttachments.awakeningId(p).isEmpty()) offerSecondClass(p);

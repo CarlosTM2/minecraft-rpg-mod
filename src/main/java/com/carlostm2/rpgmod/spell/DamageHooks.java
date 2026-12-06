@@ -104,6 +104,7 @@ public final class DamageHooks {
 					? RpgAttachments.element(sp).orElse(weaponEl) : weaponEl;
 			if (el != null && out > 0) {
 				out *= 1f + com.carlostm2.rpgmod.rpg.ElementStats.damage(sp, el) / 100f;
+				out *= com.carlostm2.rpgmod.rpg.Fusion.damageMult(sp);
 				int res = victim instanceof net.minecraft.world.entity.player.Player vp2
 						? com.carlostm2.rpgmod.rpg.ElementStats.resist(vp2, el)
 						: com.carlostm2.rpgmod.rpg.ElementStats.mobRes(victim.getType(), el);

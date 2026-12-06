@@ -546,5 +546,7 @@
   "entity.rpgmod.salamandre_de_feu": "Salamandre de feu",
   "entity.rpgmod.basilic_des_sables": "Basilic des sables",
   "entity.rpgmod.scarabee_titan": "Scarabée titan",
-  "entity.rpgmod.rampant_des_abysses": "Rampant des abysses"
+  "entity.rpgmod.rampant_des_abysses": "Rampant des abysses",
+  "entity.rpgmod.gardien_du_temps": "Gardien du Temps",
+  "entity.rpgmod.gardien_de_l_espace": "Gardien de l'Espace"
 }

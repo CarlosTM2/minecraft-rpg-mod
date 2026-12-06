@@ -52,6 +52,7 @@ public class RpgMod implements ModInitializer {
 		com.carlostm2.rpgmod.title.Titles.init();
 		com.carlostm2.rpgmod.prof.Professions.init();
 		RpgAttachments.init();
+		com.carlostm2.rpgmod.rpg.Fusion.init();
 		MobLevels.init();
 		SpellEngine.init();
 		RpgNetwork.init();

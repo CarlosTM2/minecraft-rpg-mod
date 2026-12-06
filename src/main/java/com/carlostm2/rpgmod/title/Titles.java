@@ -145,6 +145,11 @@ public final class Titles {
 					b(Stat.VITALITE, 6, Stat.FORCE, 6, Stat.INTELLIGENCE, 6, Stat.CHANCE, 4),
 					p -> lvl(p) >= 200 && RpgAttachments.get(p).clazz().orElse(null) == c && firstOwner(p.level().getServer(), "legende_" + c.id) == null);
 		}
+		t("gardien_du_temps", "Arrêteur du Temps", L, true, "Vaincre le Gardien du Temps", b(Stat.AGILITE, 4, Stat.SAGESSE, 4), p -> c(p, "element_temps") >= 1);
+		t("gardien_de_l_espace", "Arpenteur des étoiles", L, true, "Vaincre le Gardien de l'Espace", b(Stat.INTELLIGENCE, 4, Stat.AGILITE, 4), p -> c(p, "element_espace") >= 1);
+		t("fusion_vide", "Porteur du Vide", L, false, "Fusionner lumière et ombre", b(Stat.INTELLIGENCE, 5, Stat.FORCE, 3), p -> c(p, "fusion_vide") >= 1);
+		t("fusion_eternite", "Éternel", L, true, "Fusionner lumière et Temps", b(Stat.VITALITE, 5, Stat.SAGESSE, 3), p -> c(p, "fusion_eternite") >= 1);
+		t("fusion_abime", "Seigneur de l'Abîme", M, true, "Fusionner ombre et Espace (un seul par serveur)", b(Stat.FORCE, 6, Stat.INTELLIGENCE, 6), p -> c(p, "fusion_abime") >= 1);
 		t("disciplines", "Discipliné", E, false, "Finir les quêtes quotidiennes 7 jours d'affilée", b(Stat.SAGESSE, 3, Stat.VITALITE, 2), p -> c(p, "serie_7") >= 1);
 		t("enfant_lune_de_sang", "Enfant de la lune de sang", E, true, "Abattre 100 monstres pendant des lunes de sang", b(Stat.FORCE, 3, Stat.CHANCE, 2), p -> c(p, "lune_de_sang") >= 100);
 		t("tueur_de_titans", "Tueur de titans", L, false, "Participer à la chute d'un boss mondial", b(Stat.FORCE, 4, Stat.VITALITE, 4), p -> c(p, "boss_mondiaux") >= 1);

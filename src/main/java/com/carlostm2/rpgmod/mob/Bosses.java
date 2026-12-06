@@ -433,4 +433,153 @@ public final class Bosses {
 			return new Material[]{Material.ETOILE_DU_NEANT, Material.FRAGMENT_ABYSSAL};
 		}
 	}
+
+	// ------------------------------------------------------------------ Boss cachés : Temps et Espace
+
+	/** Gardien du Temps : ralentit le temps autour de lui, rembobine ses blessures une fois, aiguilles qui balaient l'arène. */
+	public static class GardienDuTemps extends Boss {
+		private boolean rewound;
+		private final java.util.ArrayDeque<Float> history = new java.util.ArrayDeque<>();
+
+		public GardienDuTemps(EntityType<? extends Zombie> type, Level level) {
+			super(type, level, BossEvent.BossBarColor.YELLOW);
+		}
+
+		@Override
+		public void tick() {
+			super.tick();
+			if (!(level() instanceof ServerLevel) || tickCount % 20 != 0) return;
+			history.addLast(getHealth());
+			if (history.size() > 8) history.removeFirst();
+		}
+
+		@Override
+		public void onHit(LivingEntity target) {
+			RpgMob.effect(target, MobEffects.SLOWNESS, 60, 2);
+		}
+
+		/** Arrêt du temps : les joueurs proches sont figés un instant (lenteur extrême, fatigue), puis un coup. */
+		@Override
+		protected void abilityA(LivingEntity target) {
+			for (Player p : playersAround(10)) {
+				RpgMob.effect(p, MobEffects.SLOWNESS, 50, 6);
+				RpgMob.effect(p, MobEffects.MINING_FATIGUE, 80, 2);
+			}
+			ring(ParticleTypes.END_ROD, 10, 60);
+			sl().playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 2f, 0.6f);
+			com.carlostm2.rpgmod.spell.Tasks.later(30, () -> {
+				if (isAlive() && target.isAlive() && target instanceof Player p && distanceTo(p) < 12) hit(p, dmg(1.4f), 1.0, 0.3);
+			});
+		}
+
+		/** Aiguilles : deux rayons de sable tournent autour de lui et blessent ceux qu'ils traversent. */
+		@Override
+		protected void abilityB(LivingEntity target) {
+			int turns = enraged ? 3 : 2;
+			com.carlostm2.rpgmod.spell.Tasks.repeat(2, 40, k -> {
+				if (!isAlive()) return false;
+				double base = k * Math.PI / 20 * turns;
+				for (int hand = 0; hand < 2; hand++) {
+					double a = base + hand * Math.PI;
+					for (double r = 1; r <= 9; r += 0.8)
+						sl().sendParticles(ParticleTypes.WAX_ON, getX() + Math.cos(a) * r, getY() + 0.4, getZ() + Math.sin(a) * r, 1, 0, 0, 0, 0);
+					for (Player p : playersAround(9.5)) {
+						double pa = Math.atan2(p.getZ() - getZ(), p.getX() - getX());
+						double diff = Math.abs(Math.atan2(Math.sin(pa - a), Math.cos(pa - a)));
+						if (diff < 0.18 && p.hurtTime == 0) hit(p, dmg(0.7f), 0.6, 0.2);
+					}
+				}
+				return true;
+			});
+			sl().playSound(null, getX(), getY(), getZ(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 2f, 0.5f);
+		}
+
+		/** Rembobinage : une fois par combat, revient à ses PV d'il y a 8 secondes. */
+		@Override
+		protected void onEnrage() {
+			super.onEnrage();
+			if (rewound || history.isEmpty()) return;
+			rewound = true;
+			float past = history.peekFirst();
+			setHealth(Math.max(getHealth(), Math.min(getMaxHealth(), past)));
+			sl().sendParticles(ParticleTypes.REVERSE_PORTAL, getX(), getY() + 2, getZ(), 120, 1, 2, 1, 0.2);
+			for (ServerPlayer p : sl().players())
+				if (p.distanceToSqr(this) < 48 * 48) p.sendSystemMessage(Component.literal("Le Gardien du Temps rembobine ses blessures !").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+		}
+
+		@Override
+		protected Material[] signatureMaterials() {
+			return new Material[]{Material.CRISTAL_ELEMENTAIRE, Material.ETOILE_DU_NEANT};
+		}
+	}
+
+	/** Gardien de l'Espace : puits de gravité, téléportations, pluie d'étoiles. */
+	public static class GardienDeLEspace extends Boss {
+		public GardienDeLEspace(EntityType<? extends Zombie> type, Level level) {
+			super(type, level, BossEvent.BossBarColor.BLUE);
+		}
+
+		@Override
+		public void onHit(LivingEntity target) {
+			RpgMob.effect(target, MobEffects.LEVITATION, 20, 0);
+		}
+
+		/** Puits de gravité : attire les joueurs vers lui pendant 2 s, puis onde de choc. */
+		@Override
+		protected void abilityA(LivingEntity target) {
+			com.carlostm2.rpgmod.spell.Tasks.repeat(2, 20, k -> {
+				if (!isAlive()) return false;
+				for (Player p : playersAround(14)) {
+					Vec3 d = position().subtract(p.position());
+					if (d.lengthSqr() < 4) continue;
+					Vec3 pull = d.normalize().scale(0.35);
+					p.setDeltaMovement(p.getDeltaMovement().add(pull.x, 0.02, pull.z));
+					p.needsSync = true;
+					if (p instanceof ServerPlayer sp) com.carlostm2.rpgmod.spell.Caster.setVelocity(sp, p.getDeltaMovement());
+				}
+				ring(ParticleTypes.PORTAL, 6 - k * 0.25, 30);
+				return true;
+			});
+			com.carlostm2.rpgmod.spell.Tasks.later(42, () -> {
+				if (!isAlive()) return;
+				sl().sendParticles(ParticleTypes.SONIC_BOOM, getX(), getY() + 1, getZ(), 1, 0, 0, 0, 0);
+				for (Player p : playersAround(5)) hit(p, dmg(1.5f), 1.6, 0.6);
+			});
+			sl().playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 2f, 0.5f);
+		}
+
+		/** Pluie d'étoiles : marques au sol qui explosent ; en rage, il échange de place avec sa cible avant. */
+		@Override
+		protected void abilityB(LivingEntity target) {
+			if (enraged) {
+				Vec3 me = position();
+				teleportTo(target.getX(), target.getY(), target.getZ());
+				target.teleportTo(me.x, me.y, me.z);
+				sl().sendParticles(ParticleTypes.REVERSE_PORTAL, getX(), getY() + 1.5, getZ(), 60, 0.6, 1, 0.6, 0.3);
+			}
+			RandomSource r = getRandom();
+			int n = enraged ? 8 : 5;
+			for (int i = 0; i < n; i++) {
+				Vec3 at = (i == 0 ? target.position() : position()).add(r.nextDouble() * 12 - 6, 0, r.nextDouble() * 12 - 6);
+				com.carlostm2.rpgmod.spell.Tasks.repeat(5, 6, k -> {
+					sl().sendParticles(ParticleTypes.END_ROD, at.x, at.y + 8 - k, at.z, 3, 0.2, 0.2, 0.2, 0);
+					for (int a = 0; a < 12; a++) {
+						double ang = Math.PI * 2 * a / 12;
+						sl().sendParticles(ParticleTypes.GLOW, at.x + Math.cos(ang) * 2, at.y + 0.2, at.z + Math.sin(ang) * 2, 1, 0, 0, 0, 0);
+					}
+					return true;
+				});
+				com.carlostm2.rpgmod.spell.Tasks.later(32, () -> {
+					sl().sendParticles(ParticleTypes.FIREWORK, at.x, at.y + 0.5, at.z, 40, 0.8, 0.5, 0.8, 0.1);
+					for (Player p : level().getEntitiesOfClass(Player.class, new net.minecraft.world.phys.AABB(at, at).inflate(2.2, 2, 2.2))) hit(p, dmg(1f), 0.8, 0.8);
+				});
+			}
+			sl().playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, 2f, 0.5f);
+		}
+
+		@Override
+		protected Material[] signatureMaterials() {
+			return new Material[]{Material.ETOILE_DU_NEANT, Material.CRISTAL_ELEMENTAIRE};
+		}
+	}
 }

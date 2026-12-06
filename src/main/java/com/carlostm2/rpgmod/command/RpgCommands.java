@@ -58,6 +58,26 @@ public final class RpgCommands {
 									com.carlostm2.rpgmod.party.Parties.leave(ctx.getSource().getPlayerOrException());
 									return 1;
 								})))
+						.then(Commands.literal("fusion")
+								.then(Commands.argument("id", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx -> {
+									com.carlostm2.rpgmod.rpg.Fusion.fuse(ctx.getSource().getPlayerOrException(),
+											com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "id"));
+									return 1;
+								})))
+						.then(Commands.literal("boss_cache")
+								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+								.then(Commands.literal("temps").executes(ctx -> {
+									ServerPlayer p = ctx.getSource().getPlayerOrException();
+									com.carlostm2.rpgmod.rpg.Fusion.spawn((net.minecraft.server.level.ServerLevel) p.level(), p,
+											com.carlostm2.rpgmod.mob.Monsters.GARDIEN_DU_TEMPS, Math.max(110, RpgAttachments.get(p).level()), "Le Gardien du Temps apparaît !");
+									return 1;
+								}))
+								.then(Commands.literal("espace").executes(ctx -> {
+									ServerPlayer p = ctx.getSource().getPlayerOrException();
+									com.carlostm2.rpgmod.rpg.Fusion.spawn((net.minecraft.server.level.ServerLevel) p.level(), p,
+											com.carlostm2.rpgmod.mob.Monsters.GARDIEN_DE_L_ESPACE, Math.max(160, RpgAttachments.get(p).level()), "Le Gardien de l'Espace apparaît !");
+									return 1;
+								})))
 						.then(Commands.literal("ascension").executes(ctx -> {
 							com.carlostm2.rpgmod.rpg.Ascension.status(ctx.getSource().getPlayerOrException());
 							return 1;

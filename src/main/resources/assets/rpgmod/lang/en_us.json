@@ -546,5 +546,7 @@
   "entity.rpgmod.salamandre_de_feu": "Fire Salamander",
   "entity.rpgmod.basilic_des_sables": "Sand Basilisk",
   "entity.rpgmod.scarabee_titan": "Titan Beetle",
-  "entity.rpgmod.rampant_des_abysses": "Abyssal Crawler"
+  "entity.rpgmod.rampant_des_abysses": "Abyssal Crawler",
+  "entity.rpgmod.gardien_du_temps": "Warden of Time",
+  "entity.rpgmod.gardien_de_l_espace": "Warden of Space"
 }

@@ -122,6 +122,8 @@ public final class MonsterRenderers {
 		zombie(Monsters.YETI_ALPHA, "yeti_alpha", 2.5f);
 		zombie(Monsters.GARDIEN_DES_SABLES, "gardien_des_sables", 2.25f);
 		zombie(Monsters.HERAUT_DU_NEANT, "heraut_du_neant", 2.65f);
+		zombie(Monsters.GARDIEN_DU_TEMPS, "gardien_du_temps", 2.5f);
+		zombie(Monsters.GARDIEN_DE_L_ESPACE, "gardien_de_l_espace", 2.6f);
 		zombie(Monsters.GOBELIN_VOLEUR, "gobelin_voleur", 0.6f);
 		zombie(Monsters.OGRE_DES_COLLINES, "ogre_des_collines", 1.85f);
 		zombie(Monsters.ROI_OGRE, "roi_ogre", 2.8f);
