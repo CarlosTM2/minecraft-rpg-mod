@@ -265,6 +265,13 @@ public final class Region {
 			int x0 = (int) Math.floor(rx - 10), x1 = (int) Math.ceil(rx + 10);
 			bridge(x0, x1);
 		}
+		// Allée de cyprès coniques qui cadre la route jusqu'à la porte (comme les grandes avenues des villes de Wynncraft).
+		java.util.Random cr = new java.util.Random(a * 97L + 5);
+		for (int t = WALL + 12; t < HALF - 26; t += 9)
+			for (int side : new int[]{-1, 1}) {
+				int dx = sx * t + (sz != 0 ? side * 7 : 0), dz = sz * t + (sx != 0 ? side * 7 : 0);
+				cypress(cx + dx, h(dx, dz) + 1, cz + dz, 7 + cr.nextInt(4), cr.nextLong());
+			}
 		// Bornes et lanternes tous les 20 blocs hors de la ville.
 		for (int t = WALL + 12; t < HALF - 20; t += 20) {
 			int dx = sx * t + (sz != 0 ? 3 : 0), dz = sz * t + (sx != 0 ? 3 : 0);
@@ -272,6 +279,29 @@ public final class Region {
 			l.setBlock(new BlockPos(cx + dx, y, cz + dz), Blocks.STONE_BRICK_WALL.defaultBlockState(), 2);
 			l.setBlock(new BlockPos(cx + dx, y + 1, cz + dz), Blocks.SPRUCE_FENCE.defaultBlockState(), 2);
 			l.setBlock(new BlockPos(cx + dx, y + 2, cz + dz), Blocks.LANTERN.defaultBlockState(), 2);
+		}
+	}
+
+	/** Cyprès : tronc court, colonne de feuillage en fuseau (large au tiers bas, pointue en haut), deux verts mêlés. */
+	private void cypress(int x, int y, int z, int H, long seed) {
+		for (int ox = -2; ox <= 2; ox++)
+			for (int oz = -2; oz <= 2; oz++)
+				for (int oy = 0; oy <= H + 1; oy++) {
+					var st = l.getBlockState(new BlockPos(x + ox, y + oy, z + oz));
+					if (!st.isAir() && !st.canBeReplaced()) return;
+				}
+		java.util.Random r = new java.util.Random(seed);
+		for (int k = 0; k <= H; k++) {
+			double t = k / (double) H;
+			double rad = k == 0 ? 0 : t < 0.35 ? 1.0 + t * 1.6 : 1.56 * (1 - (t - 0.35) / 0.65) + 0.35;
+			for (int ox = -2; ox <= 2; ox++)
+				for (int oz = -2; oz <= 2; oz++) {
+					if (ox * ox + oz * oz > rad * rad + 0.2) continue;
+					BlockPos p = new BlockPos(x + ox, y + k, z + oz);
+					Block leaf = r.nextInt(4) == 0 ? Blocks.DARK_OAK_LEAVES : Blocks.SPRUCE_LEAVES;
+					l.setBlock(p, Interiors.prop(leaf.defaultBlockState(), "persistent", "true"), 2);
+				}
+			if (k < H - 1) l.setBlock(new BlockPos(x, y + k, z), Blocks.SPRUCE_LOG.defaultBlockState(), 2);
 		}
 	}
 
@@ -560,6 +590,8 @@ public final class Region {
 		views.add(new double[]{cx - 82.5, h(-82, -16) + 22, cz - 16.5, 45, 35});
 		views.add(new double[]{cx - 60.5, h(-60, 0) + 3, cz + 0.5, 90, 3});
 		views.add(new double[]{cx + 0.5, base + 70, cz + 60.5, 180, 50});
+		views.add(new double[]{cx + 200.5, h(200, 0) + 4, cz + 0.5, 90, 2});
+		views.add(new double[]{cx + 72.5, h(72, 12) + 9, cz + 14.5, 120, 14});
 		// vue d'ensemble en dernier : les chunks lointains ont eu le temps de charger
 		views.add(new double[]{cx + 150.5, base + 75, cz + 150.5, 135, 30});
 	}

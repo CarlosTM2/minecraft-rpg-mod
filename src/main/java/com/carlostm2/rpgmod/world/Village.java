@@ -361,6 +361,35 @@ public final class Village {
 				}
 			}
 		}
+		// --- profondeur à la Wynncraft : les poteaux des étages avancent d'un bloc devant l'enduit, et chaque plancher
+		// montre ses bouts de poutres (face ronde du rondin) sous les poteaux.
+		if (st.framed && !stable) {
+			int m = pattern == 1 ? 2 : pattern == 2 ? 4 : 3;
+			if (windowKind == 0) windowKind = 1; // pas de volets contre des poteaux saillants
+			java.util.Set<Integer> wins = new java.util.HashSet<>();
+			for (int a2 : spots(hw)) wins.add(a2);
+			if (hw >= 4) wins.add(0);
+			for (int i = 1; i < F; i++) {
+				int y1 = 4 * i;
+				for (int x = -hw + 1; x <= hw - 1; x++) {
+					if (Math.floorMod(x, m) != 0 || wins.contains(x)) continue;
+					for (int[] w : new int[][]{{fz0, -1}, {d - 1, 1}}) {
+						int oz = w[0] + w[1];
+						f.set(x, y1, oz, log(st.post, Direction.Axis.Z));
+						for (int j = 1; j <= 3; j++) f.set(x, y1 + j, oz, log(st.post, Direction.Axis.Y));
+					}
+				}
+				for (int z = fz0 + 1; z <= d - 2; z++) {
+					boolean win = (z - 2) % 3 == 0 && z >= 2 && z <= d - 3;
+					if (Math.floorMod(z, m) != 0 || win) continue;
+					for (int sx : new int[]{-1, 1}) {
+						int ox = sx * (hw + 1);
+						f.set(ox, y1, z, log(st.post, Direction.Axis.X));
+						for (int j = 1; j <= 3; j++) f.set(ox, y1 + j, z, log(st.post, Direction.Axis.Y));
+					}
+				}
+			}
+		}
 		// --- fenêtres
 		for (int i = 0; i < F; i++) {
 			int yw = i == 0 ? 1 : 4 * i + 1, zf = i == 0 ? 0 : fz0;
