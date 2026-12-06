@@ -18,8 +18,11 @@ import java.util.function.Consumer;
 
 /** Onglet Titres : collection (secrets cachés), bonus, titre affiché. */
 final class TitlesTab {
-	private static final int ROW = 15, COL_W = 122, PER_COL = 13;
+	private static final int ROW = 15, COL_W = 122, PER_COL = 13, PER_PAGE = 3 * PER_COL;
 	private final List<Button> rows = new ArrayList<>();
+	/** Page affichée (les titres dépassent la place d'un écran depuis l'Ascension). */
+	private static int page;
+	private int offset;
 
 	private int[] pos(int left, int top, int i) {
 		return new int[]{left + 12 + (i / PER_COL) * (COL_W + 4), top + 42 + (i % PER_COL) * ROW};
@@ -28,9 +31,22 @@ final class TitlesTab {
 	void init(int left, int top, Player p, Consumer<Button> add, Runnable rebuild) {
 		rows.clear();
 		List<Title> all = Titles.all();
-		for (int i = 0; i < all.size(); i++) {
+		int pages = Math.max(1, (all.size() + PER_PAGE - 1) / PER_PAGE);
+		page = Math.max(0, Math.min(page, pages - 1));
+		offset = page * PER_PAGE;
+		if (pages > 1) {
+			add.accept(Button.builder(Component.literal("<"), btn -> {
+				page = (page + pages - 1) % pages;
+				rebuild.run();
+			}).bounds(left + 400 - 70, top + 29, 16, 12).build());
+			add.accept(Button.builder(Component.literal(">"), btn -> {
+				page = (page + 1) % pages;
+				rebuild.run();
+			}).bounds(left + 400 - 30, top + 29, 16, 12).build());
+		}
+		for (int i = offset; i < Math.min(all.size(), offset + PER_PAGE); i++) {
 			Title t = all.get(i);
-			int[] xy = pos(left, top, i);
+			int[] xy = pos(left, top, i - offset);
 			Button b = Button.builder(Component.literal(t.name()), btn -> {
 				TitleData d = Titles.data(p);
 				if (!d.has(t.id())) return;
@@ -44,6 +60,8 @@ final class TitlesTab {
 	void drawBackground(RpgMenuScreen s, GuiGraphicsExtractor g, Font font, int left, int top, int w, int h, Player p) {
 		TitleData d = Titles.data(p);
 		s.panelPublic(g, left + 8, top + 28, left + w - 8, top + h - 8, "Titres — " + d.unlocked().size() + " / " + Titles.all().size());
+		int pages = Math.max(1, (Titles.all().size() + PER_PAGE - 1) / PER_PAGE);
+		if (pages > 1) g.text(font, (page + 1) + "/" + pages, left + w - 52, top + 31, 0xFFD5D0C4, false);
 	}
 
 	void drawForeground(GuiGraphicsExtractor g, Font font, Player p, int mx, int my) {
@@ -51,7 +69,7 @@ final class TitlesTab {
 		List<Title> all = Titles.all();
 		for (int i = 0; i < rows.size(); i++) {
 			Button b = rows.get(i);
-			Title t = all.get(i);
+			Title t = all.get(i + offset);
 			boolean has = d.has(t.id()), first = d.first(t.id()), shown = d.shown().equals(t.id());
 			int x = b.getX(), y = b.getY();
 			int color = t.rarity().color | 0xFF000000;
