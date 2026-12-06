@@ -416,10 +416,11 @@ public final class ClientSelfTest {
 					else if (i == 5) {
 						// Les cinq boss alignés au sud de la capitale, immobiles, face à la caméra.
 						var ids = new net.minecraft.world.entity.EntityType<?>[]{com.carlostm2.rpgmod.mob.Monsters.ROI_DES_GOULES, com.carlostm2.rpgmod.mob.Monsters.COLOSSE_DE_LA_FORET,
-								com.carlostm2.rpgmod.mob.Monsters.YETI_ALPHA, com.carlostm2.rpgmod.mob.Monsters.GARDIEN_DES_SABLES, com.carlostm2.rpgmod.mob.Monsters.HERAUT_DU_NEANT};
+								com.carlostm2.rpgmod.mob.Monsters.YETI_ALPHA, com.carlostm2.rpgmod.mob.Monsters.GARDIEN_DES_SABLES, com.carlostm2.rpgmod.mob.Monsters.HERAUT_DU_NEANT,
+								com.carlostm2.rpgmod.mob.Monsters.GARDIEN_DU_TEMPS, com.carlostm2.rpgmod.mob.Monsters.GARDIEN_DE_L_ESPACE};
 						int bz = c.getZ() + 60;
 						for (int n = 0; n < ids.length; n++) {
-							int bx = c.getX() + (n - 2) * 8;
+							int bx = c.getX() + (n - 3) * 8;
 							lv.getChunk(bx >> 4, bz >> 4);
 							int gy = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
 							var m = (net.minecraft.world.entity.Mob) ids[n].create(lv, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
@@ -432,7 +433,7 @@ public final class ClientSelfTest {
 							lv.addFreshEntity(m);
 						}
 						int gy = lv.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getX(), bz);
-						v = new double[]{c.getX() + 0.5, gy + 6, bz - 24.5, 0, 8};
+						v = new double[]{c.getX() + 0.5, gy + 8, bz - 32.5, 0, 9};
 					} else {
 						// Une faille de portail (rang S, rouge) à l'est.
 						int gx = c.getX() + 70, gz = c.getZ() + 60;
