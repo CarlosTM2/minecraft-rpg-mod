@@ -489,7 +489,6 @@ public final class Region {
 		});
 		// --- vues de test
 		views.clear();
-		views.add(new double[]{cx + 150.5, base + 75, cz + 150.5, 135, 30});
 		views.add(new double[]{cx + 110.5, h(110, 0) + 3, cz + 0.5, 90, 4});
 		views.add(new double[]{cx + 110.5, h(108, 14) + 13, cz + 16.5, 140, 26});
 		views.add(new double[]{cx + 16.5, h(16, 112) + 16, cz + 112.5, 125, 22});
@@ -499,6 +498,8 @@ public final class Region {
 		views.add(new double[]{cx - 82.5, h(-82, -16) + 22, cz - 16.5, 45, 35});
 		views.add(new double[]{cx - 60.5, h(-60, 0) + 3, cz + 0.5, 90, 3});
 		views.add(new double[]{cx + 0.5, base + 70, cz + 60.5, 180, 50});
+		// vue d'ensemble en dernier : les chunks lointains ont eu le temps de charger
+		views.add(new double[]{cx + 150.5, base + 75, cz + 150.5, 135, 30});
 	}
 
 	private void ringWalk(int R, int sideSign, long salt) {
