@@ -480,28 +480,36 @@ public final class Region {
 		views.add(new double[]{cx + 190, base + 122, cz + 190, 135, 30});
 		views.add(new double[]{cx + 110.5, h(110, 0) + 3, cz + 0.5, 90, 4});
 		views.add(new double[]{cx + 110.5, h(108, 14) + 13, cz + 16.5, 140, 26});
-		views.add(new double[]{cx + 8.5, h(8, 95) + 3, cz + 95.5, 90, -8});
+		views.add(new double[]{cx + 12.5, h(12, 108) + 8, cz + 108.5, 112, 10});
 		double an = Math.toRadians(30);
 		int vx = (int) Math.round(Math.cos(an) * MID), vz = (int) Math.round(Math.sin(an) * MID);
 		views.add(new double[]{cx + vx + 0.5, h(vx, vz) + 3, cz + vz + 0.5, 30, 4});
-		views.add(new double[]{cx - 88.5, h(-88, -5) + 5, cz - 5.5, 35, 12});
-		views.add(new double[]{cx - 60.5, h(-60, 0) + 3, cz + 0.5, 270, 3});
+		views.add(new double[]{cx - 80.5, h(-80, -12) + 12, cz - 12.5, 40, 22});
+		views.add(new double[]{cx - 60.5, h(-60, 0) + 3, cz + 0.5, 90, 3});
+		views.add(new double[]{cx + 0.5, base + 70, cz + 60.5, 180, 50});
 	}
 
 	private void ringWalk(int R, int sideSign, long salt) {
 		java.util.Random r = new java.util.Random(salt);
 		double ang = r.nextDouble() * 0.1;
-		double rr = R + sideSign * 5;
 		while (ang < Math.PI * 2) {
 			Village.Type ty = pickType(r, false);
 			Village.Spec s = Village.spec(ty, r.nextLong());
 			int w = 2 * s.hw() + 1;
-			double mid = ang + (w / 2.0) / rr;
-			int px = (int) Math.round(Math.cos(mid) * rr), pz = (int) Math.round(Math.sin(mid) * rr);
-			double vx = -sideSign * Math.cos(mid), vz = -sideSign * Math.sin(mid);
-			Direction face = Math.abs(vx) > Math.abs(vz) ? (vx > 0 ? Direction.EAST : Direction.WEST) : (vz > 0 ? Direction.SOUTH : Direction.NORTH);
-			if (place(s, px, pz, face, true)) {
-				int gap = 1 + r.nextInt(4);
+			boolean ok = false;
+			// La façade est toujours alignée nord-sud ou est-ouest : en biais, on recule la maison jusqu'à ce qu'elle
+			// ne morde plus sur la chaussée (rue en dents de scie, comme dans les vieilles villes).
+			for (int extra = 0; extra <= 8 && !ok; extra += 2) {
+				double rr = R + sideSign * (5 + extra);
+				double mid = ang + (w / 2.0) / rr;
+				int px = (int) Math.round(Math.cos(mid) * rr), pz = (int) Math.round(Math.sin(mid) * rr);
+				double vx = -sideSign * Math.cos(mid), vz = -sideSign * Math.sin(mid);
+				Direction face = Math.abs(vx) > Math.abs(vz) ? (vx > 0 ? Direction.EAST : Direction.WEST) : (vz > 0 ? Direction.SOUTH : Direction.NORTH);
+				ok = place(s, px, pz, face, true);
+			}
+			double rr = R + sideSign * 5;
+			if (ok) {
+				int gap = 1 + r.nextInt(3);
 				ang += (w + gap) / rr;
 				if (gap >= 3 && r.nextBoolean()) {
 					double ga = ang - (gap - 1) / rr;

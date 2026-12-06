@@ -277,7 +277,7 @@ public final class ClientSelfTest {
 		if (!regionStarted) {
 			regionStarted = true;
 			server(mc, sp -> {
-				var l = (net.minecraft.server.level.ServerLevel) sp.level();
+				var l = sp.level().getServer().overworld();
 				int x = (int) sp.getX() + 1400, z = (int) sp.getZ();
 				com.carlostm2.rpgmod.world.Region.start(l, x, z);
 				RpgMod.LOGGER.info("CLIENTTEST région lancée en {} {} ({} étapes)", x, z, com.carlostm2.rpgmod.world.Region.total);
@@ -300,7 +300,7 @@ public final class ClientSelfTest {
 			if (k == 0) mc.options.renderDistance().set(20);
 			double[] v = views[k];
 			server(mc, sp -> {
-				var l = (net.minecraft.server.level.ServerLevel) sp.level();
+				var l = sp.level().getServer().overworld();
 				var srv = l.getServer();
 				for (String cmd : new String[]{"time set day", "time set 6000", "weather clear"}) {
 					try {
@@ -324,7 +324,7 @@ public final class ClientSelfTest {
 			sp.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
 			sp.getAbilities().flying = true;
 			sp.onUpdateAbilities();
-			var l = (net.minecraft.server.level.ServerLevel) sp.level();
+			var l = sp.level().getServer().overworld();
 			long t0 = System.currentTimeMillis();
 			var list = new java.util.ArrayList<>(com.carlostm2.rpgmod.world.Showcase.buildAll(l, (int) sp.getX() + 40, (int) sp.getZ() + 60));
 			// Les constructions du monde, pour les juger avec le même œil : capitale, fort, crypte, camp, ruine.
