@@ -377,6 +377,14 @@ public final class Village {
 			Block ch = s.type == Type.FORGE ? Blocks.COBBLESTONE : pick(r, Blocks.BRICKS, Blocks.BRICKS, Blocks.COBBLESTONE, Blocks.STONE_BRICKS);
 			if (s.type == Type.FORGE) side = -hw;
 			int sgn = side > 0 ? 1 : -1;
+			// hauteur du toit à l'endroit de la cheminée : elle le dépasse de deux blocs, pas plus
+			int local = base;
+			for (int y = top; y >= base; y--)
+				if (!f.get(side, y, zc).isAir()) {
+					local = y;
+					break;
+				}
+			top = local;
 			for (int y = 0; y <= top + 2; y++) f.set(side, y, zc, ch);
 			for (int y = 0; y <= base; y++) f.set(side + sgn, y, zc, ch);
 			f.set(side + sgn, base + 1, zc, stair(s.type == Type.FORGE ? Blocks.COBBLESTONE_STAIRS : Blocks.BRICK_STAIRS, sgn > 0 ? Direction.WEST : Direction.EAST, false));

@@ -489,14 +489,14 @@ public final class Region {
 		});
 		// --- vues de test
 		views.clear();
-		views.add(new double[]{cx + 190, base + 122, cz + 190, 135, 30});
+		views.add(new double[]{cx + 150.5, base + 75, cz + 150.5, 135, 30});
 		views.add(new double[]{cx + 110.5, h(110, 0) + 3, cz + 0.5, 90, 4});
 		views.add(new double[]{cx + 110.5, h(108, 14) + 13, cz + 16.5, 140, 26});
-		views.add(new double[]{cx + 12.5, h(12, 108) + 8, cz + 108.5, 112, 10});
+		views.add(new double[]{cx + 16.5, h(16, 112) + 16, cz + 112.5, 125, 22});
 		double an = Math.toRadians(30);
 		int vx = (int) Math.round(Math.cos(an) * MID), vz = (int) Math.round(Math.sin(an) * MID);
 		views.add(new double[]{cx + vx + 0.5, h(vx, vz) + 3, cz + vz + 0.5, 30, 4});
-		views.add(new double[]{cx - 80.5, h(-80, -12) + 12, cz - 12.5, 40, 22});
+		views.add(new double[]{cx - 82.5, h(-82, -16) + 22, cz - 16.5, 45, 35});
 		views.add(new double[]{cx - 60.5, h(-60, 0) + 3, cz + 0.5, 90, 3});
 		views.add(new double[]{cx + 0.5, base + 70, cz + 60.5, 180, 50});
 	}
