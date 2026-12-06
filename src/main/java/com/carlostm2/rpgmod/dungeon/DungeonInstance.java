@@ -196,6 +196,16 @@ public final class DungeonInstance {
 		return new double[]{x, y, z, yaw, 28};
 	}
 
+	/** Point de vue face au k-ième secret : quatre blocs devant le mur fissuré, à hauteur d'yeux. */
+	public double[] secretView(int k) {
+		if (k >= secretSpots.size()) return null;
+		int[] sp = secretSpots.get(k);
+		int ox = sp[3], oz = sp[4];
+		double x = sp[0] - ox * 6 + 0.5, z = sp[2] - oz * 6 + 0.5;
+		double yaw = Math.toDegrees(Math.atan2(-ox, oz));
+		return new double[]{x, sp[1] + 1.2, z, yaw, 12};
+	}
+
 	/** Point de vue d'une épreuve : depuis l'entrée, dans l'axe de la salle. */
 	public double[] trialView(int k) {
 		if (k >= layout.trials.size()) return null;
@@ -235,10 +245,12 @@ public final class DungeonInstance {
 
 	/** Coffres secrets (une alcôve murée par salle) et ceux déjà trouvés. */
 	final List<Long> secrets = new ArrayList<>();
+	private final List<int[]> secretSpots = new ArrayList<>();
 	private final java.util.Set<Long> secretsFound = new java.util.HashSet<>();
 
 	void build() {
 		secrets.clear();
+		secretSpots.clear();
 		java.util.Random r = new java.util.Random(def.id().hashCode() * 7L + 3);
 		for (int i = 0; i < layout.rooms.size(); i++) buildRoom(i, r);
 		for (Layout.Corridor c : layout.corridors) buildCorridor(c, r);
@@ -512,7 +524,10 @@ public final class DungeonInstance {
 			RoomRoles.Solid sol = (x, z) -> solid(b, frc, x, z);
 			RoomRoles.decorate(RoomRoles.role(def.id(), i, def.rooms()), this::set, b, oy, h, sol, r);
 			int[] sp = RoomRoles.secret(this::set, b, oy, sol, style.wall(), style.wallAlt(), r, layout.rooms);
-			if (sp != null) secrets.add(BlockPos.asLong(sp[0], sp[1], sp[2]));
+			if (sp != null) {
+				secrets.add(BlockPos.asLong(sp[0], sp[1], sp[2]));
+				secretSpots.add(sp);
+			}
 		}
 		if (boss) {
 			// Arène : quatre grandes colonnes lumineuses avec base et chapiteau en escaliers.

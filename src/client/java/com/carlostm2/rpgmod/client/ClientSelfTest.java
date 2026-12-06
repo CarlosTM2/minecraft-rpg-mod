@@ -482,7 +482,7 @@ public final class ClientSelfTest {
 
 	/** Donjon, salle (-1 = épreuve 0, -2 = épreuve 1). */
 	private static final Object[][] DUNGEON_SHOTS = {
-			{"crypte_des_marais", 0}, {"crypte_des_marais", 1}, {"crypte_des_marais", -1}, {"tombeau_des_sables", 2}, {"tombeau_des_sables", -2},
+			{"crypte_des_marais", 2}, {"crypte_des_marais", 100}, {"crypte_des_marais", 1}, {"crypte_des_marais", -1}, {"tombeau_des_sables", 2}, {"tombeau_des_sables", -2},
 			{"glacier_hurlant", 1}, {"caverne_de_cristal", 2}, {"citadelle_du_neant", 5}, {"ruines_de_la_jungle", -1}, {"mine_abandonnee", 1}};
 
 	/** Toutes les 50 ticks : (re)lance le donjon si besoin, place la caméra, puis capture. */
@@ -504,7 +504,7 @@ public final class ClientSelfTest {
 				RpgMod.LOGGER.info("CLIENTTEST donjon {} pas prêt", id);
 				return;
 			}
-			double[] v = room >= 0 ? inst.view(room) : inst.trialView(-room - 1);
+			double[] v = room >= 100 ? inst.secretView(room - 100) : room >= 0 ? inst.view(room) : inst.trialView(-room - 1);
 			if (v == null) return;
 			sp.getAbilities().flying = true;
 			sp.onUpdateAbilities();

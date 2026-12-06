@@ -181,7 +181,7 @@ final class RoomRoles {
 			// l'indice : une petite bougie au pied du mur (et rien devant qui bouche l'accès)
 			for (int y = oy + 2; y <= oy + 3; y++) s.set(wx - ox, y, wz - oz, Blocks.AIR.defaultBlockState());
 			s.set(wx - ox, oy + 1, wz - oz, lit(Blocks.CANDLE, 1));
-			return new int[]{wx + ox * 2, oy + 1, wz + oz * 2};
+			return new int[]{wx + ox * 2, oy + 1, wz + oz * 2, ox, oz};
 		}
 		return null;
 	}
