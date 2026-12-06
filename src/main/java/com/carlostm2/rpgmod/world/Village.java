@@ -81,8 +81,17 @@ public final class Village {
 
 	/** Gabarit d'un bâtiment, entièrement déterminé par son type et sa graine. */
 	public static Spec spec(Type t, long seed) {
+		return spec(t, seed, -1);
+	}
+
+	/**
+	 * Gabarit avec une palette dominante de quartier ({@code district} ≥ 0) : 7 bâtiments sur 10 la prennent, les autres
+	 * piochent ailleurs. Comme dans les villes des grands serveurs, chaque quartier a son identité sans être uniforme.
+	 */
+	public static Spec spec(Type t, long seed, int district) {
 		Random r = new Random(seed * 0x9E3779B97F4A7C15L + t.ordinal());
 		Style st = STYLES[r.nextInt(STYLES.length)];
+		if (district >= 0 && r.nextInt(10) < 7) st = STYLES[district % STYLES.length];
 		Spec s = switch (t) {
 			case CHAUMIERE -> new Spec(t, 3, 7, 1, false, r.nextInt(3), r.nextBoolean(), st, seed);
 			case MAISON -> new Spec(t, 3 + r.nextInt(3), 7 + 2 * r.nextInt(2), 2, r.nextBoolean(), r.nextInt(4), false, st, seed);
@@ -324,6 +333,9 @@ public final class Village {
 				}
 			}
 		}
+		// --- jeux de lumière : lanternes sous l'encorbellement, lanterne à chaîne à un angle du toit
+		if (fz0 < 0 && F > 1)
+			for (int x = -hw + 1; x <= hw - 1; x += 4) if (Math.abs(x - doorX) > 1) f.set(x, 3, -1, hanging());
 		if (shop) shopFront(f, s, r);
 		if (stable) stableFront(f, s);
 		// --- échelle intérieure
@@ -346,6 +358,11 @@ public final class Village {
 		}
 		Block gable = st.framed ? st.wall : st.base[2];
 		int top = roof(f, parts, base, s.steep, -hw, rz0 + 1, hw, d - 1, gable, st);
+		if (!stable && r.nextBoolean()) {
+			int cxr = r.nextBoolean() ? -hw - 1 : hw + 1;
+			f.set(cxr, base - 1, rz0, Blocks.IRON_CHAIN);
+			f.set(cxr, base - 2, rz0, hanging());
+		}
 		// fenêtre de pignon
 		if (s.roof == RZ || s.roof == CROSS) gableWindow(f, 0, base, rz0 + 1, st);
 		if (s.roof == RX) {
@@ -540,6 +557,8 @@ public final class Village {
 		}
 		f.set(-hw, 2, -1, s.style.fence);
 		f.set(hw, 2, -1, s.style.fence);
+		f.set(-hw + 2, 2, -1, hanging());
+		f.set(hw - 1, 2, -1, hanging());
 		// marchandises sur le comptoir et devant
 		for (int x = -hw + 2; x <= hw - 1; x++) {
 			int k = r.nextInt(6);
@@ -664,6 +683,10 @@ public final class Village {
 			}
 			for (int z : new int[]{2, 6, 10}) for (int y = 1; y <= 4; y++) f.set(sgn * hw, y, z, Blocks.GLASS_PANE);
 		}
+		// cierges allumés au pied des hautes fenêtres : la lumière chaude sort par les vitraux la nuit
+		for (int sgn : new int[]{-1, 1})
+			for (int z : new int[]{2, 6, 10})
+				f.set(sgn * (hw - 1), 0, z, Interiors.prop(Interiors.prop(Blocks.CANDLE.defaultBlockState(), "candles", "4"), "lit", "true"));
 		// rosace au chevet
 		for (int[] p : new int[][]{{0, 3}, {0, 4}, {0, 5}, {-1, 4}, {1, 4}}) f.set(p[0], p[1], d - 1, Blocks.GLASS_PANE);
 		// toit raide
@@ -706,7 +729,13 @@ public final class Village {
 		f.set(0, 1, -5, door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
 		f.set(0, 2, -5, stair(Blocks.STONE_BRICK_STAIRS, Direction.SOUTH, true));
 		f.set(0, -1, -6, stair(Blocks.STONE_BRICK_STAIRS, Direction.SOUTH, false));
-		for (int sx : new int[]{-1, 1}) f.set(sx, 2, -6, Interiors.prop(Blocks.LANTERN.defaultBlockState(), "hanging", "false"));
+		for (int sx : new int[]{-1, 1}) {
+			f.set(sx * 2, 0, -6, Blocks.STONE_BRICK_WALL);
+			f.set(sx * 2, 1, -6, Blocks.SOUL_LANTERN);
+		}
+		// lueur du clocher : lanterne dans la chambre des cloches, visible par les baies
+		f.set(1, 9, -2, Blocks.LANTERN);
+		f.set(-1, 9, -4, Blocks.LANTERN);
 		List<int[]> spire = new ArrayList<>();
 		spire.add(new int[]{-3, -6, 3, 0, HIP});
 		int top = roof(f, spire, T + 1, true, -2, -5, 2, -1, Blocks.STONE_BRICKS, s.style);

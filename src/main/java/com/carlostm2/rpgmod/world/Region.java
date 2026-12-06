@@ -406,6 +406,16 @@ public final class Region {
 		return true;
 	}
 
+	/** Palette dominante du quartier : pierre et bouleau près du château, puis un style par quart de ville. */
+	static int district(int px, int pz) {
+		if (Math.hypot(px, pz) < MID) return (px + pz) > 0 ? 5 : 2;
+		double a = Math.atan2(pz, px);
+		if (a >= 0 && a < Math.PI / 2) return 0; // sud-est : colombages de sapin
+		if (a >= Math.PI / 2) return 3; // sud-ouest : torchis
+		if (a < -Math.PI / 2) return 4; // nord-ouest : tuf et palétuvier
+		return 1; // nord-est : brique
+	}
+
 	private static Village.Type pickType(java.util.Random r, boolean main) {
 		int k = r.nextInt(100);
 		if (main) return k < 30 ? Village.Type.MAISON : k < 50 ? Village.Type.HAUTE : k < 68 ? Village.Type.ECHOPPE : k < 75 ? Village.Type.BOULANGERIE : k < 90 ? Village.Type.MAISON : Village.Type.CHAUMIERE;
@@ -446,7 +456,9 @@ public final class Region {
 				int t = 49;
 				while (t < 108) {
 					Village.Type ty = pickType(r, true);
-					Village.Spec s = Village.spec(ty, r.nextLong());
+					long seed = r.nextLong();
+					int along0 = t + 4;
+					Village.Spec s = Village.spec(ty, seed, district(sx * along0 + (sz != 0 ? side * 9 : 0), sz * along0 + (sx != 0 ? side * 9 : 0)));
 					int along = t + s.hw(), off = side * 5;
 					int px = sx * along + (sz != 0 ? off : 0), pz = sz * along + (sx != 0 ? off : 0);
 					Direction face = sx != 0 ? (side > 0 ? Direction.NORTH : Direction.SOUTH) : (side > 0 ? Direction.WEST : Direction.EAST);
@@ -494,7 +506,8 @@ public final class Region {
 		double ang = r.nextDouble() * 0.1;
 		while (ang < Math.PI * 2) {
 			Village.Type ty = pickType(r, false);
-			Village.Spec s = Village.spec(ty, r.nextLong());
+			double rm = R + sideSign * 9;
+			Village.Spec s = Village.spec(ty, r.nextLong(), district((int) (Math.cos(ang) * rm), (int) (Math.sin(ang) * rm)));
 			int w = 2 * s.hw() + 1;
 			boolean ok = false;
 			// La façade est toujours alignée nord-sud ou est-ouest : en biais, on recule la maison jusqu'à ce qu'elle

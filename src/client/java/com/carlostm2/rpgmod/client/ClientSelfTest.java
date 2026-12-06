@@ -215,15 +215,23 @@ public final class ClientSelfTest {
 				mc.options.setCameraType(CameraType.FIRST_PERSON);
 			}
 			default -> {
+				if (REGION_ONLY && t >= 90) {
+					// Passage « région » : seulement la région de 500 × 500 et ses vues.
+					if (!regionShown) regionStep(mc);
+					else if (!done) {
+						RpgMod.LOGGER.info("CLIENTTEST classe reçue : {}", RpgAttachments.get(mc.player).rpgClass());
+						RpgMod.LOGGER.info("CLIENTTEST FIN OK");
+						mc.gui.setScreen(null);
+						done = true;
+						if (stopAsked) mc.stop();
+					}
+					return;
+				}
 				if (t >= 90 && t < 90 + SHOW) showStep(mc, t - 90);
 				int d0 = 90 + SHOW;
 				if (t >= d0 && t < d0 + DUNGEON_SHOTS.length * 260) dungeonStep(mc, t - d0);
 				int rEnd = d0 + DUNGEON_SHOTS.length * 260 + 5;
-				if (t >= rEnd && !regionShown) {
-					regionStep(mc);
-					return;
-				}
-				if (t == rEnd + regionHold) {
+				if (t == rEnd) {
 					RpgMod.LOGGER.info("CLIENTTEST classe reçue : {}", RpgAttachments.get(mc.player).rpgClass());
 					RpgMod.LOGGER.info("CLIENTTEST FIN OK");
 					mc.gui.setScreen(null);
@@ -265,6 +273,7 @@ public final class ClientSelfTest {
 	private static int waitShift = -1;
 	private static java.util.List<double[]> land = java.util.List.of();
 
+	private static final boolean REGION_ONLY = Boolean.getBoolean("rpgmod.regiontest");
 	private static boolean regionStarted, regionShown;
 	private static int regionHold, regionTick;
 
@@ -291,7 +300,7 @@ public final class ClientSelfTest {
 		regionTick++;
 		var c = com.carlostm2.rpgmod.world.Region.center;
 		double[][] views = com.carlostm2.rpgmod.world.Region.views.toArray(new double[0][]);
-		int k = (regionTick - 1) / 170, ph = (regionTick - 1) % 170;
+		int k = (regionTick - 1) / 240, ph = (regionTick - 1) % 240;
 		if (k >= views.length) {
 			regionShown = true;
 			return;
@@ -315,7 +324,7 @@ public final class ClientSelfTest {
 				sp.teleportTo(l, v[0], v[1], v[2], java.util.Set.of(), (float) v[3], (float) v[4], false);
 			});
 		}
-		if (ph == 160) shot(mc, "40_region_" + k);
+		if (ph == 230) shot(mc, "40_region_" + k);
 	}
 
 	private static void showStep(Minecraft mc, int t) {
@@ -327,9 +336,6 @@ public final class ClientSelfTest {
 			var l = sp.level().getServer().overworld();
 			long t0 = System.currentTimeMillis();
 			var list = new java.util.ArrayList<>(com.carlostm2.rpgmod.world.Showcase.buildAll(l, (int) sp.getX() + 40, (int) sp.getZ() + 60));
-			// La région de 500 × 500 se construit en tâche de fond pendant tout le reste du test.
-			com.carlostm2.rpgmod.world.Region.start(l, (int) sp.getX() + 1400, (int) sp.getZ());
-			regionStarted = true;
 			// Les constructions du monde, pour les juger avec le même œil : capitale, fort, crypte, camp, ruine.
 			int bx = (int) sp.getX() + 40, bz = (int) sp.getZ() - 120;
 			try {
