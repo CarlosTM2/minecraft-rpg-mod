@@ -133,6 +133,8 @@ public final class Ascension {
 		if (main == RpgClass.INVOCATEUR && fu == Fusion.Kind.VIDE) return java.util.Optional.of(Awakening.INVOCATEUR_DU_VIDE);
 		if (main == RpgClass.GARDIEN && fu == Fusion.Kind.ABIME) return java.util.Optional.of(Awakening.GARDIEN_DE_L_ABIME);
 		if (main == RpgClass.VOLEUR && e == Element.FOUDRE && Fusion.has(p, Fusion.Hidden.TEMPS)) return java.util.Optional.of(Awakening.CHRONOMANCIEN);
+		for (Quest q : QUESTS)
+			if (q.awakening != null && main == q.awakening.clazz && q.done.test(p, t)) return java.util.Optional.of(q.awakening);
 		if (main == RpgClass.CHASSEUR && second == RpgClass.MOINE && e == Element.LUMIERE && t.counter("wither_arc_jour") >= 1)
 			return java.util.Optional.of(Awakening.ELU_D_APOLLON);
 		if (main == RpgClass.LANCIER && second == RpgClass.MAGE && e == Element.EAU && t.counter("gardiens_anciens") >= 3
@@ -158,6 +160,41 @@ public final class Ascension {
 		awaken(p);
 	}
 
+	/** Quête d'Éveil caché : condition d'entrée (pour l'indice), condition finale, texte de l'indice. */
+	record Quest(Awakening awakening, java.util.function.Predicate<ServerPlayer> start,
+				 java.util.function.BiPredicate<ServerPlayer, com.carlostm2.rpgmod.title.TitleData> done, String hint) {
+	}
+
+	static int c(com.carlostm2.rpgmod.title.TitleData t, String k) {
+		return t.counter(k);
+	}
+
+	static boolean is(ServerPlayer p, RpgClass main, Element e) {
+		return RpgAttachments.get(p).clazz().orElse(null) == main && RpgAttachments.element(p).orElse(null) == e;
+	}
+
+	/** Les six Éveils cachés « à défi » (les autres dépendent d'une fusion ou d'un élément caché). */
+	static final java.util.List<Quest> QUESTS = java.util.List.of(
+			new Quest(Awakening.BRETTEUR_DIMENSIONNEL, p -> is(p, RpgClass.GUERRIER, Element.OMBRE),
+					(p, t) -> is(p, RpgClass.GUERRIER, Element.OMBRE) && c(t, "espace_katana") >= 1,
+					"Bretteur dimensionnel : tranche l'Espace lui-même — achève le Gardien de l'Espace avec un katana en main."),
+			new Quest(Awakening.OMBRELAME, p -> is(p, RpgClass.VOLEUR, Element.OMBRE),
+					(p, t) -> is(p, RpgClass.VOLEUR, Element.OMBRE) && c(t, "kills_invisible") >= 150,
+					"Ombrelame : élimine 150 ennemis sans jamais être vu (en étant invisible)."),
+			new Quest(Awakening.MARTYR, p -> is(p, RpgClass.MOINE, Element.OMBRE),
+					(p, t) -> is(p, RpgClass.MOINE, Element.OMBRE) && c(t, "boss_martyr") >= 5,
+					"Martyr : abats 5 boss en étant toi-même sous 25 % de PV."),
+			new Quest(Awakening.MAGE_LAME, p -> RpgAttachments.get(p).clazz().orElse(null) == RpgClass.MAGE && RpgAttachments.secondClass(p).orElse(null) == RpgClass.GUERRIER,
+					(p, t) -> RpgAttachments.secondClass(p).orElse(null) == RpgClass.GUERRIER && c(t, "kills_epee") >= 300,
+					"Mage-lame : abandonne le bâton — 300 ennemis vaincus avec une épée ou un katana en main."),
+			new Quest(Awakening.APOTRE_D_HADES, p -> is(p, RpgClass.FAUCHEUR, Element.OMBRE) || is(p, RpgClass.FAUCHEUR, Element.FEU),
+					(p, t) -> (is(p, RpgClass.FAUCHEUR, Element.OMBRE) || is(p, RpgClass.FAUCHEUR, Element.FEU)) && c(t, "ames_nether") >= 666,
+					"Apôtre d'Hadès : moissonne 666 âmes dans le Nether."),
+			new Quest(Awakening.FORGEUR_D_AUTOMATES, p -> RpgAttachments.get(p).clazz().orElse(null) == RpgClass.MECANICIEN,
+					(p, t) -> com.carlostm2.rpgmod.prof.Professions.level(p, com.carlostm2.rpgmod.prof.Profession.FORGERON) >= 60
+							&& RpgAttachments.secondClass(p).orElse(null) == RpgClass.GARDIEN,
+					"Forgeur d'automates : deviens Forgeron niveau 60 et prends le Gardien en deuxième classe (blindage du mécha)."));
+
 	/** Premier indice d'une quête cachée (après le choix de la deuxième classe ou de l'élément). */
 	public static void hint(ServerPlayer p) {
 		RpgClass main = RpgAttachments.get(p).clazz().orElse(null);
@@ -168,6 +205,8 @@ public final class Ascension {
 			msg = "Quête cachée — Élu d'Apollon : abats le Wither avec tes flèches, en plein jour.";
 		else if (main == RpgClass.LANCIER && second == RpgClass.MAGE && e == Element.EAU)
 			msg = "Quête cachée — Élu de Poséidon : vaincs les trois Gardiens anciens d'un monument océanique et garde un trident sur toi.";
+		if (msg == null)
+			for (Quest q : QUESTS) if (q.start.test(p)) msg = "Quête cachée — " + q.hint;
 		if (msg != null) p.sendSystemMessage(Component.literal("✦ " + msg).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
 	}
 
@@ -188,6 +227,8 @@ public final class Ascension {
 		String ev = RpgAttachments.mastery(p) ? "Maîtrise" : RpgAttachments.awakening(p).map(a -> a.displayName).orElse("—");
 		p.sendSystemMessage(Component.literal("Éveil (niv. " + AWAKEN_LEVEL + ") : " + ev).withStyle(ChatFormatting.GRAY));
 		p.sendSystemMessage(Component.literal(Fusion.summary(p)).withStyle(ChatFormatting.GRAY));
+		hint(p);
+		checkHidden(p);
 		Fusion.offer(p);
 		var ps = AwakeningPassives.of(p);
 		if (ps != null) p.sendSystemMessage(Component.literal("Passif : " + ps.displayName + " — " + ps.text).withStyle(ChatFormatting.YELLOW));

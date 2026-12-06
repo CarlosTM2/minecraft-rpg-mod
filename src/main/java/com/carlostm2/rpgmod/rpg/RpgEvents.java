@@ -35,6 +35,16 @@ public final class RpgEvents {
 						&& !killer.level().isDarkOutside())
 					com.carlostm2.rpgmod.title.Titles.count(killer, "wither_arc_jour", 1);
 				if (entity.getType() == net.minecraft.world.entity.EntityTypes.ELDER_GUARDIAN) com.carlostm2.rpgmod.title.Titles.count(killer, "gardiens_anciens", 1);
+				// Compteurs des autres quêtes d'Éveils cachés.
+				var held = com.carlostm2.rpgmod.item.RpgItems.kindOf(killer.getMainHandItem());
+				if (killer.isInvisible()) com.carlostm2.rpgmod.title.Titles.count(killer, "kills_invisible", 1);
+				if (held == com.carlostm2.rpgmod.item.WeaponKind.EPEE || held == com.carlostm2.rpgmod.item.WeaponKind.KATANA)
+					com.carlostm2.rpgmod.title.Titles.count(killer, "kills_epee", 1);
+				if (killer.level().dimension() == net.minecraft.world.level.Level.NETHER) com.carlostm2.rpgmod.title.Titles.count(killer, "ames_nether", 1);
+				if (entity instanceof com.carlostm2.rpgmod.mob.Bosses.Boss && killer.getHealth() < killer.getMaxHealth() * 0.25f)
+					com.carlostm2.rpgmod.title.Titles.count(killer, "boss_martyr", 1);
+				if (held == com.carlostm2.rpgmod.item.WeaponKind.KATANA && entity.getType() == com.carlostm2.rpgmod.mob.Monsters.GARDIEN_DE_L_ESPACE)
+					com.carlostm2.rpgmod.title.Titles.count(killer, "espace_katana", 1);
 				Ascension.checkHidden(killer);
 				com.carlostm2.rpgmod.quest.Quests.onKill(killer, entity);
 				// Les titres de chasse comptent les monstres hostiles, pas les animaux.
