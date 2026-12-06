@@ -579,6 +579,8 @@ public final class Region {
 			}
 		});
 		steps.add(this::greenery);
+		// Une grotte à la Wynncraft dans la campagne est (butte, galerie de mine, salle, coffres à paliers).
+		steps.add(() -> Sites.build(l, new BlockPos(cx + 178, h(178, 92) + 1, cz + 92), Sites.Kind.GROTTE, net.minecraft.util.RandomSource.create(5)));
 		// --- vues de test
 		views.clear();
 		views.add(new double[]{cx + 110.5, h(110, 0) + 3, cz + 0.5, 90, 4});
@@ -592,6 +594,8 @@ public final class Region {
 		views.add(new double[]{cx + 0.5, base + 70, cz + 60.5, 180, 50});
 		views.add(new double[]{cx + 200.5, h(200, 0) + 4, cz + 0.5, 90, 2});
 		views.add(new double[]{cx + 62.5, h(62, 0) + 3, cz + 0.5, 90, 0});
+		views.add(new double[]{cx + 178.5, h(178, 108) + 3, cz + 108.5, 180, 6});
+		views.add(new double[]{cx + 178.5, h(178, 92) + 1 - 8 + 4, cz + 92 - 26 + 9.5, 180, 14});
 		// vue d'ensemble en dernier : les chunks lointains ont eu le temps de charger
 		views.add(new double[]{cx + 150.5, base + 75, cz + 150.5, 135, 30});
 	}

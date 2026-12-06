@@ -145,6 +145,18 @@ public final class RpgCommands {
 									src.sendSuccess(() -> Component.literal("Paysage sculpté vers l'est (240 × 110 blocs) : canyon, rivière, cascade, grotte, pont et village."), true);
 									return 1;
 								}))
+						.then(Commands.literal("grotte")
+								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+								.executes(ctx -> {
+									// Grotte à la Wynncraft devant le joueur (l'entrée lui fait face, la galerie part vers le nord).
+									var src = ctx.getSource();
+									var p = src.getPosition();
+									var lvl = src.getLevel();
+									var base = net.minecraft.core.BlockPos.containing(p.x, p.y, p.z - 12);
+									com.carlostm2.rpgmod.world.Sites.build(lvl, base, com.carlostm2.rpgmod.world.Sites.Kind.GROTTE, lvl.getRandom());
+									src.sendSuccess(() -> Component.literal("Grotte construite : « " + com.carlostm2.rpgmod.world.Caves.name(base) + " »."), true);
+									return 1;
+								}))
 						.then(Commands.literal("region")
 								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 								.executes(ctx -> {

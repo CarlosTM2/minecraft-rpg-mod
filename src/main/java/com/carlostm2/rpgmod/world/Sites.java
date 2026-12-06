@@ -51,7 +51,7 @@ import java.util.List;
  * apparaissent quand un joueur approche ; quand tous sont tombés, le site est nettoyé et récompensé.
  */
 public final class Sites {
-	public enum Kind { FORT, CRYPTE, CAMP }
+	public enum Kind { FORT, CRYPTE, CAMP, GROTTE }
 
 	/** Site enregistré : "type;x;y;z;état" (état 0 = construit, 1 = gardé, 2 = nettoyé). */
 	public static final AttachmentType<List<String>> SITES = AttachmentRegistry.create(RpgMod.id("sites"), b -> b
@@ -59,7 +59,7 @@ public final class Sites {
 			.initializer(ArrayList::new));
 	public static final String TAG = "rpgmod_site";
 	private static final Deque<long[]> QUEUE = new ArrayDeque<>();
-	private static final int FORT_CHANCE = 160, CRYPT_CHANCE = 140, CAMP_CHANCE = 190;
+	private static final int FORT_CHANCE = 160, CRYPT_CHANCE = 140, CAMP_CHANCE = 190, CAVE_CHANCE = 150;
 	private static final int FLAGS = 2;
 
 	private Sites() {
@@ -70,7 +70,7 @@ public final class Sites {
 			if (level.dimension() != Level.OVERWORLD) return;
 			ChunkPos cp = chunk.getPos();
 			long h = Ruins.hash(level.getSeed() ^ 0x51735L, cp.x(), cp.z());
-			int kind = Math.floorMod(h, FORT_CHANCE) == 0 ? 0 : Math.floorMod(h >> 8, CRYPT_CHANCE) == 0 ? 1 : Math.floorMod(h >> 20, CAMP_CHANCE) == 0 ? 2 : -1;
+			int kind = Math.floorMod(h, FORT_CHANCE) == 0 ? 0 : Math.floorMod(h >> 8, CRYPT_CHANCE) == 0 ? 1 : Math.floorMod(h >> 20, CAMP_CHANCE) == 0 ? 2 : Math.floorMod(h >> 34, CAVE_CHANCE) == 0 ? 3 : -1;
 			if (kind >= 0) QUEUE.add(new long[]{cp.x(), cp.z(), h, kind, level.getGameTime()});
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Sites::tick);
@@ -127,6 +127,10 @@ public final class Sites {
 				spawnGuards(ow, kind, pos, tag);
 				out.set(i, kind + ";" + f[1] + ";" + f[2] + ";" + f[3] + ";1");
 				changed = true;
+				if (kind == Kind.GROTTE) {
+					for (ServerPlayer p : near)
+						p.sendSystemMessage(Component.literal("⛏ " + Caves.name(pos) + " : des bruits de pas montent des galeries. Trois coffres de butin attendent au fond.").withStyle(ChatFormatting.GOLD));
+				} else
 				for (ServerPlayer p : near) p.sendSystemMessage(Component.literal(kind == Kind.FORT
 						? "⚔ Un fort de brigands ! Le chef et ses hommes t'ont repéré." : kind == Kind.CAMP
 						? "⚔ Des tambours résonnent : le Roi ogre et sa bande sortent du camp !" : "☠ L'air de la crypte se glace : ses gardiens se réveillent.")
@@ -134,6 +138,7 @@ public final class Sites {
 			} else {
 				int alive = ow.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(pos).inflate(48, 40, 48),
 						m -> m.entityTags().contains(tag) && m.isAlive()).size();
+				if (kind == Kind.GROTTE) Caves.progress(ow, pos, alive);
 				if (alive == 0) {
 					out.set(i, kind + ";" + f[1] + ";" + f[2] + ";" + f[3] + ";2");
 					changed = true;
@@ -151,11 +156,11 @@ public final class Sites {
 		for (ServerPlayer p : near) {
 			int coins = 150 + lvl * lvl * 4;
 			Economy.give(p, coins);
-			p.sendSystemMessage(Component.literal((kind == Kind.FORT ? "✔ Fort des brigands nettoyé ! " : kind == Kind.CAMP ? "✔ Camp d'ogres détruit ! " : "✔ Crypte purifiée ! ")
+			p.sendSystemMessage(Component.literal((kind == Kind.FORT ? "✔ Fort des brigands nettoyé ! " : kind == Kind.CAMP ? "✔ Camp d'ogres détruit ! " : kind == Kind.GROTTE ? "✔ Grotte explorée ! " : "✔ Crypte purifiée ! ")
 					+ "+" + Economy.format(coins))
 					.withStyle(ChatFormatting.GOLD));
 			if (k != null) Kingdoms.addRep(p, k, 60);
-			com.carlostm2.rpgmod.title.Titles.count(p, kind == Kind.FORT ? "forts" : kind == Kind.CAMP ? "camps" : "cryptes", 1);
+			com.carlostm2.rpgmod.title.Titles.count(p, kind == Kind.FORT ? "forts" : kind == Kind.CAMP ? "camps" : kind == Kind.GROTTE ? "grottes" : "cryptes", 1);
 		}
 		ow.playSound(null, pos, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.5f, 1f);
 		// Le prisonnier du fort remercie et s'en va.
@@ -197,6 +202,7 @@ public final class Sites {
 	public static void build(ServerLevel l, BlockPos base, Kind kind, RandomSource r) {
 		if (kind == Kind.FORT) fort(l, base, r);
 		else if (kind == Kind.CAMP) camp(l, base, r);
+		else if (kind == Kind.GROTTE) Caves.build(l, base, r);
 		else crypt(l, base, r);
 		List<String> sites = new ArrayList<>(list(l));
 		sites.add(kind + ";" + base.getX() + ";" + base.getY() + ";" + base.getZ() + ";0");
@@ -553,6 +559,10 @@ public final class Sites {
 	private static void spawnGuards(ServerLevel l, Kind kind, BlockPos b, String tag) {
 		RandomSource r = l.getRandom();
 		int lvl = MobLevels.zoneLevel(l, b);
+		if (kind == Kind.GROTTE) {
+			Caves.guards(l, b, tag, lvl);
+			return;
+		}
 		if (kind == Kind.CAMP) {
 			for (int i = 0; i < 6; i++) guard(l, Monsters.GOBELIN_VOLEUR, b.offset(r.nextInt(15) - 7, 0, r.nextInt(15) - 7), lvl, tag);
 			for (int i = 0; i < 2; i++) guard(l, Monsters.OGRE_DES_COLLINES, b.offset(r.nextBoolean() ? -5 : 5, 0, r.nextInt(7) - 3), lvl + 1, tag);
@@ -577,7 +587,7 @@ public final class Sites {
 		}
 	}
 
-	private static Mob guard(ServerLevel l, EntityType<? extends Mob> type, BlockPos pos, int lvl, String tag) {
+	static Mob guard(ServerLevel l, EntityType<? extends Mob> type, BlockPos pos, int lvl, String tag) {
 		Mob m = type.create(l, EntitySpawnReason.STRUCTURE);
 		if (m == null) return null;
 		m.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
@@ -591,7 +601,7 @@ public final class Sites {
 		return m;
 	}
 
-	private static void boss(Mob m, String name) {
+	static void boss(Mob m, String name) {
 		Champions.promote(m, Champions.Affix.values()[m.getRandom().nextInt(Champions.Affix.values().length)]);
 		AttributeInstance hp = m.getAttribute(Attributes.MAX_HEALTH);
 		if (hp != null) hp.addOrReplacePermanentModifier(new AttributeModifier(RpgMod.id("chef_de_site"), 1.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
