@@ -61,6 +61,14 @@ public final class Dungeons {
 	}
 
 	public static void init() {
+		// Coffres secrets des donjons : annoncés au groupe à la première ouverture.
+		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, lvl, hand, hit) -> {
+			if (!lvl.isClientSide() && player instanceof ServerPlayer sp) {
+				DungeonInstance inst = instanceOf(sp);
+				if (inst != null) inst.secretOpened(sp, hit.getBlockPos());
+			}
+			return net.minecraft.world.InteractionResult.PASS;
+		});
 		// ---------------- Donjons de l'histoire
 		def(new Dungeon("crypte_des_marais", "Crypte des marais", 18, true,
 				new Dungeon.Theme(Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.MUD_BRICKS, Blocks.STONE_BRICKS, Blocks.SHROOMLIGHT, Blocks.COBWEB, 0x6B8E23),

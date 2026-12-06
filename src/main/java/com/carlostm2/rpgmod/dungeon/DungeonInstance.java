@@ -233,7 +233,12 @@ public final class DungeonInstance {
 		trials.tick();
 	}
 
+	/** Coffres secrets (une alcôve murée par salle) et ceux déjà trouvés. */
+	final List<Long> secrets = new ArrayList<>();
+	private final java.util.Set<Long> secretsFound = new java.util.HashSet<>();
+
 	void build() {
+		secrets.clear();
 		java.util.Random r = new java.util.Random(def.id().hashCode() * 7L + 3);
 		for (int i = 0; i < layout.rooms.size(); i++) buildRoom(i, r);
 		for (Layout.Corridor c : layout.corridors) buildCorridor(c, r);
@@ -501,6 +506,14 @@ public final class DungeonInstance {
 			else if (boss || r.nextInt(4) != 0) style.piece().place(this::set, c[0], oy + 1, c[1], r);
 		}
 		if (hall) style.hall().place(this::set, b.cx(), oy + 1, b.cz(), r);
+		if (!boss && i >= 1) {
+			// Salle à rôle (bibliothèque, ossuaire, armurerie, rituel, salle du sang) et son secret.
+			final int frc = rc;
+			RoomRoles.Solid sol = (x, z) -> solid(b, frc, x, z);
+			RoomRoles.decorate(RoomRoles.role(def.id(), i, def.rooms()), this::set, b, oy, h, sol, r);
+			int[] sp = RoomRoles.secret(this::set, b, oy, sol, style.wall(), style.wallAlt(), r, layout.rooms);
+			if (sp != null) secrets.add(BlockPos.asLong(sp[0], sp[1], sp[2]));
+		}
 		if (boss) {
 			// Arène : quatre grandes colonnes lumineuses avec base et chapiteau en escaliers.
 			int q = b.sx() / 2 - 8;
@@ -613,7 +626,25 @@ public final class DungeonInstance {
 			p.sendSystemMessage(Component.literal(def.lore()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 			p.sendSystemMessage(leaveButton());
 		}
+		// Les coffres secrets se remplissent maintenant que les blocs sont posés.
+		for (long key : secrets) com.carlostm2.rpgmod.world.Ruins.fill(level, BlockPos.of(key), def.level() + 5, level.getRandom());
+		if (!secrets.isEmpty())
+			for (ServerPlayer p : players)
+				p.sendSystemMessage(Component.literal("✦ " + secrets.size() + " secrets sont cachés dans ces salles. Une bougie seule au pied d'un mur fissuré…")
+						.withStyle(ChatFormatting.LIGHT_PURPLE));
 		spawnRoom(0);
+	}
+
+	/** Un joueur ouvre un coffre : si c'est un secret pas encore trouvé, on l'annonce au groupe. */
+	boolean secretOpened(ServerPlayer opener, BlockPos pos) {
+		long key = pos.asLong();
+		if (!secrets.contains(key) || !secretsFound.add(key)) return false;
+		for (ServerPlayer p : players()) {
+			p.sendSystemMessage(Component.literal("✦ " + opener.getName().getString() + " a trouvé un secret ! (" + secretsFound.size() + "/" + secrets.size() + ")")
+					.withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
+			level.playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 1.6f);
+		}
+		return true;
 	}
 
 	/** Joueur par UUID : la session connectée actuelle (après une reconnexion), sinon la dernière connue. */
@@ -668,7 +699,7 @@ public final class DungeonInstance {
 		}
 		if (event != null) event.afterSpawn(i);
 		for (ServerPlayer p : players()) {
-			p.sendOverlayMessage(Component.literal("Salle " + (i + 1) + " / " + def.rooms() + " — " + alive.size() + " ennemis").withStyle(ChatFormatting.RED));
+			p.sendOverlayMessage(Component.literal((i >= 1 ? RoomRoles.role(def.id(), i, def.rooms()).title + " — " : "") + "Salle " + (i + 1) + " / " + def.rooms() + " — " + alive.size() + " ennemis").withStyle(ChatFormatting.RED));
 		}
 	}
 
