@@ -32,6 +32,7 @@ public final class DamageHooks {
 		LivingEntity attacker = attackerOf(victim, src);
 		if (src.is(DamageTypeTags.IS_FALL) && Effects.has(victim, Fx.NO_FALL)) return true;
 		if (Effects.has(victim, Fx.INVULNERABLE)) return true;
+		if (victim.entityTags().contains("rpgmod_label")) return true; // étiquettes flottantes (panneaux, coffres)
 		if (attacker != null && Effects.has(attacker, Fx.STUN)) return true;
 
 		if (attacker != null) {

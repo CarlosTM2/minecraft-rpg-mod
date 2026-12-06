@@ -220,7 +220,6 @@ public final class Caves {
 		a.setPos(x, y - 1.8, z);
 		a.setInvisible(true);
 		a.setNoGravity(true);
-		a.setInvulnerable(true);
 		a.setSilent(true);
 		a.setCustomName(text);
 		a.setCustomNameVisible(true);
