@@ -580,6 +580,22 @@ public final class Region {
 			}
 		});
 		steps.add(this::greenery);
+		// Temple des Éléments au nord-ouest, relié à la route du nord par une avenue de cyprès.
+		int tx = -100, tz = -175, ty = h(tx, tz) + 1;
+		steps.addAll(Temple.steps(l, cx + tx, ty, cz + tz));
+		steps.add(() -> {
+			for (int x = tx + Temple.PLINTH + 8; x <= -3; x++) {
+				for (int w = -3; w <= 3; w++) {
+					int y = h(x, tz + w);
+					l.setBlock(new BlockPos(cx + x, y, cz + tz + w), (Math.abs(w) == 3 ? Blocks.STONE_BRICKS : Math.abs(w) == 0 ? Blocks.QUARTZ_BRICKS : Blocks.POLISHED_DIORITE).defaultBlockState(), 2);
+					for (int yy = y + 1; yy <= y + 3; yy++) {
+						BlockPos q = new BlockPos(cx + x, yy, cz + tz + w);
+						if (!l.getBlockState(q).isAir() && l.getBlockState(q).canBeReplaced()) l.setBlock(q, Blocks.AIR.defaultBlockState(), 2);
+					}
+				}
+				if ((x - tx) % 7 == 0) for (int side : new int[]{-5, 5}) cypress(cx + x, h(x, tz + side) + 1, cz + tz + side, 8 + Math.floorMod(x, 3), x * 31L + side);
+			}
+		});
 		// Une grotte à la Wynncraft dans la campagne est (butte, galerie de mine, salle, coffres à paliers).
 		// Une grotte de chaque thème, à entrée sculptée, au sud-est et au nord-est (positions choisies pour le thème voulu).
 		int[][] caveSpots = {{178, 92}, {150, 200}, {205, -60}, {120, -175}};
@@ -617,6 +633,9 @@ public final class Region {
 			views.add(new double[]{cx + f[0] + 0.5, y0 + 3, cz + f[1] + 17.5, 180, 8});
 			views.add(new double[]{cx + f[0] - 3.5, y0 - 8 + 4, cz + f[1] - 26 + 6.5, 200, 16});
 		}
+		views.add(new double[]{cx - 18.5, h(-18, -175) + 6, cz - 172.5, 90, 4});
+		views.add(new double[]{cx - 40.5, h(-40, -130) + 40, cz - 120.5, 130, 28});
+		views.add(new double[]{cx - 100.5, h(-100, -175) + 3, cz - 166.5, 180, -12});
 		// vue d'ensemble en dernier : les chunks lointains ont eu le temps de charger
 		views.add(new double[]{cx + 150.5, base + 75, cz + 150.5, 135, 30});
 	}

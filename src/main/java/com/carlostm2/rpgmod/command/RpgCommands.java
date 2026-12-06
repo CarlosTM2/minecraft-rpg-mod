@@ -185,6 +185,20 @@ public final class RpgCommands {
 									src.sendSuccess(() -> Component.literal("Paysage sculpté vers l'est (240 × 110 blocs) : canyon, rivière, cascade, grotte, pont et village."), true);
 									return 1;
 								}))
+						.then(Commands.literal("temple")
+								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+								.executes(ctx -> {
+									// Temple des Éléments centré 50 blocs devant le joueur (au sud), construit en quelques ticks.
+									var src = ctx.getSource();
+									var p = src.getPosition();
+									var steps = com.carlostm2.rpgmod.world.Temple.steps(src.getLevel(), (int) p.x, (int) p.y, (int) p.z + 50);
+									com.carlostm2.rpgmod.spell.Tasks.repeat(2, steps.size(), i -> {
+										steps.get(i).run();
+										return true;
+									});
+									src.sendSuccess(() -> Component.literal("Temple des Éléments en construction (76 × 76 blocs, 50 blocs au sud)."), true);
+									return 1;
+								}))
 						.then(Commands.literal("grotte")
 								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 								.executes(ctx -> {
