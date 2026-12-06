@@ -249,7 +249,7 @@ public final class Interiors {
 		}
 	}
 
-	static BlockState prop(BlockState s, String name, String value) {
+	public static BlockState prop(BlockState s, String name, String value) {
 		for (net.minecraft.world.level.block.state.properties.Property<?> p : s.getProperties()) if (p.getName().equals(name)) return raw(s, p, value);
 		return s;
 	}
