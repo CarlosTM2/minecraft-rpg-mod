@@ -28,9 +28,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Toutes les recettes des 4 métiers d'artisanat, par palier de niveau (1, 15, 30, 45, 60, 75, 90). */
+/** Toutes les recettes des 4 métiers d'artisanat, par palier de niveau (de 1 à 193, un palier par matériau d'arme). */
 public final class Recipes {
-	public static final int[] TIERS = {1, 14, 29, 43, 58, 76, 89};
+	public static final int[] TIERS = {1, 14, 29, 43, 58, 76, 89, 112, 131, 153, 174, 193};
 	private static final Map<String, Recipe> ALL = new LinkedHashMap<>();
 	public static final List<Item> POTIONS = new ArrayList<>();
 
@@ -46,7 +46,12 @@ public final class Recipes {
 			case 3 -> new Object[]{Items.DIAMOND, Material.CROC_DE_RODEUR, Material.ECORCE_ANCIENNE, Material.ECLAT_D_OBSIDIENNE};
 			case 4 -> new Object[]{Items.DIAMOND, Material.BANDELETTES, Material.ESSENCE_DE_GIVRE, Material.ECLAT_RUNIQUE};
 			case 5 -> new Object[]{Items.NETHERITE_SCRAP, Material.FOURRURE_DE_YETI, Material.PLUME_CELESTE, Material.GEMME_BRUTE};
-			default -> new Object[]{Items.NETHERITE_INGOT, Material.CORNE_DE_YETI, Material.FRAGMENT_ABYSSAL, Material.CRISTAL_DRACONIQUE};
+			case 6 -> new Object[]{Items.NETHERITE_INGOT, Material.CORNE_DE_YETI, Material.FRAGMENT_ABYSSAL, Material.CRISTAL_DRACONIQUE};
+			case 7 -> new Object[]{Items.NETHERITE_INGOT, Material.FRAGMENT_ABYSSAL, Material.ECLAT_PRIMORDIAL, Material.CRISTAL_DRACONIQUE};
+			case 8 -> new Object[]{Items.NETHERITE_INGOT, Material.ECLAT_PRIMORDIAL, Material.POUSSIERE_D_ETOILE, Material.CRISTAL_ELEMENTAIRE};
+			case 9 -> new Object[]{Items.NETHERITE_INGOT, Material.POUSSIERE_D_ETOILE, Material.SABLE_DU_TEMPS, Material.CRISTAL_ELEMENTAIRE};
+			case 10 -> new Object[]{Items.NETHERITE_INGOT, Material.SABLE_DU_TEMPS, Material.CENDRE_D_ECLIPSE, Material.ETOILE_DU_NEANT};
+			default -> new Object[]{Items.NETHERITE_INGOT, Material.CENDRE_D_ECLIPSE, Material.LARME_DIVINE, Material.ETOILE_DU_NEANT};
 		};
 	}
 
@@ -98,8 +103,8 @@ public final class Recipes {
 		for (int i = 0; i < TIERS.length; i++) {
 			int L = TIERS[i];
 			int ti = i;
-			int maxL = i + 1 < TIERS.length ? TIERS[i + 1] - 1 : 100;
-			int prof = Math.max(1, L / 2);
+			int maxL = i + 1 < TIERS.length ? TIERS[i + 1] - 1 : com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL;
+			int prof = Math.min(100, Math.max(1, L / 2));
 			Object[] t = tier(i);
 			add(new Recipe("forge_" + L, Profession.FORGERON, "Arme niv. " + L + "-" + maxL, L, prof,
 					List.of(ing(t[0], 3), ing(t[1], 4), ing(t[3], 1)),

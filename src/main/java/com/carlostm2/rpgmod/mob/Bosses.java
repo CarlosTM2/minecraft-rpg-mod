@@ -509,7 +509,7 @@ public final class Bosses {
 
 		@Override
 		protected Material[] signatureMaterials() {
-			return new Material[]{Material.CRISTAL_ELEMENTAIRE, Material.ETOILE_DU_NEANT};
+			return new Material[]{Material.SABLE_DU_TEMPS, Material.CRISTAL_ELEMENTAIRE};
 		}
 	}
 
@@ -579,7 +579,7 @@ public final class Bosses {
 
 		@Override
 		protected Material[] signatureMaterials() {
-			return new Material[]{Material.ETOILE_DU_NEANT, Material.CRISTAL_ELEMENTAIRE};
+			return new Material[]{Material.LARME_DIVINE, Material.POUSSIERE_D_ETOILE};
 		}
 	}
 }

@@ -97,6 +97,12 @@ public enum Material {
 	FRAGMENT_ABYSSAL("fragment_abyssal", "Fragment abyssal", ItemRarity.EPIQUE, 89, "Monstres de niveau 89+"),
 	CRISTAL_ELEMENTAIRE("cristal_elementaire", "Cristal élémentaire", ItemRarity.LEGENDAIRE, 51, "Monstres de niveau 51+ (très rare)"),
 	ETOILE_DU_NEANT("etoile_du_neant", "Étoile du néant", ItemRarity.MYTHIQUE, 82, "Monstres de niveau 82+ (extrêmement rare)"),
+	// Ascension (niveaux 100 à 200) : un matériau par palier d'arme.
+	ECLAT_PRIMORDIAL("eclat_primordial", "Éclat primordial", ItemRarity.EPIQUE, 112, "Monstres de niveau 112+"),
+	POUSSIERE_D_ETOILE("poussiere_d_etoile", "Poussière d'étoile", ItemRarity.EPIQUE, 131, "Monstres de niveau 131+ (l'End en regorge)"),
+	SABLE_DU_TEMPS("sable_du_temps", "Sable du temps", ItemRarity.LEGENDAIRE, 153, "Monstres de niveau 153+, Gardien du Temps"),
+	CENDRE_D_ECLIPSE("cendre_d_eclipse", "Cendre d'éclipse", ItemRarity.LEGENDAIRE, 174, "Monstres de niveau 174+"),
+	LARME_DIVINE("larme_divine", "Larme divine", ItemRarity.MYTHIQUE, 193, "Monstres de niveau 193+ (rare), Gardien de l'Espace"),
 	// Récoltes.
 	MINERAI_DE_MITHRIL("minerai_de_mithril", "Minerai de mithril", ItemRarity.RARE, 18, "Minage : minerais de fer"),
 	ECLAT_D_OBSIDIENNE("eclat_d_obsidienne", "Éclat d'obsidienne", ItemRarity.RARE, 44, "Minage : minerais des profondeurs, obsidienne"),

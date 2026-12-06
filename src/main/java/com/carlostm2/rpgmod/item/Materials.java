@@ -190,6 +190,11 @@ public final class Materials {
 		if (mobLevel >= Material.FRAGMENT_ABYSSAL.level && r.nextDouble() < 0.05 + luck) drop(killer, victim, Material.FRAGMENT_ABYSSAL, 1);
 		if (mobLevel >= Material.CRISTAL_ELEMENTAIRE.level && r.nextDouble() < 0.006 + luck / 10) drop(killer, victim, Material.CRISTAL_ELEMENTAIRE, 1);
 		if (mobLevel >= Material.ETOILE_DU_NEANT.level && r.nextDouble() < 0.0015 + luck / 20) drop(killer, victim, Material.ETOILE_DU_NEANT, 1);
+		if (mobLevel >= Material.ECLAT_PRIMORDIAL.level && r.nextDouble() < 0.06 + luck) drop(killer, victim, Material.ECLAT_PRIMORDIAL, 1);
+		if (mobLevel >= Material.POUSSIERE_D_ETOILE.level && r.nextDouble() < 0.05 + luck) drop(killer, victim, Material.POUSSIERE_D_ETOILE, 1);
+		if (mobLevel >= Material.SABLE_DU_TEMPS.level && r.nextDouble() < 0.04 + luck) drop(killer, victim, Material.SABLE_DU_TEMPS, 1);
+		if (mobLevel >= Material.CENDRE_D_ECLIPSE.level && r.nextDouble() < 0.035 + luck) drop(killer, victim, Material.CENDRE_D_ECLIPSE, 1);
+		if (mobLevel >= Material.LARME_DIVINE.level && r.nextDouble() < 0.02 + luck / 2) drop(killer, victim, Material.LARME_DIVINE, 1);
 	}
 
 	private static void drop(ServerPlayer killer, LivingEntity victim, Material m, int count) {

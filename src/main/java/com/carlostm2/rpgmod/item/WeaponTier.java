@@ -8,7 +8,13 @@ public enum WeaponTier {
 	DRACONIQUE("_draconique", " draconique", 43),
 	RUNIQUE("_runique", " runique", 58),
 	CELESTE("_celeste", " céleste", 76),
-	ABYSSAL("_abyssal", " abyssal", 89);
+	ABYSSAL("_abyssal", " abyssal", 89),
+	// Au-delà du niveau 100 (Ascension) : un matériau tous les ~20 niveaux, à des niveaux irréguliers.
+	PRIMORDIAL("_primordial", " primordial", 112),
+	STELLAIRE("_stellaire", " stellaire", 131),
+	TEMPOREL("_temporel", " temporel", 153),
+	ECLIPSE("_eclipse", " d'éclipse", 174),
+	DIVIN("_divin", " divin", 193);
 
 	public final String suffix;
 	public final String nameSuffix;
