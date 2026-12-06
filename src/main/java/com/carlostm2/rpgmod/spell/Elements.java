@@ -115,6 +115,22 @@ public final class Elements {
 				}
 			}
 			if (ult) c.pulse(t.position().add(0, 0.3, 0), com.carlostm2.rpgmod.item.FxItems.ONDE, 0.5f, 4f, 4, 8, true);
+			// Fusion : l'ultime prend aussi la couleur de la fusion et un effet en plus (et un coup de sort sur quatre).
+			var fu = com.carlostm2.rpgmod.rpg.Fusion.fusion(p).orElse(null);
+			if (fu != null && (ult || (!basic && p.getRandom().nextFloat() < 0.25f))) {
+				c.burst(new DustParticleOptions(fu.color | 0x202020, 1.8f), c.center(t), ult ? 40 : 12, 0.5, 0.05);
+				switch (fu) {
+					case VIDE -> {
+						// Le Vide aspire : les ennemis proches sont tirés vers la cible.
+						for (LivingEntity n : c.enemiesAround(t.position(), ult ? 7 : 4)) if (n != t) c.push(n, t.position(), -0.6, 0.1);
+					}
+					case ETERNITE -> c.slow(t, ult ? 80 : 30, ult ? 4 : 2);
+					case ABIME -> {
+						t.addEffect(new MobEffectInstance(MobEffects.WITHER, ult ? 100 : 40, 1), p);
+						t.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 40, 0), p);
+					}
+				}
+			}
 		} finally {
 			BUSY.set(false);
 		}
