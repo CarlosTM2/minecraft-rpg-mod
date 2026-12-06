@@ -100,7 +100,7 @@ public final class Temple {
 			if (k % 4 == 0) continue;
 			double a = k * Math.PI / 8;
 			int x = cx + (int) Math.round(Math.cos(a) * 32), z = cz + (int) Math.round(Math.sin(a) * 32);
-			set(l, x, y, z, Blocks.POLISHED_DIORITE_WALL);
+			set(l, x, y, z, Blocks.DIORITE_WALL);
 			set(l, x, y + 1, z, Blocks.QUARTZ_PILLAR);
 			set(l, x, y + 2, z, Blocks.QUARTZ_PILLAR);
 			set(l, x, y + 3, z, Blocks.GOLD_BLOCK);
