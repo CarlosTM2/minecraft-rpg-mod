@@ -288,7 +288,7 @@ public final class Region {
 			for (int oz = -2; oz <= 2; oz++)
 				for (int oy = 0; oy <= H + 1; oy++) {
 					var st = l.getBlockState(new BlockPos(x + ox, y + oy, z + oz));
-					if (!st.isAir() && !st.canBeReplaced()) return;
+					if (st.blocksMotion()) return; // fleurs et herbes ne comptent pas
 				}
 		java.util.Random r = new java.util.Random(seed);
 		for (int k = 0; k <= H; k++) {
@@ -591,7 +591,7 @@ public final class Region {
 		views.add(new double[]{cx - 60.5, h(-60, 0) + 3, cz + 0.5, 90, 3});
 		views.add(new double[]{cx + 0.5, base + 70, cz + 60.5, 180, 50});
 		views.add(new double[]{cx + 200.5, h(200, 0) + 4, cz + 0.5, 90, 2});
-		views.add(new double[]{cx + 72.5, h(72, 12) + 9, cz + 14.5, 120, 14});
+		views.add(new double[]{cx + 62.5, h(62, 0) + 3, cz + 0.5, 90, 0});
 		// vue d'ensemble en dernier : les chunks lointains ont eu le temps de charger
 		views.add(new double[]{cx + 150.5, base + 75, cz + 150.5, 135, 30});
 	}
