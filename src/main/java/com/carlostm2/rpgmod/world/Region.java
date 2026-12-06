@@ -615,7 +615,7 @@ public final class Region {
 		for (int[] f : caveFound) {
 			int y0 = h(f[0], f[1]) + 1;
 			views.add(new double[]{cx + f[0] + 0.5, y0 + 3, cz + f[1] + 17.5, 180, 8});
-			views.add(new double[]{cx + f[0] + 0.5, y0 - 8 + 5, cz + f[1] - 26 + 9.5, 180, 18});
+			views.add(new double[]{cx + f[0] + 0.5, y0 - 8 + 4, cz + f[1] - 26 + 6.5, 180, 16});
 		}
 		// vue d'ensemble en dernier : les chunks lointains ont eu le temps de charger
 		views.add(new double[]{cx + 150.5, base + 75, cz + 150.5, 135, 30});
