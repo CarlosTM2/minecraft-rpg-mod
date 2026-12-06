@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:eclipse"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:eclipse"
+   }
+  ]
+ }
+}

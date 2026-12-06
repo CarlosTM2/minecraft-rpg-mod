@@ -22,6 +22,12 @@ public enum ArmorSet {
 	DRAGON("dragon", "Dragon", 0xC0392B, new int[]{4, 8, 7, 4}, Stat.FORCE, 15, "+10 % de dégâts physiques", 71, FULL(), Effect.NONE, 0),
 	CELESTE("celeste", "Céleste", 0xF4F6F7, new int[]{3, 6, 5, 3}, Stat.SAGESSE, 15, "+30 % de régénération de mana", 79, FULL(), Effect.NONE, 0),
 	ABYSSE("abysse", "Abysse", 0x6C3483, new int[]{3, 7, 6, 3}, Stat.CHANCE, 12, "Vol de vie : 5 % des dégâts infligés", 92, FULL(), Effect.NONE, 0),
+	// Ascension (niveaux 100 à 200) : une panoplie complète par matériau d'arme.
+	EVEIL("eveil", "Éveil", 0x35A067, new int[]{4, 8, 7, 4}, Stat.VITALITE, 16, null, 112, FULL(), Effect.DEFENSE, 14),
+	ASTRAL("astral", "Astral", 0x3C58D8, new int[]{3, 7, 6, 3}, Stat.INTELLIGENCE, 18, null, 131, FULL(), Effect.SORTS, 16),
+	CHRONOS("chronos", "Chronos", 0xD8B04A, new int[]{4, 8, 7, 4}, Stat.AGILITE, 18, null, 153, FULL(), Effect.VITESSE, 18),
+	ECLIPSE("eclipse", "Éclipse", 0xCF5B1C, new int[]{5, 9, 8, 4}, Stat.FORCE, 22, null, 174, FULL(), Effect.DEGATS, 18),
+	SERAPHIN("seraphin", "Séraphin", 0xF2DEA0, new int[]{5, 10, 8, 5}, Stat.SAGESSE, 24, null, 193, FULL(), Effect.VOL_DE_VIE, 7),
 	// Petites et moyennes panoplies.
 	DUELLISTE("duelliste", "Duelliste", 0xD35400, new int[]{2, 5, 4, 2}, Stat.FORCE, 5, null, 9, mask(5, 8), Effect.DEGATS, 8),
 	VOYAGEUR("voyageur", "Voyageur", 0x48C9B0, new int[]{1, 3, 2, 2}, Stat.AGILITE, 6, null, 4, mask(3, 7, 5), Effect.VITESSE, 8),
@@ -191,6 +197,11 @@ public enum ArmorSet {
 			case VAMPIRE -> "du Vampire";
 			case PRIMORDIAL -> "primordial";
 			case ROYAL -> "royal";
+			case EVEIL -> "de l'Éveil";
+			case ASTRAL -> "astral";
+			case CHRONOS -> "de Chronos";
+			case ECLIPSE -> "d'Éclipse";
+			case SERAPHIN -> "du Séraphin";
 		};
 	}
 }

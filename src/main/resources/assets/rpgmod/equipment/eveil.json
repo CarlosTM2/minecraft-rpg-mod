@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:eveil"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:eveil"
+   }
+  ]
+ }
+}
