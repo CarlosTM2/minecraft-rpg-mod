@@ -283,6 +283,9 @@ public final class ClientSelfTest {
 	 */
 	private static void regionStep(Minecraft mc) {
 		regionHold++;
+		// Une téléportation lointaine ouvre un écran de chargement ; à sa fermeture, l'outil de CI quitterait le monde :
+		// on remet l'écran invisible à chaque tick.
+		if (mc.gui.screen() == null) mc.gui.setScreen(new HoldScreen());
 		if (!regionStarted) {
 			regionStarted = true;
 			server(mc, sp -> {
