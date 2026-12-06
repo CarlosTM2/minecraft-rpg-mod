@@ -181,7 +181,7 @@ public final class Region {
 				BlockState st;
 				if (y > bed) st = Blocks.WATER.defaultBlockState();
 				else if (y == bed) st = water ? (dr < 6 ? Blocks.GRAVEL : Blocks.SAND).defaultBlockState()
-						: (target <= base && (dr < 9 || dl < 44) ? Blocks.SAND : Blocks.GRASS_BLOCK).defaultBlockState();
+						: (target <= base && (dr < 9 || dl < 44) ? Blocks.SAND : groundTop(x, z)).defaultBlockState();
 				else if (y > bed - 4) st = Blocks.DIRT.defaultBlockState();
 				else st = Blocks.STONE.defaultBlockState();
 				BlockPos p = new BlockPos(x, y, z);
@@ -195,6 +195,48 @@ public final class Region {
 				else if (k < 0.075) l.setBlock(up, (k < 0.068 ? Blocks.POPPY : Blocks.DANDELION).defaultBlockState(), 2);
 			}
 		}
+	}
+
+	/**
+	 * Sol texturé par taches, comme le font les terraformeurs : gazon dominant, plaques de mousse, de podzol, de terre
+	 * grossière. Les taches suivent un bruit lissé (jamais un damier aléatoire).
+	 */
+	private Block groundTop(int x, int z) {
+		double a = smooth(x, z, 9, 41), b = smooth(x, z, 5, 42);
+		if (a < 0.22) return b < 0.5 ? Blocks.MOSS_BLOCK : Blocks.GRASS_BLOCK;
+		if (a > 0.8) return b < 0.45 ? Blocks.PODZOL : Blocks.COARSE_DIRT;
+		if (b > 0.86) return Blocks.COARSE_DIRT;
+		return Blocks.GRASS_BLOCK;
+	}
+
+	/** Arbres et bosquets dans les espaces libres de la ville (cours, arrière-jardins, places de quartier). */
+	private void greenery() {
+		java.util.Random r = new java.util.Random(77);
+		for (int gx = -CITY; gx <= CITY; gx += 8)
+			for (int gz = -CITY; gz <= CITY; gz += 8) {
+				int dx = gx + r.nextInt(5) - 2, dz = gz + r.nextInt(5) - 2;
+				double rr = Math.hypot(dx, dz);
+				if (rr < 48 || rr > CITY - 5 || Math.abs(dx) < 6 || Math.abs(dz) < 6 || Math.abs(rr - MID) < 6) continue;
+				boolean clear = true;
+				for (int[] t : taken) if (dx >= t[0] - 3 && dx <= t[2] + 3 && dz >= t[1] - 3 && dz <= t[3] + 3) clear = false;
+				if (!clear) continue;
+				int y = h(dx, dz) + 1;
+				BlockPos p = new BlockPos(cx + dx, y, cz + dz);
+				boolean free = true;
+				for (int ox = -2; ox <= 2 && free; ox++)
+					for (int oz = -2; oz <= 2 && free; oz++)
+						for (int oy = 0; oy <= 5; oy++) {
+							var st = l.getBlockState(p.offset(ox, oy, oz));
+							if (!st.isAir() && !st.canBeReplaced()) {
+								free = false;
+								break;
+							}
+						}
+				if (!free) continue;
+				int k = r.nextInt(10);
+				Trees.Kind kind = k < 5 ? Trees.Kind.CHENE : k < 7 ? Trees.Kind.BOULEAU : k < 9 ? Trees.Kind.CERISIER : Trees.Kind.EPICEA;
+				Trees.grow(l, p.getX(), y, p.getZ(), kind, r.nextInt(3) == 0 ? 1 : 0, r.nextLong());
+			}
 	}
 
 	// ------------------------------------------------------------------ routes
@@ -304,6 +346,25 @@ public final class Region {
 				} else l.setBlock(new BlockPos(cx + dx, top + 1, cz + dz), Blocks.AIR.defaultBlockState(), 2);
 				// glacis : talus de pierre au pied extérieur
 				if (outer) l.setBlock(new BlockPos(cx + dx, g, cz + dz), Blocks.COBBLESTONE.defaultBlockState(), 2);
+			}
+		// Relief du parement extérieur : contreforts tous les 9 blocs, bandeau de mâchicoulis en encorbellement sous les
+		// créneaux. Un mur plat se lit comme un placeholder ; ces deux rythmes (vertical et horizontal) le rendent bâti.
+		for (int dx = -WALL - 4; dx <= WALL + 4; dx++)
+			for (int dz = -WALL - 4; dz <= WALL + 4; dz++) {
+				double r = Math.sqrt(dx * dx + dz * dz);
+				if (r < WALL + 1.5 || r >= WALL + 2.5) continue;
+				double ang = Math.toDegrees(Math.atan2(dz, dx));
+				if (ang < 0) ang += 360;
+				if (ang < a0 || ang >= a1 || Math.abs(dx) <= 4 || Math.abs(dz) <= 4) continue;
+				int g = h(dx, dz), top = g + 9;
+				Direction in = Math.abs(dx) >= Math.abs(dz) ? (dx > 0 ? Direction.WEST : Direction.EAST) : (dz > 0 ? Direction.NORTH : Direction.SOUTH);
+				int arc = (int) Math.round(Math.toRadians(ang) * (WALL + 2));
+				if (Math.floorMod(arc, 9) == 0) {
+					for (int y = g - 2; y <= top - 3; y++)
+						l.setBlock(new BlockPos(cx + dx, y, cz + dz), (y < g + 2 ? Blocks.MOSSY_STONE_BRICKS : Blocks.STONE_BRICKS).defaultBlockState(), 2);
+					l.setBlock(new BlockPos(cx + dx, top - 2, cz + dz), Interiors.prop(Interiors.prop(Blocks.STONE_BRICK_STAIRS.defaultBlockState(), "facing", in.getSerializedName()), "half", "bottom"), 2);
+				}
+				l.setBlock(new BlockPos(cx + dx, top, cz + dz), Interiors.prop(Interiors.prop(Blocks.STONE_BRICK_STAIRS.defaultBlockState(), "facing", in.getSerializedName()), "half", "top"), 2);
 			}
 	}
 
@@ -487,6 +548,7 @@ public final class Region {
 				if (l.getBlockState(p).isAir() && l.getBlockState(p.above(3)).isAir()) Village.lamp(l, p.getX(), y, p.getZ());
 			}
 		});
+		steps.add(this::greenery);
 		// --- vues de test
 		views.clear();
 		views.add(new double[]{cx + 110.5, h(110, 0) + 3, cz + 0.5, 90, 4});
