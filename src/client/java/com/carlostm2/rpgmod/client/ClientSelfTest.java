@@ -154,6 +154,8 @@ public final class ClientSelfTest {
 			case 30 -> server(mc, sp -> sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL));
 			case 33 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.TITRES));
 			case 40 -> shot(mc, "04b_titres");
+			case 42 -> mc.gui.setScreen(new com.carlostm2.rpgmod.client.screen.ClassSelectScreen(true));
+			case 46 -> shot(mc, "04c_deuxieme_classe");
 			case 48 -> {
 				RpgMod.LOGGER.info("CLIENTTEST classe reçue : {}", RpgAttachments.get(mc.player).rpgClass());
 				mc.gui.setScreen(null);

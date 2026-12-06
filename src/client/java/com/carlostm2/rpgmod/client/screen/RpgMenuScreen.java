@@ -128,7 +128,13 @@ public class RpgMenuScreen extends Screen {
 		}
 
 		switch (tab) {
-			case PERSONNAGE -> initCharacter(d);
+			case PERSONNAGE -> {
+				initCharacter(d);
+				if (d.level() >= com.carlostm2.rpgmod.rpg.Ascension.SECOND_CLASS_LEVEL && com.carlostm2.rpgmod.rpg.RpgAttachments.secondClass(p).isEmpty()
+						&& com.carlostm2.rpgmod.rpg.RpgAttachments.awakeningId(p).isEmpty())
+					addRenderableWidget(Button.builder(Component.literal("✦ Choisir ma 2e classe"), b -> net.minecraft.client.Minecraft.getInstance().setScreen(new ClassSelectScreen(true)))
+							.bounds(left + 14, top + H - 30, 170, 18).build());
+			}
 			case SORTS -> initSpells(p, d);
 			case EQUIPEMENT -> initEquipment();
 			case METIERS -> professions.init(left, top, W, p, this::addRenderableWidget, this::rebuildWidgets);

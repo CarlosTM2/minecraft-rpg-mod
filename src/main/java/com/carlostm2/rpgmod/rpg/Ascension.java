@@ -99,6 +99,7 @@ public final class Ascension {
 			RpgAttachments.setAwakening(p, "maitrise");
 			StatEffects.apply(p);
 			announce(p, Component.literal(p.getName().getString() + " a atteint la MAÎTRISE du " + main.displayName + " !").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
+			p.sendSystemMessage(Component.literal("Passif — Maîtrise : " + AwakeningPassives.Passive.MAITRISE.text).withStyle(ChatFormatting.YELLOW));
 			return;
 		}
 		Element e = RpgAttachments.element(p).orElse(null);
@@ -113,6 +114,8 @@ public final class Ascension {
 		announce(p, Component.literal("✦ ÉVEIL ✦ " + p.getName().getString() + " devient ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
 				.append(Component.literal(a.displayName).withStyle(st -> st.withColor(e.color))));
 		p.sendSystemMessage(Component.literal(a.description).withStyle(ChatFormatting.GRAY));
+		var ps = AwakeningPassives.of(a);
+		p.sendSystemMessage(Component.literal("Passif d'Éveil — " + ps.displayName + " : ").withStyle(ChatFormatting.GOLD).append(Component.literal(ps.text).withStyle(ChatFormatting.YELLOW)));
 		for (Awakening h : Awakening.of(main, true))
 			p.sendSystemMessage(Component.literal("Un Éveil caché existe pour ta classe : " + h.displayName + " — " + h.condition + ".").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
 	}
@@ -133,6 +136,8 @@ public final class Ascension {
 				+ RpgAttachments.secondClass(p).map(c -> c.displayName).orElse(d.level() >= SECOND_CLASS_LEVEL ? "à choisir" : "—")).withStyle(ChatFormatting.GRAY));
 		String ev = RpgAttachments.mastery(p) ? "Maîtrise" : RpgAttachments.awakening(p).map(a -> a.displayName).orElse("—");
 		p.sendSystemMessage(Component.literal("Éveil (niv. " + AWAKEN_LEVEL + ") : " + ev).withStyle(ChatFormatting.GRAY));
+		var ps = AwakeningPassives.of(p);
+		if (ps != null) p.sendSystemMessage(Component.literal("Passif : " + ps.displayName + " — " + ps.text).withStyle(ChatFormatting.YELLOW));
 		if (d.level() >= SECOND_CLASS_LEVEL && RpgAttachments.secondClass(p).isEmpty() && RpgAttachments.awakeningId(p).isEmpty()) offerSecondClass(p);
 	}
 }

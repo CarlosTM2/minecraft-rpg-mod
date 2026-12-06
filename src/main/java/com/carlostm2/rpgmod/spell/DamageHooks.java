@@ -111,6 +111,7 @@ public final class DamageHooks {
 			}
 			out *= com.carlostm2.rpgmod.card.Cards.damageMultiplier(sp, victim.getType());
 			out = Passives.attackBonus(sp, victim, src, out);
+			out = com.carlostm2.rpgmod.rpg.AwakeningPassives.outgoing(sp, victim, level, Caster.SPELL_DAMAGE.get(), out);
 			com.carlostm2.rpgmod.item.ArmorSet whole = com.carlostm2.rpgmod.item.Equipment.completeSet(sp);
 			if (whole != null) out *= 1f + whole.completeDamage() / 100f;
 			out *= 1f + com.carlostm2.rpgmod.item.Equipment.setEffect(sp, com.carlostm2.rpgmod.item.ArmorSet.Effect.DEGATS) / 100f;
@@ -154,6 +155,7 @@ public final class DamageHooks {
 		}
 		if (victim instanceof ServerPlayer vp) {
 			out *= 1f - Passives.gardienReduction(vp);
+			out = com.carlostm2.rpgmod.rpg.AwakeningPassives.incoming(vp, attacker, level, src, out);
 			if (com.carlostm2.rpgmod.item.Equipment.fullSet(vp, com.carlostm2.rpgmod.item.ArmorSet.CHEVALIER)) out *= 0.9f;
 			com.carlostm2.rpgmod.item.ArmorSet wholeV = com.carlostm2.rpgmod.item.Equipment.completeSet(vp);
 			if (wholeV != null) out *= 1f - wholeV.completeDefense() / 100f;
