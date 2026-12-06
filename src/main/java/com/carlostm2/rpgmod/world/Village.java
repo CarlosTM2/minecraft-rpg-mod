@@ -212,6 +212,49 @@ public final class Village {
 		return Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
 	}
 
+	/** Variante proche d'un matériau, pour texturer par taches (toits, enduits) comme les builders pros. */
+	static Block alt(Block b) {
+		if (b == Blocks.DARK_OAK_STAIRS) return Blocks.SPRUCE_STAIRS;
+		if (b == Blocks.SPRUCE_STAIRS) return Blocks.DARK_OAK_STAIRS;
+		if (b == Blocks.BRICK_STAIRS) return Blocks.GRANITE_STAIRS;
+		if (b == Blocks.DEEPSLATE_TILE_STAIRS) return Blocks.DEEPSLATE_BRICK_STAIRS;
+		if (b == Blocks.DARK_OAK_SLAB) return Blocks.SPRUCE_SLAB;
+		if (b == Blocks.SPRUCE_SLAB) return Blocks.DARK_OAK_SLAB;
+		if (b == Blocks.BRICK_SLAB) return Blocks.GRANITE_SLAB;
+		if (b == Blocks.DEEPSLATE_TILE_SLAB) return Blocks.DEEPSLATE_BRICK_SLAB;
+		if (b == Blocks.CALCITE) return Blocks.POLISHED_DIORITE;
+		if (b == Blocks.PACKED_MUD) return Blocks.MUD_BRICKS;
+		if (b == Blocks.BIRCH_PLANKS) return Blocks.STRIPPED_BIRCH_WOOD;
+		if (b == Blocks.STONE_BRICKS) return Blocks.CRACKED_STONE_BRICKS;
+		return b;
+	}
+
+	/** Remplace par la variante dans des taches de bruit (pas au hasard bloc par bloc : en grappes). */
+	static BlockState texture(Frame f, int x, int y, int z, BlockState st, double amount) {
+		Block a = alt(st.getBlock());
+		if (a == st.getBlock()) return st;
+		double n = BuildKit.noise(Math.floorDiv(f.wx(x, z), 2), y / 2 + 50, Math.floorDiv(f.wz(x, z), 2));
+		if (n >= amount) return st;
+		BlockState o = a.defaultBlockState();
+		for (var p : st.getProperties()) o = copy(st, o, p);
+		return o;
+	}
+
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	static BlockState copy(BlockState from, BlockState to, net.minecraft.world.level.block.state.properties.Property p) {
+		return to.hasProperty(p) ? to.setValue(p, (Comparable) from.getValue(p)) : to;
+	}
+
+	/** Escalier assorti au soubassement (plinthe en saillie). */
+	static Block baseStairs(Style st) {
+		Block b = st.base[1];
+		if (b == Blocks.BRICKS) return Blocks.BRICK_STAIRS;
+		if (b == Blocks.MUD_BRICKS || b == Blocks.PACKED_MUD) return Blocks.MUD_BRICK_STAIRS;
+		if (b == Blocks.TUFF_BRICKS || b == Blocks.TUFF) return Blocks.TUFF_BRICK_STAIRS;
+		if (b == Blocks.STONE_BRICKS || b == Blocks.POLISHED_ANDESITE) return Blocks.STONE_BRICK_STAIRS;
+		return Blocks.COBBLESTONE_STAIRS;
+	}
+
 	static Block pick(Random r, Block... b) {
 		return b[r.nextInt(b.length)];
 	}
@@ -288,12 +331,35 @@ public final class Village {
 						boolean corner = Math.abs(x) == hw && (z == z0 || z == d - 1);
 						BlockState b = !edge ? Blocks.AIR.defaultBlockState()
 								: frame(st, pattern, Math.abs(x) == hw ? z : x, j, corner, Math.abs(x) == hw ? Direction.Axis.Z : Direction.Axis.X);
-						f.set(x, y1 + j, z, b);
+						f.set(x, y1 + j, z, texture(f, x, y1 + j, z, b, 0.16));
 					}
 				}
 			// consoles sous l'encorbellement
 			if (i == 1 && fz0 < 0 && F > 1)
 				for (int x = -hw; x <= hw; x += 2) f.set(x, 3, -1, stair(st.woodStairs, Direction.SOUTH, true));
+		}
+		// --- lignes d'ombre : plinthe en saillie au pied des murs, bandeau à chaque plancher
+		if (!stable) {
+			Block plinth = baseStairs(st);
+			for (int x = -hw; x <= hw; x++) {
+				if (!shop && Math.abs(x - doorX) > 0) f.set(x, 0, -1, stair(plinth, Direction.SOUTH, false));
+				f.set(x, 0, d, stair(plinth, Direction.NORTH, false));
+			}
+			for (int z = 0; z <= d - 1; z++) {
+				f.set(-hw - 1, 0, z, stair(plinth, Direction.EAST, false));
+				f.set(hw + 1, 0, z, stair(plinth, Direction.WEST, false));
+			}
+			for (int i = 1; i < F; i++) {
+				int y1 = 4 * i;
+				for (int x = -hw; x <= hw; x++) {
+					if (fz0 == 0) f.set(x, y1, -1, stair(st.woodStairs, Direction.SOUTH, true));
+					f.set(x, y1, d, stair(st.woodStairs, Direction.NORTH, true));
+				}
+				for (int z = fz0; z <= d - 1; z++) {
+					f.set(-hw - 1, y1, z, stair(st.woodStairs, Direction.EAST, true));
+					f.set(hw + 1, y1, z, stair(st.woodStairs, Direction.WEST, true));
+				}
+			}
 		}
 		// --- fenêtres
 		for (int i = 0; i < F; i++) {
@@ -422,6 +488,24 @@ public final class Village {
 		if (s.type == Type.TAVERNE) terrace(f, s, r);
 		if (s.type == Type.FORGE) forgeShed(f, s, r);
 		if (!shop && !stable && s.type != Type.TAVERNE && s.type != Type.FORGE && r.nextInt(5) < 3) garden(f, s, r);
+		landscape(f, s);
+	}
+
+	/** Abords plantés : buissons aux angles, herbes et fleurs sur les marges en gazon. Le bâtiment s'ancre dans le sol. */
+	static void landscape(Frame f, Spec s) {
+		int[] b = bounds(s);
+		for (int x = b[0]; x <= b[2]; x++)
+			for (int z = b[1]; z <= b[3]; z++) {
+				if (!f.get(x, -1, z).is(Blocks.GRASS_BLOCK) || !f.get(x, 0, z).isAir()) continue;
+				double n = BuildKit.noise(f.wx(x, z), 31, f.wz(x, z));
+				boolean corner = (Math.abs(x) == s.hw + 1 || Math.abs(x) == s.hw + 2) && (z == -1 || z == s.d || z == s.d + 1);
+				if (corner && n < 0.6 || n < 0.06) {
+					f.set(x, 0, z, Interiors.prop((n < 0.3 ? Blocks.AZALEA_LEAVES : Blocks.OAK_LEAVES).defaultBlockState(), "persistent", "true"));
+					if (n < 0.15 && f.get(x, 1, z).isAir()) f.set(x, 1, z, Interiors.prop(Blocks.OAK_LEAVES.defaultBlockState(), "persistent", "true"));
+				} else if (n < 0.3) f.set(x, 0, z, Blocks.SHORT_GRASS);
+				else if (n < 0.36) f.set(x, 0, z, n < 0.33 ? Blocks.OXEYE_DAISY : Blocks.CORNFLOWER);
+				else if (n < 0.4) f.set(x, 0, z, Blocks.FERN);
+			}
 	}
 
 	/** Positions des fenêtres le long d'une façade de demi-largeur hw. */
@@ -517,8 +601,13 @@ public final class Village {
 				if (best < 0) continue;
 				int y = base + (steep ? 2 * best : best);
 				if (steep && best > 0) f.set(x, y - 1, z, st.roofBlock);
-				if (face == null) f.set(x, y, z, slab(st.roofSlab, false));
-				else f.set(x, y, z, stair(st.roof, face, false));
+				boolean inside = x >= fx0 && x <= fx1 && z >= fz0 && z <= fz1;
+				if (face == null) f.set(x, y, z, texture(f, x, y, z, slab(st.roofSlab, false), 0.3));
+				else {
+					f.set(x, y, z, texture(f, x, y, z, stair(st.roof, face, false), 0.3));
+					// sous-face du débord : la jonction mur-toit disparaît dans l'ombre
+					if (!inside && best == 0 && f.get(x, y - 1, z).isAir()) f.set(x, y - 1, z, stair(st.woodStairs == null ? st.roof : st.woodStairs, face, true));
+				}
 				top = Math.max(top, y);
 				boolean edge = x >= fx0 && x <= fx1 && z >= fz0 && z <= fz1 && (x == fx0 || x == fx1 || z == fz0 || z == fz1);
 				if (edge) for (int yy = base; yy < y - (steep && best > 0 ? 1 : 0); yy++) f.set(x, yy, z, yy == base ? log(st.post, x == fx0 || x == fx1 ? Direction.Axis.Z : Direction.Axis.X) : gable.defaultBlockState());
@@ -661,7 +750,7 @@ public final class Village {
 			BlockState c = crop.defaultBlockState();
 			c = Interiors.prop(c, "age", crop == Blocks.BEETROOTS ? "3" : String.valueOf(4 + r.nextInt(4)));
 			f.set(x, 0, d + 1, c);
-			f.set(x, 0, d, BuildKit.noise(f.wx(x, d), 6, f.wz(x, d)) < 0.3 ? Blocks.SWEET_BERRY_BUSH : Blocks.AIR);
+			if (BuildKit.noise(f.wx(x, d), 6, f.wz(x, d)) < 0.3) f.set(x, 0, d + 1, Blocks.SWEET_BERRY_BUSH);
 		}
 		for (int x = -hw - 1; x <= hw + 1; x++) f.set(x, 0, d + 2, x == 0 ? Interiors.prop(s.style.fence == Blocks.OAK_FENCE ? Blocks.OAK_FENCE_GATE.defaultBlockState() : Blocks.SPRUCE_FENCE_GATE.defaultBlockState(), "facing", "north") : s.style.fence.defaultBlockState());
 		for (int z = d; z <= d + 1; z++) {
