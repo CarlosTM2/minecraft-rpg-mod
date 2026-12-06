@@ -170,9 +170,11 @@ final class RoomRoles {
 					for (int y = oy; y <= oy + 3; y++) s.set(wx + ox * d + px * l, y, wz + oz * d + pz * l, shell);
 			for (int d = 1; d <= 2; d++)
 				for (int y = oy + 1; y <= oy + 2; y++) s.set(wx + ox * d, y, wz + oz * d, Blocks.AIR.defaultBlockState());
-			// pan fissuré dans le mur
-			s.set(wx, oy + 1, wz, crack);
-			s.set(wx, oy + 2, wz, crack);
+			// pan fissuré dans le mur : pierre fissurée plus claire que le mur, encadrée d'un linteau de bois usé
+			BlockState hollow = crack.equals(shell) ? Blocks.CRACKED_STONE_BRICKS.defaultBlockState() : crack;
+			if (hollow.is(Blocks.CRACKED_STONE_BRICKS) && shell.is(Blocks.MOSSY_STONE_BRICKS)) hollow = Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState();
+			s.set(wx, oy + 1, wz, hollow);
+			s.set(wx, oy + 2, wz, hollow);
 			// coffre au fond, tourné vers l'ouverture ; crâne et toile
 			Direction facing = ox > 0 ? Direction.WEST : ox < 0 ? Direction.EAST : oz > 0 ? Direction.NORTH : Direction.SOUTH;
 			s.set(wx + ox * 2, oy + 1, wz + oz * 2, Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING, facing));

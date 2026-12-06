@@ -196,6 +196,12 @@ public final class DungeonInstance {
 		return new double[]{x, y, z, yaw, 28};
 	}
 
+	/** Point de vue du centre de la salle, vers le mur nord, en hauteur. */
+	public double[] centerView(int room) {
+		Layout.Box b = box(room);
+		return new double[]{b.cx() + 0.5, origin.getY() + 4.5, b.cz() + (b.sz() - 2) / 3.0, 180, 22};
+	}
+
 	/** Point de vue face au k-ième secret : quatre blocs devant le mur fissuré, à hauteur d'yeux. */
 	public double[] secretView(int k) {
 		if (k >= secretSpots.size()) return null;
