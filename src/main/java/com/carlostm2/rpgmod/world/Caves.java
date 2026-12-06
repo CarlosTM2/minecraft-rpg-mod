@@ -29,11 +29,32 @@ public final class Caves {
 	private Caves() {
 	}
 
-	static final String[] NAMES = {"Grotte des Sources", "Mines abandonnées", "Gouffre des Échos", "Galeries du Contremaître", "Antre moussu", "Puits de la Vieille Veine"};
+	/** Thème de la grotte : décide la roche, le sol, le décor de la salle, la lumière et l'entrée. */
+	public enum Theme {
+		MINE("Mines abandonnées", "Galeries du Contremaître", "Puits de la Vieille Veine"),
+		CHAMPIGNONS("Antre des Spores", "Grotte aux Chapeaux", "Champignonnière oubliée"),
+		MOUSSE("Antre moussu", "Grotte des Sources", "Gorge des Lianes"),
+		CRISTAL("Gouffre des Échos", "Caverne d'Améthyste", "Cœur de Cristal");
+		final String[] names;
+
+		Theme(String... n) {
+			names = n;
+		}
+	}
+
+	/** Thème et entrée tirés de la position : une grotte garde toujours le même aspect. */
+	public static Theme theme(BlockPos b) {
+		return Theme.values()[Math.floorMod((int) (b.asLong() * 31 ^ (b.asLong() >>> 17)), Theme.values().length)];
+	}
+
+	public static boolean carved(BlockPos b) {
+		return Math.floorMod((int) (b.asLong() >>> 9), 2) == 0;
+	}
 	static final int GUARDS = 9;
 
 	public static String name(BlockPos b) {
-		return NAMES[Math.floorMod((int) (b.asLong() ^ (b.asLong() >>> 21)), NAMES.length)];
+		Theme t = theme(b);
+		return t.names[Math.floorMod((int) (b.asLong() ^ (b.asLong() >>> 21)), t.names.length)];
 	}
 
 	private static void set(ServerLevel l, BlockPos b, int x, int y, int z, BlockState s) {
@@ -56,14 +77,23 @@ public final class Caves {
 		else if (n < 0.62) k = Blocks.MOSSY_COBBLESTONE;
 		else if (n < 0.68) k = Blocks.GRAVEL;
 		else k = Blocks.STONE;
-		if (m < 0.012) k = Blocks.IRON_ORE;
-		else if (m < 0.026) k = Blocks.COAL_ORE;
+		Theme t = theme0;
+		if (t == Theme.MOUSSE && n > 0.5 && n < 0.8) k = n < 0.65 ? Blocks.MOSS_BLOCK : Blocks.MOSSY_STONE_BRICKS;
+		if (t == Theme.CRISTAL) k = n < 0.3 ? Blocks.DEEPSLATE : n < 0.5 ? Blocks.TUFF : n < 0.6 ? Blocks.CALCITE : n < 0.7 ? Blocks.SMOOTH_BASALT : n < 0.76 ? Blocks.AMETHYST_BLOCK : Blocks.COBBLED_DEEPSLATE;
+		if (t == Theme.CHAMPIGNONS && n > 0.55 && n < 0.72) k = Blocks.ROOTED_DIRT;
+		if (m < 0.012) k = t == Theme.CRISTAL ? Blocks.DEEPSLATE_DIAMOND_ORE : Blocks.IRON_ORE;
+		else if (m < 0.026) k = t == Theme.CRISTAL ? Blocks.DEEPSLATE_REDSTONE_ORE : Blocks.COAL_ORE;
 		return k.defaultBlockState();
 	}
 
 	static BlockState floor(BlockPos b, int x, int z) {
 		double n = BuildKit.noise(Math.floorDiv(b.getX() + x, 2), 911, Math.floorDiv(b.getZ() + z, 2));
-		return (n < 0.25 ? Blocks.COARSE_DIRT : n < 0.45 ? Blocks.GRAVEL : n < 0.62 ? Blocks.STONE : n < 0.78 ? Blocks.COBBLESTONE : n < 0.9 ? Blocks.DIRT_PATH : Blocks.MOSS_BLOCK).defaultBlockState();
+		return switch (theme0) {
+			case MOUSSE -> (n < 0.35 ? Blocks.MOSS_BLOCK : n < 0.55 ? Blocks.GRASS_BLOCK : n < 0.72 ? Blocks.COARSE_DIRT : n < 0.85 ? Blocks.ROOTED_DIRT : Blocks.MOSSY_COBBLESTONE).defaultBlockState();
+			case CHAMPIGNONS -> (n < 0.4 ? Blocks.MYCELIUM : n < 0.6 ? Blocks.PODZOL : n < 0.8 ? Blocks.COARSE_DIRT : Blocks.MOSS_BLOCK).defaultBlockState();
+			case CRISTAL -> (n < 0.35 ? Blocks.DEEPSLATE_TILES : n < 0.55 ? Blocks.TUFF : n < 0.75 ? Blocks.COBBLED_DEEPSLATE : n < 0.88 ? Blocks.CALCITE : Blocks.GRAVEL).defaultBlockState();
+			default -> (n < 0.25 ? Blocks.COARSE_DIRT : n < 0.45 ? Blocks.GRAVEL : n < 0.62 ? Blocks.STONE : n < 0.78 ? Blocks.COBBLESTONE : n < 0.9 ? Blocks.DIRT_PATH : Blocks.MOSS_BLOCK).defaultBlockState();
+		};
 	}
 
 	/** Centre de la galerie au pas t (serpente en x, descend en y). */
@@ -73,7 +103,11 @@ public final class Caves {
 
 	static final int LEN = 26, CHAMBER_Z = -26, CHAMBER_Y = -8;
 
+	/** Thème de la grotte en cours de construction (la construction est synchrone, sur le fil du serveur). */
+	static Theme theme0 = Theme.MINE;
+
 	public static void build(ServerLevel l, BlockPos b, RandomSource r) {
+		theme0 = theme(b);
 		// --- butte rocheuse (couronnée de gazon) au-dessus de la galerie et de la salle
 		for (int x = -18; x <= 18; x++)
 			for (int z = -40; z <= 8; z++) {
@@ -172,6 +206,7 @@ public final class Caves {
 			set(l, b, p[0], cy + 4, cz + p[1], Interiors.prop(Blocks.LANTERN.defaultBlockState(), "hanging", "true"));
 		}
 		set(l, b, -9, cy, cz + 2, Blocks.CAMPFIRE);
+		decorate(l, b, cy, cz, r);
 		// --- entrée de mine : portique en rondins, linteau étagé, garde-corps, lanternes
 		for (int sx : new int[]{-3, 3}) {
 			for (int y = 0; y <= 4; y++) {
@@ -189,6 +224,7 @@ public final class Caves {
 			set(l, b, x, 6, 6, Interiors.prop(Blocks.SPRUCE_SLAB.defaultBlockState(), "type", "bottom"));
 		}
 		for (int x = -2; x <= 2; x++) for (int z = 6; z <= 9; z++) set(l, b, x, -1, z, Blocks.SPRUCE_PLANKS);
+		if (carved(b)) carvedFace(l, b);
 		// --- coffres de butin à paliers
 		int[] mid = path(13);
 		lootChest(l, b.offset(mid[0] + 2, mid[1], mid[2]), 2, Direction.WEST, r);
@@ -196,6 +232,136 @@ public final class Caves {
 		lootChest(l, b.offset(0, cy + 3, cz - 8), 4, Direction.SOUTH, r);
 		// --- panneau flottant à l'entrée
 		sign(l, b, 0.5, 3.6, 9.5);
+	}
+
+	/**
+	 * Décor de la salle selon le thème, et la lumière qui va avec : chaque thème a sa couleur (lanternes chaudes pour la
+	 * mine, champilumes orangées pour les champignons, baies lumineuses vertes pour la mousse, améthyste violette et
+	 * lanternes d'âme bleues pour le cristal). Les lumières sont au sol et à mi-hauteur : la salle se lit en entier.
+	 */
+	static void decorate(ServerLevel l, BlockPos b, int cy, int cz, RandomSource r) {
+		Theme t = theme0;
+		BlockState persistent = null;
+		switch (t) {
+			case CHAMPIGNONS -> {
+				// champignons géants : pied de tige, chapeau en dôme aplati, champilume dessous
+				int[][] at = {{-6, 3, 7}, {5, -5, 9}, {-3, -6, 5}, {8, 5, 5}};
+				for (int[] m : at) {
+					int x = m[0], z = m[1], H = m[2];
+					for (int y = 0; y < H; y++) set(l, b, x, cy + y, cz + z, Blocks.MUSHROOM_STEM);
+					int R = H >= 7 ? 3 : 2;
+					Block cap = (x + z) % 2 == 0 ? Blocks.RED_MUSHROOM_BLOCK : Blocks.BROWN_MUSHROOM_BLOCK;
+					for (int dx = -R; dx <= R; dx++)
+						for (int dz = -R; dz <= R; dz++) {
+							int d2 = dx * dx + dz * dz;
+							if (d2 > R * R + 1) continue;
+							int y = cy + H + (d2 <= (R - 1) * (R - 1) ? 1 : 0);
+							if (l.getBlockState(b.offset(x + dx, y, cz + z + dz)).isAir()) set(l, b, x + dx, y, cz + z + dz, cap);
+						}
+					set(l, b, x, cy + H - 1, cz + z, Blocks.SHROOMLIGHT);
+				}
+				for (int k = 0; k < 40; k++) {
+					int x = r.nextInt(19) - 9, z = r.nextInt(17) - 8;
+					if (l.getBlockState(b.offset(x, cy, cz + z)).isAir() && !l.getBlockState(b.offset(x, cy - 1, cz + z)).isAir())
+						set(l, b, x, cy, cz + z, k % 3 == 0 ? Blocks.BROWN_MUSHROOM : k % 3 == 1 ? Blocks.RED_MUSHROOM : Blocks.SHORT_GRASS);
+				}
+			}
+			case MOUSSE -> {
+				// lianes qui pendent de la voûte, buissons d'azalée, baies lumineuses, petite cascade
+				for (int x = -10; x <= 10; x++)
+					for (int z = -9; z <= 9; z++) {
+						double n = BuildKit.noise(b.getX() + x, 17, b.getZ() + z);
+						if (n > 0.22) continue;
+						for (int yy = cy + 10; yy > cy + 2; yy--) {
+							if (!l.getBlockState(b.offset(x, yy, cz + z)).isAir() && l.getBlockState(b.offset(x, yy - 1, cz + z)).isAir()) {
+								int len = 2 + (int) (n * 20);
+								for (int k = 1; k <= len && yy - k > cy; k++) {
+									boolean end = k == len;
+									BlockState v = Interiors.prop(Interiors.prop(end ? Blocks.CAVE_VINES.defaultBlockState() : Blocks.CAVE_VINES_PLANT.defaultBlockState(), "berries", n < 0.1 ? "true" : "false"), end ? "age" : "berries", end ? "25" : (n < 0.1 ? "true" : "false"));
+									set(l, b, x, yy - k, cz + z, v);
+								}
+								break;
+							}
+						}
+					}
+				for (int k = 0; k < 14; k++) {
+					int x = r.nextInt(19) - 9, z = r.nextInt(17) - 8;
+					if (l.getBlockState(b.offset(x, cy, cz + z)).isAir()) set(l, b, x, cy, cz + z, k % 2 == 0 ? Blocks.FLOWERING_AZALEA : Blocks.AZALEA);
+				}
+				for (int y = 3; y <= 8; y++) if (!l.getBlockState(b.offset(9, cy + y, cz)).isAir()) { set(l, b, 9, cy + y, cz, Blocks.WATER); break; }
+			}
+			case CRISTAL -> {
+				// amas d'améthyste au sol et aux parois, piliers de calcite, lanternes d'âme
+				for (int x = -10; x <= 10; x++)
+					for (int z = -9; z <= 9; z++) {
+						double n = BuildKit.noise(b.getX() + x, 19, b.getZ() + z);
+						if (n > 0.1) continue;
+						if (l.getBlockState(b.offset(x, cy, cz + z)).isAir()) {
+							set(l, b, x, cy - 1, cz + z, Blocks.AMETHYST_BLOCK);
+							set(l, b, x, cy, cz + z, n < 0.04 ? Blocks.AMETHYST_CLUSTER : Blocks.LARGE_AMETHYST_BUD);
+						}
+					}
+				for (int[] p : new int[][]{{-7, -5}, {7, 4}, {-2, 6}}) {
+					for (int y = 0; y <= 3; y++) set(l, b, p[0], cy + y, cz + p[1], y == 3 ? Blocks.AMETHYST_BLOCK : Blocks.CALCITE);
+					set(l, b, p[0], cy + 4, cz + p[1], Blocks.AMETHYST_CLUSTER);
+				}
+				for (int[] p : new int[][]{{-4, -2}, {4, 2}, {0, -4}}) {
+					set(l, b, p[0], cy, cz + p[1], Blocks.POLISHED_DEEPSLATE_WALL);
+					set(l, b, p[0], cy + 1, cz + p[1], Blocks.SOUL_LANTERN);
+				}
+			}
+			default -> {
+				// la mine reçoit des braseros (feux de camp sur pierre) en plus des lanternes
+				for (int[] p : new int[][]{{8, -6}, {-8, -5}}) set(l, b, p[0], cy, cz + p[1], Blocks.CAMPFIRE);
+			}
+		}
+		// lumière d'appoint commune : lumignons cachés dans le sol aux quatre coins de la salle, à la teinte du thème
+		Block glow = t == Theme.CHAMPIGNONS ? Blocks.SHROOMLIGHT : t == Theme.MOUSSE ? Blocks.OCHRE_FROGLIGHT : t == Theme.CRISTAL ? Blocks.PEARLESCENT_FROGLIGHT : Blocks.GLOWSTONE;
+		for (int[] p : new int[][]{{-6, -6}, {6, -6}, {-6, 6}, {6, 6}, {0, 0}})
+			if (!l.getBlockState(b.offset(p[0], cy - 1, cz + p[1])).isAir() && !l.getBlockState(b.offset(p[0], cy - 1, cz + p[1])).is(Blocks.WATER))
+				set(l, b, p[0], cy - 1, cz + p[1], glow);
+	}
+
+	/**
+	 * Entrée sculptée (comme les temples dans la falaise) : un visage de pierre au-dessus de l'ouverture, yeux de magma,
+	 * sourcils et bouche en escaliers, deux braseros sur piliers, mousse et lianes qui coulent du front.
+	 */
+	static void carvedFace(ServerLevel l, BlockPos b) {
+		Block st = theme0 == Theme.CRISTAL ? Blocks.POLISHED_DEEPSLATE : theme0 == Theme.MOUSSE ? Blocks.MOSSY_STONE_BRICKS : Blocks.STONE_BRICKS;
+		Block stair = theme0 == Theme.CRISTAL ? Blocks.POLISHED_DEEPSLATE_STAIRS : theme0 == Theme.MOUSSE ? Blocks.MOSSY_STONE_BRICK_STAIRS : Blocks.STONE_BRICK_STAIRS;
+		// masse du visage : demi-ellipse au-dessus de l'entrée, appuyée sur la butte
+		for (int x = -6; x <= 6; x++)
+			for (int y = 0; y <= 12; y++) {
+				double e = (x * x) / 42.0 + Math.pow(y - 5, 2) / 56.0;
+				if (e > 1) continue;
+				boolean door = Math.abs(x) <= 2 && y <= 4;
+				for (int z = 5; z <= 6; z++) set(l, b, x, y, z, door ? Blocks.AIR.defaultBlockState() : (BuildKit.noise(b.getX() + x, y, b.getZ() + z) < 0.25 ? Blocks.CRACKED_STONE_BRICKS : st).defaultBlockState());
+			}
+		// arc de l'ouverture
+		for (int x = -3; x <= 3; x++) set(l, b, x, 5, 7, Interiors.prop(Interiors.prop(stair.defaultBlockState(), "facing", "north"), "half", "top"));
+		// yeux de magma sous des sourcils
+		for (int sx : new int[]{-3, 3}) {
+			set(l, b, sx, 8, 7, Blocks.MAGMA_BLOCK);
+			set(l, b, sx + (sx > 0 ? -1 : 1), 8, 7, Blocks.MAGMA_BLOCK);
+			for (int dx = -1; dx <= 1; dx++) set(l, b, sx + dx, 9, 7, Interiors.prop(Interiors.prop(stair.defaultBlockState(), "facing", "north"), "half", "top"));
+		}
+		set(l, b, 0, 7, 7, st);
+		set(l, b, 0, 8, 7, Interiors.prop(stair.defaultBlockState(), "facing", "south"));
+		// braseros sur piliers
+		for (int sx : new int[]{-5, 5}) {
+			for (int y = 0; y <= 3; y++) set(l, b, sx, y, 9, y == 0 ? Blocks.MOSSY_STONE_BRICKS : Blocks.STONE_BRICK_WALL);
+			set(l, b, sx, 4, 9, Blocks.STONE_BRICKS);
+			set(l, b, sx, 5, 9, theme0 == Theme.CRISTAL ? Blocks.SOUL_CAMPFIRE : Blocks.CAMPFIRE);
+		}
+		// mousse et lianes depuis le front
+		for (int x = -5; x <= 5; x++) {
+			if (BuildKit.noise(b.getX() + x, 23, b.getZ()) > 0.45) continue;
+			int len = 1 + (int) (BuildKit.noise(b.getX() + x, 24, b.getZ()) * 4);
+			for (int k = 0; k < len; k++) {
+				var p = b.offset(x, 11 - k, 7);
+				if (l.getBlockState(p).isAir()) l.setBlock(p, Interiors.prop(Blocks.VINE.defaultBlockState(), "south", "false").setValue(net.minecraft.world.level.block.VineBlock.NORTH, true), 2);
+			}
+		}
 	}
 
 	static BlockState log(Block b, Direction.Axis a) {

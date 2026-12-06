@@ -474,6 +474,7 @@ public final class Region {
 	static final int MID = 78;
 	/** Emprises déjà prises (relatives au centre) : x0, z0, x1, z1. */
 	private final List<int[]> taken = new ArrayList<>();
+	private final List<int[]> caveFound = new ArrayList<>();
 	/** Vues de test (absolues) : x, y, z, lacet, tangage. */
 	public static final List<double[]> views = new ArrayList<>();
 
@@ -580,7 +581,24 @@ public final class Region {
 		});
 		steps.add(this::greenery);
 		// Une grotte à la Wynncraft dans la campagne est (butte, galerie de mine, salle, coffres à paliers).
-		steps.add(() -> Sites.build(l, new BlockPos(cx + 178, h(178, 92) + 1, cz + 92), Sites.Kind.GROTTE, net.minecraft.util.RandomSource.create(5)));
+		// Une grotte de chaque thème, à entrée sculptée, au sud-est et au nord-est (positions choisies pour le thème voulu).
+		int[][] caveSpots = {{178, 92}, {150, 200}, {205, -60}, {120, -175}};
+		for (int k = 0; k < caveSpots.length; k++) {
+			Caves.Theme want = Caves.Theme.values()[k];
+			int[] sp = caveSpots[k];
+			int[] found = {sp[0], sp[1]};
+			for (int d = 0; d < 400; d++) {
+				int x = sp[0] + d % 20 - 10, z = sp[1] + d / 20 - 10;
+				BlockPos q = new BlockPos(cx + x, h(x, z) + 1, cz + z);
+				if (Caves.theme(q) == want && Caves.carved(q)) {
+					found[0] = x;
+					found[1] = z;
+					break;
+				}
+			}
+			caveFound.add(found);
+			steps.add(() -> Sites.build(l, new BlockPos(cx + found[0], h(found[0], found[1]) + 1, cz + found[1]), Sites.Kind.GROTTE, net.minecraft.util.RandomSource.create(5)));
+		}
 		// --- vues de test
 		views.clear();
 		views.add(new double[]{cx + 110.5, h(110, 0) + 3, cz + 0.5, 90, 4});
@@ -594,8 +612,11 @@ public final class Region {
 		views.add(new double[]{cx + 0.5, base + 70, cz + 60.5, 180, 50});
 		views.add(new double[]{cx + 200.5, h(200, 0) + 4, cz + 0.5, 90, 2});
 		views.add(new double[]{cx + 62.5, h(62, 0) + 3, cz + 0.5, 90, 0});
-		views.add(new double[]{cx + 178.5, h(178, 108) + 3, cz + 108.5, 180, 6});
-		views.add(new double[]{cx + 178.5, h(178, 92) + 1 - 8 + 4, cz + 92 - 26 + 9.5, 180, 14});
+		for (int[] f : caveFound) {
+			int y0 = h(f[0], f[1]) + 1;
+			views.add(new double[]{cx + f[0] + 0.5, y0 + 3, cz + f[1] + 17.5, 180, 8});
+			views.add(new double[]{cx + f[0] + 0.5, y0 - 8 + 5, cz + f[1] - 26 + 9.5, 180, 18});
+		}
 		// vue d'ensemble en dernier : les chunks lointains ont eu le temps de charger
 		views.add(new double[]{cx + 150.5, base + 75, cz + 150.5, 135, 30});
 	}

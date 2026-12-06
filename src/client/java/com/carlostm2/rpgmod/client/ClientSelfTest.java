@@ -303,7 +303,7 @@ public final class ClientSelfTest {
 		regionTick++;
 		var c = com.carlostm2.rpgmod.world.Region.center;
 		double[][] views = com.carlostm2.rpgmod.world.Region.views.toArray(new double[0][]);
-		int k = (regionTick - 1) / 240, ph = (regionTick - 1) % 240;
+		int k = (regionTick - 1) / 180, ph = (regionTick - 1) % 180;
 		if (k >= views.length) {
 			regionShown = true;
 			return;
@@ -327,7 +327,7 @@ public final class ClientSelfTest {
 				sp.teleportTo(l, v[0], v[1], v[2], java.util.Set.of(), (float) v[3], (float) v[4], false);
 			});
 		}
-		if (ph == 230) shot(mc, "40_region_" + k);
+		if (ph == 172) shot(mc, "40_region_" + k);
 	}
 
 	private static void showStep(Minecraft mc, int t) {
