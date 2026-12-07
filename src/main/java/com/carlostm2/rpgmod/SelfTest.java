@@ -176,7 +176,19 @@ public final class SelfTest {
 				com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, com.carlostm2.rpgmod.rpg.RpgData.DEFAULT.withClass("guerrier").withProgress(L, 0, 0)
 						.withStat(com.carlostm2.rpgmod.rpg.Stat.FORCE, pts * 2 / 5).withStat(com.carlostm2.rpgmod.rpg.Stat.VITALITE, pts * 2 / 5));
 				fp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, RpgItems.create(WeaponKind.EPEE, L, ItemRarity.RARE, rnd));
+				var bset = L >= 92 ? com.carlostm2.rpgmod.item.ArmorSet.ABYSSE : L >= 71 ? com.carlostm2.rpgmod.item.ArmorSet.DRAGON : com.carlostm2.rpgmod.item.ArmorSet.CHEVALIER;
+				for (int i = 0; i < 4; i++)
+					fp.setItemSlot(com.carlostm2.rpgmod.item.Equipment.ARMOR_SLOTS[i], com.carlostm2.rpgmod.item.Equipment.createArmor(bset, i, L, ItemRarity.RARE, rnd));
 				com.carlostm2.rpgmod.rpg.StatEffects.apply(fp);
+				double bar = 0, bto = 0, bhp = 0;
+				for (int i = 0; i < 4; i++) {
+					var mm = fp.getItemBySlot(com.carlostm2.rpgmod.item.Equipment.ARMOR_SLOTS[i]).get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS);
+					if (mm != null) for (var e : mm.modifiers()) {
+						if (e.attribute().equals(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR)) bar += e.modifier().amount();
+						else if (e.attribute().equals(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS)) bto += e.modifier().amount();
+						else if (e.attribute().equals(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH)) bhp += e.modifier().amount();
+					}
+				}
 				double wpn = 0;
 				var mods = fp.getMainHandItem().get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS);
 				if (mods != null) for (var e : mods.modifiers()) if (e.attribute().equals(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)) wpn += e.modifier().amount();
@@ -185,8 +197,12 @@ public final class SelfTest {
 				var m = ((net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>) b[0]).create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
 				MobLevels.apply(m, L + 2);
 				double raw = MobLevels.rawValue(m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH));
-				RpgMod.LOGGER.info("SELFTEST équilibrage boss niv {} {} : coup {} PV plafonnés {} ({} coups), PV voulus {} ({} coups)", L,
-						b[0].toString(), (int) pd, (int) m.getMaxHealth(), (int) Math.ceil(m.getMaxHealth() / pd), (int) raw, (int) Math.ceil(raw / pd));
+				double bdm = m.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+				double taken = bdm * (1 - Math.min(20, Math.max(bar / 5, bar - bdm / (2 + bto / 4))) / 25);
+				double php = fp.getMaxHealth() + bhp;
+				RpgMod.LOGGER.info("SELFTEST équilibrage boss niv {} {} : coup {} PV plafonnés {} ({} coups), PV voulus {} ({} coups) ; frappe {} sur {} PV ({} coups pour mourir)", L,
+						b[0].toString(), (int) pd, (int) m.getMaxHealth(), (int) Math.ceil(m.getMaxHealth() / pd), (int) raw, (int) Math.ceil(raw / pd),
+						(int) taken, (int) php, String.format(java.util.Locale.ROOT, "%.1f", php / Math.max(0.1, taken)));
 				m.discard();
 			}
 			for (int L : new int[]{150, 165, 180, 190, 200}) {
