@@ -185,6 +185,27 @@ public final class RpgCommands {
 									src.sendSuccess(() -> Component.literal("Paysage sculpté vers l'est (240 × 110 blocs) : canyon, rivière, cascade, grotte, pont et village."), true);
 									return 1;
 								}))
+						.then(Commands.literal("epreuve")
+								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+								.executes(ctx -> {
+									// Lance l'Épreuve des Éléments à l'autel le plus proche (rayon 40), sans condition de niveau ni d'attente.
+									var p = ctx.getSource().getPlayerOrException();
+									var l = ctx.getSource().getLevel();
+									net.minecraft.core.BlockPos found = null;
+									for (net.minecraft.core.BlockPos q : net.minecraft.core.BlockPos.betweenClosed(p.blockPosition().offset(-40, -10, -40), p.blockPosition().offset(40, 10, 40)))
+										if (l.getBlockState(q).is(net.minecraft.world.level.block.Blocks.LODESTONE)
+												&& l.getBlockState(q.above()).is(net.minecraft.world.level.block.Blocks.AMETHYST_CLUSTER)) {
+											found = q.immutable();
+											break;
+										}
+									if (found == null) {
+										ctx.getSource().sendFailure(Component.literal("Aucun autel du Temple des Éléments à 40 blocs."));
+										return 0;
+									}
+									com.carlostm2.rpgmod.dungeon.ElementTrial.start(l, found, java.util.List.of(p),
+											Math.max(com.carlostm2.rpgmod.dungeon.ElementTrial.MIN_LEVEL, RpgAttachments.get(p).level()));
+									return 1;
+								}))
 						.then(Commands.literal("temple")
 								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 								.executes(ctx -> {

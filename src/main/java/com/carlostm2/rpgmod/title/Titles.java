@@ -145,6 +145,8 @@ public final class Titles {
 					b(Stat.VITALITE, 6, Stat.FORCE, 6, Stat.INTELLIGENCE, 6, Stat.CHANCE, 4),
 					p -> lvl(p) >= 200 && RpgAttachments.get(p).clazz().orElse(null) == c && firstOwner(p.level().getServer(), "legende_" + c.id) == null);
 		}
+		t("elu_des_elements", "Élu des Éléments", L, false, "Réussir l'Épreuve des Éléments au Temple", b(Stat.VITALITE, 4, Stat.INTELLIGENCE, 4), p -> c(p, "epreuve_elements") >= 1);
+		t("maitre_des_sept", "Maître des Sept", M, false, "Réussir 10 fois l'Épreuve des Éléments", b(Stat.VITALITE, 6, Stat.FORCE, 5, Stat.INTELLIGENCE, 5), p -> c(p, "epreuve_elements") >= 10);
 		t("gardien_du_temps", "Arrêteur du Temps", L, true, "Vaincre le Gardien du Temps", b(Stat.AGILITE, 4, Stat.SAGESSE, 4), p -> c(p, "element_temps") >= 1);
 		t("gardien_de_l_espace", "Arpenteur des étoiles", L, true, "Vaincre le Gardien de l'Espace", b(Stat.INTELLIGENCE, 4, Stat.AGILITE, 4), p -> c(p, "element_espace") >= 1);
 		t("fusion_vide", "Porteur du Vide", L, false, "Fusionner lumière et ombre", b(Stat.INTELLIGENCE, 5, Stat.FORCE, 3), p -> c(p, "fusion_vide") >= 1);

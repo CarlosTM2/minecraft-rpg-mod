@@ -1256,7 +1256,52 @@ def gardien_de_l_espace():
     return f
 
 
-BOSSES = [roi_des_goules, colosse, yeti_alpha, gardien_des_sables, heraut_du_neant, gardien_du_temps, gardien_de_l_espace]
+def avatar_des_elements():
+    f = Form("avatar_des_elements", {
+        "cristal": ("#9a6ad8", "crystal", True), "cristal2": ("#5a3a9a", "crystal", False), "robe": ("#241a3a", "skin", False),
+        "or": ("#e0b44a", "metal", False), "oeil": ("#f4e8ff", "eye", True),
+        "feu": ("#e74c3c", "crystal", True), "eau": ("#3498db", "crystal", True), "vent": ("#a3e4d7", "crystal", True),
+        "terre": ("#a0522d", "crystal", True), "foudre": ("#f4d03f", "crystal", True), "lumiere": ("#fdfefe", "crystal", True),
+        "ombre": ("#8a44b8", "crystal", True),
+    }, (1.5, 5.4), "ZOMBIE", shadow=1.3, scale=2.1)
+    f.part("corps", "root", (0, 6, 0), anim=[W("bob", amp=1.2, speed=0.55), W("idle", "y", 0.06, 0.25)])
+    f.box("corps", (-4, -13, -3), (8, 13, 6), "robe")
+    f.box("corps", (-5, -14, -3.5), (10, 3, 7), "or")
+    f.box("corps", (-3, -12, -3.4), (6, 8, 1), "cristal2")
+    f.box("corps", (-1, -11, -3.8), (2, 5, 1), "cristal")
+    # robe qui s'effile en traîne flottante
+    prev = "corps"
+    for i, w in enumerate((8, 6, 4, 2)):
+        q = f.part("traine%d" % i, prev, (0, 0 if i == 0 else 3, 0), (0.06, 0, 0), [W("idle", "x", 0.08, 0.6, -i), W("idle", "z", 0.06, 0.8, -i)])
+        f.box(q, (-w / 2, 0, -w / 2 + 0.5), (w, 3, max(1, w - 1)), "robe" if i < 3 else "cristal2")
+        prev = q
+    # tête de cristal et couronne à sept pointes
+    f.part("tete", "corps", (0, -14, 0), anim=[LOOK(0.7)])
+    f.box("tete", (-3, -7, -3), (6, 7, 6), "cristal")
+    f.box("tete", (-2, -5, -3.3), (1.5, 1, 1), "oeil")
+    f.box("tete", (0.5, -5, -3.3), (1.5, 1, 1), "oeil")
+    f.box("tete", (-3.5, -8, -3.5), (7, 1.5, 7), "or")
+    for i in range(7):
+        a = i * 2 * PI / 7
+        f.box("tete", (math.cos(a) * 3 - 0.5, -11 + (i % 2), math.sin(a) * 3 - 0.5), (1, 3 - (i % 2), 1), "or")
+    for side in (1, -1):
+        b = f.part("bras" + str(side), "corps", (5.5 * side, -12, 0), (-0.3, 0, 0.25 * side), [W("idle", "x", 0.12, 0.7, side), W("attack", "x", -1.4)])
+        f.box(b, (-1.5, -1, -1.5), (3, 10, 3), "robe")
+        f.box(b, (-2, -1.5, -2), (4, 3, 4), "or")
+        f.box(b, (-1.5, 8, -1.5), (3, 3, 3), "cristal")
+    # sept orbes d'élément en orbite (deux anneaux qui tournent en sens inverse)
+    names = ["feu", "eau", "vent", "terre", "foudre", "lumiere", "ombre"]
+    ring_a = f.part("orbite_a", "corps", (0, -8, 0), anim=[W("spin", "y", speed=0.6)])
+    ring_b = f.part("orbite_b", "corps", (0, -3, 0), anim=[W("spin", "y", speed=-0.45)])
+    for i, n in enumerate(names):
+        a = i * 2 * PI / 7
+        parent = ring_a if i % 2 == 0 else ring_b
+        o = f.part("orbe_" + n, parent, (math.cos(a) * 11, (i % 3) - 1, math.sin(a) * 11), anim=[W("bob", amp=0.6, speed=1.0 + i * 0.1)])
+        f.box(o, (-1.5, -1.5, -1.5), (3, 3, 3), n)
+    return f
+
+
+BOSSES = [roi_des_goules, colosse, yeti_alpha, gardien_des_sables, heraut_du_neant, gardien_du_temps, gardien_de_l_espace, avatar_des_elements]
 
 FORMS = [golem_de_cristal, scarabee_titan, wyverne, rampant, loup_garou, treant, mante, champignon, fourmi, basilic] + EXTRA + BOSSES
 

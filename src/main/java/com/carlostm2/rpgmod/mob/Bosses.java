@@ -582,4 +582,169 @@ public final class Bosses {
 			return new Material[]{Material.LARME_DIVINE, Material.POUSSIERE_D_ETOILE};
 		}
 	}
+
+	// ------------------------------------------------------------------ Avatar des Éléments (Épreuve des Éléments, Temple)
+
+	/**
+	 * Avatar des Éléments : il change d'élément toutes les 12 s (6 s en rage), et son attaque principale suit
+	 * l'élément du moment. Son attaque secondaire appelle deux serviteurs de cet élément.
+	 */
+	public static class AvatarDesElements extends Boss {
+		private int phase, phaseTimer = 240;
+
+		public AvatarDesElements(EntityType<? extends Zombie> type, Level level) {
+			super(type, level, BossEvent.BossBarColor.PURPLE);
+		}
+
+		public com.carlostm2.rpgmod.rpg.Element element() {
+			return com.carlostm2.rpgmod.rpg.Element.values()[phase];
+		}
+
+		@Override
+		public void tick() {
+			super.tick();
+			if (!(level() instanceof ServerLevel)) return;
+			var e = element();
+			if (tickCount % 4 == 0) {
+				double a = tickCount * 0.15;
+				for (int i = 0; i < 3; i++) {
+					double b = a + i * Math.PI * 2 / 3;
+					sl().sendParticles(new DustParticleOptions(e.color, 1.6f), getX() + Math.cos(b) * 1.6, getY() + 2.6, getZ() + Math.sin(b) * 1.6, 1, 0, 0, 0, 0);
+				}
+			}
+			if (--phaseTimer <= 0) {
+				phaseTimer = enraged ? 120 : 240;
+				phase = (phase + 1) % com.carlostm2.rpgmod.rpg.Element.values().length;
+				var ne = element();
+				setCustomName(Component.literal("Avatar des Éléments — " + ne.displayName).withColor(ne.color));
+				ring(new DustParticleOptions(ne.color, 2.5f), 3, 40);
+				sl().playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 3f, 0.6f);
+			}
+		}
+
+		@Override
+		public void onHit(LivingEntity target) {
+			switch (element()) {
+				case FEU -> target.igniteForSeconds(4f);
+				case EAU -> RpgMob.effect(target, MobEffects.SLOWNESS, 60, 1);
+				case VENT -> target.setDeltaMovement(target.getDeltaMovement().add(0, 0.6, 0));
+				case TERRE -> RpgMob.effect(target, MobEffects.MINING_FATIGUE, 80, 1);
+				case FOUDRE -> RpgMob.effect(target, MobEffects.WEAKNESS, 60, 0);
+				case LUMIERE -> heal(getMaxHealth() * 0.005f);
+				case OMBRE -> RpgMob.effect(target, MobEffects.DARKNESS, 80, 0);
+			}
+		}
+
+		/** Frappe élémentaire : change selon l'élément du moment. */
+		@Override
+		protected void abilityA(LivingEntity target) {
+			var e = element();
+			switch (e) {
+				case FEU -> { // anneau de flammes qui s'élargit
+					com.carlostm2.rpgmod.spell.Tasks.repeat(3, 6, k -> {
+						if (!isAlive()) return false;
+						double r = 2 + k * 1.3;
+						ring(ParticleTypes.FLAME, r, (int) (r * 10));
+						for (Player p : playersAround(r + 0.8)) if (p.distanceTo(this) > r - 1.4 && p.hurtTime == 0) {
+							hit(p, dmg(0.9f), 0.5, 0.3);
+							p.igniteForSeconds(3f);
+						}
+						return true;
+					});
+					sl().playSound(null, getX(), getY(), getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 2f, 0.6f);
+				}
+				case EAU -> { // raz-de-marée : repousse tout le monde et ralentit
+					ring(ParticleTypes.SPLASH, 6, 80);
+					for (Player p : playersAround(8)) {
+						hit(p, dmg(0.8f), 1.8, 0.4);
+						RpgMob.effect(p, MobEffects.SLOWNESS, 80, 2);
+					}
+					sl().playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_SPLASH, SoundSource.HOSTILE, 2f, 0.5f);
+				}
+				case VENT -> { // tornade : projette en l'air, puis la chute fait mal
+					for (Player p : playersAround(9)) {
+						hit(p, dmg(0.5f), 0.2, 1.3);
+						sl().sendParticles(ParticleTypes.CLOUD, p.getX(), p.getY() + 1, p.getZ(), 30, 0.5, 1.5, 0.5, 0.05);
+					}
+					sl().playSound(null, getX(), getY(), getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.HOSTILE, 2f, 0.6f);
+				}
+				case TERRE -> { // pics sous la cible, avec un temps d'alerte
+					Vec3 at = target.position();
+					com.carlostm2.rpgmod.spell.Tasks.repeat(4, 5, k -> {
+						ring2(at, ParticleTypes.CRIT, 1.8);
+						return true;
+					});
+					com.carlostm2.rpgmod.spell.Tasks.later(22, () -> {
+						if (!isAlive()) return;
+						sl().sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.DRIPSTONE_BLOCK.defaultBlockState()),
+								at.x, at.y + 0.5, at.z, 60, 0.8, 0.8, 0.8, 0.1);
+						for (Player p : level().getEntitiesOfClass(Player.class, new net.minecraft.world.phys.AABB(at, at).inflate(2, 2, 2))) hit(p, dmg(1.6f), 0.2, 1.0);
+					});
+					sl().playSound(null, getX(), getY(), getZ(), SoundEvents.POINTED_DRIPSTONE_LAND, SoundSource.HOSTILE, 2f, 0.5f);
+				}
+				case FOUDRE -> { // trois éclairs sur les joueurs proches
+					List<Player> ps = playersAround(16);
+					for (int i = 0; i < Math.min(3, ps.size()); i++) {
+						Player p = ps.get(i);
+						var bolt = net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT.create(sl(), EntitySpawnReason.TRIGGERED);
+						if (bolt != null) {
+							bolt.setPos(p.getX(), p.getY(), p.getZ());
+							bolt.setVisualOnly(true);
+							sl().addFreshEntity(bolt);
+						}
+						p.hurtServer(sl(), damageSources().lightningBolt(), dmg(1.1f));
+					}
+				}
+				case LUMIERE -> { // éclat aveuglant et soin
+					heal(getMaxHealth() * 0.03f);
+					sl().sendParticles(ParticleTypes.END_ROD, getX(), getY() + 2, getZ(), 80, 2, 2, 2, 0.2);
+					for (Player p : playersAround(10)) {
+						RpgMob.effect(p, MobEffects.BLINDNESS, 50, 0);
+						hit(p, dmg(0.6f), 0.4, 0.2);
+					}
+					sl().playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 2f, 1.4f);
+				}
+				case OMBRE -> { // pas de l'ombre : réapparaît derrière la cible et frappe
+					Vec3 back = target.position().subtract(target.getLookAngle().multiply(1, 0, 1).normalize().scale(2));
+					sl().sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 1.5, getZ(), 40, 0.5, 1, 0.5, 0.05);
+					teleportTo(back.x, target.getY(), back.z);
+					if (target instanceof Player p) {
+						hit(p, dmg(1.3f), 0.8, 0.3);
+						RpgMob.effect(p, MobEffects.DARKNESS, 100, 0);
+					}
+					sl().playSound(null, getX(), getY(), getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 2f, 0.5f);
+				}
+			}
+		}
+
+		private void ring2(Vec3 at, net.minecraft.core.particles.ParticleOptions particle, double r) {
+			for (int a = 0; a < 16; a++) {
+				double ang = Math.PI * 2 * a / 16;
+				sl().sendParticles(particle, at.x + Math.cos(ang) * r, at.y + 0.2, at.z + Math.sin(ang) * r, 1, 0, 0, 0, 0);
+			}
+		}
+
+		/** Convergence : deux serviteurs de l'élément du moment. */
+		@Override
+		protected void abilityB(LivingEntity target) {
+			var types = com.carlostm2.rpgmod.dungeon.ElementTrial.mobsOf(element());
+			int n = enraged ? 3 : 2;
+			for (int i = 0; i < n; i++) {
+				Mob m = types[i % types.length].create(sl(), EntitySpawnReason.MOB_SUMMONED);
+				if (m == null) continue;
+				double a = getRandom().nextDouble() * Math.PI * 2;
+				m.setPos(getX() + Math.cos(a) * 3, getY(), getZ() + Math.sin(a) * 3);
+				m.addTag(com.carlostm2.rpgmod.dungeon.ElementTrial.TAG);
+				summon(m);
+				m.setTarget(target);
+			}
+			ring(new DustParticleOptions(element().color, 2f), 3, 30);
+			sl().playSound(null, getX(), getY(), getZ(), SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.HOSTILE, 2f, 0.7f);
+		}
+
+		@Override
+		protected Material[] signatureMaterials() {
+			return new Material[]{Material.CRISTAL_ELEMENTAIRE, Material.POUSSIERE_D_ETOILE};
+		}
+	}
 }

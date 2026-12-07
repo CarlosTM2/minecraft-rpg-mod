@@ -653,5 +653,6 @@
   "item.rpgmod.casque_seraphin": "Seraph Helmet",
   "item.rpgmod.plastron_seraphin": "Seraph Chestplate",
   "item.rpgmod.jambieres_seraphin": "Seraph Leggings",
-  "item.rpgmod.bottes_seraphin": "Seraph Boots"
+  "item.rpgmod.bottes_seraphin": "Seraph Boots",
+  "entity.rpgmod.avatar_des_elements": "Avatar of the Elements"
 }

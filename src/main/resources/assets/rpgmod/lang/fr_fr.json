@@ -653,5 +653,6 @@
   "item.rpgmod.casque_seraphin": "Casque du Séraphin",
   "item.rpgmod.plastron_seraphin": "Plastron du Séraphin",
   "item.rpgmod.jambieres_seraphin": "Jambières du Séraphin",
-  "item.rpgmod.bottes_seraphin": "Bottes du Séraphin"
+  "item.rpgmod.bottes_seraphin": "Bottes du Séraphin",
+  "entity.rpgmod.avatar_des_elements": "Avatar des Éléments"
 }

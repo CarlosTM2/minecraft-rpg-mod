@@ -105,6 +105,23 @@ public final class SelfTest {
 			error("boss cachés", e);
 		}
 
+		// Épreuve des Éléments : autel, lancement, une vague, l'Avatar, abandon.
+		try {
+			var altar = base.offset(40, 0, 40);
+			level.getChunk(altar);
+			level.setBlockAndUpdate(altar.below(), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+			level.setBlockAndUpdate(altar, net.minecraft.world.level.block.Blocks.LODESTONE.defaultBlockState());
+			var run = com.carlostm2.rpgmod.dungeon.ElementTrial.start(level, altar, java.util.List.of(fp), 160);
+			com.carlostm2.rpgmod.dungeon.ElementTrial.nextWave(run);
+			int n = run.aliveCount();
+			var av = com.carlostm2.rpgmod.mob.Monsters.AVATAR_DES_ELEMENTS.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			RpgMod.LOGGER.info("SELFTEST épreuve des éléments : vague {} avec {} monstres, avatar {}", run.wave() + 1, n, av != null);
+			com.carlostm2.rpgmod.dungeon.ElementTrial.abort(run);
+			if (n < 4 || av == null || run.aliveCount() != 0) error("épreuve des éléments", new IllegalStateException(n + " " + av));
+		} catch (RuntimeException e) {
+			error("épreuve des éléments", e);
+		}
+
 		// Objets : toutes les armes, toutes les raretés.
 		try {
 			for (WeaponKind k : WeaponKind.values()) {
