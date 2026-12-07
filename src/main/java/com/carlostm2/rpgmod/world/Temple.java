@@ -278,7 +278,10 @@ public final class Temple {
 					else {
 						double n = BuildKit.noise(tx + dx, y + h, tz + dz);
 						boolean slit = h % 9 >= 3 && h % 9 <= 5 && (dx == 0 || dz == 0) && h > 2;
-						st = slit ? glow.defaultBlockState() : (h % 9 == 8 ? Blocks.QUARTZ_BRICKS : skin[n < 0.55 ? 0 : n < 0.85 ? 1 : 2]).defaultBlockState();
+						boolean frame = h % 9 >= 2 && h % 9 <= 6 && (Math.abs(dx) == 1 || Math.abs(dz) == 1) && Math.min(Math.abs(dx), Math.abs(dz)) == 1 && (dx == 0 || dz == 0 || Math.abs(dx) + Math.abs(dz) > R);
+						// assises régulières (pas de bruit) : pierre principale, bandeau tous les trois rangs, encadrement des baies
+						st = slit ? glow.defaultBlockState() : (h % 9 == 8 ? Blocks.QUARTZ_BRICKS : h % 9 == 0 ? Blocks.CHISELED_QUARTZ_BLOCK
+								: frame && n < 2 ? skin[2] : h % 3 == 1 ? skin[1] : skin[0]).defaultBlockState();
 					}
 					set(l, tx + dx, y + h, tz + dz, st);
 				}
