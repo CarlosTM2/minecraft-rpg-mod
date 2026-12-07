@@ -37,6 +37,7 @@ public final class Region {
 	private final ServerLevel l;
 	private final int cx, cz, base;
 	private final List<Runnable> steps = new ArrayList<>();
+	private int citadelGround = 70;
 
 	private Region(ServerLevel l, int cx, int cz, int base) {
 		this.l = l;
@@ -615,6 +616,15 @@ public final class Region {
 			caveFound.add(found);
 			steps.add(() -> Sites.build(l, new BlockPos(cx + found[0], h(found[0], found[1]) + 1, cz + found[1]), Sites.Kind.GROTTE, net.minecraft.util.RandomSource.create(5)));
 		}
+		// Citadelle du Crépuscule sur son éperon rocheux, au sud de la région, reliée par un chemin.
+		{
+			int ccx = cx, ccz = cz + 330;
+			l.getChunk(ccx >> 4, ccz >> 4);
+			int cgy = Math.max(64, Math.min(90, l.getHeight(Heightmap.Types.OCEAN_FLOOR, ccx, ccz) - 1));
+			citadelGround = cgy;
+			steps.addAll(Citadel.steps(l, ccx, cgy, ccz, -Math.PI / 2));
+			steps.add(() -> Citadel.road(l, new int[][]{{cx, cz + 236}, {cx + 20, cz + 262}, {cx + 64, cz + 286}, {cx + 66, cz + 328}}));
+		}
 		// --- vues de test
 		views.clear();
 		views.add(new double[]{cx + 110.5, h(110, 0) + 3, cz + 0.5, 90, 4});
@@ -637,6 +647,12 @@ public final class Region {
 		views.add(new double[]{cx - 40.5, h(-40, -130) + 40, cz - 120.5, 130, 28});
 		views.add(new double[]{cx - 100.5, h(-100, -175) + 3, cz - 166.5, 180, -12});
 		// vue d'ensemble en dernier : les chunks lointains ont eu le temps de charger
+		int cgy = citadelGround, cT = cgy + Citadel.RISE;
+		views.add(new double[]{cx + 0.5, cgy + 70, cz + 205.5, 0, 25});
+		views.add(new double[]{cx + 95.5, cgy + 8, cz + 300.5, 135, -8});
+		views.add(new double[]{cx + 0.5, cT + 3, cz + 330 - 45.5, 0, -4});
+		views.add(new double[]{cx + 0.5, cT + 3, cz + 330 - 5.5, 0, 6});
+		views.add(new double[]{cx - 20.5, cT + 13, cz + 330 + 5.5, 250, 18});
 		views.add(new double[]{cx + 150.5, base + 75, cz + 150.5, 135, 30});
 	}
 

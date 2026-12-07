@@ -206,6 +206,20 @@ public final class RpgCommands {
 											Math.max(com.carlostm2.rpgmod.dungeon.ElementTrial.MIN_LEVEL, RpgAttachments.get(p).level()));
 									return 1;
 								}))
+						.then(Commands.literal("citadelle")
+								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+								.executes(ctx -> {
+									// Citadelle du Crépuscule centrée 90 blocs au sud du joueur, porte tournée vers lui.
+									var src = ctx.getSource();
+									var p = src.getPosition();
+									var steps = com.carlostm2.rpgmod.world.Citadel.steps(src.getLevel(), (int) p.x, (int) p.y - 1, (int) p.z + 90, -Math.PI / 2);
+									com.carlostm2.rpgmod.spell.Tasks.repeat(2, steps.size(), i -> {
+										steps.get(i).run();
+										return true;
+									});
+									src.sendSuccess(() -> Component.literal("Citadelle du Crépuscule en construction (90 blocs au sud)."), true);
+									return 1;
+								}))
 						.then(Commands.literal("temple")
 								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 								.executes(ctx -> {
