@@ -198,6 +198,24 @@ public final class Quests {
 				400000, 150000, () -> Equipment.createSetJewel(com.carlostm2.rpgmod.item.ArmorSet.ROYAL, 0, 100, ItemRarity.MYTHIQUE, null),
 				"Collier royal (mythique)");
 
+		// ============================================================ Ascension (après le niveau 150)
+		q("main_14", "L'appel des Éléments", true, 7, 150, "main_13", "Maëlis, l'Ancienne du village",
+				"« Le Cœur bat, mais il bat trop fort. Les sept éléments s'agitent. Au nord-ouest de la ville se dresse leur Temple : "
+						+ "touche l'autel sous le cristal et affronte l'Épreuve. Si l'Avatar te reconnaît, ton Éveil sera proche. »",
+				"« Tu portes encore l'odeur de l'orage et de la cendre. L'Avatar t'a reconnu. Prends ces cristaux : ils t'ouvriront "
+						+ "les fusions, si tu en as le courage. »",
+				List.of(Quest.Objective.kill("Vaincre l'Avatar des Éléments au Temple", 1, types(Monsters.AVATAR_DES_ELEMENTS))),
+				900000, 250000, () -> new ItemStack(Materials.item(Material.CRISTAL_ELEMENTAIRE), 6), "6 Cristaux élémentaires");
+		q("main_15", "Le Crépuscule", true, 7, 185, "main_14", "Maëlis, l'Ancienne du village",
+				"« Au sud, sur l'éperon, la Citadelle du Crépuscule s'est réveillée. Le Roi et la Dame y règnent ensemble : "
+						+ "le jour et la nuit, qui jamais ne tombent l'un sans l'autre. Touche le Sceau de leur grande salle. »",
+				"« Le soleil s'est levé sur l'éperon pour la première fois depuis des siècles. Tu n'es plus seulement Éveillé : "
+						+ "tu es une légende, et les légendes ont leur armure. »",
+				List.of(Quest.Objective.kill("Vaincre le Roi du Crépuscule", 1, types(Monsters.ROI_DU_CREPUSCULE)),
+						Quest.Objective.kill("Vaincre la Dame de la Nuit", 1, types(Monsters.DAME_DE_LA_NUIT))),
+				2500000, 600000, () -> Equipment.createArmor(com.carlostm2.rpgmod.item.ArmorSet.SERAPHIN, 1, 195, ItemRarity.MYTHIQUE,
+						net.minecraft.util.RandomSource.create()), "Plastron du Séraphin (mythique)");
+
 		// ============================================================ Quêtes secondaires
 		q("side_bois", "Du bois pour l'hiver", false, 0, 1, null, "Un bûcheron",
 				"« L'hiver sera rude et mes bras ne suivent plus. Ramène-moi du bois ancien, celui qui brûle longtemps. »",

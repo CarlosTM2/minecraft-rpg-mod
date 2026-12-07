@@ -827,7 +827,9 @@ public final class Bosses {
 			if (p != null && p.isAlive() && p.eclipsed && level() instanceof ServerLevel l) {
 				p.finishing = true;
 				p.setNoAi(false);
-				p.kill(l);
+				// le coup de grâce revient au même joueur (quêtes, titres, butin)
+				if (src.getEntity() instanceof Player killer) p.hurtServer(l, l.damageSources().playerAttack(killer), Float.MAX_VALUE);
+				if (p.isAlive()) p.kill(l);
 			}
 		}
 
