@@ -162,6 +162,52 @@ public final class SelfTest {
 			error("éveils cachés", e);
 		}
 
+		// Équilibrage fin de jeu (mesure, sans échec) : joueur moyen contre monstres, Avatar et jumeaux.
+		try {
+			var saved = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp);
+			var rnd = level.getRandom();
+			for (int L : new int[]{150, 165, 180, 190, 200}) {
+				int pts = 0;
+				for (int k = 2; k <= L; k++) pts += com.carlostm2.rpgmod.rpg.Progression.pointsForLevel(k);
+				com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, com.carlostm2.rpgmod.rpg.RpgData.DEFAULT.withClass("guerrier").withProgress(L, 0, 0)
+						.withStat(com.carlostm2.rpgmod.rpg.Stat.FORCE, pts * 2 / 5).withStat(com.carlostm2.rpgmod.rpg.Stat.VITALITE, pts * 2 / 5));
+				var set = L >= 193 ? com.carlostm2.rpgmod.item.ArmorSet.SERAPHIN : L >= 174 ? com.carlostm2.rpgmod.item.ArmorSet.ECLIPSE
+						: L >= 153 ? com.carlostm2.rpgmod.item.ArmorSet.CHRONOS : com.carlostm2.rpgmod.item.ArmorSet.EVEIL;
+				for (int i = 0; i < 4; i++)
+					fp.setItemSlot(com.carlostm2.rpgmod.item.Equipment.ARMOR_SLOTS[i], com.carlostm2.rpgmod.item.Equipment.createArmor(set, i, L, ItemRarity.EPIQUE, rnd));
+				fp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, RpgItems.create(WeaponKind.EPEE, L, ItemRarity.EPIQUE, rnd));
+				com.carlostm2.rpgmod.rpg.StatEffects.apply(fp);
+				double pd = fp.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+				double php = fp.getMaxHealth(), par = fp.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR),
+						pto = fp.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS);
+				StringBuilder line = new StringBuilder();
+				Object[][] foes = {{"monstre", com.carlostm2.rpgmod.mob.Monsters.CHEVALIER_DECHU, L, 1.0, 1.0},
+						{"avatar", com.carlostm2.rpgmod.mob.Monsters.AVATAR_DES_ELEMENTS, Math.min(200, L + 5), 1.0, 1.0},
+						{"roi(raid)", com.carlostm2.rpgmod.mob.Monsters.ROI_DU_CREPUSCULE, 192, 3.0, 1.4},
+						{"dame(raid)", com.carlostm2.rpgmod.mob.Monsters.DAME_DE_LA_NUIT, 192, 3.0, 1.4}};
+				for (Object[] f : foes) {
+					@SuppressWarnings("unchecked")
+					var m = ((net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>) f[1]).create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+					MobLevels.apply(m, (int) f[2]);
+					double mhp = m.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH) * (double) f[3];
+					double mdm = m.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * (double) f[4];
+					double mar = m.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR), mto = m.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS);
+					double hit = pd * (1 - Math.min(20, Math.max(mar / 5, mar - pd / (2 + mto / 4))) / 25);
+					double taken = mdm * (1 - Math.min(20, Math.max(par / 5, par - mdm / (2 + pto / 4))) / 25);
+					line.append(String.format(java.util.Locale.ROOT, " | %s PV %.0f coups %.0f (%.0f s) frappe %.0f -> %.1f coups pour mourir",
+							f[0], mhp, Math.ceil(mhp / hit), Math.ceil(mhp / hit) * 0.625, taken, php / Math.max(0.1, taken)));
+					m.discard();
+				}
+				RpgMod.LOGGER.info("SELFTEST équilibrage niv {} : coup {} PV {} armure {}{}", L, String.format(java.util.Locale.ROOT, "%.1f", pd), (int) php, (int) par, line);
+			}
+			for (int i = 0; i < 4; i++) fp.setItemSlot(com.carlostm2.rpgmod.item.Equipment.ARMOR_SLOTS[i], net.minecraft.world.item.ItemStack.EMPTY);
+			fp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+			com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, saved);
+			com.carlostm2.rpgmod.rpg.StatEffects.apply(fp);
+		} catch (RuntimeException e) {
+			error("équilibrage fin de jeu", e);
+		}
+
 		// Jumeaux du Crépuscule : l'un tombe, il est éclipsé ; l'autre tombe, les deux meurent.
 		try {
 			var at = base.offset(60, 2, 60);

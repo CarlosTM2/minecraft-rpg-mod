@@ -56,6 +56,7 @@ public final class Citadel {
 		s.add(() -> keepRoof(l, x, gy, z));
 		s.add(() -> hall(l, x, gy, z, gate));
 		s.add(() -> courtyard(l, x, gy, z, gate));
+		s.add(() -> upperFloor(l, x, gy, z, gate));
 		return s;
 	}
 
@@ -568,5 +569,60 @@ public final class Citadel {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Escalier en colimaçon (près de la porte, côté gauche) vers l'étage du donjon : salle du trône à estrade, braseros,
+	 * rayonnages, lustres, et un coffre III derrière le trône.
+	 */
+	private static void upperFloor(ServerLevel l, int cx, int gy, int cz, double gate) {
+		int F = gy + RISE + 1, U = F + 14;
+		Direction d = dir(gate);
+		int px = -d.getStepZ(), pz = d.getStepX();
+		int sx = cx + d.getStepX() * 7 - px * 3, sz = cz + d.getStepZ() * 7 - pz * 3;
+		int[][] ring = {{-1, -1}, {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}};
+		for (int h = 0; h <= 15; h++) set(l, sx, F + h - 1, sz, Blocks.POLISHED_BASALT);
+		for (int i = 0; i <= 13; i++) {
+			int[] c = ring[i % 8], n = ring[(i + 1) % 8];
+			int x = sx + c[0], z = sz + c[1], y = F + i;
+			Direction face = BuildKit.out(n[0] - c[0], n[1] - c[1]);
+			set(l, x, y, z, i == 13 ? Blocks.DARK_OAK_PLANKS.defaultBlockState() : stair(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, face, false));
+			for (int k = 1; k <= 3; k++) if (y + k < U) set(l, x, y + k, z, Blocks.AIR);
+			// dessous plein jusqu'à la marche précédente (pas de vide sous l'escalier)
+			if (i > 0) set(l, x, y - 1, z, Blocks.POLISHED_BLACKSTONE_BRICKS);
+		}
+		// rambarde autour de la trémie
+		for (int dx = -2; dx <= 2; dx++)
+			for (int dz = -2; dz <= 2; dz++)
+				if (Math.max(Math.abs(dx), Math.abs(dz)) == 2 && !(dx == -1 && dz == -2) && !(dx == -2 && dz == -1))
+					set(l, sx + dx, U, sz + dz, Blocks.DARK_OAK_FENCE);
+		// salle du trône : chemin pourpre, estrade de deux marches, trône, braseros
+		for (int t = -6; t <= 6; t++)
+			for (int w = -1; w <= 1; w++) set(l, cx + d.getStepX() * t + px * w, U - 1, cz + d.getStepZ() * t + pz * w, w == 0 ? Blocks.PURPUR_BLOCK : Blocks.POLISHED_BLACKSTONE);
+		int tx = cx - d.getStepX() * 7, tz = cz - d.getStepZ() * 7;
+		for (int w = -3; w <= 3; w++) {
+			set(l, tx + d.getStepX() + px * w, U, tz + d.getStepZ() + pz * w, stair(Blocks.POLISHED_DEEPSLATE_STAIRS, d.getOpposite(), false));
+			for (int b = 0; b <= 1; b++) set(l, tx - d.getStepX() * b + px * w, U, tz - d.getStepZ() * b + pz * w, Blocks.POLISHED_DEEPSLATE);
+		}
+		set(l, tx, U + 1, tz, stair(Blocks.POLISHED_BLACKSTONE_STAIRS, d, false));
+		for (int h = 1; h <= 4; h++) set(l, tx - d.getStepX(), U + h, tz - d.getStepZ(), h == 4 ? Blocks.GILDED_BLACKSTONE : Blocks.POLISHED_BLACKSTONE_BRICKS);
+		for (int side : new int[]{-1, 1}) {
+			set(l, tx + px * side, U + 1, tz + pz * side, stair(Blocks.POLISHED_BLACKSTONE_STAIRS, side < 0 ? fromStep(px, pz) : fromStep(-px, -pz), false));
+			int bx = tx + d.getStepX() * 2 + px * side * 4, bz = tz + d.getStepZ() * 2 + pz * side * 4;
+			set(l, bx, U, bz, Blocks.CHISELED_POLISHED_BLACKSTONE);
+			set(l, bx, U + 1, bz, Blocks.SOUL_CAMPFIRE);
+			// rayonnages le long des murs latéraux
+			for (int t = -4; t <= 4; t += 2)
+				for (int h = 0; h <= 2; h++) {
+					int wx = cx + d.getStepX() * t + px * side * 8, wz = cz + d.getStepZ() * t + pz * side * 8;
+					set(l, wx, U + h, wz, h == 2 ? Blocks.DARK_OAK_SLAB : Blocks.BOOKSHELF);
+				}
+		}
+		for (int sxx : new int[]{-4, 4})
+			for (int szz : new int[]{-4, 4}) {
+				for (int h = 7; h <= 12; h++) set(l, cx + sxx, U + h, cz + szz, Blocks.IRON_CHAIN);
+				set(l, cx + sxx, U + 6, cz + szz, Interiors.prop(Blocks.LANTERN.defaultBlockState(), "hanging", "true"));
+			}
+		Caves.lootChest(l, new BlockPos(tx - d.getStepX() * 2 + px * 2, U, tz - d.getStepZ() * 2 + pz * 2), 3, d, net.minecraft.util.RandomSource.create(cx + cz));
 	}
 }
