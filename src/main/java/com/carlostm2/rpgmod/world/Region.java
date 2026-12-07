@@ -584,6 +584,27 @@ public final class Region {
 		// Temple des Éléments au nord-ouest, relié à la route du nord par une avenue de cyprès.
 		int tx = -100, tz = -175, ty = h(tx, tz) + 1;
 		steps.addAll(Temple.steps(l, cx + tx, ty, cz + tz));
+		// Vitrine des panoplies d'Ascension sur le parvis sud du temple : cinq supports d'armure sur socles.
+		steps.add(() -> {
+			var sets = new com.carlostm2.rpgmod.item.ArmorSet[]{com.carlostm2.rpgmod.item.ArmorSet.EVEIL, com.carlostm2.rpgmod.item.ArmorSet.ASTRAL,
+					com.carlostm2.rpgmod.item.ArmorSet.CHRONOS, com.carlostm2.rpgmod.item.ArmorSet.ECLIPSE, com.carlostm2.rpgmod.item.ArmorSet.SERAPHIN};
+			var rnd = net.minecraft.util.RandomSource.create(7);
+			for (int k = 0; k < 5; k++) {
+				int x = cx + tx - 6 + k * 3, z = cz + tz + 23;
+				l.setBlock(new BlockPos(x, ty, z), Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState(), 2);
+				var st = net.minecraft.world.entity.EntityTypes.ARMOR_STAND.create(l, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+				if (st == null) continue;
+				st.setPos(x + 0.5, ty + 1, z + 0.5);
+				st.setYRot(0f);
+				st.setYBodyRot(0f);
+				st.setYHeadRot(0f);
+				st.addTag("rpgmod_vitrine_armure");
+				for (int i = 0; i < 4; i++)
+					st.setItemSlot(com.carlostm2.rpgmod.item.Equipment.ARMOR_SLOTS[i], com.carlostm2.rpgmod.item.Equipment.createArmor(
+							sets[k], i, 190, com.carlostm2.rpgmod.item.ItemRarity.MYTHIQUE, rnd));
+				l.addFreshEntity(st);
+			}
+		});
 		steps.add(() -> {
 			for (int x = tx + Temple.PLINTH + 8; x <= -3; x++) {
 				for (int w = -3; w <= 3; w++) {
@@ -646,6 +667,7 @@ public final class Region {
 		views.add(new double[]{cx - 18.5, h(-18, -175) + 6, cz - 172.5, 90, 4});
 		views.add(new double[]{cx - 40.5, h(-40, -130) + 40, cz - 120.5, 130, 28});
 		views.add(new double[]{cx - 100.5, h(-100, -175) + 3, cz - 166.5, 180, -12});
+		views.add(new double[]{cx - 99.5, h(-100, -175) + 2.6, cz - 175 + 28.5, 180, 8});
 		// vue d'ensemble en dernier : les chunks lointains ont eu le temps de charger
 		int cgy = citadelGround, cT = cgy + Citadel.RISE;
 		views.add(new double[]{cx + 0.5, cgy + 70, cz + 205.5, 0, 25});
