@@ -167,9 +167,13 @@ public final class Equipment {
 		ItemStack stack = new ItemStack(jewel);
 		Jewel.Gem gem = JEWEL_GEM.get(jewel);
 		Jewel.Type type = JEWEL_TYPE.get(jewel);
-		Map<String, Integer> affixes = RpgItems.rollAffixes(level, rarity, random, null);
+		Map<String, Integer> affixes = RpgItems.rollAffixes(level, rarity, random, null, Math.max(0, rarity.affixes - 1));
 		int main = Math.max(1, Math.round((2 + level / 3f) * rarity.power));
 		affixes.merge(gem.stat.name(), main, Integer::sum);
+		// ligne secondaire fixe de la gemme (à la Dofus : chaque bijou a son identité)
+		String sec = ItemProfiles.gemLine(gem);
+		int[] rg = ItemProfiles.range(sec, 0.5, 1, level, rarity);
+		affixes.merge(sec, random == null ? rg[1] : rg[0] + random.nextInt(rg[1] - rg[0] + 1), Integer::sum);
 		com.carlostm2.rpgmod.rpg.ElementStats.roll(affixes, level, rarity, random, 0.35f, 0.3f);
 		stack.set(RpgItems.DATA, new RpgItemData(rarity.name(), level, affixes));
 		stack.set(DataComponents.CUSTOM_NAME, Component.literal(type.displayName + " " + gem.suffix)

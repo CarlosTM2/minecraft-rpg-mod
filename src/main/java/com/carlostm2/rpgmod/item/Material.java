@@ -103,6 +103,9 @@ public enum Material {
 	SABLE_DU_TEMPS("sable_du_temps", "Sable du temps", ItemRarity.LEGENDAIRE, 153, "Monstres de niveau 153+, Gardien du Temps"),
 	CENDRE_D_ECLIPSE("cendre_d_eclipse", "Cendre d'éclipse", ItemRarity.LEGENDAIRE, 174, "Monstres de niveau 174+"),
 	LARME_DIVINE("larme_divine", "Larme divine", ItemRarity.MYTHIQUE, 193, "Monstres de niveau 193+ (rare), Gardien de l'Espace"),
+	// Forgemagie (à la Dofus) : modifier les jets d'un équipement.
+	RUNE_DE_FORGEMAGIE("rune_de_forgemagie", "Rune de forgemagie", ItemRarity.RARE, 30, "Monstres de niveau 30+ (peu commun). Clic droit, l'équipement en main gauche"),
+	RUNE_EXOTIQUE("rune_exotique", "Rune exotique", ItemRarity.LEGENDAIRE, 100, "Monstres de niveau 100+ (très rare). Clic droit, l'équipement en main gauche"),
 	// Récoltes.
 	MINERAI_DE_MITHRIL("minerai_de_mithril", "Minerai de mithril", ItemRarity.RARE, 18, "Minage : minerais de fer"),
 	ECLAT_D_OBSIDIENNE("eclat_d_obsidienne", "Éclat d'obsidienne", ItemRarity.RARE, 44, "Minage : minerais des profondeurs, obsidienne"),

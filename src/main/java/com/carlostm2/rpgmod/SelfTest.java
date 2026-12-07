@@ -258,6 +258,19 @@ public final class SelfTest {
 			error("profils de panoplie", e);
 		}
 
+		// Forgemagie : une rune remonte une ligne naturelle (ou le puits en prend ailleurs), une rune exotique tente une ligne.
+		try {
+			var st = com.carlostm2.rpgmod.item.Equipment.createArmor(com.carlostm2.rpgmod.item.ArmorSet.CHRONOS, 2, 160, ItemRarity.EPIQUE, level.getRandom());
+			var before = new java.util.HashMap<>(st.get(RpgItems.DATA).affixes());
+			String a1 = com.carlostm2.rpgmod.prof.Forgemagie.rune(st, level.getRandom());
+			String a2 = com.carlostm2.rpgmod.prof.Forgemagie.exotic(st, level.getRandom());
+			var after = st.get(RpgItems.DATA).affixes();
+			RpgMod.LOGGER.info("SELFTEST forgemagie : {} | {} | {} -> {}", a1, a2, before, after);
+			if (a1 == null || a2 == null || before.equals(after)) error("forgemagie", new IllegalStateException(a1 + " " + a2));
+		} catch (RuntimeException e) {
+			error("forgemagie", e);
+		}
+
 		// Jumeaux du Crépuscule : l'un tombe, il est éclipsé ; l'autre tombe, les deux meurent.
 		try {
 			var at = base.offset(60, 2, 60);

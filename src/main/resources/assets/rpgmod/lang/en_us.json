@@ -657,5 +657,7 @@
   "entity.rpgmod.avatar_des_elements": "Avatar of the Elements",
   "item.rpgmod.sceau_raid_crepuscule": "Raid seal: The Twilight",
   "entity.rpgmod.roi_du_crepuscule": "Twilight King",
-  "entity.rpgmod.dame_de_la_nuit": "Lady of the Night"
+  "entity.rpgmod.dame_de_la_nuit": "Lady of the Night",
+  "item.rpgmod.mat_rune_de_forgemagie": "Smithmagic rune",
+  "item.rpgmod.mat_rune_exotique": "Exotic rune"
 }

@@ -97,6 +97,41 @@ public final class ItemProfiles {
 		}
 	}
 
+	/** Ligne secondaire fixe de chaque gemme de bijou. */
+	public static String gemLine(Jewel.Gem g) {
+		return switch (g) {
+			case RUBIS -> CRITIQUE;
+			case EMERAUDE -> ElementStats.dmgKey(Element.VENT);
+			case SAPHIR -> ElementStats.dmgKey(Element.EAU);
+			case AMBRE -> RENVOI;
+			case AMETHYSTE -> ElementStats.resKey(Element.OMBRE);
+			case TOPAZE -> PROSPECTION;
+		};
+	}
+
+	/** Lignes « naturelles » d'un équipement et leur fourchette (vide si l'objet n'en a pas). */
+	public static Map<String, int[]> natural(net.minecraft.world.item.ItemStack st) {
+		Map<String, int[]> out = new LinkedHashMap<>();
+		RpgItemData d = st.get(RpgItems.DATA);
+		if (d == null) return out;
+		ArmorSet set = Equipment.setOf(st);
+		var eq = st.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
+		int piece = -1;
+		if (eq != null) for (int k = 0; k < 4; k++) if (Equipment.ARMOR_SLOTS[k] == eq.slot()) piece = k;
+		if (set != null && piece >= 0) {
+			for (var e : of(set).entrySet()) out.put(e.getKey(), range(e.getKey(), e.getValue(), piece, d.level(), d.rarityEnum()));
+			return out;
+		}
+		Jewel.Gem gem = Equipment.jewelGem(st);
+		if (gem != null) {
+			int main = Math.max(1, Math.round((2 + d.level() / 3f) * d.rarityEnum().power));
+			out.put(gem.stat.name(), new int[]{(int) Math.round(main * 0.8), main});
+			String sec = gemLine(gem);
+			out.put(sec, range(sec, 0.5, 1, d.level(), d.rarityEnum()));
+		}
+		return out;
+	}
+
 	public static String label(String key) {
 		return switch (key) {
 			case CRITIQUE -> "% de critique";

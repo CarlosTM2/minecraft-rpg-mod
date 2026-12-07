@@ -657,5 +657,7 @@
   "entity.rpgmod.avatar_des_elements": "Avatar des Éléments",
   "item.rpgmod.sceau_raid_crepuscule": "Sceau de raid : Le Crépuscule",
   "entity.rpgmod.roi_du_crepuscule": "Roi du Crépuscule",
-  "entity.rpgmod.dame_de_la_nuit": "Dame de la Nuit"
+  "entity.rpgmod.dame_de_la_nuit": "Dame de la Nuit",
+  "item.rpgmod.mat_rune_de_forgemagie": "Rune de forgemagie",
+  "item.rpgmod.mat_rune_exotique": "Rune exotique"
 }
