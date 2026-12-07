@@ -189,18 +189,18 @@ public final class Monsters {
 		ROI_DES_GOULES = reg("roi_des_goules", Bosses.RoiDesGoules::new, 1.3f, 4.2f,
 				() -> zombie(400, 9, 0.25).get().add(Attributes.KNOCKBACK_RESISTANCE, 0.8).add(Attributes.ARMOR, 6));
 		COLOSSE_DE_LA_FORET = reg("colosse_de_la_foret", Bosses.ColosseDeLaForet::new, 1.8f, 5.8f,
-				() -> zombie(900, 14, 0.22).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 10));
+				() -> zombie(283, 14, 0.22).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 10));
 		YETI_ALPHA = reg("yeti_alpha", Bosses.YetiAlpha::new, 1.5f, 4.8f,
-				() -> zombie(1400, 18, 0.27).get().add(Attributes.KNOCKBACK_RESISTANCE, 0.9).add(Attributes.ARMOR, 12));
+				() -> zombie(241, 18, 0.27).get().add(Attributes.KNOCKBACK_RESISTANCE, 0.9).add(Attributes.ARMOR, 12));
 		GARDIEN_DES_SABLES = reg("gardien_des_sables", Bosses.GardienDesSables::new, 1.4f, 4.4f,
-				() -> zombie(1100, 16, 0.25).get().add(Attributes.KNOCKBACK_RESISTANCE, 0.9).add(Attributes.ARMOR, 10));
+				() -> zombie(281, 16, 0.25).get().add(Attributes.KNOCKBACK_RESISTANCE, 0.9).add(Attributes.ARMOR, 10));
 		HERAUT_DU_NEANT = reg("heraut_du_neant", Bosses.HerautDuNeant::new, 1.4f, 5.2f,
-				() -> zombie(2400, 24, 0.28).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 16));
+				() -> zombie(232, 24, 0.28).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 16));
 		// Boss cachés : ils donnent les éléments cachés (temps, espace).
 		GARDIEN_DU_TEMPS = reg("gardien_du_temps", Bosses.GardienDuTemps::new, 1.4f, 5.0f,
-				() -> zombie(3000, 26, 0.27).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 18));
+				() -> zombie(360, 26, 0.27).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 18));
 		GARDIEN_DE_L_ESPACE = reg("gardien_de_l_espace", Bosses.GardienDeLEspace::new, 1.6f, 5.6f,
-				() -> zombie(3600, 28, 0.26).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 20));
+				() -> zombie(550, 28, 0.26).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 20));
 		// Jumeaux du raid de la Citadelle du Crépuscule.
 		ROI_DU_CREPUSCULE = reg("roi_du_crepuscule", Bosses.RoiDuCrepuscule::new, 1.4f, 5.0f,
 				() -> zombie(90, 9, 0.26).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 16));

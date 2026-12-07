@@ -132,9 +132,9 @@ public final class Bosses {
 			}
 		}
 
-		/** Les boss de fin de jeu réglés en PV effectifs (au-delà de 1024) le déclarent ici. */
+		/** PV effectifs au-delà du plafond de 1024 (tous les boss, PV de base réglés pour ≈ 100 coups d'un joueur de leur niveau). */
 		public boolean usesEndurance() {
-			return false;
+			return true;
 		}
 
 		protected void onEnrage() {
