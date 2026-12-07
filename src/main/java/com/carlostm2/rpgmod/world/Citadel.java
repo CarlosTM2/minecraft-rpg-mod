@@ -40,9 +40,9 @@ public final class Citadel {
 	/** Construit la citadelle centrée en (x, z), sol de référence {@code gy}, porte tournée vers l'angle {@code gate}. */
 	public static List<Runnable> steps(ServerLevel l, int x, int gy, int z, double gate) {
 		List<Runnable> s = new ArrayList<>();
-		for (int dx = -72; dx <= 72; dx += 9) {
+		for (int dx = -76; dx <= 76; dx += 8) {
 			int a = dx;
-			s.add(() -> rock(l, x, gy, z, a, Math.min(72, a + 8)));
+			s.add(() -> rock(l, x, gy, z, a, Math.min(76, a + 7)));
 		}
 		s.add(() -> ramp(l, x, gy, z, gate));
 		s.add(() -> moatAndCourt(l, x, gy, z, gate));
@@ -101,43 +101,59 @@ public final class Citadel {
 
 	// ------------------------------------------------------------------ rocher
 
+	/**
+	 * Profil de l'éperon : deux falaises verticales séparées par une corniche, puis un talus d'éboulis jusqu'au pied.
+	 * Les ressauts sont décalés selon l'angle (arêtes et contreforts), pour un contour irrégulier vu de loin.
+	 */
+	static int rockHeight(double r, double a) {
+		double et = edgeTop(a), eb = edgeBase(a) + 5 * Math.sin(a * 5 + 2) * Math.sin(a * 3);
+		if (r <= et) return RISE;
+		if (r > eb) return Integer.MIN_VALUE;
+		double f = (r - et) / (eb - et);
+		double sh = 0.05 * Math.sin(a * 11 + 0.4) + 0.035 * Math.sin(a * 23 + 1.7) + 0.02 * Math.sin(a * 41);
+		double c1 = 0.07 + sh, c2 = 0.42 + sh * 1.4;
+		double h;
+		if (f < c1) h = RISE;
+		else if (f < c2) h = RISE * (0.64 - (f - c1) * 0.18);
+		else h = RISE * 0.30 * Math.pow(Math.max(0, 1 - (f - c2) / (1 - c2)), 1.25);
+		return (int) Math.floor(h);
+	}
+
 	private static void rock(ServerLevel l, int cx, int gy, int cz, int x0, int x1) {
 		int T = gy + RISE;
 		for (int dx = x0; dx <= x1; dx++)
-			for (int dz = -72; dz <= 72; dz++) {
+			for (int dz = -76; dz <= 76; dz++) {
 				double r = Math.sqrt(dx * dx + dz * dz), a = Math.atan2(dz, dx);
-				double et = edgeTop(a), eb = edgeBase(a);
-				if (r > eb + 1) continue;
+				int rh = rockHeight(r, a);
+				if (rh == Integer.MIN_VALUE) continue;
 				int x = cx + dx, z = cz + dz;
 				l.getChunk(x >> 4, z >> 4);
 				int ground = l.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
-				int top;
-				if (r <= et) top = T;
-				else {
-					double f = (r - et) / (eb - et);
-					// terrasses de 3 blocs, falaise raide en haut qui s'adoucit vers le pied
-					double hh = RISE * Math.pow(1 - f, 0.55);
-					top = gy + 3 * (int) Math.floor(hh / 3 + 0.35 * Math.sin(a * 9 + f * 4));
-					top = Math.max(top, Math.min(ground, gy));
-				}
-				// dégager au-dessus (arbres, herbes)
+				int top = Math.max(gy + rh, Math.min(ground, gy));
 				for (int y = top + 1; y <= T + 70; y++) {
 					BlockPos p = new BlockPos(x, y, z);
 					if (!l.getBlockState(p).isAir()) l.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
 				}
-				int off = (int) Math.round(2 * Math.sin(a * 3));
+				// strates : roche grise dominante, bande d'andésite fine, base de deepslate ; ondulation lente des couches
+				int off = (int) Math.round(2.5 * Math.sin(a * 2) + 1.5 * Math.sin(a * 7));
 				for (int y = Math.min(ground, top) - 2; y <= top; y++) {
-					int band = Math.floorMod(y + off - gy, 12);
-					Block b = y < gy + 8 ? (band < 6 ? Blocks.DEEPSLATE : Blocks.COBBLED_DEEPSLATE)
-							: band < 5 ? Blocks.STONE : band < 8 ? Blocks.ANDESITE : band < 10 ? Blocks.TUFF : Blocks.STONE;
+					int band = Math.floorMod(y + off - gy, 9);
+					Block b = y < gy + 6 ? (band < 5 ? Blocks.DEEPSLATE : Blocks.COBBLED_DEEPSLATE)
+							: band < 6 ? Blocks.STONE : band < 8 ? Blocks.ANDESITE : Blocks.COBBLESTONE;
 					set(l, x, y, z, b);
 				}
-				if (r > et) {
-					// dessus des terrasses : herbe et mousse en plaques, un peu d'éboulis
-					double n = BuildKit.noise(x / 3, 1, z / 3);
-					set(l, x, top, z, n < 0.55 ? Blocks.GRASS_BLOCK : n < 0.8 ? Blocks.MOSS_BLOCK : Blocks.COARSE_DIRT);
-					if (n < 0.12) set(l, x, top + 1, z, Blocks.SHORT_GRASS);
-				} else set(l, x, top, z, r > et - 3 ? Blocks.GRASS_BLOCK : Blocks.STONE);
+				if (rh == RISE) {
+					set(l, x, top, z, r > edgeTop(a) - 3 ? Blocks.GRASS_BLOCK : Blocks.STONE);
+					continue;
+				}
+				// dessus : herbe sur les corniches planes, éboulis sur le talus, roche nue au bord des falaises
+				int out = rockHeight(r + 1.5, a);
+				boolean lip = out != Integer.MIN_VALUE && rh - out >= 3;
+				double n = BuildKit.noise(x / 3, 1, z / 3);
+				Block topB = lip ? Blocks.STONE : rh >= RISE * 0.5 ? (n < 0.7 ? Blocks.GRASS_BLOCK : Blocks.MOSS_BLOCK)
+						: (n < 0.45 ? Blocks.GRASS_BLOCK : n < 0.75 ? Blocks.COARSE_DIRT : Blocks.GRAVEL);
+				set(l, x, top, z, topB);
+				if (topB == Blocks.GRASS_BLOCK && n < 0.1) set(l, x, top + 1, z, Blocks.SHORT_GRASS);
 			}
 	}
 
