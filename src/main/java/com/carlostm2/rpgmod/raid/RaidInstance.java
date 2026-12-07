@@ -143,6 +143,44 @@ public final class RaidInstance {
 			set(px, cy + 4, pz, a.light());
 		}
 		set(cx, cy, cz, a.light() == Blocks.END_ROD ? Blocks.CRYING_OBSIDIAN : a.light());
+		if (def.id().equals("crepuscule")) eclipseDecor(cx, cy, cz);
+	}
+
+	/**
+	 * Arène du Crépuscule : sol partagé entre le jour (pierre dorée) et la nuit (obsidienne pleureuse), huit obélisques
+	 * au-delà du rempart, et une éclipse suspendue au-dessus de l'arène (disque noir et couronne de lumière).
+	 */
+	private void eclipseDecor(int cx, int cy, int cz) {
+		for (int x = -RADIUS; x <= RADIUS; x++)
+			for (int z = -RADIUS; z <= RADIUS; z++) {
+				int d2 = x * x + z * z;
+				if (d2 > RADIUS * RADIUS) continue;
+				int ring = (int) Math.sqrt(d2);
+				boolean day = x > 0;
+				if (ring % 5 == 0 || Math.abs(x) <= 0) set(cx + x, cy, cz + z, day ? Blocks.GILDED_BLACKSTONE : Blocks.CRYING_OBSIDIAN);
+				else if ((ring + Math.floorMod(x + z, 2)) % 3 == 0) set(cx + x, cy, cz + z, day ? Blocks.SMOOTH_SANDSTONE : Blocks.OBSIDIAN);
+			}
+		for (int k = 0; k < 8; k++) {
+			double ang = k * Math.PI / 4 + Math.PI / 8;
+			int ox = cx + (int) Math.round(Math.cos(ang) * (RADIUS + 5)), oz = cz + (int) Math.round(Math.sin(ang) * (RADIUS + 5));
+			for (int y = 0; y <= 16; y++)
+				for (int dx = -1; dx <= 1; dx++)
+					for (int dz = -1; dz <= 1; dz++) {
+						int w = y < 3 ? 1 : y < 13 ? (Math.abs(dx) + Math.abs(dz) <= 1 ? 1 : 0) : (dx == 0 && dz == 0 ? 1 : 0);
+						if (w == 0) continue;
+						set(ox + dx, cy + y, oz + dz, y % 4 == 0 ? Blocks.POLISHED_BLACKSTONE_BRICKS : Blocks.DEEPSLATE_BRICKS);
+					}
+			set(ox, cy + 17, oz, k % 2 == 0 ? Blocks.SHROOMLIGHT : Blocks.SEA_LANTERN);
+		}
+		// l'éclipse : disque sombre de rayon 9 et couronne lumineuse, 30 blocs au-dessus du sol
+		int ey = cy + 30;
+		for (int x = -13; x <= 13; x++)
+			for (int z = -13; z <= 13; z++) {
+				double d = Math.sqrt(x * x + z * z);
+				if (d <= 9.4) set(cx + x, ey, cz + z, Blocks.BLACKSTONE);
+				else if (d <= 11.4) set(cx + x, ey, cz + z, (int) (Math.atan2(z, x) * 6) % 2 == 0 ? Blocks.SHROOMLIGHT : Blocks.GLOWSTONE);
+				else if (d <= 13 && Math.floorMod((int) Math.round(Math.atan2(z, x) * 8), 3) == 0) set(cx + x, ey, cz + z, Blocks.SHROOMLIGHT);
+			}
 	}
 
 	// ------------------------------------------------------------------ déroulement
