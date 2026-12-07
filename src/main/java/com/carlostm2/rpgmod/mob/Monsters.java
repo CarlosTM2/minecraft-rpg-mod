@@ -64,6 +64,8 @@ public final class Monsters {
 	public static EntityType<Bosses.HerautDuNeant> HERAUT_DU_NEANT;
 	public static EntityType<Bosses.GardienDuTemps> GARDIEN_DU_TEMPS;
 	public static EntityType<Bosses.AvatarDesElements> AVATAR_DES_ELEMENTS;
+	public static EntityType<Bosses.RoiDuCrepuscule> ROI_DU_CREPUSCULE;
+	public static EntityType<Bosses.DameDeLaNuit> DAME_DE_LA_NUIT;
 	public static EntityType<Bosses.GardienDeLEspace> GARDIEN_DE_L_ESPACE;
 
 	/** Biomes de départ : les seuls où les monstres vanilla apparaissent encore. */
@@ -199,6 +201,11 @@ public final class Monsters {
 				() -> zombie(3000, 26, 0.27).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 18));
 		GARDIEN_DE_L_ESPACE = reg("gardien_de_l_espace", Bosses.GardienDeLEspace::new, 1.6f, 5.6f,
 				() -> zombie(3600, 28, 0.26).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 20));
+		// Jumeaux du raid de la Citadelle du Crépuscule.
+		ROI_DU_CREPUSCULE = reg("roi_du_crepuscule", Bosses.RoiDuCrepuscule::new, 1.4f, 5.0f,
+				() -> zombie(4800, 32, 0.26).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 24));
+		DAME_DE_LA_NUIT = reg("dame_de_la_nuit", Bosses.DameDeLaNuit::new, 1.0f, 4.4f,
+				() -> zombie(3600, 26, 0.3).get().add(Attributes.KNOCKBACK_RESISTANCE, 0.8).add(Attributes.ARMOR, 14));
 		// Boss de l'Épreuve des Éléments (Temple des Éléments).
 		AVATAR_DES_ELEMENTS = reg("avatar_des_elements", Bosses.AvatarDesElements::new, 1.5f, 5.4f,
 				() -> zombie(4200, 30, 0.27).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 22));

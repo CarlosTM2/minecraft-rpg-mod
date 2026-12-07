@@ -72,11 +72,29 @@ public final class Raids {
 				mobs(() -> Monsters.SPECTRE_DE_GIVRE, () -> Monsters.ANCIEN_FORET_SOMBRE, () -> Monsters.RODEUR_DE_JUNGLE, () -> EntityTypes.ENDERMAN),
 				mobs(() -> Monsters.HERAUT_DU_NEANT, () -> Monsters.COLOSSE_DE_LA_FORET), Arrays.asList(null, "Le Colosse corrompu"),
 				"Le soleil s'éteint. Le Héraut ouvre la dernière porte, et ce qui en sort n'a plus de nom."));
+		def(new Raid("crepuscule", "Le Crépuscule", 190, 8,
+				new Raid.Arena(Blocks.DEEPSLATE_TILES, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.DEEPSLATE_BRICKS, Blocks.SOUL_LANTERN, 0x6A3A8A),
+				mobs(() -> Monsters.CHEVALIER_DECHU, () -> Monsters.LICHE, () -> Monsters.CULTISTE_DU_NEANT, () -> Monsters.SPECTRE_DE_GIVRE),
+				mobs(() -> Monsters.ROI_DU_CREPUSCULE, () -> Monsters.DAME_DE_LA_NUIT), Arrays.asList(null, null),
+				"Au sommet de la Citadelle, le jour et la nuit règnent ensemble. Abattez-les ensemble : l'un ne tombe jamais seul."));
 		ResourceKey<Item> bk = ResourceKey.create(Registries.ITEM, RpgMod.id("sceau_raid_coeur_gele_blizzard"));
 		KEYS.put(BLIZZARD, Registry.register(BuiltInRegistries.ITEM, bk, new RaidKeyItem(new Item.Properties().setId(bk).stacksTo(16)
 				.component(DataComponents.TOOLTIP_STYLE, ItemRarity.MYTHIQUE.tooltipStyle()), BLIZZARD)));
 
 		ServerTickEvents.END_SERVER_TICK.register(Raids::tick);
+		// Le Sceau du Crépuscule, dans la grande salle de la Citadelle, ouvre le raid sans sceau (une fois toutes les 30 min).
+		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, lvl, hand, hit) -> {
+			if (lvl.isClientSide() || !(player instanceof ServerPlayer sp) || hand != net.minecraft.world.InteractionHand.MAIN_HAND) return net.minecraft.world.InteractionResult.PASS;
+			BlockPos pos = hit.getBlockPos();
+			if (!lvl.getBlockState(pos).is(Blocks.REINFORCED_DEEPSLATE) || !isCitadelSeal(lvl, pos)) return net.minecraft.world.InteractionResult.PASS;
+			long now = lvl.getGameTime(), last = SEAL_USED.getOrDefault(sp.getUUID(), Long.MIN_VALUE / 2);
+			if (now - last < SEAL_COOLDOWN) {
+				sp.sendOverlayMessage(Component.literal("Le Sceau est encore froid (" + ((SEAL_COOLDOWN - (now - last)) / 1200 + 1) + " min).").withStyle(ChatFormatting.GRAY));
+				return net.minecraft.world.InteractionResult.SUCCESS;
+			}
+			if (start(sp, "crepuscule")) SEAL_USED.put(sp.getUUID(), now);
+			return net.minecraft.world.InteractionResult.SUCCESS;
+		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			RUNNING.clear();
 			com.carlostm2.rpgmod.world.InstanceSlots.clear();
@@ -84,6 +102,16 @@ public final class Raids {
 		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
 			for (RaidInstance r : RUNNING) if (r.respawn(newPlayer)) return;
 		});
+	}
+
+	private static final java.util.Map<java.util.UUID, Long> SEAL_USED = new java.util.HashMap<>();
+	static final long SEAL_COOLDOWN = 30 * 60 * 20;
+
+	/** Le Sceau de la Citadelle : pierre renforcée flanquée de bougies, sous l'arche d'obsidienne pleureuse. */
+	public static boolean isCitadelSeal(net.minecraft.world.level.Level l, BlockPos pos) {
+		int candles = 0;
+		for (BlockPos q : BlockPos.betweenClosed(pos.offset(-2, 1, -2), pos.offset(2, 1, 2))) if (l.getBlockState(q).is(Blocks.CANDLE)) candles++;
+		return candles >= 2;
 	}
 
 	public static List<Raid> all() {

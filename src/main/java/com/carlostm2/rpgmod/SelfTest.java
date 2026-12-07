@@ -122,6 +122,29 @@ public final class SelfTest {
 			error("épreuve des éléments", e);
 		}
 
+		// Jumeaux du Crépuscule : l'un tombe, il est éclipsé ; l'autre tombe, les deux meurent.
+		try {
+			var at = base.offset(60, 2, 60);
+			level.getChunk(at);
+			var roi = com.carlostm2.rpgmod.mob.Monsters.ROI_DU_CREPUSCULE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			var dame = com.carlostm2.rpgmod.mob.Monsters.DAME_DE_LA_NUIT.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			roi.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+			dame.setPos(at.getX() + 4.5, at.getY(), at.getZ() + 0.5);
+			level.addFreshEntity(roi);
+			level.addFreshEntity(dame);
+			roi.hurtServer(level, level.damageSources().generic(), 1e9f);
+			boolean eclipsed = roi.isAlive() && roi.eclipsed();
+			dame.hurtServer(level, level.damageSources().generic(), 1e9f);
+			boolean both = !roi.isAlive() && !dame.isAlive();
+			boolean raid = com.carlostm2.rpgmod.raid.Raids.all().stream().anyMatch(r -> r.id().equals("crepuscule"));
+			RpgMod.LOGGER.info("SELFTEST jumeaux du crépuscule : éclipse {}, mort commune {}, raid défini {}", eclipsed, both, raid);
+			roi.discard();
+			dame.discard();
+			if (!eclipsed || !both || !raid) error("jumeaux du crépuscule", new IllegalStateException(eclipsed + " " + both + " " + raid));
+		} catch (RuntimeException e) {
+			error("jumeaux du crépuscule", e);
+		}
+
 		// Objets : toutes les armes, toutes les raretés.
 		try {
 			for (WeaponKind k : WeaponKind.values()) {

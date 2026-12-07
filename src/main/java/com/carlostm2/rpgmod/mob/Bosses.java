@@ -747,4 +747,227 @@ public final class Bosses {
 			return new Material[]{Material.CRISTAL_ELEMENTAIRE, Material.POUSSIERE_D_ETOILE};
 		}
 	}
+
+	// ------------------------------------------------------------------ Jumeaux du Crépuscule (raid de la Citadelle)
+
+	/**
+	 * Deux boss liés : quand l'un tombe alors que l'autre tient encore debout, il n'est qu'« éclipsé » (figé, intouchable)
+	 * et son jumeau devient plus dangereux. Si le jumeau n'est pas abattu dans les 30 s, l'éclipsé se relève avec 40 % de
+	 * ses PV. Il faut donc les descendre ensemble.
+	 */
+	public abstract static class Twin extends Boss {
+		public static final int WINDOW = 600;
+		private boolean eclipsed, finishing;
+		private int eclipseTimer;
+		private Twin partner;
+
+		protected Twin(EntityType<? extends Zombie> type, Level level, BossEvent.BossBarColor color) {
+			super(type, level, color);
+		}
+
+		public boolean eclipsed() {
+			return eclipsed;
+		}
+
+		protected Twin partner() {
+			if (partner != null && !partner.isRemoved()) return partner;
+			partner = null;
+			for (Twin t : level().getEntitiesOfClass(Twin.class, getBoundingBox().inflate(80), t -> t != this && t.getClass() != getClass()))
+				partner = t;
+			return partner;
+		}
+
+		@Override
+		public void setHealth(float h) {
+			if (h <= 0 && !finishing && level() instanceof ServerLevel && !eclipsed) {
+				Twin p = partner();
+				if (p != null && p.isAlive() && !p.eclipsed) {
+					super.setHealth(1f);
+					eclipse(p);
+					return;
+				}
+			}
+			super.setHealth(h);
+		}
+
+		private void eclipse(Twin p) {
+			eclipsed = true;
+			eclipseTimer = WINDOW;
+			setNoAi(true);
+			setDeltaMovement(Vec3.ZERO);
+			sl().playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 3f, 0.5f);
+			for (Player pl : playersAround(60))
+				pl.sendSystemMessage(Component.literal("☾ " + getDisplayName().getString() + " est éclipsé ! Abattez " + p.getDisplayName().getString()
+						+ " dans les 30 secondes, sinon il se relève.").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
+		}
+
+		@Override
+		public boolean hurtServer(ServerLevel level, net.minecraft.world.damagesource.DamageSource src, float amount) {
+			if (eclipsed && !finishing) {
+				level.sendParticles(ParticleTypes.ENCHANT, getX(), getY() + 2, getZ(), 10, 0.6, 1, 0.6, 0.2);
+				return false;
+			}
+			return super.hurtServer(level, src, amount);
+		}
+
+		@Override
+		public void die(net.minecraft.world.damagesource.DamageSource src) {
+			super.die(src);
+			Twin p = partner();
+			if (p != null && p.isAlive() && p.eclipsed && level() instanceof ServerLevel l) {
+				p.finishing = true;
+				p.setNoAi(false);
+				p.kill(l);
+			}
+		}
+
+		@Override
+		protected float dmg(float mult) {
+			Twin p = partner();
+			return super.dmg(mult) * (p != null && p.eclipsed ? 1.3f : 1f);
+		}
+
+		@Override
+		public void tick() {
+			if (eclipsed) {
+				timerA = timerB = 999;
+				if (level() instanceof ServerLevel l) {
+					if (tickCount % 5 == 0) {
+						l.sendParticles(ParticleTypes.REVERSE_PORTAL, getX(), getY() + 1.5, getZ(), 12, 0.6, 1.2, 0.6, 0.02);
+						ring(new DustParticleOptions(0x6A4AA8, 1.5f), 2.2, 16);
+					}
+					if (--eclipseTimer <= 0) {
+						eclipsed = false;
+						setNoAi(false);
+						super.setHealth(getMaxHealth() * 0.4f);
+						timerA = 60;
+						timerB = 160;
+						l.playSound(null, getX(), getY(), getZ(), SoundEvents.TOTEM_USE, SoundSource.HOSTILE, 2f, 0.7f);
+						for (Player pl : playersAround(60))
+							pl.sendSystemMessage(Component.literal(getDisplayName().getString() + " se relève !").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+					}
+				}
+			}
+			super.tick();
+		}
+	}
+
+	/** Le Roi du Crépuscule : lame solaire en ligne, saut et onde de choc ; ses coups enflamment. */
+	public static class RoiDuCrepuscule extends Twin {
+		public RoiDuCrepuscule(EntityType<? extends Zombie> type, Level level) {
+			super(type, level, BossEvent.BossBarColor.YELLOW);
+		}
+
+		@Override
+		public void onHit(LivingEntity target) {
+			target.igniteForSeconds(3f);
+		}
+
+		/** Lame solaire : une ligne de 14 blocs marquée au sol pendant une seconde, puis frappée. */
+		@Override
+		protected void abilityA(LivingEntity target) {
+			Vec3 o = position();
+			Vec3 dir = new Vec3(target.getX() - o.x, 0, target.getZ() - o.z);
+			if (dir.lengthSqr() < 1e-3) return;
+			Vec3 u = dir.normalize();
+			com.carlostm2.rpgmod.spell.Tasks.repeat(4, 5, k -> {
+				for (int i = 1; i <= 14; i++) sl().sendParticles(ParticleTypes.FLAME, o.x + u.x * i, o.y + 0.2, o.z + u.z * i, 1, 0.1, 0, 0.1, 0);
+				return isAlive();
+			});
+			com.carlostm2.rpgmod.spell.Tasks.later(24, () -> {
+				if (!isAlive()) return;
+				for (int i = 1; i <= 14; i++) sl().sendParticles(ParticleTypes.END_ROD, o.x + u.x * i, o.y + 1, o.z + u.z * i, 4, 0.2, 0.5, 0.2, 0.02);
+				for (Player p : playersAround(16)) {
+					Vec3 d = p.position().subtract(o);
+					double along = d.x * u.x + d.z * u.z, side = Math.abs(d.x * u.z - d.z * u.x);
+					if (along > 0 && along < 15 && side < 1.8) {
+						hit(p, dmg(1.6f), 0.6, 0.4);
+						p.igniteForSeconds(4f);
+					}
+				}
+				sl().playSound(null, getX(), getY(), getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 2f, 0.5f);
+			});
+		}
+
+		/** Chute du soleil : bondit vers la cible et retombe en onde de choc. */
+		@Override
+		protected void abilityB(LivingEntity target) {
+			Vec3 d = target.position().subtract(position());
+			setDeltaMovement(d.x * 0.18, 1.15, d.z * 0.18);
+			needsSync = true;
+			com.carlostm2.rpgmod.spell.Tasks.later(26, () -> {
+				if (!isAlive()) return;
+				ring(ParticleTypes.FLAME, 3, 30);
+				ring(ParticleTypes.LAVA, 5, 20);
+				for (Player p : playersAround(6)) hit(p, dmg(1.3f), 1.4, 0.6);
+				sl().playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 2f, 0.7f);
+			});
+		}
+
+		@Override
+		protected Material[] signatureMaterials() {
+			return new Material[]{Material.LARME_DIVINE, Material.CENDRE_D_ECLIPSE};
+		}
+	}
+
+	/** La Dame de la Nuit : marques d'ombre sous les joueurs, reflets et téléportation ; ses coups aveuglent. */
+	public static class DameDeLaNuit extends Twin {
+		public DameDeLaNuit(EntityType<? extends Zombie> type, Level level) {
+			super(type, level, BossEvent.BossBarColor.BLUE);
+		}
+
+		@Override
+		public void onHit(LivingEntity target) {
+			RpgMob.effect(target, MobEffects.DARKNESS, 60, 0);
+		}
+
+		/** Marques de la nuit : un cercle sous chacun des trois joueurs les plus proches, qui éclate 1,5 s plus tard. */
+		@Override
+		protected void abilityA(LivingEntity target) {
+			List<Player> ps = playersAround(18);
+			for (int i = 0; i < Math.min(3, ps.size()); i++) {
+				Vec3 at = ps.get(i).position();
+				com.carlostm2.rpgmod.spell.Tasks.repeat(5, 6, k -> {
+					for (int a = 0; a < 14; a++) {
+						double ang = Math.PI * 2 * a / 14;
+						sl().sendParticles(ParticleTypes.WITCH, at.x + Math.cos(ang) * 2, at.y + 0.2, at.z + Math.sin(ang) * 2, 1, 0, 0, 0, 0);
+					}
+					return isAlive();
+				});
+				com.carlostm2.rpgmod.spell.Tasks.later(30, () -> {
+					if (!isAlive()) return;
+					sl().sendParticles(ParticleTypes.SQUID_INK, at.x, at.y + 0.5, at.z, 30, 0.8, 0.5, 0.8, 0.05);
+					for (Player p : level().getEntitiesOfClass(Player.class, new net.minecraft.world.phys.AABB(at, at).inflate(2, 2, 2))) {
+						hit(p, dmg(1.2f), 0.3, 0.3);
+						RpgMob.effect(p, MobEffects.WITHER, 60, 1);
+					}
+				});
+			}
+			sl().playSound(null, getX(), getY(), getZ(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.HOSTILE, 2f, 0.6f);
+		}
+
+		/** Reflets : disparaît, reparaît plus loin et laisse deux reflets derrière elle. */
+		@Override
+		protected void abilityB(LivingEntity target) {
+			Vec3 from = position();
+			int n = enraged ? 3 : 2;
+			for (int i = 0; i < n; i++) {
+				Mob m = Monsters.CULTISTE_DU_NEANT.create(sl(), EntitySpawnReason.MOB_SUMMONED);
+				if (m == null) continue;
+				m.setPos(from.x + getRandom().nextDouble() * 2 - 1, from.y, from.z + getRandom().nextDouble() * 2 - 1);
+				m.setCustomName(Component.literal("Reflet de la Dame").withStyle(ChatFormatting.BLUE));
+				summon(m);
+				m.setTarget(target);
+			}
+			double a = getRandom().nextDouble() * Math.PI * 2;
+			teleportTo(target.getX() + Math.cos(a) * 8, target.getY(), target.getZ() + Math.sin(a) * 8);
+			sl().sendParticles(ParticleTypes.REVERSE_PORTAL, getX(), getY() + 1.5, getZ(), 50, 0.6, 1, 0.6, 0.2);
+			sl().playSound(null, getX(), getY(), getZ(), SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.HOSTILE, 2f, 0.8f);
+		}
+
+		@Override
+		protected Material[] signatureMaterials() {
+			return new Material[]{Material.LARME_DIVINE, Material.POUSSIERE_D_ETOILE};
+		}
+	}
 }

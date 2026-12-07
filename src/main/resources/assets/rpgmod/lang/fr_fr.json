@@ -654,5 +654,8 @@
   "item.rpgmod.plastron_seraphin": "Plastron du Séraphin",
   "item.rpgmod.jambieres_seraphin": "Jambières du Séraphin",
   "item.rpgmod.bottes_seraphin": "Bottes du Séraphin",
-  "entity.rpgmod.avatar_des_elements": "Avatar des Éléments"
+  "entity.rpgmod.avatar_des_elements": "Avatar des Éléments",
+  "item.rpgmod.sceau_raid_crepuscule": "Sceau de raid : Le Crépuscule",
+  "entity.rpgmod.roi_du_crepuscule": "Roi du Crépuscule",
+  "entity.rpgmod.dame_de_la_nuit": "Dame de la Nuit"
 }

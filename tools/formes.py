@@ -1301,7 +1301,99 @@ def avatar_des_elements():
     return f
 
 
-BOSSES = [roi_des_goules, colosse, yeti_alpha, gardien_des_sables, heraut_du_neant, gardien_du_temps, gardien_de_l_espace, avatar_des_elements]
+def roi_du_crepuscule():
+    f = Form("roi_du_crepuscule", {
+        "plaque": ("#3a3448", "metal", False), "plaque2": ("#262236", "metal", False), "or": ("#e0a83a", "metal", False),
+        "cape": ("#7a1e2a", "fur", False), "soleil": ("#ffb43a", "glowvein", True), "oeil": ("#ffd45a", "eye", True),
+        "lame": ("#f4e2b0", "crystal", True),
+    }, (1.4, 5.0), "ZOMBIE", shadow=1.3, scale=2.0)
+    for side in (1, -1):
+        l = f.part("jambe" + str(side), "root", (2.5 * side, 12, 0), anim=[W("walk", "x", 0.55, 1.0, 0 if side > 0 else PI)])
+        f.box(l, (-2, 0, -2), (4, 12, 4), "plaque2")
+        f.box(l, (-2.5, 4, -2.6), (5, 3, 1), "plaque")
+        f.box(l, (-2.4, 10, -3), (4.8, 2, 5.5), "plaque")
+    f.part("corps", "root", (0, 12, 0), anim=[W("walk", "z", 0.04), W("breathe", "x", 0.02, 0.5)])
+    f.box("corps", (-4.5, -13, -3), (9, 13, 6), "plaque")
+    f.box("corps", (-5, -3, -3.5), (10, 3, 7), "or")
+    f.box("corps", (-3, -11, -3.4), (6, 6, 1), "plaque2")
+    f.box("corps", (-1, -10, -3.8), (2, 4, 1), "soleil")
+    # cape
+    c = f.part("cape", "corps", (0, -12.5, 3.2), (0.12, 0, 0), [W("walk", "x", 0.12), W("idle", "x", 0.05, 0.6)])
+    f.box(c, (-5, 0, 0), (10, 22, 1), "cape")
+    for side in (1, -1):
+        e = f.part("epaule" + str(side), "corps", (6 * side, -12, 0), (0, 0, 0.12 * side))
+        f.box(e, (-3, -2, -3.5), (6, 4, 7), "plaque")
+        f.box(e, (-3.2, -2.6, -3.7), (6.4, 1, 7.4), "or")
+        b = f.part("bras" + str(side), "corps", (6 * side, -10, 0), (0, 0, 0.08 * side),
+                   [W("walk", "x", 0.4, 1.0, PI if side > 0 else 0), W("attack", "x", -1.6)])
+        f.box(b, (-1.8, 0, -1.8), (3.6, 11, 3.6), "plaque2")
+        f.box(b, (-2.2, 7, -2.2), (4.4, 4, 4.4), "plaque")
+    # épée à deux mains dans la main droite
+    s = f.part("epee", "bras1", (0, 10, -1), (-1.3, 0, 0))
+    f.box(s, (-0.5, -2, -0.5), (1, 4, 1), "plaque2")
+    f.box(s, (-3, 2, -0.8), (6, 1, 1.6), "or")
+    f.box(s, (-1, 3, -0.4), (2, 18, 0.8), "lame")
+    f.box(s, (-0.3, 3, -0.6), (0.6, 18, 1.2), "soleil")
+    # tête : heaume à visière, couronne-soleil qui tourne derrière
+    f.part("tete", "corps", (0, -13, 0), anim=[LOOK(0.8)])
+    f.box("tete", (-3.5, -8, -3.5), (7, 8, 7), "plaque")
+    f.box("tete", (-3, -5, -3.8), (6, 1, 1), "oeil")
+    f.box("tete", (-3.8, -8.5, -3.8), (7.6, 1.5, 7.6), "or")
+    for i in range(5):
+        f.box("tete", (-3 + i * 1.5, -11 + (i % 2), -3.6), (1, 2.5 - (i % 2), 1), "or")
+    f.part("halo", "tete", (0, -5, 5), anim=[W("spin", "z", speed=0.5)])
+    for i in range(10):
+        a = i * PI / 5
+        r = f.part("rayon%d" % i, "halo", (math.cos(a) * 7, math.sin(a) * 7, 0), (0, 0, a + PI / 2))
+        f.box(r, (-0.5, -2 - (i % 2), -0.5), (1, 4 + 2 * (i % 2), 1), "soleil")
+    return f
+
+
+def dame_de_la_nuit():
+    f = Form("dame_de_la_nuit", {
+        "robe": ("#1a1e3a", "skin", False), "robe2": ("#2a3060", "fur", False), "argent": ("#c8d0e8", "metal", False),
+        "peau": ("#d8dcf0", "bone", False), "lune": ("#e8eeff", "glowvein", True), "oeil": ("#8ab4ff", "eye", True),
+        "etoile": ("#a8c4ff", "crystal", True),
+    }, (1.0, 4.4), "ZOMBIE", shadow=1.0, scale=2.0)
+    f.part("corps", "root", (0, 8, 0), anim=[W("bob", amp=1.4, speed=0.6), W("idle", "z", 0.03, 0.4)])
+    f.box("corps", (-3, -11, -2), (6, 11, 4), "robe")
+    f.box("corps", (-3.5, -11.5, -2.4), (7, 2, 4.8), "argent")
+    f.box("corps", (-0.5, -9, -2.3), (1, 7, 1), "lune")
+    prev = "corps"
+    for i, w in enumerate((8, 7, 6, 4)):
+        q = f.part("robe%d" % i, prev, (0, 0 if i == 0 else 4, 0), (0.05, 0, 0), [W("idle", "x", 0.08, 0.7, -i), W("idle", "z", 0.06, 0.9, -i)])
+        f.box(q, (-w / 2, 0, -w / 2 + 1), (w, 4, w - 2), "robe2" if i % 2 else "robe")
+        prev = q
+    for side in (1, -1):
+        b = f.part("bras" + str(side), "corps", (4 * side, -10, 0), (-0.2, 0, 0.35 * side),
+                   [W("idle", "x", 0.15, 0.8, side), W("attack", "x", -1.2)])
+        f.box(b, (-1, 0, -1), (2, 10, 2), "robe2")
+        f.box(b, (-0.8, 10, -0.8), (1.6, 2, 1.6), "peau")
+        # manche longue qui pend
+        m = f.part(b + "_manche", b, (0, 3, 0.5), (0.3, 0, 0), [W("idle", "x", 0.12, 1.0, side)])
+        f.box(m, (-1.5, 0, -0.5), (3, 8, 2), "robe")
+    f.part("tete", "corps", (0, -11.5, 0), anim=[LOOK(0.8)])
+    f.box("tete", (-3, -7, -3), (6, 7, 6), "peau")
+    f.box("tete", (-3.4, -8, -3.4), (6.8, 3, 6.8), "robe2")
+    f.box("tete", (-3.4, -5, 0), (6.8, 8, 3.6), "robe2")
+    f.box("tete", (-2, -4, -3.2), (1.2, 1, 1), "oeil")
+    f.box("tete", (0.8, -4, -3.2), (1.2, 1, 1), "oeil")
+    f.box("tete", (-0.5, -8.6, -3.6), (1, 1, 1), "lune")
+    # croissant de lune derrière la tête et étoiles en orbite
+    f.part("croissant", "tete", (0, -5, 4.5), anim=[W("idle", "z", 0.1, 0.4)])
+    for i in range(9):
+        a = PI * 0.15 + i * PI * 0.7 / 8 + PI / 2
+        r = 7 - abs(i - 4) * 0.4
+        f.box("croissant", (math.cos(a) * r - 1, -math.sin(a) * r - 1, 0), (2, 2, 1), "lune")
+    orb = f.part("orbite", "corps", (0, -6, 0), anim=[W("spin", "y", speed=-0.5)])
+    for i in range(5):
+        a = i * 2 * PI / 5
+        o = f.part("etoile%d" % i, orb, (math.cos(a) * 9, (i % 2) * 2 - 1, math.sin(a) * 9), anim=[W("bob", amp=0.5, speed=1.2 + i * 0.1)])
+        f.box(o, (-1, -1, -1), (2, 2, 2), "etoile")
+    return f
+
+
+BOSSES = [roi_des_goules, colosse, yeti_alpha, gardien_des_sables, heraut_du_neant, gardien_du_temps, gardien_de_l_espace, avatar_des_elements, roi_du_crepuscule, dame_de_la_nuit]
 
 FORMS = [golem_de_cristal, scarabee_titan, wyverne, rampant, loup_garou, treant, mante, champignon, fourmi, basilic] + EXTRA + BOSSES
 

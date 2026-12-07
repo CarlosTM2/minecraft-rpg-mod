@@ -399,6 +399,12 @@ public final class RaidInstance {
 			com.carlostm2.rpgmod.item.SlotMachine.play(p, "Trésor du raid : " + def.name(), chest);
 			com.carlostm2.rpgmod.title.Titles.count(p, "raids", 1);
 			com.carlostm2.rpgmod.title.Titles.count(p, "raid_" + def.id(), 1);
+			// Raids d'Ascension : matériaux du palier du joueur en plus.
+			if (def.level() >= 150) {
+				ItemStack m = new ItemStack(com.carlostm2.rpgmod.item.Materials.item(com.carlostm2.rpgmod.dungeon.ElementTrial.tierMaterial(
+						com.carlostm2.rpgmod.rpg.RpgAttachments.get(p).level())), 5 + r.nextInt(4));
+				if (!p.getInventory().add(m)) p.spawnAtLocation(level, m);
+			}
 		}
 		level.playSound(null, center, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.5f, 1f);
 	}
