@@ -98,6 +98,7 @@ public final class Passives {
 		if (Effects.has(p, Fx.NEXT_CRIT)) Effects.remove(p, Fx.NEXT_CRIT);
 		if (isCrit) {
 			mult *= 1.5f;
+			if (com.carlostm2.rpgmod.item.Relics.has(p, com.carlostm2.rpgmod.item.Relics.Relic.LARME_DU_NEANT)) mult *= 1.25f;
 			p.level().sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY() + victim.getBbHeight() * 0.7, victim.getZ(), 12, 0.3, 0.3, 0.3, 0.2);
 		}
 		return amount * mult;

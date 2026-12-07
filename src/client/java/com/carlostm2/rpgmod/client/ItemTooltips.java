@@ -151,6 +151,11 @@ public final class ItemTooltips {
 					String lab = com.carlostm2.rpgmod.item.ItemProfiles.label(sk);
 					lines.add(at++, Component.literal("+" + v + (lab.startsWith("%") ? " " : " ") + lab).withStyle(ChatFormatting.DARK_GREEN));
 				}
+				var relic = com.carlostm2.rpgmod.item.Relics.of(stack);
+				if (relic != null) {
+					lines.add(at++, Component.literal("✹ Pouvoir : " + relic.power).withStyle(ChatFormatting.GOLD));
+					lines.add(at++, Component.literal("Se porte dans l'emplacement Relique (clic droit).").withStyle(ChatFormatting.DARK_GRAY));
+				}
 				// lignes de sort (objets de classe à la Dofus)
 				for (var e : data.affixes().entrySet()) {
 					String sl = com.carlostm2.rpgmod.item.ItemProfiles.spellLine(e.getKey(), e.getValue());

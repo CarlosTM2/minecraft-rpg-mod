@@ -583,10 +583,10 @@ public class RpgMenuScreen extends Screen {
 			int y = top + 44 + i * 30;
 			ItemStack st = js.get(i);
 			g.text(font, com.carlostm2.rpgmod.item.Jewel.SLOT_NAMES[i], left + 234, y + 2, MUTED, false);
-			g.text(font, st.isEmpty() ? "— (clic droit sur un bijou)" : trim(st.getHoverName().getString(), 150), left + 234, y + 12,
+			g.text(font, st.isEmpty() ? (i == com.carlostm2.rpgmod.item.Jewel.RELIC_SLOT ? "— (relique des grands boss)" : "— (clic droit sur un bijou)") : trim(st.getHoverName().getString(), 150), left + 234, y + 12,
 					st.isEmpty() ? 0xFF6B6455 : TEXT, false);
 		}
-		int y = top + 166;
+		int y = top + 196;
 		boolean any = false;
 		for (com.carlostm2.rpgmod.item.ArmorSet set : com.carlostm2.rpgmod.item.ArmorSet.values()) {
 			int n = com.carlostm2.rpgmod.item.Equipment.pieces(p, set);

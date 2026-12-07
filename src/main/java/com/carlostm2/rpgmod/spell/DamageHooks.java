@@ -77,6 +77,8 @@ public final class DamageHooks {
 	}
 
 	/** Montant final des dégâts (bonus de l'attaquant, réductions de la victime). */
+	private static final java.util.Map<java.util.UUID, Long> RELIC_HEAL = new java.util.HashMap<>();
+
 	public static float scale(LivingEntity victim, ServerLevel level, DamageSource src, float amount) {
 		LivingEntity attacker = attackerOf(victim, src);
 		float out = amount;
@@ -163,6 +165,18 @@ public final class DamageHooks {
 			if (after > 0 && after < vpTitle.getMaxHealth() * 0.05f) com.carlostm2.rpgmod.title.Titles.count(vpTitle, "survie", 1);
 		}
 		if (victim instanceof ServerPlayer vp) {
+			// Reliques : Boussole du Vide (pas de dégâts de chute), Cœur du Crépuscule (soin de secours).
+			if (src.is(net.minecraft.world.damagesource.DamageTypes.FALL) && com.carlostm2.rpgmod.item.Relics.has(vp, com.carlostm2.rpgmod.item.Relics.Relic.BOUSSOLE_DU_VIDE)) return 0;
+			if (out > 0 && vp.getHealth() - out < vp.getMaxHealth() * 0.3f && com.carlostm2.rpgmod.item.Relics.has(vp, com.carlostm2.rpgmod.item.Relics.Relic.COEUR_DU_CREPUSCULE)) {
+				long now = level.getGameTime();
+				Long last = RELIC_HEAL.get(vp.getUUID());
+				if (last == null || now - last >= 2400) {
+					RELIC_HEAL.put(vp.getUUID(), now);
+					vp.heal(vp.getMaxHealth() * 0.3f);
+					level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, vp.getX(), vp.getY() + 1, vp.getZ(), 30, 0.5, 0.8, 0.5, 0.05);
+					vp.sendOverlayMessage(net.minecraft.network.chat.Component.literal("☀ Le Cœur du Crépuscule bat pour toi").withStyle(net.minecraft.ChatFormatting.GOLD));
+				}
+			}
 			out *= 1f - Passives.gardienReduction(vp);
 			out = com.carlostm2.rpgmod.rpg.AwakeningPassives.incoming(vp, attacker, level, src, out);
 			if (com.carlostm2.rpgmod.item.Equipment.fullSet(vp, com.carlostm2.rpgmod.item.ArmorSet.CHEVALIER)) out *= 0.9f;

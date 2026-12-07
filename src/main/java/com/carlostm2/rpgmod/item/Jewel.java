@@ -5,7 +5,7 @@ import com.carlostm2.rpgmod.rpg.Stat;
 /** Bijoux : type (emplacement) et pierre (stat principale). */
 public final class Jewel {
 	public enum Type {
-		COLLIER("collier", "Collier"), ANNEAU("anneau", "Anneau"), BRACELET("bracelet", "Bracelet");
+		COLLIER("collier", "Collier"), ANNEAU("anneau", "Anneau"), BRACELET("bracelet", "Bracelet"), RELIQUE("relique", "Relique");
 
 		public final String id;
 		public final String displayName;
@@ -38,13 +38,14 @@ public final class Jewel {
 	}
 
 	/** Emplacements de bijoux : 0 collier, 1 et 2 anneaux, 3 bracelet. */
-	public static final int SLOTS = 4;
-	public static final String[] SLOT_NAMES = {"Collier", "Anneau", "Anneau", "Bracelet"};
+	public static final int SLOTS = 5, RELIC_SLOT = 4;
+	public static final String[] SLOT_NAMES = {"Collier", "Anneau", "Anneau", "Bracelet", "Relique"};
 
 	public static Type slotType(int slot) {
 		return switch (slot) {
 			case 0 -> Type.COLLIER;
 			case 3 -> Type.BRACELET;
+			case 4 -> Type.RELIQUE;
 			default -> Type.ANNEAU;
 		};
 	}

@@ -182,6 +182,7 @@ public final class Bosses {
 				}
 			}
 			for (Material m : signatureMaterials()) drop.accept(new ItemStack(Materials.item(m), 2 + r.nextInt(3)));
+			com.carlostm2.rpgmod.item.Relics.maybeDrop(getType(), r, drop);
 			if (r.nextFloat() < 0.5f) drop.accept(new ItemStack(Materials.item(Material.CRISTAL_ELEMENTAIRE)));
 			drop.accept(new ItemStack(Economy.ARGENT, Math.min(99, 5 + lvl / 2)));
 			if (lvl >= 50) drop.accept(new ItemStack(Economy.OR, 1 + lvl / 50));

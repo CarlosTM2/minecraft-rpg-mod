@@ -307,6 +307,25 @@ public final class SelfTest {
 			error("lignes de sort", e);
 		}
 
+		// Reliques : chacune se crée et s'équipe dans l'emplacement Relique.
+		try {
+			var saved = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp);
+			com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, com.carlostm2.rpgmod.rpg.RpgData.DEFAULT.withClass("mage").withProgress(200, 0, 0));
+			int ok = 0;
+			for (var rel : com.carlostm2.rpgmod.item.Relics.Relic.values()) {
+				fp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, com.carlostm2.rpgmod.item.Relics.create(rel));
+				com.carlostm2.rpgmod.item.JewelItem.equip(fp, net.minecraft.world.InteractionHand.MAIN_HAND);
+				if (com.carlostm2.rpgmod.item.Relics.has(fp, rel)) ok++;
+			}
+			com.carlostm2.rpgmod.item.Equipment.setJewels(fp, com.carlostm2.rpgmod.item.JewelSlots.EMPTY);
+			fp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+			com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, saved);
+			RpgMod.LOGGER.info("SELFTEST reliques : {} / {} équipées", ok, com.carlostm2.rpgmod.item.Relics.Relic.values().length);
+			if (ok != com.carlostm2.rpgmod.item.Relics.Relic.values().length) error("reliques", new IllegalStateException(ok + ""));
+		} catch (RuntimeException e) {
+			error("reliques", e);
+		}
+
 		// Jumeaux du Crépuscule : l'un tombe, il est éclipsé ; l'autre tombe, les deux meurent.
 		try {
 			var at = base.offset(60, 2, 60);

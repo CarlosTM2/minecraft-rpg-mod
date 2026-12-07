@@ -70,6 +70,7 @@ public final class Equipment {
 			SET_ITEMS.put(set, items);
 		}
 		for (Jewel.Type t : Jewel.Type.values()) {
+			if (t == Jewel.Type.RELIQUE) continue;
 			for (Jewel.Gem g : Jewel.Gem.values()) {
 				ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, RpgMod.id(t.id + "_" + g.id));
 				Item item = new JewelItem(new Item.Properties().setId(key).stacksTo(1));
@@ -121,6 +122,11 @@ public final class Equipment {
 
 	public static Item armor(ArmorSet set, int piece) {
 		return SET_ITEMS.get(set)[piece];
+	}
+
+	/** Enregistre un objet porté dans un emplacement de bijou (reliques). */
+	static void registerJewelType(Item item, Jewel.Type t) {
+		JEWEL_TYPE.put(item, t);
 	}
 
 	public static List<Item> allJewels() {

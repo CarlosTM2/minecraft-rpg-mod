@@ -11,7 +11,7 @@ import java.util.List;
 
 /** Les 4 emplacements de bijoux d'un joueur. */
 public record JewelSlots(List<ItemStack> slots) {
-	public static final JewelSlots EMPTY = new JewelSlots(List.of(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY));
+	public static final JewelSlots EMPTY = new JewelSlots(List.of(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY));
 
 	public static final Codec<JewelSlots> CODEC = ItemStack.OPTIONAL_CODEC.listOf()
 			.xmap(l -> new JewelSlots(pad(l)), JewelSlots::slots);
