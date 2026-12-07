@@ -311,7 +311,7 @@ public final class Citadel {
 		}
 		int peak = y0 + H + 4 + (R + 1) * 2;
 		set(l, tx, peak, tz, Blocks.GOLD_BLOCK);
-		set(l, tx, peak + 1, tz, Blocks.LIGHTNING_ROD);
+		set(l, tx, peak + 1, tz, Blocks.END_ROD);
 	}
 
 	private static void gatehouse(ServerLevel l, int cx, int gy, int cz, double gate) {
@@ -336,13 +336,13 @@ public final class Citadel {
 				int x = cx + d.getStepX() * (R0 + 2) + px * w, z = cz + d.getStepZ() * (R0 + 2) + pz * w;
 				set(l, x, T + h, z, Blocks.IRON_BARS);
 			}
-		// au-dessus de la porte : écusson et deux bannières pourpres
+		// au-dessus de la porte : écusson et deux lanternes d'âme
 		int fx = cx + d.getStepX() * (R0 + 4), fz = cz + d.getStepZ() * (R0 + 4);
 		set(l, fx, T + 9, fz, Blocks.CHISELED_POLISHED_BLACKSTONE);
 		set(l, fx, T + 10, fz, Blocks.GILDED_BLACKSTONE);
 		for (int side : new int[]{-3, 3}) {
 			int x = fx + px * side, z = fz + pz * side;
-			set(l, x, T + 9, z, Interiors.prop(Blocks.PURPLE_WALL_BANNER.defaultBlockState(), "facing", d.getSerializedName()));
+			set(l, x, T + 9, z, Blocks.SOUL_LANTERN);
 		}
 	}
 
@@ -383,7 +383,7 @@ public final class Citadel {
 						int along = Math.abs(dx) >= Math.abs(dz) ? dz : dx;
 						boolean face = Math.abs(along) <= 7 && (Math.abs(dx) == KH || Math.abs(dz) == KH || !shell);
 						boolean win = face && Math.floorMod(along, 4) == 2 && ((h >= 4 && h <= 10) || (h >= 18 && h <= 23));
-						if (win) st = shell ? Blocks.PURPLE_STAINED_GLASS_PANE.defaultBlockState() : Blocks.AIR.defaultBlockState();
+						if (win) st = shell ? Blocks.GLASS_PANE.defaultBlockState() : Blocks.AIR.defaultBlockState();
 						else st = (h % 4 == 0 ? BAND : h == KWALL ? TRIM : MAIN).defaultBlockState();
 					} else st = (h == 14 ? Blocks.DARK_OAK_PLANKS : Blocks.AIR).defaultBlockState();
 					set(l, x, F + h - 1, z, st);
@@ -428,7 +428,7 @@ public final class Citadel {
 					if (!edge) continue;
 					boolean corner = Math.abs(dx) == 2 && Math.abs(dz) == 2;
 					boolean win = !corner && h >= 6 && h <= 10 && (dx == 0 || dz == 0);
-					set(l, cx + dx, y0 + h, cz + dz, win ? Blocks.PURPLE_STAINED_GLASS : corner ? TRIM : (h % 4 == 0 ? BAND : MAIN));
+					set(l, cx + dx, y0 + h, cz + dz, win ? Blocks.TINTED_GLASS : corner ? TRIM : (h % 4 == 0 ? BAND : MAIN));
 				}
 		set(l, cx, y0 + 8, cz, Blocks.SHROOMLIGHT);
 		for (int s = 0; s <= 8; s++) {
@@ -461,7 +461,7 @@ public final class Citadel {
 		// tapis de la porte au sceau
 		for (int t = -7; t <= KH - 1; t++)
 			for (int w = -1; w <= 1; w++)
-				set(l, cx + d.getStepX() * t + px * w, F, cz + d.getStepZ() * t + pz * w, w == 0 ? Blocks.PURPLE_CARPET : Blocks.BLACK_CARPET);
+				set(l, cx + d.getStepX() * t + px * w, F - 1, cz + d.getStepZ() * t + pz * w, w == 0 ? Blocks.PURPUR_BLOCK : Blocks.POLISHED_BLACKSTONE);
 		// lustres
 		for (int sx : new int[]{-3, 3})
 			for (int sz : new int[]{-3, 3}) {
@@ -474,12 +474,12 @@ public final class Citadel {
 			for (int h = 0; h <= 8; h++) {
 				boolean frame = Math.abs(w) == 3 || h == 8;
 				int x = bx - d.getStepX() + px * w, z = bz - d.getStepZ() + pz * w;
-				set(l, x, F + h, z, frame ? Blocks.CRYING_OBSIDIAN : (h >= 1 && h <= 7 && Math.abs(w) <= 2 ? Blocks.PURPLE_STAINED_GLASS : Blocks.OBSIDIAN));
+				set(l, x, F + h, z, frame ? Blocks.CRYING_OBSIDIAN : (h >= 1 && h <= 7 && Math.abs(w) <= 2 ? Blocks.TINTED_GLASS : Blocks.OBSIDIAN));
 			}
 		set(l, bx, F, bz, Blocks.REINFORCED_DEEPSLATE);
 		for (int side : new int[]{-2, 2}) {
 			set(l, bx + px * side, F, bz + pz * side, Blocks.POLISHED_BLACKSTONE);
-			set(l, bx + px * side, F + 1, bz + pz * side, Interiors.prop(Interiors.prop(Blocks.PURPLE_CANDLE.defaultBlockState(), "candles", "3"), "lit", "true"));
+			set(l, bx + px * side, F + 1, bz + pz * side, Interiors.prop(Interiors.prop(Blocks.CANDLE.defaultBlockState(), "candles", "3"), "lit", "true"));
 		}
 		set(l, bx - d.getStepX(), F + 3, bz - d.getStepZ(), Blocks.CRYING_OBSIDIAN);
 		set(l, bx, F + 9, bz, Interiors.prop(Blocks.SOUL_LANTERN.defaultBlockState(), "hanging", "true"));
