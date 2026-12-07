@@ -227,6 +227,7 @@ public final class SelfTest {
 			var st = com.carlostm2.rpgmod.item.Equipment.createArmor(com.carlostm2.rpgmod.item.ArmorSet.ECLIPSE, 1, 180, ItemRarity.MYTHIQUE, level.getRandom());
 			var aff = st.get(RpgItems.DATA).affixes();
 			int[] rg = com.carlostm2.rpgmod.item.ItemProfiles.range(com.carlostm2.rpgmod.item.ItemProfiles.CRITIQUE, 0.4, 1, 180, ItemRarity.MYTHIQUE);
+			rg[1] += 0; // les lignes exotiques n'ont pas de critique
 			int crit = aff.getOrDefault(com.carlostm2.rpgmod.item.ItemProfiles.CRITIQUE, 0);
 			RpgMod.LOGGER.info("SELFTEST profils de panoplie : plastron d'Éclipse {} (critique {} dans {}-{})", aff, crit, rg[0], rg[1]);
 			if (!aff.containsKey("FORCE") || crit < rg[0] || crit > rg[1]) error("profils de panoplie", new IllegalStateException(aff.toString()));

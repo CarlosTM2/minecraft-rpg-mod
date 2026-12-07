@@ -139,7 +139,7 @@ public final class Equipment {
 	public static ItemStack createArmor(ArmorSet set, int piece, int level, ItemRarity rarity, RandomSource random) {
 		ItemStack stack = new ItemStack(armor(set, piece));
 		// Lignes fixes de la panoplie (jets à la Dofus), puis lignes exotiques aléatoires selon la rareté.
-		Map<String, Integer> armorAffixes = RpgItems.rollAffixes(level, rarity, random, null, Math.max(0, rarity.affixes - 1));
+		Map<String, Integer> armorAffixes = RpgItems.rollAffixes(level, rarity, random, null, Math.max(0, rarity.affixes - 2));
 		ItemProfiles.roll(armorAffixes, set, piece, level, rarity, random);
 		com.carlostm2.rpgmod.rpg.ElementStats.roll(armorAffixes, level, rarity, random, 0.12f, 0.35f);
 		stack.set(RpgItems.DATA, new RpgItemData(rarity.name(), level, armorAffixes));

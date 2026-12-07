@@ -84,7 +84,7 @@ public final class ItemProfiles {
 
 	/** Fourchette du jet : minimum et maximum de la ligne pour cette pièce. */
 	public static int[] range(String key, double weight, int piece, int level, ItemRarity rarity) {
-		double v = unit(key, level) * weight * PIECE[Math.max(0, Math.min(3, piece))] * rarity.power;
+		double v = 1.6 * unit(key, level) * weight * PIECE[Math.max(0, Math.min(3, piece))] * rarity.power;
 		return new int[]{Math.max(1, (int) Math.round(v * 0.8)), Math.max(1, (int) Math.round(v))};
 	}
 
