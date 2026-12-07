@@ -89,6 +89,7 @@ public final class DamageHooks {
 				}
 			}
 		}
+		out /= com.carlostm2.rpgmod.world.MobLevels.endurance(victim);
 		if (attacker instanceof com.carlostm2.rpgmod.mob.RpgMob rm && out > 0) rm.onHit(victim);
 		if (attacker instanceof ServerPlayer sp && RpgAttachments.get(sp).hasClass()) {
 			// Dégâts d'arme en fourchette (-15 % à +15 %), comme sur Wynncraft.

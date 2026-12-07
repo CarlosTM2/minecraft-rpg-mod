@@ -203,12 +203,12 @@ public final class Monsters {
 				() -> zombie(3600, 28, 0.26).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 20));
 		// Jumeaux du raid de la Citadelle du Crépuscule.
 		ROI_DU_CREPUSCULE = reg("roi_du_crepuscule", Bosses.RoiDuCrepuscule::new, 1.4f, 5.0f,
-				() -> zombie(4800, 32, 0.26).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 24));
+				() -> zombie(90, 26, 0.26).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 16));
 		DAME_DE_LA_NUIT = reg("dame_de_la_nuit", Bosses.DameDeLaNuit::new, 1.0f, 4.4f,
-				() -> zombie(3600, 26, 0.3).get().add(Attributes.KNOCKBACK_RESISTANCE, 0.8).add(Attributes.ARMOR, 14));
+				() -> zombie(70, 22, 0.3).get().add(Attributes.KNOCKBACK_RESISTANCE, 0.8).add(Attributes.ARMOR, 10));
 		// Boss de l'Épreuve des Éléments (Temple des Éléments).
 		AVATAR_DES_ELEMENTS = reg("avatar_des_elements", Bosses.AvatarDesElements::new, 1.5f, 5.4f,
-				() -> zombie(4200, 30, 0.27).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 22));
+				() -> zombie(300, 24, 0.27).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 14));
 		SCEAUX.add(seal("sceau_roi_des_goules", () -> ROI_DES_GOULES, 15, "le Roi des goules"));
 		SCEAUX.add(seal("sceau_colosse_de_la_foret", () -> COLOSSE_DE_LA_FORET, 45, "le Colosse de la forêt"));
 		SCEAUX.add(seal("sceau_yeti_alpha", () -> YETI_ALPHA, 80, "le Yéti alpha"));

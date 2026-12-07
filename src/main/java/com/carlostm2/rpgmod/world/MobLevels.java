@@ -112,6 +112,31 @@ public final class MobLevels {
 		com.carlostm2.rpgmod.mob.Monsters.dress(mob);
 	}
 
+	/**
+	 * Valeur d'un attribut sans le plafond de Minecraft (les PV max sont bornés à 1024) : base, puis ajouts, puis
+	 * multiplicateurs de base, puis multiplicateurs totaux, comme le calcul vanilla.
+	 */
+	public static double rawValue(net.minecraft.world.entity.ai.attributes.AttributeInstance inst) {
+		if (inst == null) return 0;
+		double base = inst.getBaseValue();
+		for (var m : inst.getModifiers()) if (m.operation() == AttributeModifier.Operation.ADD_VALUE) base += m.amount();
+		double v = base;
+		for (var m : inst.getModifiers()) if (m.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_BASE) v += base * m.amount();
+		for (var m : inst.getModifiers()) if (m.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL) v *= 1 + m.amount();
+		return v;
+	}
+
+	/**
+	 * Endurance : quand les PV voulus dépassent le plafond de 1024, les dégâts reçus sont divisés d'autant (PV effectifs).
+	 * Monstres ordinaires toujours ; boss seulement s'ils le demandent (les anciens boss sont réglés sur le plafond).
+	 */
+	public static float endurance(LivingEntity e) {
+		if (e instanceof net.minecraft.world.entity.player.Player) return 1f;
+		if (e instanceof com.carlostm2.rpgmod.mob.Bosses.Boss b && !b.usesEndurance()) return 1f;
+		double raw = rawValue(e.getAttribute(Attributes.MAX_HEALTH));
+		return raw > 1024 ? (float) (raw / 1024.0) : 1f;
+	}
+
 	/** PV +8 % par niveau, dégâts +3 % par niveau, un peu d'armure (équilibrage v2 : moins punitif). */
 	public static void apply(LivingEntity mob, int level) {
 		int l = Math.max(0, level - 1);

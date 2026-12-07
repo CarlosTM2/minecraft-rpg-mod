@@ -132,6 +132,11 @@ public final class Bosses {
 			}
 		}
 
+		/** Les boss de fin de jeu réglés en PV effectifs (au-delà de 1024) le déclarent ici. */
+		public boolean usesEndurance() {
+			return false;
+		}
+
 		protected void onEnrage() {
 			var s = getAttribute(Attributes.MOVEMENT_SPEED);
 			if (s != null) s.setBaseValue(s.getBaseValue() * 1.25);
@@ -590,6 +595,11 @@ public final class Bosses {
 	 * l'élément du moment. Son attaque secondaire appelle deux serviteurs de cet élément.
 	 */
 	public static class AvatarDesElements extends Boss {
+		@Override
+		public boolean usesEndurance() {
+			return true;
+		}
+
 		private int phase, phaseTimer = 240;
 
 		public AvatarDesElements(EntityType<? extends Zombie> type, Level level) {
@@ -756,6 +766,11 @@ public final class Bosses {
 	 * ses PV. Il faut donc les descendre ensemble.
 	 */
 	public abstract static class Twin extends Boss {
+		@Override
+		public boolean usesEndurance() {
+			return true;
+		}
+
 		public static final int WINDOW = 600;
 		private boolean eclipsed, finishing;
 		private int eclipseTimer;

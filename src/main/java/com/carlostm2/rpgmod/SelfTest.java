@@ -177,9 +177,23 @@ public final class SelfTest {
 					fp.setItemSlot(com.carlostm2.rpgmod.item.Equipment.ARMOR_SLOTS[i], com.carlostm2.rpgmod.item.Equipment.createArmor(set, i, L, ItemRarity.EPIQUE, rnd));
 				fp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, RpgItems.create(WeaponKind.EPEE, L, ItemRarity.EPIQUE, rnd));
 				com.carlostm2.rpgmod.rpg.StatEffects.apply(fp);
-				double pd = fp.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
-				double php = fp.getMaxHealth(), par = fp.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR),
-						pto = fp.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS);
+				// Les modificateurs d'équipement ne s'appliquent qu'au tick suivant : on les additionne à la main.
+				double wpn = 0, par = 0, pto = 0, hpAdd = 0;
+				for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+					var it = fp.getItemBySlot(slot);
+					var mods = it.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS);
+					if (mods == null) continue;
+					for (var e : mods.modifiers()) {
+						if (!e.slot().test(slot) || e.modifier().operation() != net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE) continue;
+						double v = e.modifier().amount();
+						if (e.attribute().equals(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)) wpn += v;
+						else if (e.attribute().equals(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR)) par += v;
+						else if (e.attribute().equals(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS)) pto += v;
+						else if (e.attribute().equals(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH)) hpAdd += v;
+					}
+				}
+				double pd = fp.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * (1 + wpn);
+				double php = fp.getMaxHealth() + hpAdd;
 				StringBuilder line = new StringBuilder();
 				Object[][] foes = {{"monstre", com.carlostm2.rpgmod.mob.Monsters.CHEVALIER_DECHU, L, 1.0, 1.0},
 						{"avatar", com.carlostm2.rpgmod.mob.Monsters.AVATAR_DES_ELEMENTS, Math.min(200, L + 5), 1.0, 1.0},
@@ -189,7 +203,7 @@ public final class SelfTest {
 					@SuppressWarnings("unchecked")
 					var m = ((net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>) f[1]).create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
 					MobLevels.apply(m, (int) f[2]);
-					double mhp = m.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH) * (double) f[3];
+					double mhp = MobLevels.rawValue(m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH)) * (double) f[3];
 					double mdm = m.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * (double) f[4];
 					double mar = m.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR), mto = m.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS);
 					double hit = pd * (1 - Math.min(20, Math.max(mar / 5, mar - pd / (2 + mto / 4))) / 25);
