@@ -499,6 +499,11 @@ public final class Citadel {
 		}
 		set(l, bx - d.getStepX(), F + 3, bz - d.getStepZ(), Blocks.CRYING_OBSIDIAN);
 		set(l, bx, F + 9, bz, Interiors.prop(Blocks.SOUL_LANTERN.defaultBlockState(), "hanging", "true"));
+		// trésor de la grande salle : deux coffres III dans les angles du fond, un coffre IV au pied de l'arche
+		var rnd = net.minecraft.util.RandomSource.create(cx * 31L + cz);
+		for (int side : new int[]{-7, 7})
+			Caves.lootChest(l, new BlockPos(cx - d.getStepX() * 7 + px * side, F, cz - d.getStepZ() * 7 + pz * side), 3, d, rnd);
+		Caves.lootChest(l, new BlockPos(bx + px * 4, F, bz + pz * 4), 4, d, rnd);
 		for (int h = 10; h <= 13; h++) set(l, bx, F + h, bz, Blocks.IRON_CHAIN);
 	}
 
@@ -522,6 +527,10 @@ public final class Citadel {
 		}
 		int wx = cx - d.getStepX() * 17 + px * 9, wz = cz - d.getStepZ() * 17 + pz * 9;
 		Village.well(l, wx, y, wz);
+		// coffres II de l'armurerie, près des échoppes
+		var rnd = net.minecraft.util.RandomSource.create(cx * 17L + cz);
+		for (int side : new int[]{-1, 1})
+			Caves.lootChest(l, new BlockPos(cx + d.getStepX() * 14 + px * side * 10, y, cz + d.getStepZ() * 14 + pz * side * 10), 2, d.getOpposite(), rnd);
 		// mannequins d'entraînement (pieux et citrouilles sculptées)
 		for (int i = 0; i < 3; i++) {
 			int x = cx - d.getStepX() * 17 - px * (7 + i * 2), z = cz - d.getStepZ() * 17 - pz * (7 + i * 2);
