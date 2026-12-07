@@ -162,6 +162,41 @@ public final class ClientSelfTest {
 				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 				spawnTargets(mc);
 			}
+			case 50 -> {
+				// Panoplies d'Ascension portées : le joueur en Éclipse, quatre supports d'armure avec les autres, vus de face.
+				mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+				server(mc, sp -> {
+					var sets = new com.carlostm2.rpgmod.item.ArmorSet[]{com.carlostm2.rpgmod.item.ArmorSet.EVEIL, com.carlostm2.rpgmod.item.ArmorSet.ASTRAL,
+							com.carlostm2.rpgmod.item.ArmorSet.CHRONOS, com.carlostm2.rpgmod.item.ArmorSet.SERAPHIN};
+					for (int i = 0; i < 4; i++)
+						sp.setItemSlot(com.carlostm2.rpgmod.item.Equipment.ARMOR_SLOTS[i], com.carlostm2.rpgmod.item.Equipment.createArmor(
+								com.carlostm2.rpgmod.item.ArmorSet.ECLIPSE, i, 180, com.carlostm2.rpgmod.item.ItemRarity.MYTHIQUE, sp.getRandom()));
+					double yaw = Math.toRadians(sp.getYRot());
+					double rx = Math.cos(yaw), rz = Math.sin(yaw);
+					double[] offs = {-2.6, -1.3, 1.3, 2.6};
+					for (int k = 0; k < 4; k++) {
+						var st = net.minecraft.world.entity.EntityTypes.ARMOR_STAND.create(sp.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+						if (st == null) continue;
+						st.setPos(sp.getX() + rx * offs[k], sp.getY(), sp.getZ() + rz * offs[k]);
+						st.setYRot(sp.getYRot());
+						st.setYBodyRot(sp.getYRot());
+						st.setYHeadRot(sp.getYRot());
+						st.addTag("rpgmod_vitrine_armure");
+						for (int i = 0; i < 4; i++)
+							st.setItemSlot(com.carlostm2.rpgmod.item.Equipment.ARMOR_SLOTS[i], com.carlostm2.rpgmod.item.Equipment.createArmor(
+									sets[k], i, 180, com.carlostm2.rpgmod.item.ItemRarity.MYTHIQUE, sp.getRandom()));
+						sp.level().addFreshEntity(st);
+					}
+				});
+			}
+			case 54 -> shot(mc, "05b_panoplies_ascension");
+			case 55 -> {
+				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+				server(mc, sp -> {
+					for (var e : ((net.minecraft.server.level.ServerLevel) sp.level()).getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class,
+							sp.getBoundingBox().inflate(8), e -> e.entityTags().contains("rpgmod_vitrine_armure"))) e.discard();
+				});
+			}
 			case 56 -> {
 				// La synchronisation de la classe peut arriver quelques ticks plus tard : on la relit ici.
 				RpgMod.LOGGER.info("CLIENTTEST classe reçue : {}", RpgAttachments.get(mc.player).rpgClass());
