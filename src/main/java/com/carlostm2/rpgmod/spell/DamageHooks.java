@@ -133,6 +133,13 @@ public final class DamageHooks {
 		if (attacker != null && !(attacker instanceof ServerPlayer) && victim instanceof ServerPlayer target && out > 0) {
 			com.carlostm2.rpgmod.rpg.Element mobEl = com.carlostm2.rpgmod.rpg.ElementStats.mobAttack(attacker.getType());
 			if (mobEl != null) out *= 1f - Math.max(-100, Math.min(80, com.carlostm2.rpgmod.rpg.ElementStats.resist(target, mobEl))) / 100f;
+			// Renvoi de dégâts (équipement) : une part revient à l'attaquant, en dégâts magiques (pas de boucle).
+			int renvoi = Math.min(50, com.carlostm2.rpgmod.rpg.ElementStats.gear(target, com.carlostm2.rpgmod.item.ItemProfiles.RENVOI));
+			if (renvoi > 0 && attacker.isAlive()) {
+				final float back = out * renvoi / 100f;
+				final LivingEntity a2 = attacker;
+				Tasks.later(0, () -> { if (a2.isAlive()) a2.hurtServer(level, level.damageSources().magic(), back); });
+			}
 		}
 
 		out *= 1f + (float) Effects.value(victim, Fx.VULNERABLE);

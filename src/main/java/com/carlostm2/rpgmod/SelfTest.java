@@ -222,6 +222,18 @@ public final class SelfTest {
 			error("équilibrage fin de jeu", e);
 		}
 
+		// Profils de panoplie à la Dofus : lignes fixes présentes et dans leur fourchette.
+		try {
+			var st = com.carlostm2.rpgmod.item.Equipment.createArmor(com.carlostm2.rpgmod.item.ArmorSet.ECLIPSE, 1, 180, ItemRarity.MYTHIQUE, level.getRandom());
+			var aff = st.get(RpgItems.DATA).affixes();
+			int[] rg = com.carlostm2.rpgmod.item.ItemProfiles.range(com.carlostm2.rpgmod.item.ItemProfiles.CRITIQUE, 0.4, 1, 180, ItemRarity.MYTHIQUE);
+			int crit = aff.getOrDefault(com.carlostm2.rpgmod.item.ItemProfiles.CRITIQUE, 0);
+			RpgMod.LOGGER.info("SELFTEST profils de panoplie : plastron d'Éclipse {} (critique {} dans {}-{})", aff, crit, rg[0], rg[1]);
+			if (!aff.containsKey("FORCE") || crit < rg[0] || crit > rg[1]) error("profils de panoplie", new IllegalStateException(aff.toString()));
+		} catch (RuntimeException e) {
+			error("profils de panoplie", e);
+		}
+
 		// Jumeaux du Crépuscule : l'un tombe, il est éclipsé ; l'autre tombe, les deux meurent.
 		try {
 			var at = base.offset(60, 2, 60);

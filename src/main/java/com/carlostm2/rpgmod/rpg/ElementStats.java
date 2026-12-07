@@ -88,6 +88,11 @@ public final class ElementStats {
 		return MOB_RES.getOrDefault(t, Map.of());
 	}
 
+	/** Total d'une ligne d'équipement (critique, renvoi, prospection…) sur les pièces portées. */
+	public static int gear(Player p, String key) {
+		return sum(p, key);
+	}
+
 	private static int sum(Player p, String key) {
 		int lvl = RpgAttachments.get(p).level();
 		int total = 0;

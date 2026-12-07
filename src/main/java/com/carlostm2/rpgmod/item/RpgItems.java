@@ -178,10 +178,15 @@ public final class RpgItems {
 
 	/** Tire les bonus de stats d'un objet selon sa rareté (1 par niveau de rareté au-dessus de Commun). */
 	public static Map<String, Integer> rollAffixes(int level, ItemRarity rarity, RandomSource random, Stat forced) {
+		return rollAffixes(level, rarity, random, forced, rarity.affixes);
+	}
+
+	/** {@code count} lignes aléatoires (les armures de panoplie en ont une de moins : leurs lignes fixes la remplacent). */
+	public static Map<String, Integer> rollAffixes(int level, ItemRarity rarity, RandomSource random, Stat forced, int count) {
 		Map<String, Integer> affixes = new HashMap<>();
-		if (random == null || rarity.affixes <= 0) return affixes;
+		if (random == null || count <= 0) return affixes;
 		Stat[] stats = Stat.values();
-		for (int i = 0; i < rarity.affixes; i++) {
+		for (int i = 0; i < count; i++) {
 			Stat s = forced != null && i == 0 ? forced : stats[random.nextInt(stats.length)];
 			int value = Math.max(1, Math.round((1 + level / 4f) * rarity.power * (0.7f + random.nextFloat() * 0.6f)));
 			affixes.merge(s.name(), value, Integer::sum);

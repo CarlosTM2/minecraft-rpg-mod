@@ -129,11 +129,32 @@ public final class ItemTooltips {
 				}
 			}
 			if (data != null) {
+				// Pièce de panoplie : lignes fixes avec leur fourchette de jet (à la Dofus), puis lignes exotiques.
+				com.carlostm2.rpgmod.item.ArmorSet pset = com.carlostm2.rpgmod.item.Equipment.setOf(stack);
+				int piece = -1;
+				var eqp = stack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
+				if (pset != null && eqp != null)
+					for (int k = 0; k < 4; k++) if (com.carlostm2.rpgmod.item.Equipment.ARMOR_SLOTS[k] == eqp.slot()) piece = k;
+				var prof = piece >= 0 ? com.carlostm2.rpgmod.item.ItemProfiles.of(pset) : java.util.Map.<String, Double>of();
 				for (Map.Entry<Stat, Integer> e : data.ordered().entrySet()) {
+					Double w = prof.get(e.getKey().name());
+					if (w != null) {
+						int[] rg = com.carlostm2.rpgmod.item.ItemProfiles.range(e.getKey().name(), w, piece, data.level(), data.rarityEnum());
+						boolean max = e.getValue() >= rg[1];
+						lines.add(at++, Component.literal("+" + e.getValue() + " " + e.getKey().displayName).withStyle(ChatFormatting.BLUE)
+								.append(Component.literal(" (" + rg[0] + " à " + rg[1] + ")").withStyle(max ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY)));
+						continue;
+					}
 					int pct = rollPercent(e.getValue(), data);
 					ChatFormatting q = pct >= 95 ? ChatFormatting.AQUA : pct >= 70 ? ChatFormatting.GREEN : pct >= 30 ? ChatFormatting.YELLOW : ChatFormatting.RED;
-					lines.add(at++, Component.literal("+" + e.getValue() + " " + e.getKey().displayName).withStyle(ChatFormatting.BLUE)
+					lines.add(at++, Component.literal((piece >= 0 ? "✧ +" : "+") + e.getValue() + " " + e.getKey().displayName).withStyle(piece >= 0 ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.BLUE)
 							.append(Component.literal(" [" + pct + "%]").withStyle(q)));
+				}
+				for (String sk : new String[]{com.carlostm2.rpgmod.item.ItemProfiles.CRITIQUE, com.carlostm2.rpgmod.item.ItemProfiles.RENVOI, com.carlostm2.rpgmod.item.ItemProfiles.PROSPECTION}) {
+					int v = data.affixes().getOrDefault(sk, 0);
+					if (v == 0) continue;
+					String lab = com.carlostm2.rpgmod.item.ItemProfiles.label(sk);
+					lines.add(at++, Component.literal("+" + v + (lab.startsWith("%") ? " " : " ") + lab).withStyle(ChatFormatting.DARK_GREEN));
 				}
 				for (com.carlostm2.rpgmod.rpg.Element el : com.carlostm2.rpgmod.rpg.Element.values()) {
 					int dmg = data.affixes().getOrDefault(com.carlostm2.rpgmod.rpg.ElementStats.dmgKey(el), 0);
@@ -216,6 +237,7 @@ public final class ItemTooltips {
 
 	private static String label(String key) {
 		for (Stat s : Stat.values()) if (key.equals(s.name())) return s.displayName;
+		if (com.carlostm2.rpgmod.item.ItemProfiles.label(key) != null) return com.carlostm2.rpgmod.item.ItemProfiles.label(key);
 		for (com.carlostm2.rpgmod.rpg.Element el : com.carlostm2.rpgmod.rpg.Element.values()) {
 			if (key.equals(com.carlostm2.rpgmod.rpg.ElementStats.dmgKey(el))) return "% dégâts " + el.displayName;
 			if (key.equals(com.carlostm2.rpgmod.rpg.ElementStats.resKey(el))) return "% résistance " + el.displayName;

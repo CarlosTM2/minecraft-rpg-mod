@@ -138,7 +138,9 @@ public final class Equipment {
 	/** Crée une pièce d'armure de panoplie avec rareté, niveau et bonus. */
 	public static ItemStack createArmor(ArmorSet set, int piece, int level, ItemRarity rarity, RandomSource random) {
 		ItemStack stack = new ItemStack(armor(set, piece));
-		Map<String, Integer> armorAffixes = RpgItems.rollAffixes(level, rarity, random, null);
+		// Lignes fixes de la panoplie (jets à la Dofus), puis lignes exotiques aléatoires selon la rareté.
+		Map<String, Integer> armorAffixes = RpgItems.rollAffixes(level, rarity, random, null, Math.max(0, rarity.affixes - 1));
+		ItemProfiles.roll(armorAffixes, set, piece, level, rarity, random);
 		com.carlostm2.rpgmod.rpg.ElementStats.roll(armorAffixes, level, rarity, random, 0.12f, 0.35f);
 		stack.set(RpgItems.DATA, new RpgItemData(rarity.name(), level, armorAffixes));
 		// Comme sur Wynncraft, chaque pièce d'armure donne des PV.
