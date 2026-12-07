@@ -132,6 +132,42 @@ public final class ItemProfiles {
 		return out;
 	}
 
+	// ------------------------------------------------------------------ lignes de sort (objets de classe à la Dofus)
+
+	public static final String SORT_CD = "SORT_CD:", SORT_DMG = "SORT_DMG:";
+
+	/**
+	 * Ligne de sort : à partir d'épique, 30 % des armures et bijoux reçoivent une ligne qui renforce un sort précis
+	 * d'une classe (moins de recharge ou plus de dégâts), comme les objets de classe de Dofus.
+	 */
+	public static void maybeSpellLine(Map<String, Integer> out, int level, ItemRarity rarity, RandomSource random) {
+		if (random == null || rarity.ordinal() < ItemRarity.EPIQUE.ordinal() || random.nextFloat() >= 0.3f) return;
+		var classes = com.carlostm2.rpgmod.rpg.RpgClass.values();
+		var cls = classes[random.nextInt(classes.length)];
+		java.util.List<com.carlostm2.rpgmod.spell.Spell> pool = new java.util.ArrayList<>();
+		for (var s : com.carlostm2.rpgmod.spell.Spells.of(cls)) if (!s.ultimate() && s.level() <= Math.max(1, level)) pool.add(s);
+		if (pool.isEmpty()) return;
+		var sp = pool.get(random.nextInt(pool.size()));
+		int bonus = rarity.ordinal() - ItemRarity.EPIQUE.ordinal();
+		boolean cd = sp.baseDamage() <= 0 || random.nextBoolean();
+		if (cd) out.put(SORT_CD + sp.id(), 8 + 2 * bonus + random.nextInt(6));
+		else out.put(SORT_DMG + sp.id(), 10 + 3 * bonus + random.nextInt(9));
+	}
+
+	/** Somme d'une ligne de sort sur l'équipement porté (en %). */
+	public static int spellBonus(net.minecraft.world.entity.player.Player p, String prefix, String spellId) {
+		return ElementStats.gear(p, prefix + spellId);
+	}
+
+	/** Texte d'une ligne de sort, ou null si la clé n'en est pas une. */
+	public static String spellLine(String key, int v) {
+		boolean cd = key.startsWith(SORT_CD);
+		if (!cd && !key.startsWith(SORT_DMG)) return null;
+		var sp = com.carlostm2.rpgmod.spell.Spells.get(key.substring(key.indexOf(':') + 1));
+		if (sp == null) return null;
+		return sp.name() + " : " + (cd ? "-" + v + " % de recharge" : "+" + v + " % de dégâts") + " (" + sp.clazz().displayName + ")";
+	}
+
 	public static String label(String key) {
 		return switch (key) {
 			case CRITIQUE -> "% de critique";

@@ -141,6 +141,7 @@ public final class Equipment {
 		// Lignes fixes de la panoplie (jets à la Dofus), puis lignes exotiques aléatoires selon la rareté.
 		Map<String, Integer> armorAffixes = RpgItems.rollAffixes(level, rarity, random, null, Math.max(0, rarity.affixes - 2));
 		ItemProfiles.roll(armorAffixes, set, piece, level, rarity, random);
+		ItemProfiles.maybeSpellLine(armorAffixes, level, rarity, random);
 		com.carlostm2.rpgmod.rpg.ElementStats.roll(armorAffixes, level, rarity, random, 0.12f, 0.35f);
 		stack.set(RpgItems.DATA, new RpgItemData(rarity.name(), level, armorAffixes));
 		// Comme sur Wynncraft, chaque pièce d'armure donne des PV.
@@ -174,6 +175,7 @@ public final class Equipment {
 		String sec = ItemProfiles.gemLine(gem);
 		int[] rg = ItemProfiles.range(sec, 0.5, 1, level, rarity);
 		affixes.merge(sec, random == null ? rg[1] : rg[0] + random.nextInt(rg[1] - rg[0] + 1), Integer::sum);
+		ItemProfiles.maybeSpellLine(affixes, level, rarity, random);
 		com.carlostm2.rpgmod.rpg.ElementStats.roll(affixes, level, rarity, random, 0.35f, 0.3f);
 		stack.set(RpgItems.DATA, new RpgItemData(rarity.name(), level, affixes));
 		stack.set(DataComponents.CUSTOM_NAME, Component.literal(type.displayName + " " + gem.suffix)

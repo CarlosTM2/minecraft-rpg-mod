@@ -156,6 +156,11 @@ public final class ItemTooltips {
 					String lab = com.carlostm2.rpgmod.item.ItemProfiles.label(sk);
 					lines.add(at++, Component.literal("+" + v + (lab.startsWith("%") ? " " : " ") + lab).withStyle(ChatFormatting.DARK_GREEN));
 				}
+				// lignes de sort (objets de classe à la Dofus)
+				for (var e : data.affixes().entrySet()) {
+					String sl = com.carlostm2.rpgmod.item.ItemProfiles.spellLine(e.getKey(), e.getValue());
+					if (sl != null) lines.add(at++, Component.literal("✦ " + sl).withStyle(ChatFormatting.GOLD));
+				}
 				for (com.carlostm2.rpgmod.rpg.Element el : com.carlostm2.rpgmod.rpg.Element.values()) {
 					int dmg = data.affixes().getOrDefault(com.carlostm2.rpgmod.rpg.ElementStats.dmgKey(el), 0);
 					int res = data.affixes().getOrDefault(com.carlostm2.rpgmod.rpg.ElementStats.resKey(el), 0);

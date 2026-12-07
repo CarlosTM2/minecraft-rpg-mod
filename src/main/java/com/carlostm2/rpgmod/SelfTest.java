@@ -287,6 +287,26 @@ public final class SelfTest {
 			error("forgemagie", e);
 		}
 
+		// Lignes de sort : sur 60 bijoux mythiques, quelques-unes apparaissent et désignent un vrai sort.
+		try {
+			int n = 0;
+			String ex = null;
+			for (int i = 0; i < 60; i++) {
+				var j = com.carlostm2.rpgmod.item.Equipment.createSetJewel(com.carlostm2.rpgmod.item.ArmorSet.SERAPHIN, i, 150, ItemRarity.MYTHIQUE, level.getRandom());
+				for (var e : j.get(RpgItems.DATA).affixes().entrySet()) {
+					String t = com.carlostm2.rpgmod.item.ItemProfiles.spellLine(e.getKey(), e.getValue());
+					if (t != null) {
+						n++;
+						ex = t;
+					}
+				}
+			}
+			RpgMod.LOGGER.info("SELFTEST lignes de sort : {} sur 60 bijoux, ex. « {} »", n, ex);
+			if (n == 0) error("lignes de sort", new IllegalStateException("aucune"));
+		} catch (RuntimeException e) {
+			error("lignes de sort", e);
+		}
+
 		// Jumeaux du Crépuscule : l'un tombe, il est éclipsé ; l'autre tombe, les deux meurent.
 		try {
 			var at = base.offset(60, 2, 60);

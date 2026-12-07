@@ -150,6 +150,8 @@ public final class SpellEngine {
 	public static int cooldown(ServerPlayer p, Spell s) {
 		float m = grimoire(p) ? 0.8f : 1f;
 		if (com.carlostm2.rpgmod.item.Equipment.fullSet(p, com.carlostm2.rpgmod.item.ArmorSet.INGENIEUR)) m *= 0.85f;
+		// lignes de sort de l'équipement (plafond 40 %)
+		m *= 1f - Math.min(40, com.carlostm2.rpgmod.item.ItemProfiles.spellBonus(p, com.carlostm2.rpgmod.item.ItemProfiles.SORT_CD, s.id())) / 100f;
 		return Math.round(s.cooldown() * m);
 	}
 
