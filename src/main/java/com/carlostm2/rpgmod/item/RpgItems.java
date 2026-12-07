@@ -165,7 +165,8 @@ public final class RpgItems {
 		WeaponTier tier = WeaponTier.forLevel(level);
 		Item it = k.modItem && TIERED.containsKey(k) ? TIERED.get(k).get(tier) : item(k);
 		ItemStack stack = new ItemStack(it);
-		Map<String, Integer> affixes = rollAffixes(level, rarity, random, null);
+		Map<String, Integer> affixes = rollAffixes(level, rarity, random, null, Math.max(0, rarity.affixes - 1));
+		ItemProfiles.rollWeapon(affixes, k, level, rarity, random);
 		if (k.damage > 0 || k == WeaponKind.ARC || k == WeaponKind.ARBALETE) com.carlostm2.rpgmod.rpg.ElementStats.roll(affixes, level, rarity, random, 0.45f, 0f);
 		stack.set(DATA, new RpgItemData(rarity.name(), level, affixes));
 		if (k.damage > 0) stack.set(DataComponents.ATTRIBUTE_MODIFIERS, attributes(k, level, rarity));

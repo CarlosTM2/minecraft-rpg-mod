@@ -60,6 +60,49 @@ public final class ItemProfiles {
 		PROFILES.put(ArmorSet.SERAPHIN, p(com.carlostm2.rpgmod.rpg.Stat.SAGESSE, 0.4, com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.4, d(Element.LUMIERE), 0.3, r(Element.OMBRE), 0.3, PROSPECTION, 0.2));
 	}
 
+	private static final Map<WeaponKind, Map<String, Double>> WEAPONS = new java.util.EnumMap<>(WeaponKind.class);
+
+	static {
+		var F = com.carlostm2.rpgmod.rpg.Stat.FORCE;
+		var A = com.carlostm2.rpgmod.rpg.Stat.AGILITE;
+		var I = com.carlostm2.rpgmod.rpg.Stat.INTELLIGENCE;
+		var V = com.carlostm2.rpgmod.rpg.Stat.VITALITE;
+		var W = com.carlostm2.rpgmod.rpg.Stat.SAGESSE;
+		var C = com.carlostm2.rpgmod.rpg.Stat.CHANCE;
+		WEAPONS.put(WeaponKind.EPEE, p(F, 0.5, CRITIQUE, 0.3));
+		WEAPONS.put(WeaponKind.KATANA, p(A, 0.4, CRITIQUE, 0.5));
+		WEAPONS.put(WeaponKind.HACHE, p(F, 0.6, V, 0.3));
+		WEAPONS.put(WeaponKind.MASSE, p(V, 0.5, RENVOI, 0.3));
+		WEAPONS.put(WeaponKind.BOUCLIER, p(V, 0.6, RENVOI, 0.4));
+		WEAPONS.put(WeaponKind.DAGUES, p(A, 0.5, CRITIQUE, 0.4));
+		WEAPONS.put(WeaponKind.GANTELETS, p(A, 0.4, F, 0.3, CRITIQUE, 0.2));
+		WEAPONS.put(WeaponKind.BATON_COMBAT, p(W, 0.4, A, 0.3));
+		WEAPONS.put(WeaponKind.ARC, p(A, 0.5, PROSPECTION, 0.3));
+		WEAPONS.put(WeaponKind.ARBALETE, p(A, 0.4, CRITIQUE, 0.4));
+		WEAPONS.put(WeaponKind.BATON_MAGE, p(I, 0.6, W, 0.3));
+		WEAPONS.put(WeaponKind.GRIMOIRE, p(I, 0.5, W, 0.4));
+		WEAPONS.put(WeaponKind.LANCE, p(F, 0.4, A, 0.3));
+		WEAPONS.put(WeaponKind.HALLEBARDE, p(F, 0.6, r(Element.TERRE), 0.3));
+		WEAPONS.put(WeaponKind.FAUX, p(F, 0.4, C, 0.4));
+		WEAPONS.put(WeaponKind.ORBE, p(I, 0.5, C, 0.3));
+		WEAPONS.put(WeaponKind.TOTEM, p(W, 0.5, V, 0.3));
+		WEAPONS.put(WeaponKind.PISTOLET, p(I, 0.4, CRITIQUE, 0.4));
+		WEAPONS.put(WeaponKind.CLE_MARTEAU, p(F, 0.5, RENVOI, 0.3));
+	}
+
+	/** Lignes fixes d'un type d'arme (comme les armes de Dofus : chaque arme a ses caractéristiques propres). */
+	public static Map<String, Double> of(WeaponKind k) {
+		return WEAPONS.getOrDefault(k, Map.of());
+	}
+
+	/** Tire les lignes fixes d'une arme (poids d'emplacement du plastron). */
+	public static void rollWeapon(Map<String, Integer> out, WeaponKind k, int level, ItemRarity rarity, RandomSource random) {
+		for (var e : of(k).entrySet()) {
+			int[] r = range(e.getKey(), e.getValue(), 1, level, rarity);
+			out.merge(e.getKey(), random == null ? r[1] : r[0] + random.nextInt(r[1] - r[0] + 1), Integer::sum);
+		}
+	}
+
 	/** Lignes fixes d'une panoplie (les petites panoplies : leur caractéristique, plus de la vitalité). */
 	public static Map<String, Double> of(ArmorSet set) {
 		Map<String, Double> m = PROFILES.get(set);
@@ -120,6 +163,11 @@ public final class ItemProfiles {
 		if (eq != null) for (int k = 0; k < 4; k++) if (Equipment.ARMOR_SLOTS[k] == eq.slot()) piece = k;
 		if (set != null && piece >= 0) {
 			for (var e : of(set).entrySet()) out.put(e.getKey(), range(e.getKey(), e.getValue(), piece, d.level(), d.rarityEnum()));
+			return out;
+		}
+		WeaponKind wk = RpgItems.kindOf(st);
+		if (wk != null && !of(wk).isEmpty()) {
+			for (var e : of(wk).entrySet()) out.put(e.getKey(), range(e.getKey(), e.getValue(), 1, d.level(), d.rarityEnum()));
 			return out;
 		}
 		Jewel.Gem gem = Equipment.jewelGem(st);

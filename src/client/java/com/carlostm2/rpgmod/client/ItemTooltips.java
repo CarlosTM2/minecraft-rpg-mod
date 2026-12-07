@@ -129,17 +129,12 @@ public final class ItemTooltips {
 				}
 			}
 			if (data != null) {
-				// Pièce de panoplie : lignes fixes avec leur fourchette de jet (à la Dofus), puis lignes exotiques.
-				com.carlostm2.rpgmod.item.ArmorSet pset = com.carlostm2.rpgmod.item.Equipment.setOf(stack);
-				int piece = -1;
-				var eqp = stack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
-				if (pset != null && eqp != null)
-					for (int k = 0; k < 4; k++) if (com.carlostm2.rpgmod.item.Equipment.ARMOR_SLOTS[k] == eqp.slot()) piece = k;
-				var prof = piece >= 0 ? com.carlostm2.rpgmod.item.ItemProfiles.of(pset) : java.util.Map.<String, Double>of();
+				// Lignes naturelles (panoplie, arme, bijou) avec leur fourchette de jet, à la Dofus ; les autres sont exotiques.
+				var nat = com.carlostm2.rpgmod.item.ItemProfiles.natural(stack);
+				int piece = nat.isEmpty() ? -1 : 0;
 				for (Map.Entry<Stat, Integer> e : data.ordered().entrySet()) {
-					Double w = prof.get(e.getKey().name());
-					if (w != null) {
-						int[] rg = com.carlostm2.rpgmod.item.ItemProfiles.range(e.getKey().name(), w, piece, data.level(), data.rarityEnum());
+					int[] rg = nat.get(e.getKey().name());
+					if (rg != null) {
 						boolean max = e.getValue() >= rg[1];
 						lines.add(at++, Component.literal("+" + e.getValue() + " " + e.getKey().displayName).withStyle(ChatFormatting.BLUE)
 								.append(Component.literal(" (" + rg[0] + " à " + rg[1] + ")").withStyle(max ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY)));
