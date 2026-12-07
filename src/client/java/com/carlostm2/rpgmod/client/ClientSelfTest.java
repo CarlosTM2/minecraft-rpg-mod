@@ -167,8 +167,6 @@ public final class ClientSelfTest {
 			case 50 -> {
 				// Panoplies d'Ascension portées : le joueur en Éclipse, quatre supports d'armure avec les autres, vus de face.
 				mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-				mc.options.hideGui = true;
-				mc.gui.getChat().clearMessages(false);
 				server(mc, sp -> {
 					// Petite estrade en plein ciel : rien entre la caméra et les armures.
 					var sl = (net.minecraft.server.level.ServerLevel) sp.level();
@@ -204,7 +202,6 @@ public final class ClientSelfTest {
 			case 54 -> shot(mc, "05b_panoplies_ascension");
 			case 55 -> {
 				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-				mc.options.hideGui = false;
 				server(mc, sp -> {
 					if (vitrineRetour != null) sp.teleportTo((net.minecraft.server.level.ServerLevel) sp.level(), vitrineRetour.x, vitrineRetour.y, vitrineRetour.z, java.util.Set.of(), sp.getYRot(), sp.getXRot(), false);
 					for (var e : ((net.minecraft.server.level.ServerLevel) sp.level()).getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class,
