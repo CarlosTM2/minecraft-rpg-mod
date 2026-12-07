@@ -369,7 +369,7 @@ public final class ElementTrial {
 	}
 
 	private static void give(ServerPlayer p, ItemStack s) {
-		if (!p.getInventory().add(s)) p.drop(s, false);
+		if (!p.getInventory().add(s)) p.spawnAtLocation(p.level(), s);
 	}
 
 	private static void msg(ServerPlayer p, String s, ChatFormatting c) {
