@@ -7,11 +7,11 @@ from PIL import Image
 R = 'src/main/resources/assets/rpgmod/'
 # id : (rampe sombre -> clair, métal des liserés (sombre, clair), gemme (sombre, clair), nom FR, nom EN)
 SETS = {
-    'eveil':    (['#0b241a', '#17503a', '#2f8f62', '#6ccf98', '#c9f7dc'], ('#8a6a1e', '#f0cf6a'), ('#0f6b5a', '#7affd8'), "de l'Éveil", 'Awakening'),
-    'astral':   (['#090c2c', '#18246b', '#3148c0', '#7f98ff', '#e6ebff'], ('#8f9ab8', '#ffffff'), ('#5a1fa8', '#d9a8ff'), 'astral', 'Astral'),
-    'chronos':  (['#24190c', '#5e4118', '#a07a30', '#dcbf6a', '#fff2c0'], ('#5a3a14', '#c48a3a'), ('#1f6f8a', '#9ef0ff'), 'de Chronos', 'Chronos'),
-    'eclipse':  (['#060409', '#150d1d', '#2c1834', '#4a2a54', '#7a4a86'], ('#8a2c0a', '#ff8a2a'), ('#a81a0a', '#ffcf5a'), "d'Éclipse", 'Eclipse'),
-    'seraphin': (['#6b5a3a', '#b8a77a', '#e8dcc0', '#fbf6ea', '#ffffff'], ('#a8801e', '#ffd75a'), ('#2a7fd8', '#bfe6ff'), 'du Séraphin', 'Seraph'),
+    'eveil':    (['#10241c', '#1f4a38', '#337a5c', '#5aae84', '#a6e0c0'], ('#7a5a1a', '#e8c25a'), ('#0d6e55', '#6effcf'), "de l'Éveil", 'Awakening', ['#2a1a10', '#4a3020', '#6e4a30', '#94704a', '#b89870']),
+    'astral':   (['#141a3a', '#26346e', '#3e56a8', '#6e8ad8', '#c4d2ff'], ('#7c86a8', '#f2f4ff'), ('#6a2ac0', '#e0b0ff'), 'astral', 'Astral', ['#120a28', '#24144a', '#3a2470', '#58389a', '#7c58c0']),
+    'chronos':  (['#2e2010', '#5a4020', '#8a6a34', '#c09a52', '#ecd496'], ('#5a3414', '#d4943e'), ('#16728e', '#8ef0ff'), 'de Chronos', 'Chronos', ['#0c2028', '#163844', '#225462', '#3a7484', '#5a96a4']),
+    'eclipse':  (['#0e0a12', '#1e1626', '#32263c', '#4c3c58', '#6e5a7c'], ('#5a1a0a', '#d0541c'), ('#b8200a', '#ffc040'), "d'Éclipse", 'Eclipse', ['#280606', '#480c0c', '#6c1414', '#8e2018', '#b03420']),
+    'seraphin': (['#7a6c56', '#b4a684', '#dcd2b8', '#f2ecdc', '#ffffff'], ('#9a7414', '#ffd24a'), ('#1e78d8', '#b8e4ff'), 'du Séraphin', 'Seraph', ['#0e2a5a', '#184284', '#2660b0', '#4a86d4', '#7eb0ee']),
 }
 PIECES = [('casque', 'Casque', 'Helmet'), ('plastron', 'Plastron', 'Chestplate'), ('jambieres', 'Jambières', 'Leggings'), ('bottes', 'Bottes', 'Boots')]
 
@@ -112,71 +112,193 @@ def shade(ramp, l):
     return tuple(round(a[k] + (b[k] - a[k]) * f) for k in range(3)) + (255,)
 
 
-def worn(base_path, ramp, trim, gem, leggings):
-    """Armure portée : dégradé vertical par face, liserés aux bords, ornements."""
-    src = Image.open(base_path).convert('RGBA')
-    im = Image.new('RGBA', src.size, (0, 0, 0, 0))
-    sp, px = src.load(), im.load()
-    W, H = src.size
-    for y in range(H):
-        for x in range(W):
-            if not sp[x, y][3]:
-                continue
-            # position dans la face de 8 (tête) ou de 12 (corps, membres) de haut
-            fy = (y % 8) / 7 if y < 16 else ((y - 20) % 12) / 11 if y >= 20 else 0.0
-            n = ((x * 7 + y * 13) % 5) / 40
-            px[x, y] = shade(ramp, 0.78 - fy * 0.45 + n)
-    T0, T1, G0, G1 = hx(trim[0]), hx(trim[1]), hx(gem[0]), hx(gem[1])
+# Emblèmes 6×5 au centre du plastron (g/G gemme, t/T métal, . = plaque).
+EMBLEMS = {
+    'eveil':    ["..GG..", ".gGGg.", "TtggtT", ".tggt.", "..tt.."],   # pousse
+    'astral':   ["..GG..", ".gGGg.", "GGGGGG", ".gGGg.", "..gg.."],   # étoile
+    'chronos':  ["TTTTTT", ".gGGg.", "..gg..", ".gGGg.", "TTTTTT"],   # sablier
+    'eclipse':  ["......", ".TTTT.", "TgGGgT", ".TTTT.", "......"],   # œil de l'éclipse
+    'seraphin': ["T.GG.T", "TtGGtT", ".tggt.", "..gg..", "......"],   # ailes
+}
+# Visière fermée (fentes lumineuses) ou ouverte en T (le visage du joueur reste visible).
+CLOSED = {'chronos', 'eclipse'}
 
-    def P(x, y, c):
-        if 0 <= x < W and 0 <= y < H and sp[x, y][3]:
-            px[x, y] = c
 
-    if not leggings:
-        # Casque : bandeau de métal, arête centrale, gemme frontale, visière sombre.
-        for x in range(0, 32):
-            P(x, 8, T0); P(x, 15, T0)
-        for x in range(8, 16):
-            P(x, 12, hx(ramp[0]))
-            P(x, 13, hx(ramp[0]) if x not in (11, 12) else T0)
-        for y in range(0, 8):
-            P(12, y, T1); P(11, y, T0)
-        P(11, 9, G0); P(12, 9, G1); P(11, 10, G0); P(12, 10, G0)
-        # Plastron : col et ceinture en métal, gemme au cœur, bandes verticales.
-        for x in range(16, 40):
-            P(x, 20, T1); P(x, 30, T0); P(x, 31, T0)
-        for y in range(21, 30):
-            P(21, y, T0); P(26, y, T0); P(32, y, T0); P(37, y, T0)
-        for (x, y, c) in ((23, 23, G1), (24, 23, G0), (23, 24, G0), (24, 24, G0), (22, 23, T1), (25, 23, T1), (23, 22, T1), (24, 25, T1)):
-            P(x, y, c)
-        # Épaulières : haut des bras en métal clair, bord sombre.
-        for x in range(40, 56):
-            P(x, 20, T1); P(x, 21, T0); P(x, 22, T0)
-        for x in range(44, 52):
-            P(x, 16, T1); P(x, 17, T1)
-        # Bottes : bout et cheville en métal.
-        for x in range(0, 16):
-            P(x, 28, T0); P(x, 31, T1)
-    else:
-        # Jambières : ceinture, genouillères avec petite gemme, bande latérale.
-        for x in range(16, 40):
-            P(x, 20, T1); P(x, 21, T0)
-        P(23, 22, G1); P(24, 22, G0)
-        for x in range(0, 16):
-            P(x, 25, T0); P(x, 26, T1)
-        P(5, 25, G1); P(6, 25, G0); P(1, 25, G0)
-        for y in range(20, 32):
-            P(0, y, T0); P(8, y, T0)
-    return im
+class Painter:
+    """Peint l'armure face par face sur la grille 64×32 du modèle humanoïde, avec un ombrage en biseau par plaque
+    (bord haut et gauche clairs, bas et droit sombres, centre bombé) : aucune texture de bruit, des volumes lisibles."""
+
+    def __init__(self, ramp, trim, gem, cloth):
+        self.im = Image.new('RGBA', (64, 32), (0, 0, 0, 0))
+        self.px = self.im.load()
+        self.ramp, self.cloth = ramp, cloth
+        self.T0, self.T1, self.G0, self.G1 = hx(trim[0]), hx(trim[1]), hx(gem[0]), hx(gem[1])
+        self.line = shade(ramp, 0.0)
+
+    def put(self, x, y, c):
+        if c is not None:
+            self.px[x, y] = c
+
+    def plate(self, x0, y0, w, h, lum=0.62, ramp=None, light='tl'):
+        """Plaque biseautée : 1 px de reflet en haut/à gauche, 1 px d'ombre en bas/à droite, centre plus clair."""
+        ramp = ramp or self.ramp
+        for y in range(h):
+            for x in range(w):
+                cx = abs((x + 0.5) / w - 0.5) * 2
+                l = lum + 0.10 * (1 - cx)
+                if y == 0: l += 0.22
+                elif x == 0 and light in ('tl', 'l'): l += 0.12
+                if y == h - 1 and h > 1: l -= 0.30
+                elif x == w - 1 and w > 2 and light in ('tl', 'r'): l -= 0.14
+                self.put(x0 + x, y0 + y, shade(ramp, l))
+
+    def hline(self, x0, x1, y, c):
+        for x in range(x0, x1):
+            self.put(x, y, c)
+
+    def vline(self, x, y0, y1, c):
+        for y in range(y0, y1):
+            self.put(x, y, c)
+
+    def trim(self, x0, x1, y):
+        """Liseré métallique avec reflet alterné."""
+        for x in range(x0, x1):
+            self.put(x, y, self.T1 if (x - x0) % 3 == 0 else self.T0)
+
+    def cut(self, x, y):
+        self.px[x, y] = (0, 0, 0, 0)
+
+    # ---------------------------------------------------------------- casque
+    def helmet(self, sid):
+        # dessus : crête centrale
+        self.plate(8, 0, 8, 8, 0.74)
+        self.vline(11, 0, 8, self.T0); self.vline(12, 0, 8, self.T1)
+        # côtés (droit 0..8, gauche 16..24) et arrière (24..32)
+        for fx in (0, 16, 24):
+            self.plate(fx, 8, 8, 4, 0.66)
+            self.plate(fx, 12, 8, 4, 0.52)
+            self.trim(fx, fx + 8, 8)
+            self.hline(fx, fx + 8, 12, self.line)
+        # rivets et oreillons
+        for fx in (0, 16):
+            self.put(fx + 2, 10, self.T1); self.put(fx + 5, 10, self.T1)
+            self.vline(fx + 4, 12, 16, self.T0)
+        for x in range(24, 32, 2):  # couvre-nuque en lames
+            self.put(x, 14, self.line)
+        # face avant
+        self.plate(8, 8, 8, 8, 0.64)
+        self.trim(8, 16, 8)
+        self.put(11, 9, self.G0); self.put(12, 9, self.G1)
+        self.put(10, 9, self.T1); self.put(13, 9, self.T1)
+        if sid in CLOSED:
+            # visière fermée : deux fentes lumineuses, grille de respiration
+            for x in (9, 10, 13, 14):
+                self.put(x, 11, self.G1 if x in (10, 13) else self.G0)
+            self.hline(9, 15, 12, self.line)
+            for x in (10, 12, 14):
+                self.put(x, 13, self.line)
+            self.vline(11, 10, 15, self.T0); self.vline(12, 10, 15, self.T1)
+        else:
+            # ouverture en T : yeux et bouche visibles, nasal central
+            for x in range(9, 15):
+                self.cut(x, 11)
+            for y in range(12, 15):
+                for x in (10, 13):
+                    self.cut(x, y)
+                self.cut(11, y); self.cut(12, y)
+            self.put(11, 11, self.T1); self.put(12, 11, self.T0)
+            self.put(11, 12, self.T0); self.put(12, 12, self.T0)
+            self.cut(11, 13); self.cut(12, 13)
+        self.hline(8, 16, 15, self.T0)
+
+    # ---------------------------------------------------------------- plastron + bras
+    def chest(self, sid):
+        C = self.cloth
+        # dessus/dessous du torse et des bras
+        self.plate(20, 16, 8, 4, 0.7); self.plate(28, 16, 8, 4, 0.4)
+        self.plate(44, 16, 4, 4, 0.78); self.plate(48, 16, 4, 4, 0.4)
+        # face avant (20..28, 20..32) : gorgerin, cuirasse bombée, lames abdominales, ceinture
+        self.plate(20, 20, 8, 2, 0.72)
+        self.trim(20, 28, 21)
+        self.plate(20, 22, 4, 6, 0.66, light='l'); self.plate(24, 22, 4, 6, 0.6, light='r')
+        self.vline(23, 22, 28, shade(self.ramp, 0.95)); self.vline(24, 22, 28, shade(self.ramp, 0.8))
+        for i, row in enumerate(EMBLEMS[sid]):
+            for j, ch in enumerate(row):
+                c = {'g': self.G0, 'G': self.G1, 't': self.T0, 'T': self.T1}.get(ch)
+                if c: self.put(21 + j, 22 + i, c)
+        self.plate(20, 27, 8, 2, 0.5); self.plate(20, 29, 8, 1, 0.42)
+        self.hline(20, 28, 30, self.T0); self.put(23, 30, self.G0); self.put(24, 30, self.G1)
+        self.plate(20, 31, 8, 1, 0.34, ramp=C)
+        # flancs (16..20 et 28..32) et dos (32..40)
+        for fx in (16, 28):
+            self.plate(fx, 20, 4, 7, 0.55); self.plate(fx, 27, 4, 3, 0.44)
+            self.hline(fx, fx + 4, 30, self.T0); self.plate(fx, 31, 4, 1, 0.3, ramp=C)
+        self.plate(32, 20, 8, 2, 0.6); self.trim(32, 40, 21)
+        self.plate(32, 22, 8, 5, 0.52)
+        self.vline(35, 22, 27, self.line); self.vline(36, 22, 27, shade(self.ramp, 0.7))
+        self.plate(32, 27, 8, 3, 0.44); self.hline(32, 40, 30, self.T0); self.plate(32, 31, 8, 1, 0.3, ramp=C)
+        # bras (40..56, 20..32) : épaulière à trois lames, manche en tissu, canon d'avant-bras
+        for fx in range(40, 56, 4):
+            self.plate(fx, 20, 4, 2, 0.8); self.plate(fx, 22, 4, 1, 0.66); self.plate(fx, 23, 4, 1, 0.56)
+            self.put(fx + 1, 20, self.T1)
+            for y in range(24, 27):
+                for x in range(4):
+                    self.put(fx + x, y, shade(C, 0.55 - 0.08 * (y - 24) + (0.1 if x == 1 else 0)))
+            self.trim(fx, fx + 4, 27)
+            self.plate(fx, 28, 4, 3, 0.6)
+            self.hline(fx, fx + 4, 31, self.T0)
+        self.put(45, 29, self.G1); self.put(46, 29, self.G0)
+        self.hline(40, 56, 20, self.T1)
+        self.hline(40, 56, 24, self.line)
+
+    # ---------------------------------------------------------------- bottes (couche humanoid, jambes 0..16, 16..32)
+    def boots(self):
+        self.plate(8, 16, 4, 4, 0.35)
+        for fx in range(0, 16, 4):
+            self.trim(fx, fx + 4, 25)
+            self.plate(fx, 26, 4, 3, 0.6)
+            self.plate(fx, 29, 4, 3, 0.48)
+            self.hline(fx, fx + 4, 31, self.line)
+        self.put(5, 27, self.G1); self.put(6, 27, self.G0)  # bout ferré avant
+        self.hline(4, 8, 29, self.T0)
+
+    # ---------------------------------------------------------------- jambières (couche humanoid_leggings)
+    def leggings(self):
+        C = self.cloth
+        # taille sous le plastron : ceinture + faulde
+        self.plate(20, 16, 8, 4, 0.5)
+        for fx, w in ((16, 4), (20, 8), (28, 4), (32, 8)):
+            self.hline(fx, fx + w, 20, self.T0)
+            self.plate(fx, 21, w, 3, 0.62)
+            self.plate(fx, 24, w, 3, 0.52)
+            for y in range(27, 32):
+                for x in range(w):
+                    self.put(fx + x, y, shade(C, 0.45 - 0.05 * (y - 27)))
+        self.put(23, 20, self.G0); self.put(24, 20, self.G1)
+        # jambes : cuissots, genouillère à gemme, grève
+        self.plate(4, 16, 4, 4, 0.6)
+        for fx in range(0, 16, 4):
+            self.plate(fx, 20, 4, 4, 0.6)
+            self.plate(fx, 24, 4, 3, 0.8)
+            self.hline(fx, fx + 4, 24, self.T1)
+            self.plate(fx, 27, 4, 5, 0.52)
+            self.vline(fx + 1, 27, 32, shade(self.ramp, 0.72))
+        self.put(5, 25, self.G1); self.put(6, 25, self.G0)
+        self.put(1, 25, self.G0); self.put(9, 25, self.G0)
 
 
 if __name__ == '__main__':
     fr = json.load(open(R + 'lang/fr_fr.json'))
     en = json.load(open(R + 'lang/en_us.json'))
     sheet = Image.new('RGBA', (64 * 4 + 192, 64 * len(SETS)), (40, 44, 52, 255))
-    for j, (sid, (ramp, trim, gem, frn, enn)) in enumerate(SETS.items()):
+    for j, (sid, (ramp, trim, gem, frn, enn, cloth)) in enumerate(SETS.items()):
         for layer, leg in (('humanoid', False), ('humanoid_leggings', True)):
-            w = worn(R + 'textures/entity/equipment/%s/chevalier.png' % layer, ramp, trim, gem, leg)
+            pt = Painter(ramp, trim, gem, cloth)
+            if leg:
+                pt.leggings()
+            else:
+                pt.helmet(sid); pt.chest(sid); pt.boots()
+            w = pt.im
             w.save(R + 'textures/entity/equipment/%s/%s.png' % (layer, sid))
             if not leg:
                 big = w.resize((192, 96), Image.NEAREST).crop((0, 0, 192, 64))
