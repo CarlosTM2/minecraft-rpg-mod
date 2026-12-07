@@ -122,6 +122,46 @@ public final class SelfTest {
 			error("épreuve des éléments", e);
 		}
 
+		// Éveils cachés et fusions : Chronomancien (Temps), Ombrelame (quête), Mage du Vide (fusion).
+		try {
+			var saved = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp);
+			var at = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) fp;
+			java.util.function.BiFunction<String, com.carlostm2.rpgmod.rpg.Element, String> run = (cls, el) -> {
+				com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, com.carlostm2.rpgmod.rpg.RpgData.DEFAULT.withClass(cls).withProgress(200, 0, 0));
+				com.carlostm2.rpgmod.rpg.RpgAttachments.setSecondClass(fp, com.carlostm2.rpgmod.rpg.RpgClass.GUERRIER.id.equals(cls) ? com.carlostm2.rpgmod.rpg.RpgClass.MAGE : com.carlostm2.rpgmod.rpg.RpgClass.GUERRIER);
+				com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, el);
+				com.carlostm2.rpgmod.rpg.RpgAttachments.setAwakening(fp, "");
+				return "";
+			};
+			run.apply("voleur", com.carlostm2.rpgmod.rpg.Element.FOUDRE);
+			at.setAttached(com.carlostm2.rpgmod.rpg.Fusion.HIDDEN, "temps");
+			com.carlostm2.rpgmod.rpg.Ascension.checkHidden(fp);
+			String chrono = com.carlostm2.rpgmod.rpg.RpgAttachments.awakeningId(fp);
+			at.setAttached(com.carlostm2.rpgmod.rpg.Fusion.HIDDEN, "");
+			run.apply("voleur", com.carlostm2.rpgmod.rpg.Element.OMBRE);
+			com.carlostm2.rpgmod.title.Titles.count(fp, "kills_invisible", 150);
+			com.carlostm2.rpgmod.rpg.Ascension.checkHidden(fp);
+			String ombre = com.carlostm2.rpgmod.rpg.RpgAttachments.awakeningId(fp);
+			run.apply("mage", com.carlostm2.rpgmod.rpg.Element.LUMIERE);
+			fp.getInventory().clearContent();
+			fp.getInventory().add(new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Materials.item(com.carlostm2.rpgmod.item.Material.CRISTAL_ELEMENTAIRE), 12));
+			com.carlostm2.rpgmod.rpg.Fusion.fuse(fp, "vide");
+			String vide = com.carlostm2.rpgmod.rpg.RpgAttachments.awakeningId(fp);
+			String fusion = com.carlostm2.rpgmod.rpg.Fusion.fusion(fp).map(k -> k.id).orElse("-");
+			RpgMod.LOGGER.info("SELFTEST éveils cachés : {} / {} / {} (fusion {})", chrono, ombre, vide, fusion);
+			at.setAttached(com.carlostm2.rpgmod.rpg.Fusion.FUSION, "");
+			com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, saved);
+			com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, null);
+			com.carlostm2.rpgmod.rpg.RpgAttachments.setSecondClass(fp, null);
+			com.carlostm2.rpgmod.rpg.RpgAttachments.setAwakening(fp, "");
+			com.carlostm2.rpgmod.rpg.StatEffects.apply(fp);
+			if (!chrono.equals(com.carlostm2.rpgmod.rpg.Awakening.CHRONOMANCIEN.id()) || !ombre.equals(com.carlostm2.rpgmod.rpg.Awakening.OMBRELAME.id())
+					|| !vide.equals(com.carlostm2.rpgmod.rpg.Awakening.MAGE_DU_VIDE.id()) || !fusion.equals("vide"))
+				error("éveils cachés", new IllegalStateException(chrono + " " + ombre + " " + vide + " " + fusion));
+		} catch (RuntimeException e) {
+			error("éveils cachés", e);
+		}
+
 		// Jumeaux du Crépuscule : l'un tombe, il est éclipsé ; l'autre tombe, les deux meurent.
 		try {
 			var at = base.offset(60, 2, 60);
