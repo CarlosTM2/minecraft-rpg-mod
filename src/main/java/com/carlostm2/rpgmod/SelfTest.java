@@ -166,6 +166,29 @@ public final class SelfTest {
 		try {
 			var saved = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp);
 			var rnd = level.getRandom();
+			// Boss de l'histoire, chacun à son niveau de donjon (PV plafonnés à 1024 dans le jeu actuel).
+			Object[][] story = {{com.carlostm2.rpgmod.mob.Monsters.ROI_DES_GOULES, 18}, {com.carlostm2.rpgmod.mob.Monsters.COLOSSE_DE_LA_FORET, 46},
+					{com.carlostm2.rpgmod.mob.Monsters.GARDIEN_DES_SABLES, 66}, {com.carlostm2.rpgmod.mob.Monsters.YETI_ALPHA, 86}, {com.carlostm2.rpgmod.mob.Monsters.HERAUT_DU_NEANT, 98}};
+			for (Object[] b : story) {
+				int L = (int) b[1];
+				int pts = 0;
+				for (int k = 2; k <= L; k++) pts += com.carlostm2.rpgmod.rpg.Progression.pointsForLevel(k);
+				com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, com.carlostm2.rpgmod.rpg.RpgData.DEFAULT.withClass("guerrier").withProgress(L, 0, 0)
+						.withStat(com.carlostm2.rpgmod.rpg.Stat.FORCE, pts * 2 / 5).withStat(com.carlostm2.rpgmod.rpg.Stat.VITALITE, pts * 2 / 5));
+				fp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, RpgItems.create(WeaponKind.EPEE, L, ItemRarity.RARE, rnd));
+				com.carlostm2.rpgmod.rpg.StatEffects.apply(fp);
+				double wpn = 0;
+				var mods = fp.getMainHandItem().get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS);
+				if (mods != null) for (var e : mods.modifiers()) if (e.attribute().equals(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)) wpn += e.modifier().amount();
+				double pd = fp.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * (1 + wpn);
+				@SuppressWarnings("unchecked")
+				var m = ((net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>) b[0]).create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				MobLevels.apply(m, L + 2);
+				double raw = MobLevels.rawValue(m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH));
+				RpgMod.LOGGER.info("SELFTEST équilibrage boss niv {} {} : coup {} PV plafonnés {} ({} coups), PV voulus {} ({} coups)", L,
+						b[0].toString(), (int) pd, (int) m.getMaxHealth(), (int) Math.ceil(m.getMaxHealth() / pd), (int) raw, (int) Math.ceil(raw / pd));
+				m.discard();
+			}
 			for (int L : new int[]{150, 165, 180, 190, 200}) {
 				int pts = 0;
 				for (int k = 2; k <= L; k++) pts += com.carlostm2.rpgmod.rpg.Progression.pointsForLevel(k);
