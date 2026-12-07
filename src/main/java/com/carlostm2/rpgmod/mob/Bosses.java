@@ -761,8 +761,18 @@ public final class Bosses {
 		private int eclipseTimer;
 		private Twin partner;
 
+		/** Jumeaux vivants (registre direct : la recherche par zone ignore les tronçons sans joueur proche). */
+		private static final java.util.Set<Twin> LIVE = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
 		protected Twin(EntityType<? extends Zombie> type, Level level, BossEvent.BossBarColor color) {
 			super(type, level, color);
+			LIVE.add(this);
+		}
+
+		@Override
+		public void remove(RemovalReason reason) {
+			LIVE.remove(this);
+			super.remove(reason);
 		}
 
 		public boolean eclipsed() {
@@ -772,8 +782,8 @@ public final class Bosses {
 		protected Twin partner() {
 			if (partner != null && !partner.isRemoved()) return partner;
 			partner = null;
-			for (Twin t : level().getEntitiesOfClass(Twin.class, getBoundingBox().inflate(80), t -> t != this && t.getClass() != getClass()))
-				partner = t;
+			for (Twin t : LIVE)
+				if (t != this && t.getClass() != getClass() && t.level() == level() && !t.isRemoved() && t.distanceToSqr(this) < 80 * 80) partner = t;
 			return partner;
 		}
 
