@@ -53,12 +53,18 @@ public class ForgeScreen extends Screen {
 		return Math.round(f * 100) + " %";
 	}
 
-	/** Fond : panneau, objet, lignes et chances (les boutons sont dessinés par-dessus). */
+	/** Fond : le panneau seul. */
 	@Override
 	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float pt) {
 		super.extractBackground(g, mx, my, pt);
 		g.fill(left, top, left + W, top + H, PANEL);
 		g.outline(left, top, W, H, GOLD);
+	}
+
+	/** Premier plan : boutons, puis objet, lignes et chances. */
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float pt) {
+		super.extractRenderState(g, mx, my, pt);
 		g.centeredText(font, "✦ Établi de forgemagie ✦", left + W / 2, top + 8, GOLD);
 		Player p = minecraft.player;
 		ItemStack target = p.getOffhandItem(), rune = p.getMainHandItem();
