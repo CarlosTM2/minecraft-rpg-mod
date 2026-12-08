@@ -147,6 +147,8 @@ public final class Titles {
 		}
 		t("fleau_du_crepuscule", "Fléau du Crépuscule", M, false, "Vaincre le Roi du Crépuscule et la Dame de la Nuit", b(Stat.FORCE, 6, Stat.AGILITE, 5, Stat.VITALITE, 5), p -> c(p, "raid_crepuscule") >= 1);
 		t("elu_des_elements", "Élu des Éléments", L, false, "Réussir l'Épreuve des Éléments au Temple", b(Stat.VITALITE, 4, Stat.INTELLIGENCE, 4), p -> c(p, "epreuve_elements") >= 1);
+		t("gladiateur", "Gladiateur", R, false, "Remporter 5 fois l'Arène des Champions", b(Stat.FORCE, 2, Stat.VITALITE, 2), p -> c(p, "arene") >= 5);
+		t("champion_de_l_arene", "Champion de l'arène", E, false, "Remporter 25 fois l'Arène des Champions", b(Stat.FORCE, 4, Stat.VITALITE, 4, Stat.AGILITE, 2), p -> c(p, "arene") >= 25);
 		t("maitre_des_sept", "Maître des Sept", M, false, "Réussir 10 fois l'Épreuve des Éléments", b(Stat.VITALITE, 6, Stat.FORCE, 5, Stat.INTELLIGENCE, 5), p -> c(p, "epreuve_elements") >= 10);
 		t("gardien_du_temps", "Arrêteur du Temps", L, true, "Vaincre le Gardien du Temps", b(Stat.AGILITE, 4, Stat.SAGESSE, 4), p -> c(p, "element_temps") >= 1);
 		t("gardien_de_l_espace", "Arpenteur des étoiles", L, true, "Vaincre le Gardien de l'Espace", b(Stat.INTELLIGENCE, 4, Stat.AGILITE, 4), p -> c(p, "element_espace") >= 1);

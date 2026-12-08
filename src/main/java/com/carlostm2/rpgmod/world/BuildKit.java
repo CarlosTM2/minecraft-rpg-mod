@@ -22,7 +22,7 @@ public final class BuildKit {
 	}
 
 	/** Palette du plus sombre au plus clair ; t = 0 en bas, 1 en haut ; bruit doux pour éviter les bandes. */
-	static BlockState grad(Block[] pal, int x, int y, int z, double t, double jitter) {
+	public static BlockState grad(Block[] pal, int x, int y, int z, double t, double jitter) {
 		double v = t * (pal.length - 1) + (noise(x, y, z) - 0.5) * jitter;
 		return pal[Math.max(0, Math.min(pal.length - 1, (int) Math.round(v)))].defaultBlockState();
 	}
@@ -68,7 +68,7 @@ public final class BuildKit {
 	 * en pente douce (un bloc de moins tous les 1,5 bloc, bord bruité) descend jusqu'au terrain naturel — plus de cube
 	 * de terre posé sur l'eau ou sur la pente.
 	 */
-	static void skirt(net.minecraft.server.level.ServerLevel l, int x0, int z0, int x1, int z1, int topY, int width) {
+	public static void skirt(net.minecraft.server.level.ServerLevel l, int x0, int z0, int x1, int z1, int topY, int width) {
 		for (int x = x0 - width; x <= x1 + width; x++)
 			for (int z = z0 - width; z <= z1 + width; z++) {
 				int dx = Math.max(0, Math.max(x0 - x, x - x1)), dz = Math.max(0, Math.max(z0 - z, z - z1));

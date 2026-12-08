@@ -398,6 +398,24 @@ public final class SelfTest {
 				if (mim == null || held < 1 || !gone || com.carlostm2.rpgmod.mob.Mimics.isMimic(level, cp)) error("mimique", new IllegalStateException(held + ""));
 				if (mim != null) mim.discard();
 			}
+			// Arène : lancement, 5 vagues forcées (monstres tués), victoire et récompense.
+			{
+				var bell = fp.blockPosition().offset(-40, 0, -40);
+				level.getChunk(bell);
+				var run = com.carlostm2.rpgmod.dungeon.Arena.start(level, bell, java.util.List.of(), 30);
+				int seen = 0;
+				for (int w = 0; w < 5 && com.carlostm2.rpgmod.dungeon.Arena.active(); w++) {
+					com.carlostm2.rpgmod.dungeon.Arena.nextWave(run);
+					seen = Math.max(seen, run.aliveCount());
+					for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(bell).inflate(40),
+							e -> e.entityTags().contains("rpgmod_arene"))) e.discard();
+				}
+				com.carlostm2.rpgmod.dungeon.Arena.nextWave(run);
+				boolean done = !com.carlostm2.rpgmod.dungeon.Arena.active();
+				RpgMod.LOGGER.info("SELFTEST arène : vague {}, {} monstres max, terminée {}", run.wave(), seen, done);
+				if (run.wave() < 5 || seen < 3 || !done) error("arène", new IllegalStateException(run.wave() + "/" + seen));
+				if (!done) com.carlostm2.rpgmod.dungeon.Arena.abort(run);
+			}
 			// Gardien du Panthéon : 7 emblèmes de Guerrier → 2 de Mage (1 reste).
 			fp.getInventory().clearContent();
 			fp.getInventory().add(new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Materials.item(
