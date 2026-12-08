@@ -90,7 +90,8 @@ public final class Curios {
 			Vec3 to = hit.getLocation().subtract(player.position());
 			Vec3 v = to.normalize().scale(Math.min(2.6, 0.9 + to.length() * 0.09)).add(0, 0.35, 0);
 			player.setDeltaMovement(v);
-			player.hurtMarked = true;
+			player.needsSync = true;
+			if (player instanceof ServerPlayer sp) sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(sp));
 			player.fallDistance = 0;
 			for (int i = 0; i < 12; i++) {
 				Vec3 q = eye.add(to.scale(i / 12.0));
