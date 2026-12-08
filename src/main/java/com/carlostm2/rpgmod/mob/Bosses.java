@@ -1084,7 +1084,7 @@ public final class Bosses {
 			});
 			com.carlostm2.rpgmod.spell.Tasks.later(24, () -> {
 				if (!isAlive()) return;
-				for (int i = 1; i <= 18; i++) sl().sendParticles(ParticleTypes.DRAGON_BREATH, o.x + u.x * i, o.y + u.y * i, o.z + u.z * i, 4, 0.2, 0.2, 0.2, 0.01);
+				for (int i = 1; i <= 18; i++) sl().sendParticles(ParticleTypes.WITCH, o.x + u.x * i, o.y + u.y * i, o.z + u.z * i, 4, 0.2, 0.2, 0.2, 0.01);
 				for (Player p : playersAround(20)) {
 					Vec3 d = p.position().add(0, 1, 0).subtract(o);
 					double along = d.dot(u);
@@ -1110,7 +1110,7 @@ public final class Bosses {
 			});
 			com.carlostm2.rpgmod.spell.Tasks.later(32, () -> {
 				if (!isAlive()) return;
-				ring(ParticleTypes.DRAGON_BREATH, 4, 40);
+				ring(ParticleTypes.WITCH, 4, 40);
 				for (Player p : playersAround(5)) hit(p, dmg(1.5f), 1.6, 0.6);
 				sl().playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 2f, 0.5f);
 			});
