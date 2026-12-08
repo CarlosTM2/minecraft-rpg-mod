@@ -836,5 +836,6 @@
   "item.rpgmod.relique_amulette_des_dunes": "Relique : Amulette des dunes",
   "item.rpgmod.carte_au_tresor": "Carte au trésor",
   "item.rpgmod.fiole_d_etoile": "Fiole d'étoile",
-  "item.rpgmod.longue_vue": "Longue-vue"
+  "item.rpgmod.longue_vue": "Longue-vue",
+  "entity.rpgmod.mimique": "Mimique"
 }

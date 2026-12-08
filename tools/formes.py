@@ -1461,9 +1461,40 @@ def archonte_du_vide():
     return f
 
 
+def mimique():
+    f = Form("mimique", {
+        "bois": ("#8a5a2a", "bark", False), "fer": ("#c8a040", "metal", False), "dent": ("#f0ead8", "bone", False),
+        "langue": ("#c83a5a", "skin", False), "gorge": ("#3a0e14", "skin", False), "oeil": ("#ffd040", "eye", True),
+    }, (0.95, 1.0), "ZOMBIE", variants=[{}, {"bois": "#5a3a1e"}, {"bois": "#6a6a74", "fer": "#e0c050"}], shadow=0.7)
+    f.part("corps", "root", (0, 22, 0), anim=[W("walkbob", amp=1.4, speed=2.4), W("walk", "z", 0.10, 1.2), W("breathe", amp=0.02, speed=1.0)])
+    f.box("corps", (-7, -9, -7), (14, 9, 14), "bois")
+    f.box("corps", (-6, -8.5, -6), (12, 1, 12), "gorge")
+    for x in (-7.5, 6.5):
+        for z in (-7.5, 6.5):
+            f.box("corps", (x, -9, z), (1, 9, 1), "fer")
+    f.box("corps", (-1, -8, -7.6), (2, 3, 1), "fer")
+    for x in range(-6, 7, 2):
+        f.box("corps", (x - 0.5, -10, -6.6), (1, 1, 1), "dent")
+    f.box("corps", (-2, -9.6, -5), (4, 1, 7), "langue")
+    # couvercle articulé à l'arrière : il bâille au repos, s'ouvre grand pour mordre
+    f.part("couvercle", "corps", (0, -9, 7), rot=(-0.55, 0, 0), anim=[W("idle", "x", 0.12, 1.6), W("attack", "x", -0.9), W("walk", "x", 0.15, 2.4)])
+    f.box("couvercle", (-7, -5, -14), (14, 5, 14), "bois")
+    f.box("couvercle", (-7.5, -5.5, -14.5), (15, 1, 1), "fer")
+    f.box("couvercle", (-7.5, -5.5, -0.5), (15, 1, 1), "fer")
+    for x in range(-6, 7, 2):
+        f.box("couvercle", (x - 0.5, 0, -13.6), (1, 1, 1), "dent")
+    f.box("couvercle", (-5, -3.5, -14.4), (3, 2, 1), "oeil")
+    f.box("couvercle", (2, -3.5, -14.4), (3, 2, 1), "oeil")
+    for sx in (1, -1):
+        for sz in (1, -1):
+            leg = f.part("patte%d%d" % (sx, sz), "root", (5 * sx, 22, 5 * sz), anim=[W("walk", "x", 0.9, 2.4, 0 if sx * sz > 0 else PI)])
+            f.box(leg, (-1.5, 0, -1.5), (3, 2, 3), "bois")
+    return f
+
+
 BOSSES = [roi_des_goules, colosse, yeti_alpha, gardien_des_sables, heraut_du_neant, gardien_du_temps, gardien_de_l_espace, avatar_des_elements, roi_du_crepuscule, dame_de_la_nuit, souverain_des_braises, archonte_du_vide]
 
-FORMS = [golem_de_cristal, scarabee_titan, wyverne, rampant, loup_garou, treant, mante, champignon, fourmi, basilic] + EXTRA + BOSSES
+FORMS = [golem_de_cristal, scarabee_titan, wyverne, rampant, loup_garou, treant, mante, champignon, fourmi, basilic] + EXTRA + BOSSES + [mimique]
 
 if __name__ == "__main__":
     meta = {}

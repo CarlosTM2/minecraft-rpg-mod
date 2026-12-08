@@ -183,7 +183,9 @@ public final class Bestiary {
 			new Def("basilic_des_sables", Kind.SPIDER, 1.6f, 110, 11, 0.28, 10, Hit.SLOW, ItemRarity.EPIQUE, "desert", 4),
 			// Monstres entièrement custom (modèle propre, voir tools/formes.py et FormRenderer).
 			new Def("scarabee_titan", Kind.SPIDER, 1.0f, 95, 9, 0.28, 14, Hit.KNOCK, ItemRarity.RARE, "desert", 8),
-			new Def("rampant_des_abysses", Kind.SPIDER, 1.0f, 60, 8, 0.33, 4, Hit.POISON, ItemRarity.RARE, "grottes", 10)
+			new Def("rampant_des_abysses", Kind.SPIDER, 1.0f, 60, 8, 0.33, 4, Hit.POISON, ItemRarity.RARE, "grottes", 10),
+			// Mimique : n'apparaît jamais seule, seulement quand on ouvre un coffre piégé (voir Mimics).
+			new Def("mimique", Kind.ZOMBIE, 1.0f, 70, 8, 0.31, 8, Hit.BLEED, ItemRarity.EPIQUE, "aucune", 0)
 	);
 
 	/** Hitbox des monstres à forme custom (largeur, hauteur), quand celle du modèle de base ne colle pas. */
@@ -191,7 +193,8 @@ public final class Bestiary {
 			"golem_de_cristal", new float[]{1.5f, 2.5f},
 			"scarabee_titan", new float[]{1.8f, 1.2f},
 			"wyverne_des_falaises", new float[]{1.6f, 1.4f},
-			"rampant_des_abysses", new float[]{1.2f, 0.7f});
+			"rampant_des_abysses", new float[]{1.2f, 0.7f},
+			"mimique", new float[]{0.95f, 1.0f});
 
 	private static final Map<Def, EntityType<? extends Mob>> TYPES = new LinkedHashMap<>();
 	private static final Map<EntityType<?>, Def> BY_TYPE = new HashMap<>();

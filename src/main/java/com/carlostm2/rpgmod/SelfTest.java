@@ -385,6 +385,19 @@ public final class SelfTest {
 				RpgMod.LOGGER.info("SELFTEST carte au trésor : coffre à {}, carte {} , {} piles, déterré {}", chest, tgt, filled, open);
 				if (tgt == null || !tgt.equals(chest) || filled < 3 || !open) error("carte au trésor", new IllegalStateException(filled + ""));
 			}
+			// Mimique : un coffre marqué se réveille, la mimique garde son contenu.
+			{
+				var cp = fp.blockPosition().offset(3, 0, 3);
+				level.setBlock(cp, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 2);
+				com.carlostm2.rpgmod.world.Ruins.fill(level, cp, 40, level.getRandom());
+				com.carlostm2.rpgmod.mob.Mimics.mark(level, cp);
+				var mim = com.carlostm2.rpgmod.mob.Mimics.awaken(level, cp, null);
+				int held = mim == null || com.carlostm2.rpgmod.mob.Mimics.hoard(mim) == null ? -1 : com.carlostm2.rpgmod.mob.Mimics.hoard(mim).size();
+				boolean gone = level.getBlockState(cp).isAir();
+				RpgMod.LOGGER.info("SELFTEST mimique : {} , {} objets gardés, coffre disparu {}", mim == null ? "aucune" : mim.getType().toShortString(), held, gone);
+				if (mim == null || held < 1 || !gone || com.carlostm2.rpgmod.mob.Mimics.isMimic(level, cp)) error("mimique", new IllegalStateException(held + ""));
+				if (mim != null) mim.discard();
+			}
 			// Gardien du Panthéon : 7 emblèmes de Guerrier → 2 de Mage (1 reste).
 			fp.getInventory().clearContent();
 			fp.getInventory().add(new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Materials.item(

@@ -82,6 +82,11 @@ public final class Ruins {
 					|| !(level instanceof ServerLevel sl)) {
 				return net.minecraft.world.InteractionResult.PASS;
 			}
+			// Mimique : le coffre se réveille au lieu de s'ouvrir.
+			if (com.carlostm2.rpgmod.mob.Mimics.isMimic(sl, hit.getBlockPos())) {
+				com.carlostm2.rpgmod.mob.Mimics.awaken(sl, hit.getBlockPos(), sp);
+				return net.minecraft.world.InteractionResult.SUCCESS;
+			}
 			var target = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) level;
 			long key = hit.getBlockPos().asLong();
 			boolean first = false;
@@ -363,6 +368,7 @@ public final class Ruins {
 		if (!sealed.contains(chest.asLong())) sealed.add(chest.asLong());
 		if (sealed.size() > 8000) sealed.remove(0);
 		sealedTarget.setAttached(SEALED, sealed);
+		com.carlostm2.rpgmod.mob.Mimics.maybeMark(l, chest, r);
 		level = Math.max(1, Math.min(com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL, level));
 		List<ItemStack> loot = new ArrayList<>();
 		loot.addAll(Economy.coins(Math.round((20 + level * level / 2f) * (0.6f + r.nextFloat()))));

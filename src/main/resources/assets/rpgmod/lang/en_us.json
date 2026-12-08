@@ -836,5 +836,6 @@
   "item.rpgmod.relique_amulette_des_dunes": "Relic: Dune amulet",
   "item.rpgmod.carte_au_tresor": "Treasure map",
   "item.rpgmod.fiole_d_etoile": "Star vial",
-  "item.rpgmod.longue_vue": "Spyglass"
+  "item.rpgmod.longue_vue": "Spyglass",
+  "entity.rpgmod.mimique": "Mimic"
 }
