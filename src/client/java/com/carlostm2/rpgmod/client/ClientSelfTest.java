@@ -185,6 +185,12 @@ public final class ClientSelfTest {
 				mc.gui.setScreen(null);
 				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 				spawnTargets(mc);
+				// Familier : une abeille dorée à l'épaule, visible sur la capture des monstres.
+				server(mc, sp -> {
+					var egg = new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Pets.item(com.carlostm2.rpgmod.item.Pets.Pet.ABEILLE));
+					egg.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+					sp.getInventory().add(egg);
+				});
 			}
 			case 56 -> {
 				// La synchronisation de la classe peut arriver quelques ticks plus tard : on la relit ici.
@@ -193,6 +199,9 @@ public final class ClientSelfTest {
 			}
 			case 58 -> server(mc, sp -> {
 				var l = (net.minecraft.server.level.ServerLevel) sp.level();
+				var inv = sp.getInventory();
+				for (int i = 0; i < inv.getContainerSize(); i++)
+					if (com.carlostm2.rpgmod.item.Pets.of(inv.getItem(i)) != null) inv.setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
 				// (La capitale est construite et photographiée dans la vitrine : ici on ne fait que monter la caméra.)
 				sp.getAbilities().mayfly = true;
 				sp.getAbilities().flying = true;
