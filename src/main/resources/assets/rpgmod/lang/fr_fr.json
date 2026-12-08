@@ -830,5 +830,8 @@
   "item.rpgmod.mat_embleme_lancier": "Emblème du Lancier",
   "item.rpgmod.mat_embleme_faucheur": "Emblème du Faucheur",
   "item.rpgmod.mat_embleme_invocateur": "Emblème du Invocateur",
-  "item.rpgmod.mat_embleme_mecanicien": "Emblème du Mécanicien"
+  "item.rpgmod.mat_embleme_mecanicien": "Emblème du Mécanicien",
+  "item.rpgmod.relique_coeur_du_colosse": "Relique : Cœur du Colosse",
+  "item.rpgmod.relique_croc_du_yeti": "Relique : Croc du Yéti",
+  "item.rpgmod.relique_amulette_des_dunes": "Relique : Amulette des dunes"
 }

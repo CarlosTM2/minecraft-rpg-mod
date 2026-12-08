@@ -45,7 +45,13 @@ public final class Relics {
 		ECAILLE_DU_DRAGON("ecaille_du_dragon", "Écaille du Dragon", 160, 0.5f, "Tu subis 15 % de dégâts en moins.",
 				() -> net.minecraft.world.entity.EntityTypes.ENDER_DRAGON),
 		OEIL_DE_L_ARCHONTE("oeil_de_l_archonte", "Œil de l'Archonte", 175, 0.10f, "+20 % de dégâts contre les boss.",
-				() -> com.carlostm2.rpgmod.mob.Monsters.ARCHONTE_DU_VIDE);
+				() -> com.carlostm2.rpgmod.mob.Monsters.ARCHONTE_DU_VIDE),
+		COEUR_DU_COLOSSE("coeur_du_colosse", "Cœur du Colosse", 60, 0.08f, "Tu subis 10 % de dégâts en moins.",
+				() -> com.carlostm2.rpgmod.mob.Monsters.COLOSSE_DE_LA_FORET),
+		CROC_DU_YETI("croc_du_yeti", "Croc du Yéti", 80, 0.08f, "Tes coups ralentissent la cible pendant 2 s.",
+				() -> com.carlostm2.rpgmod.mob.Monsters.YETI_ALPHA),
+		AMULETTE_DES_DUNES("amulette_des_dunes", "Amulette des dunes", 70, 0.08f, "Chaque coup te donne Vitesse I pendant 3 s.",
+				() -> com.carlostm2.rpgmod.mob.Monsters.GARDIEN_DES_SABLES);
 
 		public final String id, name, power;
 		public final int level;
@@ -98,6 +104,18 @@ public final class Relics {
 					m.put("INTELLIGENCE", s);
 					m.put("AGILITE", s / 2);
 					m.put(ItemProfiles.CRITIQUE, 6);
+				}
+				case COEUR_DU_COLOSSE -> {
+					m.put("VITALITE", s + 8);
+					m.put(ItemProfiles.RENVOI, 5);
+				}
+				case CROC_DU_YETI -> {
+					m.put("FORCE", s);
+					m.put(com.carlostm2.rpgmod.rpg.ElementStats.dmgKey(com.carlostm2.rpgmod.rpg.Element.EAU), 12);
+				}
+				case AMULETTE_DES_DUNES -> {
+					m.put("AGILITE", s);
+					m.put(ItemProfiles.PROSPECTION, 20);
 				}
 				case COEUR_DU_CREPUSCULE -> {
 					m.put("VITALITE", s + 10);

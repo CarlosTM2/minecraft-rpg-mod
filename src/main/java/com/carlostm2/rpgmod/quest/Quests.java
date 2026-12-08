@@ -290,6 +290,13 @@ public final class Quests {
 				"« Le temple peut dormir à nouveau. Que les éléments te gardent. »",
 				List.of(Quest.Objective.dungeon("Terminer le Temple englouti", "temple_englouti")),
 				90000, 30000, null, null);
+		q("side_pantheon", "Le Gardien du Panthéon", false, 0, 120, null, "Le Gardien du Panthéon",
+				"« À l'ouest des remparts se dresse le Panthéon des Classes. Chaque voie y a sa panoplie, mais elle ne se forge "
+						+ "qu'avec des emblèmes, arrachés aux grands boss. Prouve ta valeur et je te remettrai les premiers. »",
+				"« Ton emblème brille déjà de la couleur de ta voie. Porte-le à l'Armurier ; et si le sort te donne ceux des autres, "
+						+ "rapporte-les-moi : trois d'entre eux valent un des tiens. »",
+				List.of(Quest.Objective.kill("Vaincre des boss de niveau 120 ou plus", 2, e -> BOSS.test(e) && MobLevels.get(e) >= 120)),
+				400000, 120000, null, "3 Emblèmes de ta classe");
 	}
 
 	// ------------------------------------------------------------------ état d'une quête
@@ -392,6 +399,8 @@ public final class Quests {
 				Progression.addXp(p, q.xp());
 				if (q.copper() > 0) Economy.give(p, q.copper());
 				if (q.reward() != null) give(p, q.reward().get());
+				if ("side_pantheon".equals(id)) give(p, new ItemStack(Materials.item(Material.emblem(
+						RpgAttachments.get(p).clazz().orElse(com.carlostm2.rpgmod.rpg.RpgClass.GUERRIER))), 3));
 				if ("contrat_lisiere".equals(id)) com.carlostm2.rpgmod.kingdom.Kingdoms.addRep(p, com.carlostm2.rpgmod.kingdom.Kingdom.SYLVAELLE, 200);
 				p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1f, 1.2f);
 			}

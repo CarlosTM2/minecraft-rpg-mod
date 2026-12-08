@@ -830,5 +830,8 @@
   "item.rpgmod.mat_embleme_lancier": "Lancer emblem",
   "item.rpgmod.mat_embleme_faucheur": "Reaper emblem",
   "item.rpgmod.mat_embleme_invocateur": "Summoner emblem",
-  "item.rpgmod.mat_embleme_mecanicien": "Mechanic emblem"
+  "item.rpgmod.mat_embleme_mecanicien": "Mechanic emblem",
+  "item.rpgmod.relique_coeur_du_colosse": "Relic: Colossus heart",
+  "item.rpgmod.relique_croc_du_yeti": "Relic: Yeti fang",
+  "item.rpgmod.relique_amulette_des_dunes": "Relic: Dune amulet"
 }
