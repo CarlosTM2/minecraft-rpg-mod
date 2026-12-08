@@ -80,7 +80,7 @@ public final class Observatory {
 	// ------------------------------------------------------------------ fût
 
 	private static void shaft(ServerLevel l, int cx, int y, int cz) {
-		Block[] pal = {Blocks.COBBLED_DEEPSLATE, Blocks.DEEPSLATE_BRICKS, Blocks.STONE_BRICKS, Blocks.ANDESITE, Blocks.POLISHED_ANDESITE, Blocks.CALCITE};
+		Block[] pal = {Blocks.MOSSY_STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.ANDESITE, Blocks.POLISHED_ANDESITE, Blocks.CALCITE, Blocks.SMOOTH_QUARTZ};
 		int top = y + FLOOR * FLOORS;
 		for (int dx = -R - 1; dx <= R + 1; dx++)
 			for (int dz = -R - 1; dz <= R + 1; dz++) {
@@ -139,6 +139,11 @@ public final class Observatory {
 		// échelle contre le mur nord, du rez-de-chaussée à la terrasse
 		for (int yy = y; yy < y + FLOOR * FLOORS; yy++)
 			set(l, cx, yy, cz - R + 1, Interiors.prop(Blocks.LADDER.defaultBlockState(), "facing", "south"));
+		// lanterne suspendue au centre de chaque étage
+		for (int f = 1; f <= FLOORS; f++) {
+			set(l, cx, y + f * FLOOR - 2, cz, Blocks.IRON_CHAIN);
+			set(l, cx, y + f * FLOOR - 3, cz, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
+		}
 		// poutres sous chaque plancher (le long de l'axe est-ouest)
 		for (int f = 1; f <= FLOORS; f++)
 			for (int dx = -R + 1; dx <= R - 1; dx++)

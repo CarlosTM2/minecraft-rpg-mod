@@ -688,7 +688,7 @@ public final class Region {
 		views.add(new double[]{cx - 150 + 3.5, h(-150, -48) + 3.2, cz - 48 + 1.5, 315, 12});
 		views.add(new double[]{cx - 147.5, h(-148, -2) + 5, cz - 1.5, 172, 12});
 		int oyv = h(180, -125) + 1;
-		views.add(new double[]{cx + 180 - 26 + 0.5, oyv + 12, cz - 125 + 22 + 0.5, 230, 12});
+		views.add(new double[]{cx + 180 - 34 + 0.5, oyv + 16, cz - 125 + 28 + 0.5, 230, 12});
 		views.add(new double[]{cx + 180 + 2.5, oyv + 6 + 1.6, cz - 125 + 2.5, 135, 8});
 		views.add(new double[]{cx + 180 + 0.5, oyv + 24 + 1.6, cz - 125 + 3.5, 180, 15});
 		views.add(new double[]{cx - 150 - 3.5, h(-150, -48) + 3.6, cz - 48 + 0.5, 270, 2});
