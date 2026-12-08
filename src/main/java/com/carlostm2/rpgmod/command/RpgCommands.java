@@ -220,6 +220,19 @@ public final class RpgCommands {
 									src.sendSuccess(() -> Component.literal("Citadelle du Crépuscule en construction (90 blocs au sud)."), true);
 									return 1;
 								}))
+						.then(Commands.literal("halle")
+								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+								.executes(ctx -> {
+									var src = ctx.getSource();
+									var p = src.getPosition();
+									var steps = com.carlostm2.rpgmod.world.Market.steps(src.getLevel(), (int) p.x, (int) p.y, (int) p.z + 15);
+									com.carlostm2.rpgmod.spell.Tasks.repeat(2, steps.size(), i -> {
+										steps.get(i).run();
+										return true;
+									});
+									src.sendSuccess(() -> Component.literal("Halle du Carrefour en construction (15 blocs au sud)."), true);
+									return 1;
+								}))
 						.then(Commands.literal("observatoire")
 								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 								.executes(ctx -> {

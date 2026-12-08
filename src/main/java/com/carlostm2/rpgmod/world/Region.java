@@ -618,6 +618,9 @@ public final class Region {
 				if ((x - tx) % 7 == 0) for (int side : new int[]{-5, 5}) cypress(cx + x, h(x, tz + side) + 1, cz + tz + side, 8 + Math.floorMod(x, 3), x * 31L + side);
 			}
 		});
+		// Halle du Carrefour le long de la route de l'est, hors les murs.
+		int mx = 143, mz = 9, my = h(mx, mz) + 1;
+		steps.addAll(Market.steps(l, cx + mx, my, cz + mz));
 		// Tour de l'Astrologue sur la colline nord-est.
 		int ox = 180, oz = -125, oy = h(ox, oz) + 1;
 		steps.addAll(Observatory.steps(l, cx + ox, oy, cz + oz));
@@ -687,6 +690,9 @@ public final class Region {
 		views.add(new double[]{cx - 142 + 0.5, h(-150, -48) + 16, cz - 84 + 0.5, 13, 22});
 		views.add(new double[]{cx - 150 + 3.5, h(-150, -48) + 3.2, cz - 48 + 1.5, 315, 12});
 		views.add(new double[]{cx - 147.5, h(-148, -2) + 5, cz - 1.5, 172, 12});
+		int myv = h(143, 9) + 1;
+		views.add(new double[]{cx + 143 + 20.5, myv + 8, cz + 9 - 16 + 0.5, 51, 15});
+		views.add(new double[]{cx + 143 - 9.5, myv + 1.6, cz + 9 + 0.5, 270, 4});
 		int oyv = h(180, -125) + 1;
 		views.add(new double[]{cx + 180 - 34 + 0.5, oyv + 16, cz - 125 + 28 + 0.5, 230, 12});
 		views.add(new double[]{cx + 180 + 2.5, oyv + 6 + 1.6, cz - 125 + 2.5, 135, 8});
