@@ -343,6 +343,8 @@ public final class ClientSelfTest {
 		}
 		regionTick++;
 		var c = com.carlostm2.rpgmod.world.Region.center;
+		// Faille de vitrine (seulement pour les captures), près de la route de l'est.
+		if (regionTick == 1) server(mc, sp -> com.carlostm2.rpgmod.dungeon.Rifts.showcase((net.minecraft.server.level.ServerLevel) sp.level(), c.getX() + 180, c.getZ() + 40));
 		double[][] views = com.carlostm2.rpgmod.world.Region.views.toArray(new double[0][]);
 		int k = (regionTick - 1) / 180, ph = (regionTick - 1) % 180;
 		if (k >= views.length) {

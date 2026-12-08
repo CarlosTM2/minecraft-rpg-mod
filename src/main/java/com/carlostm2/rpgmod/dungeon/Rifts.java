@@ -58,7 +58,7 @@ public final class Rifts {
 		final ServerBossEvent bar;
 		final long opened;
 		int wave = 0, pause = 40, mobLevel;
-		boolean started, closed;
+		boolean started, closed, showcase;
 		long closedAt;
 
 		Rift(ServerLevel level, BlockPos centre) {
@@ -116,6 +116,17 @@ public final class Rifts {
 					SoundSource.HOSTILE, p.getX(), p.getY(), p.getZ(), 0.4f, 1.6f, l.getRandom().nextLong()));
 		}
 		RpgMod.LOGGER.info("Faille ouverte en {} (niveau {})", rift.centre, rift.mobLevel);
+		return rift;
+	}
+
+	/** Faille de vitrine (captures) : ne s'éveille pas, ne se referme pas, n'est pas annoncée. */
+	public static Rift showcase(ServerLevel l, int x, int z) {
+		l.getChunk(x >> 4, z >> 4);
+		int y = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		Rift rift = new Rift(l, new BlockPos(x, y, z));
+		rift.showcase = true;
+		build(rift);
+		RIFTS.add(rift);
 		return rift;
 	}
 
@@ -193,13 +204,13 @@ public final class Rifts {
 		}
 		if (!r.started) {
 			r.bar.setProgress(1f - (now - r.opened) / (float) LIFETIME);
-			if (now - r.opened > LIFETIME) {
+			if (now - r.opened > LIFETIME && !r.showcase) {
 				for (ServerPlayer p : l.getServer().getPlayerList().getPlayers())
 					p.sendSystemMessage(Component.literal("La faille s'est refermée d'elle-même.").withStyle(ChatFormatting.GRAY));
 				remove(r);
 				return;
 			}
-			if (!near(r, 20).isEmpty()) {
+			if (!near(r, 20).isEmpty() && !r.showcase) {
 				r.started = true;
 				for (ServerPlayer p : near(r, 20)) r.mobLevel = Math.max(r.mobLevel, Math.min(Progression.MAX_LEVEL, RpgAttachments.get(p).level()));
 			}
