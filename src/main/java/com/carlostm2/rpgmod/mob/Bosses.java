@@ -190,7 +190,7 @@ public final class Bosses {
 					var cs = com.carlostm2.rpgmod.item.ItemProfiles.classSet(com.carlostm2.rpgmod.rpg.RpgAttachments.get(near).clazz().orElse(com.carlostm2.rpgmod.rpg.RpgClass.GUERRIER));
 					if (cs != null) {
 						var pcs = cs.armorPieces();
-						drop.accept(Equipment.createArmor(cs, pcs.get(r.nextInt(pcs.size())), Math.max(cs.minLevel, lvl), rarity, r));
+						drop.accept(Equipment.createArmor(cs, pcs.get(r.nextInt(pcs.size())), Math.max(cs.minLevel, lvl), r.nextFloat() < 0.1f ? ItemRarity.LEGENDAIRE : ItemRarity.EPIQUE, r));
 					}
 				}
 			}
