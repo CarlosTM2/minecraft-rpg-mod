@@ -23,6 +23,8 @@ W=[12,12,12,12,12,12,12,12,10,10,8,6,4,2]
 GOLD=[h('#7a5410'),h('#d8a838'),h('#ffe890')]
 for cid,fr,en,col,sid in C:
     rp=ramp(col); im=Image.new('RGBA',(16,16),(0,0,0,0)); px=im.load()
+    lum=sum(h(col))/765
+    GOLD=[h('#7a5410'),h('#d8a838'),h('#ffe890')] if cid!='lancier' else [h('#2a1a08'),h('#5a3a10'),h('#3a2408')]
     for i,w in enumerate(W):
         y=i+1; x0=8-w//2
         for x in range(x0-1,x0+w+1): px[x,y]=(22,16,20,255)
