@@ -199,9 +199,6 @@ public final class ClientSelfTest {
 			}
 			case 58 -> server(mc, sp -> {
 				var l = (net.minecraft.server.level.ServerLevel) sp.level();
-				var inv = sp.getInventory();
-				for (int i = 0; i < inv.getContainerSize(); i++)
-					if (com.carlostm2.rpgmod.item.Pets.of(inv.getItem(i)) != null) inv.setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
 				// (La capitale est construite et photographiée dans la vitrine : ici on ne fait que monter la caméra.)
 				sp.getAbilities().mayfly = true;
 				sp.getAbilities().flying = true;
@@ -211,6 +208,9 @@ public final class ClientSelfTest {
 			case 68 -> shot(mc, "10_capitale");
 			case 70 -> server(mc, sp -> {
 				var l = (net.minecraft.server.level.ServerLevel) sp.level();
+				var inv = sp.getInventory();
+				for (int i = 0; i < inv.getContainerSize(); i++)
+					if (com.carlostm2.rpgmod.item.Pets.of(inv.getItem(i)) != null) inv.setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
 				// Les monstres à forme custom : petits devant, grands derrière.
 				String[] ids = {"fourmi_soldat", "champignon_rodeur", "mante_geante", "rampant_des_abysses", "basilic_des_sables",
 						"golem_de_cristal", "scarabee_titan", "wyverne_des_falaises", "loup_garou", "treant_corrompu"};
