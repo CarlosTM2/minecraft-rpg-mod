@@ -524,6 +524,7 @@ public final class Arena {
 		give(p, Equipment.createArmor(set, pcs.get(rnd.nextInt(pcs.size())), lvl, rar, rnd));
 		if (rnd.nextFloat() < 0.35f) give(p, new ItemStack(com.carlostm2.rpgmod.item.Treasure.CARTE_AU_TRESOR));
 		if (rnd.nextFloat() < 0.5f) give(p, new ItemStack(com.carlostm2.rpgmod.item.Treasure.FIOLE_D_ETOILE, 2));
+		if (rnd.nextFloat() < 0.15f) give(p, new ItemStack(com.carlostm2.rpgmod.item.Pets.OEUF_MYSTERE));
 		com.carlostm2.rpgmod.title.Titles.count(p, "arene", 1);
 		msg(p, "Récompense de l'arène : " + xp + " XP, des pièces et une pièce d'équipement.", ChatFormatting.YELLOW);
 	}

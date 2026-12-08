@@ -838,5 +838,13 @@
   "item.rpgmod.fiole_d_etoile": "Fiole d'étoile",
   "item.rpgmod.longue_vue": "Longue-vue",
   "entity.rpgmod.mimique": "Mimique",
-  "item.rpgmod.baguette_de_sourcier": "Baguette de sourcier"
+  "item.rpgmod.baguette_de_sourcier": "Baguette de sourcier",
+  "item.rpgmod.familier_poussin": "Œuf de familier : Poussin",
+  "item.rpgmod.familier_renardeau": "Œuf de familier : Renardeau",
+  "item.rpgmod.familier_perroquet": "Œuf de familier : Perroquet des îles",
+  "item.rpgmod.familier_grenouille": "Œuf de familier : Grenouille des marais",
+  "item.rpgmod.familier_abeille": "Œuf de familier : Abeille dorée",
+  "item.rpgmod.familier_axolotl": "Œuf de familier : Axolotl",
+  "item.rpgmod.familier_esprit": "Œuf de familier : Esprit lumineux",
+  "item.rpgmod.oeuf_mystere": "Œuf mystère"
 }

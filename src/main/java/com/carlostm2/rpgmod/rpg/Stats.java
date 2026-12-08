@@ -9,7 +9,8 @@ public final class Stats {
 	}
 
 	public static int total(Player p, Stat s) {
-		return RpgAttachments.get(p).stat(s) + Gear.bonus(p, s) + com.carlostm2.rpgmod.title.Titles.bonus(p, s) + com.carlostm2.rpgmod.card.Cards.statBonus(p, s);
+		return RpgAttachments.get(p).stat(s) + Gear.bonus(p, s) + com.carlostm2.rpgmod.title.Titles.bonus(p, s) + com.carlostm2.rpgmod.card.Cards.statBonus(p, s)
+				+ com.carlostm2.rpgmod.item.Pets.bonus(p, s);
 	}
 
 	public static float maxMana(Player p) {

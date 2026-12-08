@@ -415,6 +415,20 @@ public final class SelfTest {
 				if (run.wave() < 5 || seen < 3 || !done) error("arène", new IllegalStateException(run.wave() + "/" + seen));
 				if (!done) com.carlostm2.rpgmod.dungeon.Arena.abort(run);
 			}
+			// Familiers : l'œuf actif donne son bonus, un seul actif à la fois.
+			{
+				fp.getInventory().clearContent();
+				var egg = new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Pets.item(com.carlostm2.rpgmod.item.Pets.Pet.ESPRIT));
+				int before = com.carlostm2.rpgmod.item.Pets.bonus(fp, com.carlostm2.rpgmod.rpg.Stat.SAGESSE);
+				egg.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+				fp.getInventory().add(egg);
+				int after = com.carlostm2.rpgmod.item.Pets.bonus(fp, com.carlostm2.rpgmod.rpg.Stat.SAGESSE);
+				int rolled = 0;
+				for (int i = 0; i < 200; i++) if (com.carlostm2.rpgmod.item.Pets.roll(level.getRandom()).rarity == ItemRarity.LEGENDAIRE) rolled++;
+				fp.getInventory().clearContent();
+				RpgMod.LOGGER.info("SELFTEST familiers : sagesse {} -> {}, {} légendaires sur 200 tirages", before, after, rolled);
+				if (before != 0 || after != 6 || rolled > 20) error("familiers", new IllegalStateException(before + "/" + after + "/" + rolled));
+			}
 			// Gardien du Panthéon : 7 emblèmes de Guerrier → 2 de Mage (1 reste).
 			fp.getInventory().clearContent();
 			fp.getInventory().add(new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Materials.item(

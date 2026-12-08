@@ -106,7 +106,8 @@ public final class Shop {
 				{Treasure.CARTE_AU_TRESOR, "Carte au trésor", "Enterre un coffre à 80-160 blocs ; suis la croix, déterre-le (butin ×3 de ton niveau).", 2500},
 				{Treasure.FIOLE_D_ETOILE, "Fiole d'étoile", "Rend tout le mana et donne Vision nocturne 3 min.", 300},
 				{Treasure.LONGUE_VUE, "Longue-vue", "Fait luire les monstres à 64 blocs dans la direction visée.", 1800},
-				{Treasure.BAGUETTE_DE_SOURCIER, "Baguette de sourcier", "Révèle les minerais à 8 blocs autour de toi. Recharge 15 s.", 1400}}) {
+				{Treasure.BAGUETTE_DE_SOURCIER, "Baguette de sourcier", "Révèle les minerais à 8 blocs autour de toi. Recharge 15 s.", 1400},
+				{Pets.OEUF_MYSTERE, "Œuf mystère", "Éclot en un familier au hasard (commun à légendaire) qui flotte à ton épaule et donne des caractéristiques.", 8000}}) {
 			Item it = (Item) c[0];
 			int price = (int) c[3];
 			OFFERS.add(new Offer("insolite_" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(it).getPath(), (String) c[1], (String) c[2], p -> price,

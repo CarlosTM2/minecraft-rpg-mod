@@ -40,6 +40,16 @@ public final class ItemTooltips {
 
 	public static void init() {
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+			var pet = com.carlostm2.rpgmod.item.Pets.of(stack);
+			if (pet != null) {
+				if (!lines.isEmpty()) lines.set(0, Component.literal("Œuf de familier : " + pet.name).withStyle(st -> st.withColor(pet.rarity.color)));
+				int i = Math.min(1, lines.size());
+				lines.add(i++, Component.literal("Familier " + pet.rarity.displayName.toLowerCase()).withStyle(st -> st.withColor(pet.rarity.color)));
+				lines.add(i++, Component.literal("Bonus : " + pet.bonusText()).withStyle(ChatFormatting.GREEN));
+				lines.add(i, Component.literal(com.carlostm2.rpgmod.item.Pets.active(stack) ? "✦ Actif — clic droit pour le renvoyer" : "Clic droit pour l'appeler (un seul à la fois)")
+						.withStyle(ChatFormatting.GRAY));
+				return;
+			}
 			com.carlostm2.rpgmod.item.Material mat = com.carlostm2.rpgmod.item.Materials.of(stack);
 			if (mat != null) {
 				if (!lines.isEmpty()) lines.set(0, Component.literal(mat.displayName).withStyle(st -> st.withColor(mat.rarity.color)));

@@ -838,5 +838,13 @@
   "item.rpgmod.fiole_d_etoile": "Star vial",
   "item.rpgmod.longue_vue": "Spyglass",
   "entity.rpgmod.mimique": "Mimic",
-  "item.rpgmod.baguette_de_sourcier": "Dowsing rod"
+  "item.rpgmod.baguette_de_sourcier": "Dowsing rod",
+  "item.rpgmod.familier_poussin": "Pet egg: Chick",
+  "item.rpgmod.familier_renardeau": "Pet egg: Fox cub",
+  "item.rpgmod.familier_perroquet": "Pet egg: Island parrot",
+  "item.rpgmod.familier_grenouille": "Pet egg: Swamp frog",
+  "item.rpgmod.familier_abeille": "Pet egg: Golden bee",
+  "item.rpgmod.familier_axolotl": "Pet egg: Axolotl",
+  "item.rpgmod.familier_esprit": "Pet egg: Bright spirit",
+  "item.rpgmod.oeuf_mystere": "Mystery egg"
 }

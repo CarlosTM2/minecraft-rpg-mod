@@ -24,6 +24,7 @@ public class RpgMod implements ModInitializer {
 		com.carlostm2.rpgmod.item.Relics.init();
 		com.carlostm2.rpgmod.item.Curios.init();
 		com.carlostm2.rpgmod.item.Treasure.init();
+		com.carlostm2.rpgmod.item.Pets.init();
 		com.carlostm2.rpgmod.mob.Mimics.init();
 		com.carlostm2.rpgmod.world.Pantheon.init();
 		com.carlostm2.rpgmod.mob.Monsters.init();
