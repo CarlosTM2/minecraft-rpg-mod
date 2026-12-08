@@ -618,6 +618,9 @@ public final class Region {
 				if ((x - tx) % 7 == 0) for (int side : new int[]{-5, 5}) cypress(cx + x, h(x, tz + side) + 1, cz + tz + side, 8 + Math.floorMod(x, 3), x * 31L + side);
 			}
 		});
+		// Tour de l'Astrologue sur la colline nord-est.
+		int ox = 180, oz = -125, oy = h(ox, oz) + 1;
+		steps.addAll(Observatory.steps(l, cx + ox, oy, cz + oz));
 		// Panthéon des Classes à l'ouest de la ville : les dix panoplies de classe exposées.
 		int px = -150, pz = -48, py = h(px, pz) + 1;
 		steps.addAll(Pantheon.steps(l, cx + px, py, cz + pz));
@@ -684,6 +687,10 @@ public final class Region {
 		views.add(new double[]{cx - 142 + 0.5, h(-150, -48) + 16, cz - 84 + 0.5, 13, 22});
 		views.add(new double[]{cx - 150 + 3.5, h(-150, -48) + 3.2, cz - 48 + 1.5, 315, 12});
 		views.add(new double[]{cx - 147.5, h(-148, -2) + 5, cz - 1.5, 172, 12});
+		int oyv = h(180, -125) + 1;
+		views.add(new double[]{cx + 180 - 26 + 0.5, oyv + 12, cz - 125 + 22 + 0.5, 230, 12});
+		views.add(new double[]{cx + 180 + 2.5, oyv + 6 + 1.6, cz - 125 + 2.5, 135, 8});
+		views.add(new double[]{cx + 180 + 0.5, oyv + 24 + 1.6, cz - 125 + 3.5, 180, 15});
 		views.add(new double[]{cx - 150 - 3.5, h(-150, -48) + 3.6, cz - 48 + 0.5, 270, 2});
 	}
 

@@ -833,5 +833,8 @@
   "item.rpgmod.mat_embleme_mecanicien": "Mechanic emblem",
   "item.rpgmod.relique_coeur_du_colosse": "Relic: Colossus heart",
   "item.rpgmod.relique_croc_du_yeti": "Relic: Yeti fang",
-  "item.rpgmod.relique_amulette_des_dunes": "Relic: Dune amulet"
+  "item.rpgmod.relique_amulette_des_dunes": "Relic: Dune amulet",
+  "item.rpgmod.carte_au_tresor": "Treasure map",
+  "item.rpgmod.fiole_d_etoile": "Star vial",
+  "item.rpgmod.longue_vue": "Spyglass"
 }

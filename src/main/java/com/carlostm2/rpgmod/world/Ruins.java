@@ -383,6 +383,9 @@ public final class Ruins {
 			ItemStack w = com.carlostm2.rpgmod.mount.Mounts.randomWhistle(level, r);
 			if (!w.isEmpty()) loot.add(w);
 		}
+		// Carte au trésor (6 %) et fiole d'étoile (12 %).
+		if (r.nextFloat() < 0.06f) loot.add(new ItemStack(com.carlostm2.rpgmod.item.Treasure.CARTE_AU_TRESOR));
+		if (r.nextFloat() < 0.12f) loot.add(new ItemStack(com.carlostm2.rpgmod.item.Treasure.FIOLE_D_ETOILE, 1 + r.nextInt(2)));
 		// Équipement : un objet dans 60 % des coffres, deux parfois.
 		int gear = r.nextFloat() < 0.6f ? (r.nextFloat() < 0.2f ? 2 : 1) : 0;
 		for (int k = 0; k < gear; k++) {

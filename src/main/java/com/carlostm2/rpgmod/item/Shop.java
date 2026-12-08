@@ -102,7 +102,10 @@ public final class Shop {
 				{Curios.LANTERNE_SPECTRALE, "Lanterne spectrale", "Fait luire les créatures à 32 blocs pendant 15 s.", 900},
 				{Curios.CLOCHE_DU_VOYAGEUR, "Cloche du voyageur", "Après 4 s immobile, ramène au point d'apparition du monde. Recharge 10 min.", 1500},
 				{Curios.PIERRE_DE_RAPPEL, "Pierre de rappel", "Ramène au lieu de ta dernière mort (usage unique).", 250},
-				{Curios.AIMANT_A_BUTIN, "Aimant à butin", "Activé, attire les objets au sol à 7 blocs.", 1200}}) {
+				{Curios.AIMANT_A_BUTIN, "Aimant à butin", "Activé, attire les objets au sol à 7 blocs.", 1200},
+				{Treasure.CARTE_AU_TRESOR, "Carte au trésor", "Enterre un coffre à 80-160 blocs ; suis la croix, déterre-le (butin ×3 de ton niveau).", 2500},
+				{Treasure.FIOLE_D_ETOILE, "Fiole d'étoile", "Rend tout le mana et donne Vision nocturne 3 min.", 300},
+				{Treasure.LONGUE_VUE, "Longue-vue", "Fait luire les monstres à 64 blocs dans la direction visée.", 1800}}) {
 			Item it = (Item) c[0];
 			int price = (int) c[3];
 			OFFERS.add(new Offer("insolite_" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(it).getPath(), (String) c[1], (String) c[2], p -> price,

@@ -372,6 +372,19 @@ public final class SelfTest {
 				for (var rc : com.carlostm2.rpgmod.prof.Recipes.visible(pr, fp)) if (com.carlostm2.rpgmod.prof.Recipes.classOf(rc) != null) vues++;
 			com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, savedV);
 			RpgMod.LOGGER.info("SELFTEST panoplies de classe : {} recettes de classe, {} visibles pour un Mage", forges, vues);
+			// Carte au trésor : enterre un coffre plein, l'inscrit sur la carte, puis on le déterre.
+			{
+				var map = new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Treasure.CARTE_AU_TRESOR);
+				var chest = com.carlostm2.rpgmod.item.Treasure.bury(level, fp, map, level.getRandom());
+				var tgt = com.carlostm2.rpgmod.item.Treasure.target(map);
+				int filled = 0;
+				if (level.getBlockEntity(chest) instanceof net.minecraft.world.Container c)
+					for (int i = 0; i < c.getContainerSize(); i++) if (!c.getItem(i).isEmpty()) filled++;
+				com.carlostm2.rpgmod.item.Treasure.dig(level, chest);
+				boolean open = level.getBlockState(chest.above()).isAir();
+				RpgMod.LOGGER.info("SELFTEST carte au trésor : coffre à {}, carte {} , {} piles, déterré {}", chest, tgt, filled, open);
+				if (tgt == null || !tgt.equals(chest) || filled < 3 || !open) error("carte au trésor", new IllegalStateException(filled + ""));
+			}
 			// Gardien du Panthéon : 7 emblèmes de Guerrier → 2 de Mage (1 reste).
 			fp.getInventory().clearContent();
 			fp.getInventory().add(new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Materials.item(

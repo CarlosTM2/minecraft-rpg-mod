@@ -833,5 +833,8 @@
   "item.rpgmod.mat_embleme_mecanicien": "Emblème du Mécanicien",
   "item.rpgmod.relique_coeur_du_colosse": "Relique : Cœur du Colosse",
   "item.rpgmod.relique_croc_du_yeti": "Relique : Croc du Yéti",
-  "item.rpgmod.relique_amulette_des_dunes": "Relique : Amulette des dunes"
+  "item.rpgmod.relique_amulette_des_dunes": "Relique : Amulette des dunes",
+  "item.rpgmod.carte_au_tresor": "Carte au trésor",
+  "item.rpgmod.fiole_d_etoile": "Fiole d'étoile",
+  "item.rpgmod.longue_vue": "Longue-vue"
 }
