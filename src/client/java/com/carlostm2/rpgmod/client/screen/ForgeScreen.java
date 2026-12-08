@@ -64,6 +64,10 @@ public class ForgeScreen extends Screen {
 	/** Premier plan : boutons, puis objet, lignes et chances. */
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float pt) {
+		{
+			Material mm = Materials.of(minecraft.player.getMainHandItem());
+			forge.active = (mm == Material.RUNE_DE_FORGEMAGIE || mm == Material.RUNE_EXOTIQUE) && !ItemProfiles.natural(minecraft.player.getOffhandItem()).isEmpty();
+		}
 		super.extractRenderState(g, mx, my, pt);
 		g.centeredText(font, "✦ Établi de forgemagie ✦", left + W / 2, top + 8, GOLD);
 		Player p = minecraft.player;
