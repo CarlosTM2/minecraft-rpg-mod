@@ -169,8 +169,8 @@ public final class ClientSelfTest {
 				});
 				mc.gui.setScreen(new com.carlostm2.rpgmod.client.screen.ForgeScreen());
 			}
-			case 52 -> shot(mc, "04d_forgemagie");
-			case 53 -> {
+			case 54 -> shot(mc, "04d_forgemagie");
+			case 55 -> {
 				mc.gui.setScreen(null);
 				server(mc, sp -> {
 					if (forgeSaved == null) return;
