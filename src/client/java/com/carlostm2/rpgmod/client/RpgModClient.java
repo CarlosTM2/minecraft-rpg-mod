@@ -28,6 +28,16 @@ public class RpgModClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		com.carlostm2.rpgmod.prof.Forgemagie.OPEN_BENCH = () -> net.minecraft.client.Minecraft.getInstance().gui.setScreen(new com.carlostm2.rpgmod.client.screen.ForgeScreen());
+		// Marchands de la Halle du Carrefour : clic droit = onglet Marchand du menu.
+		net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+			if (!level.isClientSide() || !(entity instanceof net.minecraft.world.entity.npc.villager.Villager) || entity.getCustomName() == null
+					|| !com.carlostm2.rpgmod.world.Market.MERCHANTS.contains(entity.getCustomName().getString()))
+				return net.minecraft.world.InteractionResult.PASS;
+			if (hand == net.minecraft.world.InteractionHand.MAIN_HAND)
+				net.minecraft.client.Minecraft.getInstance().gui.setScreen(new com.carlostm2.rpgmod.client.screen.RpgMenuScreen(
+						com.carlostm2.rpgmod.client.screen.RpgMenuScreen.Tab.MARCHAND));
+			return net.minecraft.world.InteractionResult.SUCCESS;
+		});
 		statsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.rpgmod.stats", InputConstants.KEY_K, CATEGORY));
 		for (int i = 0; i < SPELL_KEYS.length; i++) {
 			String name = i == 5 ? "key.rpgmod.ultimate" : "key.rpgmod.spell" + (i + 1);

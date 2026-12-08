@@ -21,7 +21,19 @@ public final class Market {
 	/** Demi-longueur (axe x), demi-largeur (axe z), hauteur des piliers. */
 	static final int HL = 11, HW = 4, PH = 5;
 
+	/** Noms des marchands de la halle : le client ouvre l'onglet Marchand au clic (les étiquettes ne sont pas synchronisées). */
+	public static final java.util.Set<String> MERCHANTS = java.util.Set.of("Marchande d'épices", "Colporteur", "Armurière ambulante");
+
 	private Market() {
+	}
+
+	/** Côté serveur : clic sur un marchand de la halle = pas d'écran d'échange vanilla. */
+	public static void init() {
+		net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+			if (entity instanceof net.minecraft.world.entity.npc.villager.Villager && entity.getCustomName() != null
+					&& MERCHANTS.contains(entity.getCustomName().getString())) return net.minecraft.world.InteractionResult.SUCCESS;
+			return net.minecraft.world.InteractionResult.PASS;
+		});
 	}
 
 	public static List<Runnable> steps(ServerLevel l, int x, int y, int z) {
