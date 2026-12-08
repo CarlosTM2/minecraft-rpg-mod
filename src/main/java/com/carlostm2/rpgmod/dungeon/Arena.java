@@ -126,7 +126,11 @@ public final class Arena {
 				if (d <= 2.6) floor = Blocks.CHISELED_SANDSTONE;
 				else if (d <= RA && Math.abs(d - 6) < 0.6) floor = Blocks.CUT_SANDSTONE;
 				else if (d <= RA && Math.abs(d - RA + 1.5) < 0.6) floor = Blocks.SMOOTH_SANDSTONE;
-				else if (d <= RA) floor = n < 0.1 ? Blocks.COARSE_DIRT : n < 0.17 ? Blocks.GRAVEL : n < 0.22 ? Blocks.RED_SAND : Blocks.SAND;
+				else if (d <= RA) {
+					// taches larges (piétinement, gravier) plutôt qu'un semis de points
+					double v = Math.sin(x * 0.31) * Math.cos(z * 0.27) + Math.sin((x + z) * 0.19) + (n - 0.5) * 0.5;
+					floor = v > 1.15 ? Blocks.COARSE_DIRT : v < -1.25 ? Blocks.GRAVEL : Blocks.SAND;
+				}
 				else if (d > R0 + 1.5) floor = n < 0.3 ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE;
 				else floor = Blocks.STONE_BRICKS;
 				set(l, x, y - 1, z, floor);
