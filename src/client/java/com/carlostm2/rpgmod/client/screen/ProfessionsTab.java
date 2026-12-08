@@ -60,7 +60,7 @@ final class ProfessionsTab {
 			add.accept(b);
 			profButtons.add(b);
 		}
-		List<Recipe> all2 = Recipes.of(selected);
+		List<Recipe> all2 = Recipes.visible(selected, p);
 		int pages = Math.max(1, (all2.size() + PER_PAGE - 1) / PER_PAGE);
 		page = Math.max(0, Math.min(page, pages - 1));
 		recipes = all2.subList(page * PER_PAGE, Math.min(all2.size(), (page + 1) * PER_PAGE));
@@ -120,7 +120,7 @@ final class ProfessionsTab {
 		boolean station = Crafting.nearStation(p, selected);
 		g.text(font, station ? "Atelier à proximité ✔" : "Atelier requis : " + selected.hint.replaceFirst("^[^—]*— ", ""),
 				x + 6, top + h - 20, station ? 0xFF7DCEA0 : 0xFFE6735C, false);
-		int total = Recipes.of(selected).size();
+		int total = Recipes.visible(selected, p).size();
 		if (total > PER_PAGE) {
 			String pg = (page + 1) + "/" + ((total + PER_PAGE - 1) / PER_PAGE);
 			g.text(font, pg, x2 - 56 - font.width(pg), top + h - 20, 0xFFB0A890, false);

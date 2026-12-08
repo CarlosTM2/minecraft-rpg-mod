@@ -363,11 +363,16 @@ public final class SelfTest {
 			boolean pasGuerrier = !com.carlostm2.rpgmod.item.ItemProfiles.setAppliesTo(fp, com.carlostm2.rpgmod.item.ArmorSet.SEIGNEUR_DE_GUERRE);
 			com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, saved);
 			RpgMod.LOGGER.info("SELFTEST panoplies de classe : {} panoplies, {} lignes de sort, ex. {}, réservées : {} {}", sets, lines, ex, mage, pasGuerrier);
-			int forges = 0;
-			for (var rc : com.carlostm2.rpgmod.prof.Recipes.of(com.carlostm2.rpgmod.prof.Profession.ARMURIER))
-				if (rc.id().startsWith("panoplie_") && com.carlostm2.rpgmod.item.ItemProfiles.classOf(com.carlostm2.rpgmod.item.ArmorSet.byId(rc.id().substring(9))) != null) forges++;
-			RpgMod.LOGGER.info("SELFTEST panoplies de classe : {} recettes à l'Armurier", forges);
-			if (forges != 10) error("panoplies de classe (recettes)", new IllegalStateException(forges + ""));
+			int forges = 0, vues = 0;
+			for (var pr : new com.carlostm2.rpgmod.prof.Profession[]{com.carlostm2.rpgmod.prof.Profession.ARMURIER, com.carlostm2.rpgmod.prof.Profession.JOAILLIER})
+				for (var rc : com.carlostm2.rpgmod.prof.Recipes.of(pr)) if (com.carlostm2.rpgmod.prof.Recipes.classOf(rc) != null) forges++;
+			var savedV = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp);
+			com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, com.carlostm2.rpgmod.rpg.RpgData.DEFAULT.withClass("mage").withProgress(150, 0, 0));
+			for (var pr : new com.carlostm2.rpgmod.prof.Profession[]{com.carlostm2.rpgmod.prof.Profession.ARMURIER, com.carlostm2.rpgmod.prof.Profession.JOAILLIER})
+				for (var rc : com.carlostm2.rpgmod.prof.Recipes.visible(pr, fp)) if (com.carlostm2.rpgmod.prof.Recipes.classOf(rc) != null) vues++;
+			com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, savedV);
+			RpgMod.LOGGER.info("SELFTEST panoplies de classe : {} recettes de classe, {} visibles pour un Mage", forges, vues);
+			if (forges < 40 || vues < 4 || vues > 5) error("panoplies de classe (recettes)", new IllegalStateException(forges + "/" + vues));
 			if (sets != 10 || lines < 30 || !mage || !pasGuerrier) error("panoplies de classe", new IllegalStateException(sets + "/" + lines));
 		} catch (RuntimeException e) {
 			error("panoplies de classe", e);

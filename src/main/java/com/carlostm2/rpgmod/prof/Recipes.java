@@ -32,6 +32,7 @@ import java.util.Map;
 public final class Recipes {
 	public static final int[] TIERS = {1, 14, 29, 43, 58, 76, 89, 112, 131, 153, 174, 193};
 	private static final Map<String, Recipe> ALL = new LinkedHashMap<>();
+	private static final java.util.Map<String, RpgClass> CLASS_RECIPES = new java.util.HashMap<>();
 	public static final List<Item> POTIONS = new ArrayList<>();
 
 	private Recipes() {
@@ -231,13 +232,60 @@ public final class Recipes {
 		setForge(ArmorSet.BRASIER, 105, List.of(ing(Material.PYROLITHE_BRUTE, 4), ing(Material.COEUR_DE_MAGMA, 2), ing(Items.NETHERITE_SCRAP, 1)));
 		setForge(ArmorSet.SANG_NOIR, 120, List.of(ing(Material.SANGUINITE, 4), ing(Material.COEUR_DE_MAGMA, 2), ing(Items.NETHERITE_SCRAP, 1)));
 		setForge(ArmorSet.NEANT, 160, List.of(ing(Material.NEANTITE_BRUTE, 4), ing(Material.ECAILLE_D_OMBRE, 2), ing(Items.SHULKER_SHELL, 1)));
-		// Panoplies de classe : 3 emblèmes de la classe, de la sanguinite et des diamants.
+		// Panoplies de classe : une recette par pièce (on choisit), plus un bijou chez le Joaillier.
+		// Visibles seulement pour la classe concernée (principale ou deuxième).
 		for (var c : com.carlostm2.rpgmod.rpg.RpgClass.values()) {
 			ArmorSet cs = com.carlostm2.rpgmod.item.ItemProfiles.classSet(c);
-			if (cs != null)
-				setForge(cs, 130, List.of(ing(Material.emblem(c), 3), ing(Material.SANGUINITE, 3), ing(Items.DIAMOND, 2)));
+			if (cs != null) classForge(c, cs);
 		}
 		setForge(ArmorSet.ETHER, 180, List.of(ing(Material.ETHERIUM, 3), ing(Material.ECAILLE_D_OMBRE, 2), ing(Material.PETALE_D_ETHER, 1)));
+	}
+
+	private static final int CLASS_L = 130;
+
+	/** Classe à laquelle une recette est réservée, ou null. */
+	public static RpgClass classOf(Recipe r) {
+		return CLASS_RECIPES.get(r.id());
+	}
+
+	/** Recettes d'un métier que ce joueur peut voir (celles des autres classes sont masquées). */
+	public static List<Recipe> visible(Profession p, Player pl) {
+		var d = RpgAttachments.get(pl);
+		RpgClass c1 = d.clazz().orElse(null), c2 = RpgAttachments.secondClass(pl).orElse(null);
+		List<Recipe> out = new ArrayList<>();
+		for (Recipe r : of(p)) {
+			RpgClass rc = classOf(r);
+			if (rc == null || rc == c1 || rc == c2) out.add(r);
+		}
+		return out;
+	}
+
+	private static void classForge(RpgClass c, ArmorSet set) {
+		int prof = Math.min(com.carlostm2.rpgmod.prof.Profession.MAX_LEVEL, CLASS_L / 2 + 5);
+		Material em = Material.emblem(c);
+		int[] cost = {3, 4, 4, 3};
+		for (int pc : set.armorPieces()) {
+			String id = "classe_" + set.id + "_" + pc;
+			add(new Recipe(id, Profession.ARMURIER, Equipment.PIECE_NAMES[pc] + " " + set.of() + " (niv. " + CLASS_L + "-" + (CLASS_L + 10) + ")", CLASS_L, prof,
+					List.of(ing(em, cost[pc]), ing(Material.SANGUINITE, 3), ing(Items.DIAMOND, 2)),
+					p -> new ItemStack(Equipment.armor(set, pc)),
+					(p, r) -> {
+						int lv = Math.min(com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL, CLASS_L + r.nextInt(11));
+						return Equipment.createArmor(set, pc, lv, atLeast(roll(r, lv, p, Profession.ARMURIER), ItemRarity.EPIQUE), r);
+					}));
+			CLASS_RECIPES.put(id, c);
+		}
+		if (set.jewelCount() > 0) {
+			String id = "classe_" + set.id + "_bijou";
+			add(new Recipe(id, Profession.JOAILLIER, "Bijou " + set.of() + " (niv. " + CLASS_L + "-" + (CLASS_L + 10) + ")", CLASS_L, prof,
+					List.of(ing(em, 2), ing(Items.GOLD_INGOT, 4), ing(Items.EMERALD, 2)),
+					p -> new ItemStack(Equipment.allJewels().get(c.ordinal() % Equipment.allJewels().size())),
+					(p, r) -> {
+						int lv = Math.min(com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL, CLASS_L + r.nextInt(11));
+						return Equipment.createSetJewel(set, r.nextInt(4), lv, atLeast(roll(r, lv, p, Profession.JOAILLIER), ItemRarity.EPIQUE), r);
+					}));
+			CLASS_RECIPES.put(id, c);
+		}
 	}
 
 	private static void setForge(ArmorSet set, int L, List<Recipe.Ingredient> ings) {
