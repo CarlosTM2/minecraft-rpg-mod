@@ -44,7 +44,7 @@ public final class Treasure {
 	private Treasure() {
 	}
 
-	public static Item CARTE_AU_TRESOR, FIOLE_D_ETOILE, LONGUE_VUE;
+	public static Item CARTE_AU_TRESOR, FIOLE_D_ETOILE, LONGUE_VUE, BAGUETTE_DE_SOURCIER;
 
 	private static Item reg(String id, java.util.function.Function<Item.Properties, Item> f, Item.Properties p) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, RpgMod.id(id));
@@ -57,6 +57,7 @@ public final class Treasure {
 		CARTE_AU_TRESOR = reg("carte_au_tresor", Carte::new, new Item.Properties().stacksTo(1).useCooldown(1f));
 		FIOLE_D_ETOILE = reg("fiole_d_etoile", Fiole::new, new Item.Properties().stacksTo(16));
 		LONGUE_VUE = reg("longue_vue", LongueVue::new, new Item.Properties().stacksTo(1).useCooldown(20f));
+		BAGUETTE_DE_SOURCIER = reg("baguette_de_sourcier", Baguette::new, new Item.Properties().stacksTo(1).useCooldown(15f));
 	}
 
 	private static void msg(Player p, String s, ChatFormatting c) {
@@ -159,6 +160,39 @@ public final class Treasure {
 			sl.playSound(null, sp.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 1.4f);
 			if (!sp.isCreative()) player.getItemInHand(hand).shrink(1);
 			msg(sp, "La lumière des étoiles emplit ton esprit.", ChatFormatting.AQUA);
+			return InteractionResult.SUCCESS;
+		}
+	}
+
+	// ------------------------------------------------------------------ baguette de sourcier
+
+	/** Fait jaillir des étincelles sur les minerais à 8 blocs autour du joueur, et dit lequel est le plus proche. */
+	public static class Baguette extends Item {
+		public Baguette(Properties p) {
+			super(p);
+		}
+
+		@Override
+		public InteractionResult use(Level level, Player player, InteractionHand hand) {
+			if (!(level instanceof ServerLevel sl)) return InteractionResult.SUCCESS;
+			BlockPos c = player.blockPosition();
+			int n = 0;
+			double best = 1e9;
+			String bestName = null;
+			for (BlockPos p : BlockPos.betweenClosed(c.offset(-8, -8, -8), c.offset(8, 8, 8))) {
+				var st = sl.getBlockState(p);
+				if (!st.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags.ORES)) continue;
+				n++;
+				if (n <= 60) sl.sendParticles(ParticleTypes.WAX_ON, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 4, 0.3, 0.3, 0.3, 0);
+				double d = p.distSqr(c);
+				if (d < best) {
+					best = d;
+					bestName = st.getBlock().getName().getString();
+				}
+			}
+			sl.playSound(null, c, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1f, n > 0 ? 1.6f : 0.6f);
+			msg(player, n == 0 ? "La baguette reste immobile." : "La baguette frémit : " + n + " filon" + (n > 1 ? "s" : "") + " ; le plus proche : "
+					+ bestName + " (" + (int) Math.sqrt(best) + " blocs).", n == 0 ? ChatFormatting.GRAY : ChatFormatting.GOLD);
 			return InteractionResult.SUCCESS;
 		}
 	}

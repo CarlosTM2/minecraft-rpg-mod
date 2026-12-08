@@ -837,5 +837,6 @@
   "item.rpgmod.carte_au_tresor": "Treasure map",
   "item.rpgmod.fiole_d_etoile": "Star vial",
   "item.rpgmod.longue_vue": "Spyglass",
-  "entity.rpgmod.mimique": "Mimic"
+  "entity.rpgmod.mimique": "Mimic",
+  "item.rpgmod.baguette_de_sourcier": "Dowsing rod"
 }
