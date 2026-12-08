@@ -44,7 +44,7 @@ import java.util.UUID;
  */
 public final class Arena {
 	/** Demi-axes de la piste (x, z), nombre de gradins. */
-	public static final int RA = 16, RB = 12, TIERS = 6, WAVES = 5;
+	public static final int RA = 24, RB = 18, TIERS = 9, WAVES = 5;
 	static final String TAG = "rpgmod_arene";
 	static final long COOLDOWN = 20L * 60 * 10;
 	private static final List<Run> RUNS = new ArrayList<>();
@@ -99,108 +99,164 @@ public final class Arena {
 		return ((h >> 16) & 0xFFFF) / 65535.0;
 	}
 
+	/** Rayon (elliptique) du pied de la façade, et sa hauteur. */
+	static final int R0 = RA + 1 + TIERS, H = 19;
+
 	private static void ground(ServerLevel l, int cx, int y, int cz) {
-		int R = RA + TIERS + 4;
+		// Génère d'abord les tronçons voisins : leurs arbres déborderaient sinon plus tard sur l'arène.
+		for (int gx = (cx - 56) >> 4; gx <= (cx + 56) >> 4; gx++)
+			for (int gz = (cz - 48) >> 4; gz <= (cz + 48) >> 4; gz++) l.getChunk(gx, gz);
+		int R = R0 + 4;
 		for (int dx = -R - 3; dx <= R + 3; dx++)
 			for (int dz = -R - 3; dz <= R + 3; dz++) {
 				double d = ed(dx, dz);
 				if (d > R + 3) continue;
 				int x = cx + dx, z = cz + dz;
-				for (int yy = y; yy <= y + 20; yy++) {
+				for (int yy = y; yy <= y + H + 8; yy++) {
 					BlockPos p = new BlockPos(x, yy, z);
 					if (!l.getBlockState(p).isAir()) l.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
 				}
 				if (d > R + 0.5) continue;
-				for (int yy = y - 8; yy < y - 1; yy++) {
+				for (int yy = y - 10; yy < y - 1; yy++) {
 					var cur = l.getBlockState(new BlockPos(x, yy, z));
 					if (cur.isAir() || cur.canBeReplaced() || cur.is(Blocks.WATER)) set(l, x, yy, z, Blocks.STONE);
 				}
 				double n = noise(x, y, z);
-				Block floor = d <= RA ? (n < 0.12 ? Blocks.COARSE_DIRT : n < 0.2 ? Blocks.GRAVEL : Blocks.SAND) : Blocks.STONE_BRICKS;
+				Block floor;
+				if (d <= 2.6) floor = Blocks.CHISELED_SANDSTONE;
+				else if (d <= RA && Math.abs(d - 6) < 0.6) floor = Blocks.CUT_SANDSTONE;
+				else if (d <= RA && Math.abs(d - RA + 1.5) < 0.6) floor = Blocks.SMOOTH_SANDSTONE;
+				else if (d <= RA) floor = n < 0.1 ? Blocks.COARSE_DIRT : n < 0.17 ? Blocks.GRAVEL : n < 0.22 ? Blocks.RED_SAND : Blocks.SAND;
+				else if (d > R0 + 1.5) floor = n < 0.3 ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE;
+				else floor = Blocks.STONE_BRICKS;
 				set(l, x, y - 1, z, floor);
 				if (d <= RA) set(l, x, y - 2, z, Blocks.SANDSTONE);
 			}
-		com.carlostm2.rpgmod.world.BuildKit.skirt(l, cx - R, cz - (int) (R * RB / (double) RA) - 6, cx + R, cz + (int) (R * RB / (double) RA) + 6, y - 1, 5);
+		int rz = (int) Math.ceil(R * RB / (double) RA);
+		com.carlostm2.rpgmod.world.BuildKit.skirt(l, cx - R, cz - rz, cx + R, cz + rz, y - 1, 6);
+	}
+
+	/** Angle « elliptique » (paramètre de l'ellipse) d'une case. */
+	static double ang(int dx, int dz) {
+		return Math.atan2(dz / (double) RB, dx / (double) RA);
 	}
 
 	private static void stands(ServerLevel l, int cx, int y, int cz) {
-		int R = RA + TIERS + 4;
-		for (int dx = -R; dx <= R; dx++)
-			for (int dz = -R; dz <= R; dz++) {
+		for (int dx = -R0; dx <= R0; dx++)
+			for (int dz = -R0; dz <= R0; dz++) {
 				double d = ed(dx, dz);
 				int x = cx + dx, z = cz + dz;
 				boolean g = gate(dx, dz);
-				// mur de la piste (podium) : 3 de haut, chaperon d'escaliers tournés vers la piste
+				boolean beasts = g && Math.abs(dz) <= 1; // portes des fauves (est et ouest)
+				// mur de la piste : 3 de haut, soubassement moussu, couronnement de murets ; grilles aux portes des fauves
 				if (d > RA && d <= RA + 1) {
-					for (int yy = y; yy <= y + 2; yy++) set(l, x, yy, z, g && yy <= y + 2 ? Blocks.AIR.defaultBlockState()
-							: (yy == y ? Blocks.MOSSY_STONE_BRICKS : Blocks.STONE_BRICKS).defaultBlockState());
+					for (int yy = y; yy <= y + 2; yy++) {
+						if (g) set(l, x, yy, z, beasts ? Blocks.IRON_BARS : Blocks.AIR);
+						else set(l, x, yy, z, yy == y ? Blocks.MOSSY_STONE_BRICKS : yy == y + 2 ? Blocks.CHISELED_STONE_BRICKS : Blocks.STONE_BRICKS);
+					}
 					if (!g) set(l, x, y + 3, z, Blocks.STONE_BRICK_WALL);
 					continue;
 				}
-				// gradins : un rang par bloc de rayon, une marche plus haut à chaque rang
-				if (d > RA + 1 && d <= RA + 1 + TIERS) {
+				// gradins : un rang par bloc de rayon ; escaliers de circulation (plus clairs) tous les 30°
+				if (d > RA + 1 && d <= R0) {
 					int t = (int) Math.ceil(d - RA - 1);
 					int top = y + 2 + t;
-					if (g && t <= TIERS) {
+					if (g) {
 						for (int yy = y; yy < y + 4; yy++) set(l, x, yy, z, Blocks.AIR);
-						for (int yy = y + 4; yy <= top; yy++) set(l, x, yy, z, Blocks.STONE_BRICKS);
+						set(l, x, y + 4, z, stair(Blocks.STONE_BRICK_STAIRS, out(dx, dz), true));
+						for (int yy = y + 5; yy <= top; yy++) set(l, x, yy, z, Blocks.STONE_BRICKS);
+						set(l, x, top, z, stair(Blocks.SANDSTONE_STAIRS, out(dx, dz), false));
 						continue;
 					}
+					double a = ang(dx, dz);
+					boolean aisle = Math.abs(Math.sin(a * 6)) < 0.07;
 					for (int yy = y; yy < top; yy++) set(l, x, yy, z, Blocks.STONE_BRICKS);
-					set(l, x, top, z, stair(t % 2 == 0 ? Blocks.SMOOTH_SANDSTONE_STAIRS : Blocks.SANDSTONE_STAIRS, out(dx, dz), false));
+					Block seat = aisle ? Blocks.POLISHED_ANDESITE_STAIRS : t % 3 == 0 ? Blocks.SMOOTH_SANDSTONE_STAIRS : Blocks.SANDSTONE_STAIRS;
+					set(l, x, top, z, stair(seat, out(dx, dz), false));
 				}
 			}
 	}
 
 	private static void facade(ServerLevel l, int cx, int y, int cz) {
 		Block[] pal = {Blocks.MOSSY_STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE};
-		int R0 = RA + 1 + TIERS, H = TIERS + 8;
-		for (int dx = -R0 - 3; dx <= R0 + 3; dx++)
-			for (int dz = -R0 - 3; dz <= R0 + 3; dz++) {
+		int bays = 36;
+		for (int dx = -R0 - 4; dx <= R0 + 4; dx++)
+			for (int dz = -R0 - 4; dz <= R0 + 4; dz++) {
 				double d = ed(dx, dz);
-				if (d <= R0 || d > R0 + 1.5) continue;
+				if (d <= R0 || d > R0 + 2.5) continue;
 				int x = cx + dx, z = cz + dz;
-				double a = Math.atan2(dz / (double) RB, dx / (double) RA);
-				boolean pier = Math.cos(a * 20) > 0.55;
+				boolean outer = d > R0 + 1.5; // rang extérieur : pilastres en saillie
+				double a = ang(dx, dz);
+				// position dans la travée : 0 au centre de l'arche, 1 au pilier
+				double u = Math.abs(((a / (2 * Math.PI) * bays) % 1 + 1) % 1 - 0.5) * 2;
+				boolean pier = u > 0.62;
+				if (outer && !pier) continue;
+				double half = 0.62; // demi-largeur de l'arche en « u »
+				double arc = Math.sqrt(Math.max(0, 1 - (u / half) * (u / half)));
 				for (int yy = y; yy <= y + H; yy++) {
 					int k = yy - y;
-					boolean g = gate(dx, dz) && k <= 3;
-					boolean arch1 = !pier && k >= 1 && k <= 3;
-					boolean arch2 = !pier && k >= 6 && k <= 8;
-					if (g || arch1 || arch2) {
+					boolean g = gate(dx, dz) && k <= 4;
+					// trois niveaux : grandes arcades (1-5), arcades (8-11), attique à fenêtres carrées (15-16)
+					boolean a1 = !pier && k >= 1 && k <= 3 + (int) Math.round(arc * 2);
+					boolean a2 = !pier && k >= 8 && k <= 9 + (int) Math.round(arc * 2);
+					boolean a3 = !pier && u < 0.3 && (k == 15 || k == 16);
+					if (g || (!outer && (a1 || a2 || a3))) {
 						set(l, x, yy, z, Blocks.AIR);
 						continue;
 					}
-					set(l, x, yy, z, com.carlostm2.rpgmod.world.BuildKit.grad(pal, x, yy, z, k / (double) H, 1.4));
+					BlockState st = com.carlostm2.rpgmod.world.BuildKit.grad(pal, x, yy, z, k / (double) H, 1.4);
+					if (outer) st = (k == 6 || k == 13) ? Blocks.CHISELED_SANDSTONE.defaultBlockState() : Blocks.CUT_SANDSTONE.defaultBlockState();
+					set(l, x, yy, z, st);
 				}
-				// cordon et corniche
-				set(l, x, y + 5, z, Blocks.CHISELED_SANDSTONE);
-				if (pier) set(l, x, y + H + 1, z, Blocks.SANDSTONE_WALL);
-			}
-		// arrière des arcades : un rang de dalles pour fermer le promenoir
-		for (int dx = -R0 - 3; dx <= R0 + 3; dx++)
-			for (int dz = -R0 - 3; dz <= R0 + 3; dz++) {
-				double d = ed(dx, dz);
-				if (d > R0 - 1 && d <= R0 && !gate(dx, dz)) set(l, cx + dx, y + 4, cz + dz, Blocks.STONE_BRICKS);
+				// cordons entre les niveaux, corniche finale
+				if (!outer) {
+					set(l, x, y + 6, z, Blocks.SMOOTH_SANDSTONE);
+					set(l, x, y + 13, z, Blocks.SMOOTH_SANDSTONE);
+				}
+				set(l, x, y + H + 1, z, outer ? Blocks.SANDSTONE_WALL.defaultBlockState() : stair(Blocks.SANDSTONE_STAIRS, out(dx, dz).getOpposite(), false));
 			}
 	}
 
 	private static void details(ServerLevel l, int cx, int y, int cz) {
-		int R0 = RA + 1 + TIERS, H = TIERS + 8;
-		// braseros au sommet tous les 30°
-		for (int k = 0; k < 12; k++) {
-			double a = k * Math.PI / 6 + Math.PI / 12;
-			int x = cx + (int) Math.round(Math.cos(a) * (R0 + 0.5)), z = cz + (int) Math.round(Math.sin(a) * (R0 + 0.5) * RB / RA);
-			set(l, x, y + H + 1, z, Blocks.CAMPFIRE);
+		// braseros en couronne sur la corniche
+		for (int k = 0; k < 18; k++) {
+			double a = k * Math.PI / 9 + Math.PI / 18;
+			int x = cx + (int) Math.round(Math.cos(a) * (R0 + 1)), z = cz + (int) Math.round(Math.sin(a) * (R0 + 1) * RB / RA);
+			set(l, x, y + H + 2, z, Blocks.CAMPFIRE);
 		}
-		// torchères aux portes
-		for (int[] g : new int[][]{{RA + 1, 0}, {-RA - 1, 0}, {0, RB + 1}, {0, -RB - 1}})
-			for (int s : new int[]{-2, 2}) {
-				int x = cx + g[0] + (g[1] != 0 ? s : 0), z = cz + g[1] + (g[0] != 0 ? s : 0);
-				set(l, x, y + 3, z, Blocks.LANTERN);
-			}
-		// cloche dorée au bord nord de la piste, sur un socle
+		// lanternes sur le mur de la piste
+		for (int k = 0; k < 24; k++) {
+			double a = k * Math.PI / 12 + Math.PI / 24;
+			int x = cx + (int) Math.round(Math.cos(a) * (RA + 0.6)), z = cz + (int) Math.round(Math.sin(a) * (RA + 0.6) * RB / RA);
+			if (!gate(x - cx, z - cz)) set(l, x, y + 3, z, Blocks.LANTERN);
+		}
+		// colonnes brisées sur la piste (abris)
+		int[][] cols = {{-11, -6, 4}, {11, 6, 3}, {-9, 8, 2}, {10, -7, 5}};
+		for (int[] c : cols) {
+			int x = cx + c[0], z = cz + c[1];
+			set(l, x, y - 1, z, Blocks.CHISELED_SANDSTONE);
+			for (int k = 0; k < c[2]; k++) set(l, x, y + k, z, k == c[2] - 1 ? Blocks.CHISELED_QUARTZ_BLOCK : Blocks.QUARTZ_PILLAR);
+			for (Direction d : Direction.Plane.HORIZONTAL) set(l, x + d.getStepX(), y, z + d.getStepZ(), stair(Blocks.SANDSTONE_STAIRS, d.getOpposite(), false));
+			set(l, x + 2, y, z + 1, Blocks.COBBLESTONE_SLAB);
+			set(l, x - 1, y, z + 2, Blocks.COBBLESTONE_SLAB);
+		}
+		// loge d'honneur au nord, au-dessus de la cloche
 		int bz = cz - RB + 2;
+		int ly = y + 2 + 4, lz0 = cz - RB - 4, lz1 = cz - RB - 2;
+		for (int x = cx - 4; x <= cx + 4; x++)
+			for (int z = lz0 - 1; z <= lz1 + 1; z++) {
+				set(l, x, ly, z, Math.abs(x - cx) == 4 || z == lz1 + 1 ? Blocks.GOLD_BLOCK : Blocks.RED_NETHER_BRICKS);
+				for (int yy = ly + 1; yy <= ly + 4; yy++) set(l, x, yy, z, Blocks.AIR);
+			}
+		for (int x : new int[]{cx - 4, cx + 4})
+			for (int z : new int[]{lz1 + 1, lz0 - 1})
+				for (int yy = ly + 1; yy <= ly + 4; yy++) set(l, x, yy, z, Blocks.QUARTZ_PILLAR);
+		for (int x = cx - 5; x <= cx + 5; x++)
+			for (int z = lz0 - 2; z <= lz1 + 2; z++) set(l, x, ly + 5, z, Interiors2.slab(Blocks.SMOOTH_QUARTZ_SLAB));
+		for (int x = cx - 3; x <= cx + 3; x += 2) set(l, x, ly + 1, lz0, stair(Blocks.DARK_OAK_STAIRS, Direction.NORTH, false));
+		set(l, cx, ly + 1, lz0 - 1, Blocks.GOLD_BLOCK);
+		set(l, cx, ly + 2, lz0 - 1, Blocks.LANTERN);
+		// cloche dorée au bord nord de la piste, sur un socle
 		set(l, cx, y - 1, bz, Blocks.GOLD_BLOCK);
 		set(l, cx, y, bz, Blocks.GOLD_BLOCK);
 		set(l, cx, y + 1, bz, com.carlostm2.rpgmod.world.Interiors.prop(com.carlostm2.rpgmod.world.Interiors.prop(Blocks.BELL.defaultBlockState(),
@@ -208,12 +264,19 @@ public final class Arena {
 		for (Direction d : Direction.Plane.HORIZONTAL) set(l, cx + d.getStepX(), y, bz + d.getStepZ(), stair(Blocks.POLISHED_BLACKSTONE_STAIRS, d.getOpposite(), false));
 		label(l, cx + 0.5, y + 3.4, bz + 0.5, Component.literal("Arène des Champions").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 		label(l, cx + 0.5, y + 3.05, bz + 0.5, Component.literal("Sonne la cloche : 5 vagues à ton niveau").withStyle(ChatFormatting.GRAY));
-		// râteliers d'armes et tonneaux contre le mur de la piste, côté sud
-		for (int s : new int[]{-5, 5}) {
-			int x = cx + s, z = cz + RB - 1;
-			set(l, x, y, z, Blocks.BARREL);
-			set(l, x + 1, y, z, Blocks.GRINDSTONE);
-			set(l, x - 1, y, z, Blocks.HAY_BLOCK);
+		// râteliers et tonneaux près des portes des fauves
+		for (int s : new int[]{-1, 1}) {
+			int x = cx + s * (RA - 2);
+			set(l, x, y, cz + 3, Blocks.BARREL);
+			set(l, x, y, cz - 3, Blocks.GRINDSTONE);
+			set(l, x, y, cz + 4, Blocks.HAY_BLOCK);
+		}
+	}
+
+	/** Petits utilitaires de blocs. */
+	static final class Interiors2 {
+		static BlockState slab(Block b) {
+			return com.carlostm2.rpgmod.world.Interiors.prop(b.defaultBlockState(), "type", "bottom");
 		}
 	}
 
@@ -240,6 +303,7 @@ public final class Arena {
 		final ServerBossEvent bar;
 		final int mobLevel;
 		int wave = 0, pause = 60, away;
+		final long started;
 		boolean over;
 
 		Run(ServerLevel level, BlockPos bell, List<ServerPlayer> ps, int mobLevel) {
@@ -249,6 +313,7 @@ public final class Arena {
 			this.mobLevel = mobLevel;
 			for (ServerPlayer p : ps) players.add(p.getUUID());
 			bar = new ServerBossEvent(UUID.randomUUID(), Component.literal("Arène des Champions"), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.NOTCHED_6);
+			started = level.getGameTime();
 		}
 
 		public int wave() {
@@ -308,6 +373,11 @@ public final class Arena {
 	public static Run start(ServerLevel l, BlockPos bell, List<ServerPlayer> ps, int mobLevel) {
 		Run r = new Run(l, bell, ps, mobLevel);
 		RUNS.add(r);
+		// coffre du champion de la victoire précédente : vidé et retiré
+		if (l.getBlockState(r.centre).is(Blocks.CHEST)) {
+			if (l.getBlockEntity(r.centre) instanceof net.minecraft.world.Container c) c.clearContent();
+			l.setBlock(r.centre, Blocks.AIR.defaultBlockState(), 3);
+		}
 		for (ServerPlayer p : ps) {
 			LAST.put(p.getUUID(), l.getGameTime());
 			r.bar.addPlayer(p);
@@ -424,8 +494,14 @@ public final class Arena {
 			return;
 		}
 		ServerLevel l = r.level;
+		long secs = (l.getGameTime() - r.started) / 20;
+		// coffre du champion au centre de la piste
+		l.setBlock(r.centre, Blocks.CHEST.defaultBlockState(), 3);
+		for (int k = 0; k < 3; k++) com.carlostm2.rpgmod.world.Ruins.fill(l, r.centre, r.mobLevel + 3, l.getRandom());
+		com.carlostm2.rpgmod.mob.Mimics.unmark(l, r.centre);
 		for (ServerPlayer p : ps) {
 			if (p.distanceToSqr(r.centre.getX(), r.centre.getY(), r.centre.getZ()) > 64 * 64) continue;
+			msg(p, "Temps : " + secs / 60 + " min " + secs % 60 + " s. Le coffre du champion t'attend au centre de la piste.", ChatFormatting.GOLD);
 			reward(p, r.mobLevel);
 			title(p, "Victoire !", "La foule scande ton nom", ChatFormatting.GOLD);
 		}

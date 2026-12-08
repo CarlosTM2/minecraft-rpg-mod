@@ -65,6 +65,14 @@ public final class Mimics {
 		at(l).setAttached(MIMICS, list);
 	}
 
+	public static void unmark(ServerLevel l, BlockPos chest) {
+		List<Long> list = at(l).getAttached(MIMICS);
+		if (list == null || !list.contains(chest.asLong())) return;
+		List<Long> nl = new ArrayList<>(list);
+		nl.remove(Long.valueOf(chest.asLong()));
+		at(l).setAttached(MIMICS, nl);
+	}
+
 	public static boolean isMimic(ServerLevel l, BlockPos chest) {
 		List<Long> list = at(l).getAttached(MIMICS);
 		return list != null && list.contains(chest.asLong());

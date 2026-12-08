@@ -225,12 +225,12 @@ public final class RpgCommands {
 								.executes(ctx -> {
 									var src = ctx.getSource();
 									var p = src.getPosition();
-									var steps = com.carlostm2.rpgmod.dungeon.Arena.steps(src.getLevel(), (int) p.x, (int) p.y, (int) p.z + 40);
+									var steps = com.carlostm2.rpgmod.dungeon.Arena.steps(src.getLevel(), (int) p.x, (int) p.y, (int) p.z + 55);
 									com.carlostm2.rpgmod.spell.Tasks.repeat(2, steps.size(), i -> {
 										steps.get(i).run();
 										return true;
 									});
-									src.sendSuccess(() -> Component.literal("Arène des Champions en construction (40 blocs au sud)."), true);
+									src.sendSuccess(() -> Component.literal("Arène des Champions en construction (55 blocs au sud)."), true);
 									return 1;
 								}))
 						.then(Commands.literal("halle")
