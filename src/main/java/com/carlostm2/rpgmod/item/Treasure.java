@@ -79,6 +79,7 @@ public final class Treasure {
 		double a = r.nextDouble() * Math.PI * 2;
 		int d = 80 + r.nextInt(81);
 		int x = p.getBlockX() + (int) Math.round(Math.cos(a) * d), z = p.getBlockZ() + (int) Math.round(Math.sin(a) * d);
+		l.getChunk(x >> 4, z >> 4); // génère et charge le tronçon : sans lui, la hauteur vaut le fond du monde
 		int top = l.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
 		BlockPos chest = new BlockPos(x, top - 3, z);
 		l.setBlock(chest, Blocks.CHEST.defaultBlockState(), 2);
