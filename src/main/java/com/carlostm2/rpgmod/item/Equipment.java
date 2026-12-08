@@ -109,7 +109,16 @@ public final class Equipment {
 		Jewel.Type wanted = types.isEmpty() ? Jewel.Type.ANNEAU : types.get(Math.floorMod(typeIndex, types.size()));
 		for (Item j : all) if (JEWEL_TYPE.get(j) == wanted) ofType.add(j);
 		Item pick = ofType.isEmpty() ? all.get(0) : ofType.get(random == null ? 0 : random.nextInt(ofType.size()));
-		return makeSetPiece(createJewel(pick, level, rarity, random), set, wanted.displayName);
+		ItemStack js = makeSetPiece(createJewel(pick, level, rarity, random), set, wanted.displayName);
+		if (ItemProfiles.classOf(set) != null) {
+			RpgItemData d = js.get(RpgItems.DATA);
+			if (d != null) {
+				java.util.Map<String, Integer> aff = new java.util.HashMap<>(d.affixes());
+				ItemProfiles.classSpellLine(aff, set, 4 + Math.floorMod(typeIndex, 4), rarity);
+				js.set(RpgItems.DATA, new RpgItemData(d.rarity(), d.level(), aff, d.set()));
+			}
+		}
+		return js;
 	}
 
 	public static Jewel.Type jewelType(ItemStack stack) {
@@ -148,6 +157,7 @@ public final class Equipment {
 		Map<String, Integer> armorAffixes = RpgItems.rollAffixes(level, rarity, random, null, Math.max(0, rarity.affixes - 2));
 		ItemProfiles.roll(armorAffixes, set, piece, level, rarity, random);
 		ItemProfiles.maybeSpellLine(armorAffixes, level, rarity, random);
+		ItemProfiles.classSpellLine(armorAffixes, set, piece, rarity);
 		com.carlostm2.rpgmod.rpg.ElementStats.roll(armorAffixes, level, rarity, random, 0.12f, 0.35f);
 		stack.set(RpgItems.DATA, new RpgItemData(rarity.name(), level, armorAffixes));
 		// Comme sur Wynncraft, chaque pièce d'armure donne des PV.
@@ -231,7 +241,8 @@ public final class Equipment {
 	/** Somme des effets génériques des panoplies actives (petites panoplies). */
 	public static int setEffect(Player p, ArmorSet.Effect effect) {
 		int total = 0;
-		for (ArmorSet s : ArmorSet.values()) if (s.effect == effect && pieces(p, s) >= s.effectAt()) total += s.effectValue;
+		for (ArmorSet s : ArmorSet.values())
+			if (s.effect == effect && pieces(p, s) >= s.effectAt() && ItemProfiles.setAppliesTo(p, s)) total += s.effectValue;
 		return total;
 	}
 
@@ -242,6 +253,6 @@ public final class Equipment {
 	}
 
 	public static boolean fullSet(Player p, ArmorSet set) {
-		return pieces(p, set) >= set.effectAt();
+		return pieces(p, set) >= set.effectAt() && ItemProfiles.setAppliesTo(p, set);
 	}
 }

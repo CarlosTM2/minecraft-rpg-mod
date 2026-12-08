@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:maitre_du_temple"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:maitre_du_temple"
+   }
+  ]
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:traqueur"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:traqueur"
+   }
+  ]
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:lame_nuit"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:lame_nuit"
+   }
+  ]
+ }
+}

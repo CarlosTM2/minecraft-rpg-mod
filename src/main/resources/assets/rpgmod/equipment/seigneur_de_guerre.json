@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:seigneur_de_guerre"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:seigneur_de_guerre"
+   }
+  ]
+ }
+}

@@ -39,6 +39,18 @@ public enum ArmorSet {
 	DRUIDE("druide", "Druide", 0x5A8034, new int[]{1, 4, 3, 1}, Stat.SAGESSE, 10, null, 45, mask(0, 1, 2, 4, 7), Effect.MANA, 25),
 	SAMOURAI("samourai", "Samouraï", 0x9A2020, new int[]{3, 6, 5, 3}, Stat.FORCE, 12, null, 62, mask(0, 1, 2, 3, 8), Effect.CRIT, 10),
 	NECROMANCIEN("necromancien", "Nécromancien", 0x58C060, new int[]{2, 6, 5, 2}, Stat.INTELLIGENCE, 14, null, 88, mask(0, 1, 2, 3, 4, 5), Effect.VOL_DE_VIE, 5),
+	// Panoplies de classe (niveau 130, à la Dofus) : chaque pièce renforce un sort précis de la classe, et le bonus de
+	// panoplie ne s'applique qu'à cette classe (ou en deuxième classe).
+	SEIGNEUR_DE_GUERRE("seigneur_de_guerre", "Seigneur de guerre", 0xC0392B, new int[]{4, 9, 8, 4}, Stat.FORCE, 18, null, 130, FULL(), Effect.DEGATS, 12),
+	BASTION("bastion", "Bastion", 0x95A5A6, new int[]{5, 10, 9, 5}, Stat.VITALITE, 18, null, 130, FULL(), Effect.DEFENSE, 14),
+	LAME_NUIT("lame_nuit", "Lame-nuit", 0x2C3E50, new int[]{3, 7, 6, 3}, Stat.AGILITE, 18, null, 130, FULL(), Effect.CRIT, 12),
+	MAITRE_DU_TEMPLE("maitre_du_temple", "Maître du temple", 0xE67E22, new int[]{3, 7, 6, 3}, Stat.SAGESSE, 18, null, 130, FULL(), Effect.VITESSE, 14),
+	TRAQUEUR("traqueur", "Traqueur", 0x27AE60, new int[]{3, 7, 6, 3}, Stat.AGILITE, 18, null, 130, FULL(), Effect.DEGATS, 12),
+	ARCHIMAGE("archimage", "Archimage", 0x2980B9, new int[]{2, 6, 5, 2}, Stat.INTELLIGENCE, 20, null, 130, FULL(), Effect.SORTS, 15),
+	HOPLITE("hoplite", "Hoplite", 0xF1C40F, new int[]{4, 8, 7, 4}, Stat.FORCE, 18, null, 130, FULL(), Effect.DEGATS, 12),
+	MOISSONNEUR("moissonneur", "Moissonneur", 0x8E44AD, new int[]{3, 7, 6, 3}, Stat.CHANCE, 18, null, 130, FULL(), Effect.VOL_DE_VIE, 6),
+	CHAMAN("chaman", "Chaman", 0x1ABC9C, new int[]{2, 6, 5, 2}, Stat.SAGESSE, 20, null, 130, FULL(), Effect.SORTS, 15),
+	ARTIFICIER("artificier", "Artificier", 0x7F8C8D, new int[]{3, 7, 6, 3}, Stat.INTELLIGENCE, 18, null, 130, FULL(), Effect.SORTS, 12),
 	// Petites et moyennes panoplies.
 	DUELLISTE("duelliste", "Duelliste", 0xD35400, new int[]{2, 5, 4, 2}, Stat.FORCE, 5, null, 9, mask(5, 8), Effect.DEGATS, 8),
 	VOYAGEUR("voyageur", "Voyageur", 0x48C9B0, new int[]{1, 3, 2, 2}, Stat.AGILITE, 6, null, 4, mask(3, 7, 5), Effect.VITESSE, 8),
@@ -222,6 +234,16 @@ public enum ArmorSet {
 			case DRUIDE -> "du Druide";
 			case SAMOURAI -> "du Samouraï";
 			case NECROMANCIEN -> "du Nécromancien";
+			case SEIGNEUR_DE_GUERRE -> "du Seigneur de guerre";
+			case BASTION -> "du Bastion";
+			case LAME_NUIT -> "de la Lame-nuit";
+			case MAITRE_DU_TEMPLE -> "du Maître du temple";
+			case TRAQUEUR -> "du Traqueur";
+			case ARCHIMAGE -> "de l'Archimage";
+			case HOPLITE -> "de l'Hoplite";
+			case MOISSONNEUR -> "du Moissonneur";
+			case CHAMAN -> "du Chaman";
+			case ARTIFICIER -> "de l'Artificier";
 		};
 	}
 }

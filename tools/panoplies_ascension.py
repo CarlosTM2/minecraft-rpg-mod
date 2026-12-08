@@ -20,6 +20,16 @@ SETS = {
     'druide':   (['#14200c', '#243a14', '#3a5a20', '#5a8034', '#8ab060'], ('#5a3a1a', '#a87a40'), ('#3a8a2a', '#c0ff80'), 'du Druide', 'Druid', ['#2a1a0c', '#3e2814', '#5a3c20', '#7a5430', '#9a7048']),
     'samourai': (['#1a0808', '#3a0e0e', '#6a1414', '#9a2020', '#d04040'], ('#2a2a2a', '#d0b060'), ('#ffffff', '#ffe0a0'), 'du Samouraï', 'Samurai', ['#0a0a14', '#141428', '#20203c', '#2e2e54', '#40406c']),
     'necromancien': (['#141414', '#262426', '#3a3638', '#58524e', '#8a8278'], ('#3a5a3a', '#80ff90'), ('#20a040', '#a0ffb0'), 'du Nécromancien', 'Necromancer', ['#0a140a', '#122012', '#1c301c', '#284428', '#385c38']),
+    'seigneur_de_guerre': (['#290c09', '#521913', '#84281e', '#c63c2e', '#e0847a'], ('#6a5014', '#f0c850'), ('#ffffff', '#ffe0a0'), 'du Seigneur de guerre', 'Warlord', ['#1b1b17', '#36362f', '#57574b', '#828271', '#b3b3a7']),
+    'bastion': (['#161c1c', '#2c3839', '#475a5c', '#6a888a', '#a2b6b7'], ('#3a5a8a', '#a0c8ff'), ('#2a70c0', '#c0e0ff'), 'du Bastion', 'Bulwark', ['#0e1424', '#1d2948', '#2e4174', '#4562af', '#8a9dd0']),
+    'lame_nuit': (['#101822', '#213144', '#354f6d', '#5076a3', '#91abc9'], ('#3a3a4a', '#b0b0c8'), ('#6a2ac0', '#e0b0ff'), 'de la Lame-nuit', 'Nightblade', ['#14141e', '#28283d', '#414161', '#616192', '#9d9dbd']),
+    'maitre_du_temple': (['#2c1806', '#59300c', '#8e4d14', '#d6741e', '#eaa970'], ('#7a5a1a', '#ffe08a'), ('#c02020', '#ffa0a0'), 'du Maître du temple', 'Temple Master', ['#281e0a', '#513d14', '#826220', '#c49330', '#debd7c']),
+    'traqueur': (['#092917', '#13522e', '#1e8449', '#2ec66e', '#7ae0a5'], ('#5a3a1a', '#c89a5a'), ('#f0a020', '#ffe0a0'), 'du Traqueur', 'Tracker', ['#23190f', '#47321e', '#725030', '#ac7848', '#ceab8c']),
+    'archimage': (['#091c29', '#133952', '#1e5c84', '#2e8ac6', '#7ab7e0'], ('#9a7414', '#ffd24a'), ('#8a20d0', '#e8b0ff'), 'de l\'Archimage', 'Archmage', ['#0b0b27', '#17174e', '#26267c', '#3939bb', '#8282d8']),
+    'hoplite': (['#2c2506', '#594a0c', '#8e7614', '#d6b11e', '#ead270'], ('#7a2a10', '#e06a3a'), ('#2060c0', '#a0d0ff'), 'de l\'Hoplite', 'Hoplite', ['#2a0808', '#541111', '#861c1c', '#c92a2a', '#e27878']),
+    'moissonneur': (['#1e0e24', '#3c1c49', '#602d75', '#9044b0', '#bc89d1'], ('#2a2a2a', '#c0c0c0'), ('#30c060', '#b0ffc0'), 'du Moissonneur', 'Reaper', ['#1a1818', '#353030', '#554d4d', '#807474', '#b1a9a9']),
+    'chaman': (['#062c24', '#0d5849', '#158d75', '#20d3b0', '#71e9d1'], ('#6a4a2a', '#c8a070'), ('#e05020', '#ffc080'), 'du Chaman', 'Shaman', ['#28150a', '#502b15', '#804423', '#c06734', '#dba07e']),
+    'artificier': (['#161b1c', '#2d3738', '#495859', '#6d8586', '#a5b4b5'], ('#8a4a14', '#e8a040'), ('#20a0d0', '#a0f0ff'), 'de l\'Artificier', 'Artificer', ['#23190f', '#47331e', '#715131', '#aa7a4a', '#cdad8d']),
     'forgeron': (['#1e1e22', '#36363c', '#55555c', '#7e7e86', '#b0b0b8'], ('#6a3a14', '#d08040'), ('#c04010', '#ffa040'), 'du Forgeron', 'Smith', ['#2a1608', '#40220e', '#5a3216', '#764420', '#94582c']),
 }
 PIECES = [('casque', 'Casque', 'Helmet'), ('plastron', 'Plastron', 'Chestplate'), ('jambieres', 'Jambières', 'Leggings'), ('bottes', 'Bottes', 'Boots')]
@@ -136,10 +146,20 @@ EMBLEMS = {
     'druide':   ["...GG.", "..gGG.", ".gGg..", "gGg...", "tt...."],   # feuille
     'samourai': ["..TT..", ".T..T.", "T.GG.T", ".T..T.", "..TT.."],   # mon
     'necromancien': ["..TT..", ".TTTT.", "TgTTgT", ".TTTT.", ".T..T."],  # crâne
+    'seigneur_de_guerre': ["T.GG.T", "TTGGTT", "..TT..", "..TT..", ".TTTT."],
+    'bastion': ["TTTTTT", "TgGGgT", "TgGGgT", ".TggT.", "..TT.."],
+    'lame_nuit': ["....GT", "...GT.", "..GT..", ".GT...", "TT...."],
+    'maitre_du_temple': ["..TT..", ".T..T.", "T.GG.T", "T.GG.T", ".TTTT."],
+    'traqueur': ["..G...", ".GTT..", "GTTTTT", ".GTT..", "..G..."],
+    'archimage': ["..G...", ".GGG..", "GGTGG.", ".GGG..", "..G..."],
+    'hoplite': ["..TT..", ".TGGT.", ".TGGT.", "..TT..", "..TT.."],
+    'moissonneur': ["TTTTT.", "....TT", "....T.", "...T..", "..T..."],
+    'chaman': ["G....G", ".T..T.", "..TT..", ".TGGT.", "..TT.."],
+    'artificier': [".T..T.", "TTGGTT", ".TGGT.", "TTGGTT", ".T..T."],
     'forgeron': [".TTTT.", ".TTTT.", "..TT..", "..TT..", "..TT.."],   # marteau
 }
 # Visière fermée (fentes lumineuses) ou ouverte en T (le visage du joueur reste visible).
-CLOSED = {'chronos', 'eclipse', 'brasier', 'sang_noir', 'samourai', 'necromancien'}
+CLOSED = {'chronos', 'eclipse', 'brasier', 'sang_noir', 'samourai', 'necromancien', 'seigneur_de_guerre', 'bastion', 'lame_nuit', 'hoplite', 'moissonneur'}
 
 
 class Painter:

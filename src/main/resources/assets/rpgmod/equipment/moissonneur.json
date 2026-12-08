@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:moissonneur"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:moissonneur"
+   }
+  ]
+ }
+}

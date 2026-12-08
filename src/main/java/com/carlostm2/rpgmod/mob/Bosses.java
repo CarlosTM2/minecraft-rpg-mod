@@ -183,6 +183,17 @@ public final class Bosses {
 			}
 			for (Material m : signatureMaterials()) drop.accept(new ItemStack(Materials.item(m), 2 + r.nextInt(3)));
 			com.carlostm2.rpgmod.item.Relics.maybeDrop(getType(), r, drop);
+			// Panoplie de classe : 12 % de chances d'une pièce pour la classe du joueur le plus proche (boss de niveau 120+).
+			if (lvl >= 120 && r.nextFloat() < 0.12f) {
+				Player near = level().getNearestPlayer(this, 48);
+				if (near != null) {
+					var cs = com.carlostm2.rpgmod.item.ItemProfiles.classSet(com.carlostm2.rpgmod.rpg.RpgAttachments.get(near).clazz().orElse(com.carlostm2.rpgmod.rpg.RpgClass.GUERRIER));
+					if (cs != null) {
+						var pcs = cs.armorPieces();
+						drop.accept(Equipment.createArmor(cs, pcs.get(r.nextInt(pcs.size())), Math.max(cs.minLevel, lvl), rarity, r));
+					}
+				}
+			}
 			if (r.nextFloat() < 0.5f) drop.accept(new ItemStack(Materials.item(Material.CRISTAL_ELEMENTAIRE)));
 			drop.accept(new ItemStack(Economy.ARGENT, Math.min(99, 5 + lvl / 2)));
 			if (lvl >= 50) drop.accept(new ItemStack(Economy.OR, 1 + lvl / 50));

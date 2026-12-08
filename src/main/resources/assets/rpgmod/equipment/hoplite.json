@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:hoplite"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:hoplite"
+   }
+  ]
+ }
+}

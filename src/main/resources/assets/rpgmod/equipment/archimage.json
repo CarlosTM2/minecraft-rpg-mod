@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:archimage"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:archimage"
+   }
+  ]
+ }
+}

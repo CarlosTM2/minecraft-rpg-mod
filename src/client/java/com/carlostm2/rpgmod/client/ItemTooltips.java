@@ -151,6 +151,10 @@ public final class ItemTooltips {
 					String lab = com.carlostm2.rpgmod.item.ItemProfiles.label(sk);
 					lines.add(at++, Component.literal("+" + v + (lab.startsWith("%") ? " " : " ") + lab).withStyle(ChatFormatting.DARK_GREEN));
 				}
+				var csSet = com.carlostm2.rpgmod.item.Equipment.setOf(stack);
+				var csClass = csSet == null ? null : com.carlostm2.rpgmod.item.ItemProfiles.classOf(csSet);
+				if (csClass != null)
+					lines.add(at++, Component.literal("⚜ Panoplie de classe : " + csClass.displayName + " (bonus réservé à cette classe)").withStyle(ChatFormatting.GOLD));
 				var relic = com.carlostm2.rpgmod.item.Relics.of(stack);
 				if (relic != null) {
 					lines.add(at++, Component.literal("✹ Pouvoir : " + relic.power).withStyle(ChatFormatting.GOLD));

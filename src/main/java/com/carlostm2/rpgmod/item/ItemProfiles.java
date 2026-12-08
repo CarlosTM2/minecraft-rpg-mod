@@ -66,6 +66,16 @@ public final class ItemProfiles {
 		PROFILES.put(ArmorSet.SAMOURAI, p(com.carlostm2.rpgmod.rpg.Stat.FORCE, 0.5, com.carlostm2.rpgmod.rpg.Stat.AGILITE, 0.3, CRITIQUE, 0.4));
 		PROFILES.put(ArmorSet.NECROMANCIEN, p(com.carlostm2.rpgmod.rpg.Stat.INTELLIGENCE, 0.5, com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.3, d(Element.OMBRE), 0.4));
 		PROFILES.put(ArmorSet.FORGERON, p(com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.5, com.carlostm2.rpgmod.rpg.Stat.FORCE, 0.3, RENVOI, 0.3));
+		PROFILES.put(ArmorSet.SEIGNEUR_DE_GUERRE, p(com.carlostm2.rpgmod.rpg.Stat.FORCE, 0.6, com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.3, CRITIQUE, 0.2));
+		PROFILES.put(ArmorSet.BASTION, p(com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.6, com.carlostm2.rpgmod.rpg.Stat.FORCE, 0.2, RENVOI, 0.4));
+		PROFILES.put(ArmorSet.LAME_NUIT, p(com.carlostm2.rpgmod.rpg.Stat.AGILITE, 0.6, com.carlostm2.rpgmod.rpg.Stat.CHANCE, 0.2, CRITIQUE, 0.4));
+		PROFILES.put(ArmorSet.MAITRE_DU_TEMPLE, p(com.carlostm2.rpgmod.rpg.Stat.SAGESSE, 0.5, com.carlostm2.rpgmod.rpg.Stat.AGILITE, 0.3, com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.2));
+		PROFILES.put(ArmorSet.TRAQUEUR, p(com.carlostm2.rpgmod.rpg.Stat.AGILITE, 0.6, CRITIQUE, 0.3, PROSPECTION, 0.2));
+		PROFILES.put(ArmorSet.ARCHIMAGE, p(com.carlostm2.rpgmod.rpg.Stat.INTELLIGENCE, 0.6, com.carlostm2.rpgmod.rpg.Stat.SAGESSE, 0.3, CRITIQUE, 0.2));
+		PROFILES.put(ArmorSet.HOPLITE, p(com.carlostm2.rpgmod.rpg.Stat.FORCE, 0.5, com.carlostm2.rpgmod.rpg.Stat.AGILITE, 0.3, com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.2));
+		PROFILES.put(ArmorSet.MOISSONNEUR, p(com.carlostm2.rpgmod.rpg.Stat.CHANCE, 0.5, com.carlostm2.rpgmod.rpg.Stat.FORCE, 0.3, d(Element.OMBRE), 0.3));
+		PROFILES.put(ArmorSet.CHAMAN, p(com.carlostm2.rpgmod.rpg.Stat.SAGESSE, 0.5, com.carlostm2.rpgmod.rpg.Stat.INTELLIGENCE, 0.3, d(Element.TERRE), 0.3));
+		PROFILES.put(ArmorSet.ARTIFICIER, p(com.carlostm2.rpgmod.rpg.Stat.INTELLIGENCE, 0.5, com.carlostm2.rpgmod.rpg.Stat.FORCE, 0.3, d(Element.FOUDRE), 0.3));
 		PROFILES.put(ArmorSet.SERAPHIN, p(com.carlostm2.rpgmod.rpg.Stat.SAGESSE, 0.4, com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.4, d(Element.LUMIERE), 0.3, r(Element.OMBRE), 0.3, PROSPECTION, 0.2));
 	}
 
@@ -114,6 +124,57 @@ public final class ItemProfiles {
 			int[] r = range(e.getKey(), e.getValue(), 1, level, rarity);
 			out.merge(e.getKey(), random == null ? r[1] : r[0] + random.nextInt(r[1] - r[0] + 1), Integer::sum);
 		}
+	}
+
+	// ------------------------------------------------------------------ panoplies de classe
+
+	private static final Map<ArmorSet, com.carlostm2.rpgmod.rpg.RpgClass> CLASS_SETS = new java.util.EnumMap<>(ArmorSet.class);
+
+	static {
+		CLASS_SETS.put(ArmorSet.SEIGNEUR_DE_GUERRE, com.carlostm2.rpgmod.rpg.RpgClass.GUERRIER);
+		CLASS_SETS.put(ArmorSet.BASTION, com.carlostm2.rpgmod.rpg.RpgClass.GARDIEN);
+		CLASS_SETS.put(ArmorSet.LAME_NUIT, com.carlostm2.rpgmod.rpg.RpgClass.VOLEUR);
+		CLASS_SETS.put(ArmorSet.MAITRE_DU_TEMPLE, com.carlostm2.rpgmod.rpg.RpgClass.MOINE);
+		CLASS_SETS.put(ArmorSet.TRAQUEUR, com.carlostm2.rpgmod.rpg.RpgClass.CHASSEUR);
+		CLASS_SETS.put(ArmorSet.ARCHIMAGE, com.carlostm2.rpgmod.rpg.RpgClass.MAGE);
+		CLASS_SETS.put(ArmorSet.HOPLITE, com.carlostm2.rpgmod.rpg.RpgClass.LANCIER);
+		CLASS_SETS.put(ArmorSet.MOISSONNEUR, com.carlostm2.rpgmod.rpg.RpgClass.FAUCHEUR);
+		CLASS_SETS.put(ArmorSet.CHAMAN, com.carlostm2.rpgmod.rpg.RpgClass.INVOCATEUR);
+		CLASS_SETS.put(ArmorSet.ARTIFICIER, com.carlostm2.rpgmod.rpg.RpgClass.MECANICIEN);
+	}
+
+	/** Classe d'une panoplie de classe, ou null. */
+	public static com.carlostm2.rpgmod.rpg.RpgClass classOf(ArmorSet s) {
+		return CLASS_SETS.get(s);
+	}
+
+	public static ArmorSet classSet(com.carlostm2.rpgmod.rpg.RpgClass c) {
+		for (var e : CLASS_SETS.entrySet()) if (e.getValue() == c) return e.getKey();
+		return null;
+	}
+
+	/** Le bonus de panoplie s'applique-t-il à ce joueur ? (classe principale ou deuxième classe) */
+	public static boolean setAppliesTo(net.minecraft.world.entity.player.Player p, ArmorSet s) {
+		var c = classOf(s);
+		if (c == null) return true;
+		var d = com.carlostm2.rpgmod.rpg.RpgAttachments.get(p);
+		return d.clazz().orElse(null) == c || com.carlostm2.rpgmod.rpg.RpgAttachments.secondClass(p).orElse(null) == c;
+	}
+
+	/**
+	 * Ligne de sort fixe d'une pièce de panoplie de classe : chaque emplacement vise un sort différent de la classe,
+	 * en alternant recharge et dégâts. {@code slot} : 0-3 pour les armures, 4 et plus pour les bijoux.
+	 */
+	public static void classSpellLine(Map<String, Integer> out, ArmorSet set, int slot, ItemRarity rarity) {
+		var c = classOf(set);
+		if (c == null) return;
+		var spells = com.carlostm2.rpgmod.spell.Spells.of(c);
+		if (spells.isEmpty()) return;
+		var sp = spells.get(Math.floorMod(slot * 2 + 1, spells.size()));
+		int bonus = Math.max(0, rarity.ordinal() - ItemRarity.RARE.ordinal());
+		boolean cd = slot % 2 == 0 || sp.baseDamage() <= 0;
+		if (cd) out.merge(SORT_CD + sp.id(), 12 + 2 * bonus, Integer::sum);
+		else out.merge(SORT_DMG + sp.id(), 15 + 3 * bonus, Integer::sum);
 	}
 
 	/** Lignes fixes d'une panoplie (les petites panoplies : leur caractéristique, plus de la vitalité). */

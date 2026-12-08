@@ -338,6 +338,36 @@ public final class SelfTest {
 			error("reliques", e);
 		}
 
+		// Panoplies de classe : chaque pièce porte une ligne de sort de SA classe, et le bonus n'est réservé qu'à elle.
+		try {
+			int sets = 0, lines = 0;
+			String ex = "";
+			for (var cs : com.carlostm2.rpgmod.item.ArmorSet.values()) {
+				var cl = com.carlostm2.rpgmod.item.ItemProfiles.classOf(cs);
+				if (cl == null) continue;
+				sets++;
+				for (int pc : cs.armorPieces()) {
+					var st = com.carlostm2.rpgmod.item.Equipment.createArmor(cs, pc, 130, ItemRarity.EPIQUE, level.getRandom());
+					var d = st.get(RpgItems.DATA);
+					if (d == null) continue;
+					for (String k : d.affixes().keySet())
+						if ((k.startsWith(com.carlostm2.rpgmod.item.ItemProfiles.SORT_CD) || k.startsWith(com.carlostm2.rpgmod.item.ItemProfiles.SORT_DMG)) && k.contains(cl.id + "/")) {
+							lines++;
+							ex = k;
+						}
+				}
+			}
+			var saved = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp);
+			com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, com.carlostm2.rpgmod.rpg.RpgData.DEFAULT.withClass("mage").withProgress(150, 0, 0));
+			boolean mage = com.carlostm2.rpgmod.item.ItemProfiles.setAppliesTo(fp, com.carlostm2.rpgmod.item.ArmorSet.ARCHIMAGE);
+			boolean pasGuerrier = !com.carlostm2.rpgmod.item.ItemProfiles.setAppliesTo(fp, com.carlostm2.rpgmod.item.ArmorSet.SEIGNEUR_DE_GUERRE);
+			com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, saved);
+			RpgMod.LOGGER.info("SELFTEST panoplies de classe : {} panoplies, {} lignes de sort, ex. {}, réservées : {} {}", sets, lines, ex, mage, pasGuerrier);
+			if (sets != 10 || lines < 30 || !mage || !pasGuerrier) error("panoplies de classe", new IllegalStateException(sets + "/" + lines));
+		} catch (RuntimeException e) {
+			error("panoplies de classe", e);
+		}
+
 		// Jumeaux du Crépuscule : l'un tombe, il est éclipsé ; l'autre tombe, les deux meurent.
 		try {
 			var at = base.offset(60, 2, 60);

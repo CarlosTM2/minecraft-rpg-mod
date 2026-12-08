@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:bastion"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:bastion"
+   }
+  ]
+ }
+}

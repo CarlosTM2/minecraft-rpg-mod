@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "rpgmod:item/casque_maitre_du_temple"
+ }
+}
