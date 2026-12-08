@@ -426,7 +426,10 @@ public final class SelfTest {
 				int rolled = 0;
 				for (int i = 0; i < 200; i++) if (com.carlostm2.rpgmod.item.Pets.roll(level.getRandom()).rarity == ItemRarity.LEGENDAIRE) rolled++;
 				fp.getInventory().clearContent();
-				RpgMod.LOGGER.info("SELFTEST familiers : sagesse {} -> {}, {} légendaires sur 200 tirages", before, after, rolled);
+				int up = com.carlostm2.rpgmod.item.Pets.addXp(egg, com.carlostm2.rpgmod.item.Pets.xpFor(20));
+				int lv20 = com.carlostm2.rpgmod.item.Pets.level(egg), sg20 = com.carlostm2.rpgmod.item.Pets.bonus(com.carlostm2.rpgmod.item.Pets.Pet.ESPRIT, lv20, com.carlostm2.rpgmod.rpg.Stat.SAGESSE);
+				RpgMod.LOGGER.info("SELFTEST familiers : sagesse {} -> {}, niveau {} -> sagesse {}, {} légendaires sur 200 tirages", before, after, lv20, sg20, rolled);
+				if (up != 20 || lv20 != 20 || sg20 != 17) error("familiers (niveaux)", new IllegalStateException(up + "/" + lv20 + "/" + sg20));
 				if (before != 0 || after != 6 || rolled > 20) error("familiers", new IllegalStateException(before + "/" + after + "/" + rolled));
 			}
 			// Gardien du Panthéon : 7 emblèmes de Guerrier → 2 de Mage (1 reste).

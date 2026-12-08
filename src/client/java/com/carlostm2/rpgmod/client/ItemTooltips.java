@@ -45,7 +45,13 @@ public final class ItemTooltips {
 				if (!lines.isEmpty()) lines.set(0, Component.literal("Œuf de familier : " + pet.name).withStyle(st -> st.withColor(pet.rarity.color)));
 				int i = Math.min(1, lines.size());
 				lines.add(i++, Component.literal("Familier " + pet.rarity.displayName.toLowerCase()).withStyle(st -> st.withColor(pet.rarity.color)));
-				lines.add(i++, Component.literal("Bonus : " + pet.bonusText()).withStyle(ChatFormatting.GREEN));
+				int plv = com.carlostm2.rpgmod.item.Pets.level(stack), pxp = com.carlostm2.rpgmod.item.Pets.xp(stack);
+				String prog = plv >= com.carlostm2.rpgmod.item.Pets.MAX_LEVEL ? "max"
+						: (pxp - com.carlostm2.rpgmod.item.Pets.xpFor(plv)) + "/" + (com.carlostm2.rpgmod.item.Pets.xpFor(plv + 1) - com.carlostm2.rpgmod.item.Pets.xpFor(plv)) + " XP";
+				lines.add(i++, Component.literal("Niveau " + plv + "/" + com.carlostm2.rpgmod.item.Pets.MAX_LEVEL + " · " + prog).withStyle(ChatFormatting.AQUA));
+				lines.add(i++, Component.literal("Bonus : " + com.carlostm2.rpgmod.item.Pets.bonusText(pet, plv)).withStyle(ChatFormatting.GREEN));
+				lines.add(i++, Component.literal("Capacité : " + pet.ability).withStyle(ChatFormatting.GOLD));
+				lines.add(i++, Component.literal("Gagne de l'XP quand tu tues des monstres (boss : ×20).").withStyle(ChatFormatting.DARK_GRAY));
 				lines.add(i, Component.literal(com.carlostm2.rpgmod.item.Pets.active(stack) ? "✦ Actif — clic droit pour le renvoyer" : "Clic droit pour l'appeler (un seul à la fois)")
 						.withStyle(ChatFormatting.GRAY));
 				return;

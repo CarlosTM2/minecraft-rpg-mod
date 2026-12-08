@@ -48,22 +48,23 @@ public final class Pets {
 	public static final String TAG = "rpgmod_familier";
 
 	public enum Pet {
-		POUSSIN("poussin", "Poussin", ItemRarity.COMMUN, () -> EntityTypes.CHICKEN, true, "#ffe070", "#ffa020", Stat.VITALITE, 2, Stat.CHANCE, 1),
-		RENARDEAU("renardeau", "Renardeau", ItemRarity.RARE, () -> EntityTypes.FOX, true, "#e07a30", "#fff0e0", Stat.AGILITE, 5, null, 0),
-		PERROQUET("perroquet", "Perroquet des îles", ItemRarity.RARE, () -> EntityTypes.PARROT, false, "#e03030", "#30a0e0", Stat.CHANCE, 5, null, 0),
-		GRENOUILLE("grenouille", "Grenouille des marais", ItemRarity.RARE, () -> EntityTypes.FROG, false, "#c08040", "#70a040", Stat.FORCE, 5, null, 0),
-		ABEILLE("abeille", "Abeille dorée", ItemRarity.EPIQUE, () -> EntityTypes.BEE, true, "#f0c030", "#2a2a2a", Stat.VITALITE, 4, Stat.CHANCE, 3),
-		AXOLOTL("axolotl", "Axolotl", ItemRarity.EPIQUE, () -> EntityTypes.AXOLOTL, true, "#f0a0c0", "#d04080", Stat.VITALITE, 7, null, 0),
-		ESPRIT("esprit", "Esprit lumineux", ItemRarity.LEGENDAIRE, () -> EntityTypes.ALLAY, false, "#60d0ff", "#e0ffff", Stat.SAGESSE, 6, Stat.INTELLIGENCE, 5);
+		POUSSIN("poussin", "Poussin", ItemRarity.COMMUN, () -> EntityTypes.CHICKEN, true, "#ffe070", "#ffa020", Stat.VITALITE, 2, Stat.CHANCE, 1, "Chute lente quand tu tombes de haut."),
+		RENARDEAU("renardeau", "Renardeau", ItemRarity.RARE, () -> EntityTypes.FOX, true, "#e07a30", "#fff0e0", Stat.AGILITE, 5, null, 0, "Ramasse les objets au sol à 6 blocs (8 au niveau 20)."),
+		PERROQUET("perroquet", "Perroquet des îles", ItemRarity.RARE, () -> EntityTypes.PARROT, false, "#e03030", "#30a0e0", Stat.CHANCE, 5, null, 0, "30 % de chances de pièces en plus à chaque monstre tué."),
+		GRENOUILLE("grenouille", "Grenouille des marais", ItemRarity.RARE, () -> EntityTypes.FROG, false, "#c08040", "#70a040", Stat.FORCE, 5, null, 0, "Saut amélioré permanent."),
+		ABEILLE("abeille", "Abeille dorée", ItemRarity.EPIQUE, () -> EntityTypes.BEE, true, "#f0c030", "#2a2a2a", Stat.VITALITE, 4, Stat.CHANCE, 3, "Régénère 1 PV toutes les 4 s (2 au niveau 10+)."),
+		AXOLOTL("axolotl", "Axolotl", ItemRarity.EPIQUE, () -> EntityTypes.AXOLOTL, true, "#f0a0c0", "#d04080", Stat.VITALITE, 7, null, 0, "Respiration aquatique, et régénération sous l'eau."),
+		ESPRIT("esprit", "Esprit lumineux", ItemRarity.LEGENDAIRE, () -> EntityTypes.ALLAY, false, "#60d0ff", "#e0ffff", Stat.SAGESSE, 6, Stat.INTELLIGENCE, 5, "Régénère 1 % du mana max par seconde (+0,1 % par niveau).");
 
-		public final String id, name, shell, spots;
+		public final String id, name, shell, spots, ability;
 		public final ItemRarity rarity;
 		final Supplier<EntityType<?>> type;
 		final boolean baby;
 		final Map<Stat, Integer> bonus = new EnumMap<>(Stat.class);
 
-		Pet(String id, String name, ItemRarity rarity, Supplier<EntityType<?>> type, boolean baby, String shell, String spots, Stat s1, int v1, Stat s2, int v2) {
+		Pet(String id, String name, ItemRarity rarity, Supplier<EntityType<?>> type, boolean baby, String shell, String spots, Stat s1, int v1, Stat s2, int v2, String ability) {
 			this.id = id;
+			this.ability = ability;
 			this.name = name;
 			this.rarity = rarity;
 			this.type = type;
@@ -112,6 +113,24 @@ public final class Pets {
 			if (e.entityTags().contains(TAG) && !OUT.containsValue(e)) e.discard();
 		});
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h, srv) -> dismiss(h.player.getUUID()));
+		// XP du familier : 1 par monstre tué, 20 par boss ; le Perroquet rapporte des pièces.
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((e, src) -> {
+			if (!(src.getEntity() instanceof ServerPlayer sp) || !(e instanceof net.minecraft.world.entity.monster.Enemy)) return;
+			ItemStack st = activeStack(sp);
+			Pet pet = of(st);
+			if (pet == null) return;
+			boolean boss = e instanceof com.carlostm2.rpgmod.mob.Bosses.Boss;
+			int up = addXp(st, boss ? 20 : 1);
+			if (up > 0) {
+				sp.sendSystemMessage(Component.literal("✦ " + pet.name + " passe au niveau " + up + " ! (" + bonusText(pet, up) + ")")
+						.withStyle(st2 -> st2.withColor(pet.rarity.color).withBold(true)));
+				sp.level().playSound(null, sp.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.8f);
+			}
+			if (pet == Pet.PERROQUET && sp.getRandom().nextFloat() < 0.3f) {
+				int lvl = com.carlostm2.rpgmod.world.MobLevels.get(e);
+				Economy.give(sp, Math.max(1, Math.round(lvl * (1 + 0.05f * level(st)))));
+			}
+		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(srv -> {
 			for (Entity e : OUT.values()) e.discard();
 			OUT.clear();
@@ -137,10 +156,52 @@ public final class Pets {
 		return null;
 	}
 
+	public static final int MAX_LEVEL = 20;
+
+	/** Œuf actif de l'inventaire, ou vide. */
+	public static ItemStack activeStack(Player p) {
+		var inv = p.getInventory();
+		for (int i = 0; i < inv.getContainerSize(); i++) if (active(inv.getItem(i))) return inv.getItem(i);
+		return ItemStack.EMPTY;
+	}
+
+	public static int xp(ItemStack s) {
+		var cd = s.get(DataComponents.CUSTOM_DATA);
+		return cd == null ? 0 : cd.copyTag().getIntOr("familier_xp", 0);
+	}
+
+	/** XP cumulée pour atteindre le niveau L (10·L·(L-1)) : niveau 2 à 20 XP, niveau 20 à 3 800. */
+	public static int xpFor(int level) {
+		return 10 * level * (level - 1);
+	}
+
+	public static int level(ItemStack s) {
+		int x = xp(s), l = 1;
+		while (l < MAX_LEVEL && x >= xpFor(l + 1)) l++;
+		return l;
+	}
+
+	/** Ajoute de l'XP à l'œuf ; renvoie le nouveau niveau s'il a monté, sinon 0. */
+	public static int addXp(ItemStack s, int amount) {
+		int before = level(s);
+		var tag = s.get(DataComponents.CUSTOM_DATA) == null ? new net.minecraft.nbt.CompoundTag() : s.get(DataComponents.CUSTOM_DATA).copyTag();
+		tag.putInt("familier_xp", Math.min(xpFor(MAX_LEVEL), xp(s) + amount));
+		s.set(DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+		int after = level(s);
+		return after > before ? after : 0;
+	}
+
+	/** Bonus d'une caractéristique pour un œuf : la base, +10 % par niveau au-delà du premier (×2,9 au niveau 20). */
+	public static int bonus(Pet pet, int level, Stat s) {
+		int base = pet.bonus.getOrDefault(s, 0);
+		return base == 0 ? 0 : (int) Math.round(base * (1 + 0.1 * (level - 1)));
+	}
+
 	/** Bonus de caractéristique du familier actif. */
 	public static int bonus(Player p, Stat s) {
-		Pet pet = activePet(p);
-		return pet == null ? 0 : pet.bonus.getOrDefault(s, 0);
+		ItemStack st = activeStack(p);
+		Pet pet = of(st);
+		return pet == null ? 0 : bonus(pet, level(st), s);
 	}
 
 	/** Tire un familier selon la rareté (commun 40, rare 15 chacun, épique 7, légendaire 2). */
@@ -181,6 +242,46 @@ public final class Pets {
 				OUT.put(p.getUUID(), cur);
 			}
 			follow(p, cur);
+			if (p.tickCount % 20 == 0) ability(p, pet, level(activeStack(p)));
+		}
+	}
+
+	public static String bonusText(Pet pet, int level) {
+		StringBuilder b = new StringBuilder();
+		for (Stat s : pet.bonus.keySet()) {
+			if (b.length() > 0) b.append(", ");
+			b.append("+").append(bonus(pet, level, s)).append(" ").append(s.displayName);
+		}
+		return b.toString();
+	}
+
+	/** Capacité du familier, appelée chaque seconde. */
+	private static void ability(ServerPlayer p, Pet pet, int lvl) {
+		switch (pet) {
+			case POUSSIN -> {
+				if (p.fallDistance > 4 && !p.onGround())
+					p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 40, 0, false, false, true));
+			}
+			case RENARDEAU -> {
+				double r = 6 + lvl / 10.0;
+				for (var it : p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(r)))
+					if (!it.hasPickUpDelay()) it.setPos(p.getX(), p.getY() + 0.3, p.getZ());
+			}
+			case GRENOUILLE -> p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.JUMP_BOOST, 60, 0, false, false, true));
+			case ABEILLE -> {
+				if (p.tickCount % 80 == 0 && p.getHealth() < p.getMaxHealth()) p.heal(lvl >= 10 ? 2f : 1f);
+			}
+			case AXOLOTL -> {
+				p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WATER_BREATHING, 60, 0, false, false, true));
+				if (p.isInWater() && p.getHealth() < p.getMaxHealth()) p.heal(1f);
+			}
+			case ESPRIT -> {
+				var d = com.carlostm2.rpgmod.rpg.RpgAttachments.get(p);
+				float max = com.carlostm2.rpgmod.rpg.Stats.maxMana(p);
+				if (d.mana() < max) com.carlostm2.rpgmod.rpg.RpgAttachments.set(p, d.withMana(Math.min(max, d.mana() + max * (0.01f + 0.001f * lvl))));
+			}
+			default -> {
+			}
 		}
 	}
 
@@ -242,7 +343,7 @@ public final class Pets {
 			for (int i = 0; i < inv.getContainerSize(); i++) if (of(inv.getItem(i)) != null) inv.getItem(i).remove(DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
 			if (on) st.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
 			else dismiss(sp.getUUID());
-			sp.sendOverlayMessage(Component.literal(on ? pet.name + " t'accompagne (" + pet.bonusText() + ")." : pet.name + " retourne dans son œuf.")
+			sp.sendOverlayMessage(Component.literal(on ? pet.name + " (niv. " + level(st) + ") t'accompagne : " + bonusText(pet, level(st)) + "." : pet.name + " retourne dans son œuf.")
 					.withStyle(on ? ChatFormatting.GREEN : ChatFormatting.GRAY));
 			level.playSound(null, sp.blockPosition(), on ? SoundEvents.CHICKEN_EGG : SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 1f, on ? 1.2f : 0.8f);
 			return InteractionResult.SUCCESS;
