@@ -619,7 +619,7 @@ public final class Region {
 			}
 		});
 		// Arène des Champions au sud-est, hors les murs.
-		int ax = 100, az = 178, ay = h(ax, az) + 1;
+		int ax = 125, az = 150, ay = h(ax, az) + 1;
 		steps.addAll(com.carlostm2.rpgmod.dungeon.Arena.steps(l, cx + ax, ay, cz + az));
 		// Halle du Carrefour le long de la route de l'est, hors les murs.
 		int mx = 143, mz = 9, my = h(mx, mz) + 1;
@@ -693,10 +693,10 @@ public final class Region {
 		views.add(new double[]{cx - 142 + 0.5, h(-150, -48) + 16, cz - 84 + 0.5, 13, 22});
 		views.add(new double[]{cx - 150 + 3.5, h(-150, -48) + 3.2, cz - 48 + 1.5, 315, 12});
 		views.add(new double[]{cx - 147.5, h(-148, -2) + 5, cz - 1.5, 172, 12});
-		int ayv = h(100, 178) + 1;
-		views.add(new double[]{cx + 100 + 0.5, ayv + 46, cz + 178 + 62.5, 180, 36});
-		views.add(new double[]{cx + 100 - 50.5, ayv + 12, cz + 178 + 32.5, 237, 8});
-		views.add(new double[]{cx + 100 + 0.5, ayv + 2.6, cz + 178 + 14.5, 180, 6});
+		int ayv = h(125, 150) + 1;
+		views.add(new double[]{cx + 125 + 0.5, ayv + 46, cz + 150 + 62.5, 180, 36});
+		views.add(new double[]{cx + 125 - 50.5, ayv + 12, cz + 150 + 32.5, 237, 8});
+		views.add(new double[]{cx + 125 + 0.5, ayv + 2.6, cz + 150 + 14.5, 180, 6});
 		int myv = h(143, 9) + 1;
 		views.add(new double[]{cx + 143 + 20.5, myv + 8, cz + 9 - 16 + 0.5, 51, 15});
 		views.add(new double[]{cx + 143 - 9.5, myv + 1.6, cz + 9 + 0.5, 270, 4});
