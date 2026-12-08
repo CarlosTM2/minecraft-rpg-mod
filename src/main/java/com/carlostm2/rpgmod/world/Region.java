@@ -683,6 +683,7 @@ public final class Region {
 		views.add(new double[]{cx + 150.5, base + 75, cz + 150.5, 135, 30});
 		views.add(new double[]{cx - 142 + 0.5, h(-150, -48) + 16, cz - 84 + 0.5, 13, 22});
 		views.add(new double[]{cx - 150 + 3.5, h(-150, -48) + 3.2, cz - 48 + 1.5, 315, 12});
+		views.add(new double[]{cx - 147.5, h(-148, -2) + 5, cz - 1.5, 172, 12});
 		views.add(new double[]{cx - 150 - 3.5, h(-150, -48) + 3.6, cz - 48 + 0.5, 270, 2});
 	}
 
