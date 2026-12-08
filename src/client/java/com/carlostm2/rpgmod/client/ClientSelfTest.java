@@ -58,6 +58,8 @@ public final class ClientSelfTest {
 		});
 	}
 
+	private static net.minecraft.world.item.ItemStack[] forgeSaved;
+
 	private static void shot(Minecraft mc, String name) {
 		Screenshot.grab(mc, false);
 		RpgMod.LOGGER.info("CLIENTTEST capture {} (écran : {})", name, mc.gui.screen() == null ? "aucun" : mc.gui.screen().getClass().getSimpleName());
@@ -156,6 +158,26 @@ public final class ClientSelfTest {
 			case 40 -> shot(mc, "04b_titres");
 			case 42 -> mc.gui.setScreen(new com.carlostm2.rpgmod.client.screen.ClassSelectScreen(true));
 			case 46 -> shot(mc, "04c_deuxieme_classe");
+			case 47 -> {
+				// Établi de forgemagie : plastron d'Éclipse en main gauche, rune en main droite.
+				server(mc, sp -> {
+					forgeSaved = new net.minecraft.world.item.ItemStack[]{sp.getMainHandItem().copy(), sp.getOffhandItem().copy()};
+					sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, com.carlostm2.rpgmod.item.Equipment.createArmor(
+							com.carlostm2.rpgmod.item.ArmorSet.ECLIPSE, 1, 150, com.carlostm2.rpgmod.item.ItemRarity.EPIQUE, sp.getRandom()));
+					sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(
+							com.carlostm2.rpgmod.item.Materials.item(com.carlostm2.rpgmod.item.Material.RUNE_DE_FORGEMAGIE), 3));
+				});
+				mc.gui.setScreen(new com.carlostm2.rpgmod.client.screen.ForgeScreen());
+			}
+			case 52 -> shot(mc, "04d_forgemagie");
+			case 53 -> {
+				mc.gui.setScreen(null);
+				server(mc, sp -> {
+					if (forgeSaved == null) return;
+					sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, forgeSaved[0]);
+					sp.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, forgeSaved[1]);
+				});
+			}
 			case 48 -> {
 				RpgMod.LOGGER.info("CLIENTTEST classe reçue : {}", RpgAttachments.get(mc.player).rpgClass());
 				mc.gui.setScreen(null);
