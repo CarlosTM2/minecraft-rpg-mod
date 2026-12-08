@@ -158,7 +158,7 @@ public final class ClientSelfTest {
 			case 40 -> shot(mc, "04b_titres");
 			case 42 -> mc.gui.setScreen(new com.carlostm2.rpgmod.client.screen.ClassSelectScreen(true));
 			case 46 -> shot(mc, "04c_deuxieme_classe");
-			case 49 -> {
+			case 47 -> {
 				// Établi de forgemagie : plastron d'Éclipse en main gauche, rune en main droite.
 				server(mc, sp -> {
 					forgeSaved = new net.minecraft.world.item.ItemStack[]{sp.getMainHandItem().copy(), sp.getOffhandItem().copy()};
@@ -167,6 +167,8 @@ public final class ClientSelfTest {
 					sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(
 							com.carlostm2.rpgmod.item.Materials.item(com.carlostm2.rpgmod.item.Material.RUNE_DE_FORGEMAGIE), 3));
 				});
+			}
+			case 49 -> {
 				mc.gui.setScreen(new com.carlostm2.rpgmod.client.screen.ForgeScreen());
 			}
 			case 54 -> shot(mc, "04d_forgemagie");
