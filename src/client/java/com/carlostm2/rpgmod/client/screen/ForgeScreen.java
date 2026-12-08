@@ -53,8 +53,10 @@ public class ForgeScreen extends Screen {
 		return Math.round(f * 100) + " %";
 	}
 
+	/** Fond : panneau, objet, lignes et chances (les boutons sont dessinés par-dessus). */
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float pt) {
+	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float pt) {
+		super.extractBackground(g, mx, my, pt);
 		g.fill(left, top, left + W, top + H, PANEL);
 		g.outline(left, top, W, H, GOLD);
 		g.centeredText(font, "✦ Établi de forgemagie ✦", left + W / 2, top + 8, GOLD);
@@ -79,7 +81,6 @@ public class ForgeScreen extends Screen {
 			g.text(font, "Cet objet n'a pas de lignes naturelles.", left + 12, y, MUTED, false);
 			g.text(font, "Armures, armes et bijoux du mod peuvent être forgés.", left + 12, y + 12, MUTED, false);
 			forge.active = false;
-			super.extractRenderState(g, mx, my, pt);
 			return;
 		}
 		String aim = m == Material.RUNE_DE_FORGEMAGIE ? Forgemagie.target(target) : null;
@@ -114,8 +115,7 @@ public class ForgeScreen extends Screen {
 			g.text(font, "Échec " + pct(1 - Forgemagie.exoticOdds(bench)) + " : toutes les lignes perdent 10 %", left + 12, y + 24, 0xFFE05A4A, false);
 			forge.active = true;
 		}
-		g.text(font, "Chances de l'établi (meilleures qu'à la main)", left + 90, top + H - 22, MUTED, false);
-		super.extractRenderState(g, mx, my, pt);
+		g.text(font, "Chances de l'établi (meilleures qu'à la main)", left + 90, top + H - 40, MUTED, false);
 	}
 
 	@Override
