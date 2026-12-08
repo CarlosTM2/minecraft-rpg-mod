@@ -820,5 +820,15 @@
   "item.rpgmod.casque_artificier": "Artificer Helmet",
   "item.rpgmod.plastron_artificier": "Artificer Chestplate",
   "item.rpgmod.jambieres_artificier": "Artificer Leggings",
-  "item.rpgmod.bottes_artificier": "Artificer Boots"
+  "item.rpgmod.bottes_artificier": "Artificer Boots",
+  "item.rpgmod.mat_embleme_guerrier": "Warrior emblem",
+  "item.rpgmod.mat_embleme_gardien": "Guardian emblem",
+  "item.rpgmod.mat_embleme_voleur": "Rogue emblem",
+  "item.rpgmod.mat_embleme_moine": "Monk emblem",
+  "item.rpgmod.mat_embleme_chasseur": "Hunter emblem",
+  "item.rpgmod.mat_embleme_mage": "Mage emblem",
+  "item.rpgmod.mat_embleme_lancier": "Lancer emblem",
+  "item.rpgmod.mat_embleme_faucheur": "Reaper emblem",
+  "item.rpgmod.mat_embleme_invocateur": "Summoner emblem",
+  "item.rpgmod.mat_embleme_mecanicien": "Mechanic emblem"
 }

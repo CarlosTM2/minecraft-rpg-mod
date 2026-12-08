@@ -126,13 +126,29 @@ public enum Material {
 	FRUIT_DU_VIDE("fruit_du_vide", "Fruit du vide", ItemRarity.LEGENDAIRE, 150, "Herboristerie : plantes de chorus de l'End (Herboriste 75+)"),
 	PETALE_D_ETHER("petale_d_ether", "Pétale d'éther", ItemRarity.MYTHIQUE, 175, "Herboristerie : fleurs de chorus de l'End, rare (Herboriste 90+)"),
 	COEUR_DE_MAGMA("coeur_de_magma", "Cœur de magma", ItemRarity.EPIQUE, 100, "Monstres du Nether de niveau 100+"),
-	ECAILLE_D_OMBRE("ecaille_d_ombre", "Écaille d'ombre", ItemRarity.LEGENDAIRE, 150, "Monstres de l'End de niveau 150+");
+	ECAILLE_D_OMBRE("ecaille_d_ombre", "Écaille d'ombre", ItemRarity.LEGENDAIRE, 150, "Monstres de l'End de niveau 150+"),
+	// Emblèmes de classe : servent à forger les panoplies de classe.
+	EMBLEME_GUERRIER("embleme_guerrier", "Emblème du Guerrier", ItemRarity.LEGENDAIRE, 130, "Boss de niveau 120+ (classe du joueur). Panoplie de classe chez l'Armurier"),
+	EMBLEME_GARDIEN("embleme_gardien", "Emblème du Gardien", ItemRarity.LEGENDAIRE, 130, "Boss de niveau 120+ (classe du joueur). Panoplie de classe chez l'Armurier"),
+	EMBLEME_VOLEUR("embleme_voleur", "Emblème du Voleur", ItemRarity.LEGENDAIRE, 130, "Boss de niveau 120+ (classe du joueur). Panoplie de classe chez l'Armurier"),
+	EMBLEME_MOINE("embleme_moine", "Emblème du Moine", ItemRarity.LEGENDAIRE, 130, "Boss de niveau 120+ (classe du joueur). Panoplie de classe chez l'Armurier"),
+	EMBLEME_CHASSEUR("embleme_chasseur", "Emblème du Chasseur", ItemRarity.LEGENDAIRE, 130, "Boss de niveau 120+ (classe du joueur). Panoplie de classe chez l'Armurier"),
+	EMBLEME_MAGE("embleme_mage", "Emblème du Mage", ItemRarity.LEGENDAIRE, 130, "Boss de niveau 120+ (classe du joueur). Panoplie de classe chez l'Armurier"),
+	EMBLEME_LANCIER("embleme_lancier", "Emblème du Lancier", ItemRarity.LEGENDAIRE, 130, "Boss de niveau 120+ (classe du joueur). Panoplie de classe chez l'Armurier"),
+	EMBLEME_FAUCHEUR("embleme_faucheur", "Emblème du Faucheur", ItemRarity.LEGENDAIRE, 130, "Boss de niveau 120+ (classe du joueur). Panoplie de classe chez l'Armurier"),
+	EMBLEME_INVOCATEUR("embleme_invocateur", "Emblème du Invocateur", ItemRarity.LEGENDAIRE, 130, "Boss de niveau 120+ (classe du joueur). Panoplie de classe chez l'Armurier"),
+	EMBLEME_MECANICIEN("embleme_mecanicien", "Emblème du Mécanicien", ItemRarity.LEGENDAIRE, 130, "Boss de niveau 120+ (classe du joueur). Panoplie de classe chez l'Armurier");
 
 	public final String id;
 	public final String displayName;
 	public final ItemRarity rarity;
 	public final int level;
 	public final String source;
+
+	/** Emblème d'une classe (même ordre que {@link com.carlostm2.rpgmod.rpg.RpgClass}). */
+	public static Material emblem(com.carlostm2.rpgmod.rpg.RpgClass c) {
+		return valueOf("EMBLEME_" + c.name());
+	}
 
 	Material(String id, String displayName, ItemRarity rarity, int level, String source) {
 		this.id = id;

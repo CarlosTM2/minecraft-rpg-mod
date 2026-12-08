@@ -183,7 +183,13 @@ public final class Bosses {
 			}
 			for (Material m : signatureMaterials()) drop.accept(new ItemStack(Materials.item(m), 2 + r.nextInt(3)));
 			com.carlostm2.rpgmod.item.Relics.maybeDrop(getType(), r, drop);
-			// Panoplie de classe : 12 % de chances d'une pièce pour la classe du joueur le plus proche (boss de niveau 120+).
+			// Panoplie de classe : emblèmes (40 %) et 12 % de chances d'une pièce, pour la classe du joueur le plus proche (boss 120+).
+			if (lvl >= 120) {
+				Player nearE = level().getNearestPlayer(this, 48);
+				if (nearE != null && r.nextFloat() < 0.4f)
+					drop.accept(new ItemStack(Materials.item(Material.emblem(com.carlostm2.rpgmod.rpg.RpgAttachments.get(nearE).clazz()
+							.orElse(com.carlostm2.rpgmod.rpg.RpgClass.GUERRIER))), 1 + r.nextInt(2)));
+			}
 			if (lvl >= 120 && r.nextFloat() < 0.12f) {
 				Player near = level().getNearestPlayer(this, 48);
 				if (near != null) {

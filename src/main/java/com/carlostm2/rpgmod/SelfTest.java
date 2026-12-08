@@ -363,6 +363,11 @@ public final class SelfTest {
 			boolean pasGuerrier = !com.carlostm2.rpgmod.item.ItemProfiles.setAppliesTo(fp, com.carlostm2.rpgmod.item.ArmorSet.SEIGNEUR_DE_GUERRE);
 			com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, saved);
 			RpgMod.LOGGER.info("SELFTEST panoplies de classe : {} panoplies, {} lignes de sort, ex. {}, réservées : {} {}", sets, lines, ex, mage, pasGuerrier);
+			int forges = 0;
+			for (var rc : com.carlostm2.rpgmod.prof.Recipes.of(com.carlostm2.rpgmod.prof.Profession.ARMURIER))
+				if (rc.id().startsWith("panoplie_") && com.carlostm2.rpgmod.item.ItemProfiles.classOf(com.carlostm2.rpgmod.item.ArmorSet.byId(rc.id().substring(9))) != null) forges++;
+			RpgMod.LOGGER.info("SELFTEST panoplies de classe : {} recettes à l'Armurier", forges);
+			if (forges != 10) error("panoplies de classe (recettes)", new IllegalStateException(forges + ""));
 			if (sets != 10 || lines < 30 || !mage || !pasGuerrier) error("panoplies de classe", new IllegalStateException(sets + "/" + lines));
 		} catch (RuntimeException e) {
 			error("panoplies de classe", e);

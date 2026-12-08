@@ -145,7 +145,7 @@ public final class ItemProfiles {
 
 	/** Classe d'une panoplie de classe, ou null. */
 	public static com.carlostm2.rpgmod.rpg.RpgClass classOf(ArmorSet s) {
-		return CLASS_SETS.get(s);
+		return s == null ? null : CLASS_SETS.get(s);
 	}
 
 	public static ArmorSet classSet(com.carlostm2.rpgmod.rpg.RpgClass c) {

@@ -820,5 +820,15 @@
   "item.rpgmod.casque_artificier": "Casque de l'Artificier",
   "item.rpgmod.plastron_artificier": "Plastron de l'Artificier",
   "item.rpgmod.jambieres_artificier": "Jambières de l'Artificier",
-  "item.rpgmod.bottes_artificier": "Bottes de l'Artificier"
+  "item.rpgmod.bottes_artificier": "Bottes de l'Artificier",
+  "item.rpgmod.mat_embleme_guerrier": "Emblème du Guerrier",
+  "item.rpgmod.mat_embleme_gardien": "Emblème du Gardien",
+  "item.rpgmod.mat_embleme_voleur": "Emblème du Voleur",
+  "item.rpgmod.mat_embleme_moine": "Emblème du Moine",
+  "item.rpgmod.mat_embleme_chasseur": "Emblème du Chasseur",
+  "item.rpgmod.mat_embleme_mage": "Emblème du Mage",
+  "item.rpgmod.mat_embleme_lancier": "Emblème du Lancier",
+  "item.rpgmod.mat_embleme_faucheur": "Emblème du Faucheur",
+  "item.rpgmod.mat_embleme_invocateur": "Emblème du Invocateur",
+  "item.rpgmod.mat_embleme_mecanicien": "Emblème du Mécanicien"
 }

@@ -231,6 +231,12 @@ public final class Recipes {
 		setForge(ArmorSet.BRASIER, 105, List.of(ing(Material.PYROLITHE_BRUTE, 4), ing(Material.COEUR_DE_MAGMA, 2), ing(Items.NETHERITE_SCRAP, 1)));
 		setForge(ArmorSet.SANG_NOIR, 120, List.of(ing(Material.SANGUINITE, 4), ing(Material.COEUR_DE_MAGMA, 2), ing(Items.NETHERITE_SCRAP, 1)));
 		setForge(ArmorSet.NEANT, 160, List.of(ing(Material.NEANTITE_BRUTE, 4), ing(Material.ECAILLE_D_OMBRE, 2), ing(Items.SHULKER_SHELL, 1)));
+		// Panoplies de classe : 3 emblèmes de la classe, de la sanguinite et des diamants.
+		for (var c : com.carlostm2.rpgmod.rpg.RpgClass.values()) {
+			ArmorSet cs = com.carlostm2.rpgmod.item.ItemProfiles.classSet(c);
+			if (cs != null)
+				setForge(cs, 130, List.of(ing(Material.emblem(c), 3), ing(Material.SANGUINITE, 3), ing(Items.DIAMOND, 2)));
+		}
 		setForge(ArmorSet.ETHER, 180, List.of(ing(Material.ETHERIUM, 3), ing(Material.ECAILLE_D_OMBRE, 2), ing(Material.PETALE_D_ETHER, 1)));
 	}
 
