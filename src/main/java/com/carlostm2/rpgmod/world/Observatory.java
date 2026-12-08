@@ -32,6 +32,7 @@ public final class Observatory {
 		s.add(() -> terrace(l, x, y, z));
 		s.add(() -> roof(l, x, y, z));
 		s.add(() -> rooms(l, x, y, z));
+		s.add(() -> clean(l, x, y, z));
 		return s;
 	}
 
@@ -54,6 +55,9 @@ public final class Observatory {
 	// ------------------------------------------------------------------ socle
 
 	private static void base(ServerLevel l, int cx, int y, int cz) {
+		// Génère d'abord les tronçons voisins : leurs arbres débordent sinon plus tard dans la tour.
+		for (int gx = (cx - 32) >> 4; gx <= (cx + 32) >> 4; gx++)
+			for (int gz = (cz - 32) >> 4; gz <= (cz + 32) >> 4; gz++) l.getChunk(gx, gz);
 		int out = R + 3;
 		for (int dx = -out - 2; dx <= out + 2; dx++)
 			for (int dz = -out - 2; dz <= out + 2; dz++) {
@@ -199,6 +203,18 @@ public final class Observatory {
 		// lustre sous le toit
 		set(l, cx, ry - 1, cz, Blocks.IRON_CHAIN);
 		set(l, cx, ry - 2, cz, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
+	}
+
+	/** Retire feuilles et bûches tombées dans la tour et sur la terrasse. */
+	private static void clean(ServerLevel l, int cx, int y, int cz) {
+		for (int dx = -R - 3; dx <= R + 3; dx++)
+			for (int dz = -R - 3; dz <= R + 3; dz++)
+				for (int yy = y; yy <= y + FLOOR * FLOORS + 14; yy++) {
+					BlockPos p = new BlockPos(cx + dx, yy, cz + dz);
+					var st = l.getBlockState(p);
+					if (st.is(net.minecraft.tags.BlockTags.LEAVES) || (st.is(net.minecraft.tags.BlockTags.LOGS) && !st.is(Blocks.STRIPPED_DARK_OAK_LOG)))
+						l.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+				}
 	}
 
 	// ------------------------------------------------------------------ pièces
