@@ -50,6 +50,7 @@ public final class Pantheon {
 
 	/** Le Gardien du Panthéon échange les emblèmes : 3 d'autres classes contre 1 de la sienne (accroupi : tout le stock). */
 	public static void init() {
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, src, amount) -> !e.entityTags().contains(KEEPER_TAG));
 		net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (!entity.entityTags().contains(KEEPER_TAG)) return net.minecraft.world.InteractionResult.PASS;
 			if (player instanceof net.minecraft.server.level.ServerPlayer sp && hand == net.minecraft.world.InteractionHand.MAIN_HAND) {
@@ -301,7 +302,6 @@ public final class Pantheon {
 			v.setPos(cx + 0.5, y, cz + 3.5);
 			v.setVillagerData(v.getVillagerData().withProfession(l.registryAccess(), net.minecraft.world.entity.npc.villager.VillagerProfession.CLERIC));
 			v.setNoAi(true);
-			v.setInvulnerable(true);
 			v.setPersistenceRequired();
 			v.setYRot(0f);
 			v.setYHeadRot(0f);
