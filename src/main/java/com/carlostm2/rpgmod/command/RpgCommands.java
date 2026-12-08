@@ -220,6 +220,20 @@ public final class RpgCommands {
 									src.sendSuccess(() -> Component.literal("Citadelle du Crépuscule en construction (90 blocs au sud)."), true);
 									return 1;
 								}))
+						.then(Commands.literal("pantheon")
+								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+								.executes(ctx -> {
+									// Panthéon des Classes centré 30 blocs au sud du joueur.
+									var src = ctx.getSource();
+									var p = src.getPosition();
+									var steps = com.carlostm2.rpgmod.world.Pantheon.steps(src.getLevel(), (int) p.x, (int) p.y, (int) p.z + 30);
+									com.carlostm2.rpgmod.spell.Tasks.repeat(2, steps.size(), i -> {
+										steps.get(i).run();
+										return true;
+									});
+									src.sendSuccess(() -> Component.literal("Panthéon des Classes en construction (30 blocs au sud)."), true);
+									return 1;
+								}))
 						.then(Commands.literal("temple")
 								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 								.executes(ctx -> {

@@ -618,6 +618,9 @@ public final class Region {
 				if ((x - tx) % 7 == 0) for (int side : new int[]{-5, 5}) cypress(cx + x, h(x, tz + side) + 1, cz + tz + side, 8 + Math.floorMod(x, 3), x * 31L + side);
 			}
 		});
+		// Panthéon des Classes à l'ouest de la ville : les dix panoplies de classe exposées.
+		int px = -150, pz = -48, py = h(px, pz) + 1;
+		steps.addAll(Pantheon.steps(l, cx + px, py, cz + pz));
 		// Une grotte à la Wynncraft dans la campagne est (butte, galerie de mine, salle, coffres à paliers).
 		// Une grotte de chaque thème, à entrée sculptée, au sud-est et au nord-est (positions choisies pour le thème voulu).
 		int[][] caveSpots = {{178, 92}, {150, 200}, {205, -60}, {120, -175}};
@@ -677,6 +680,8 @@ public final class Region {
 		views.add(new double[]{cx - 20.5, cT + 13, cz + 330 + 5.5, 250, 18});
 		views.add(new double[]{cx + 0.5, cT + 16, cz + 330 - 5.5, 0, 4});
 		views.add(new double[]{cx + 150.5, base + 75, cz + 150.5, 135, 30});
+		views.add(new double[]{cx - 150 + 30.5, h(-150, -48) + 15, cz - 48 + 22.5, 126, 20});
+		views.add(new double[]{cx - 150 - 3.5, h(-150, -48) + 3.6, cz - 48 + 0.5, 270, 2});
 	}
 
 	private void ringWalk(int R, int sideSign, long salt) {
