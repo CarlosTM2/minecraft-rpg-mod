@@ -372,6 +372,16 @@ public final class SelfTest {
 				for (var rc : com.carlostm2.rpgmod.prof.Recipes.visible(pr, fp)) if (com.carlostm2.rpgmod.prof.Recipes.classOf(rc) != null) vues++;
 			com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, savedV);
 			RpgMod.LOGGER.info("SELFTEST panoplies de classe : {} recettes de classe, {} visibles pour un Mage", forges, vues);
+			// Gardien du Panthéon : 7 emblèmes de Guerrier → 2 de Mage (1 reste).
+			fp.getInventory().clearContent();
+			fp.getInventory().add(new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Materials.item(
+					com.carlostm2.rpgmod.item.Material.EMBLEME_GUERRIER), 7));
+			int got = com.carlostm2.rpgmod.world.Pantheon.exchange(fp, com.carlostm2.rpgmod.rpg.RpgClass.MAGE, true);
+			int left = fp.getInventory().countItem(com.carlostm2.rpgmod.item.Materials.item(com.carlostm2.rpgmod.item.Material.EMBLEME_GUERRIER));
+			int mageE = fp.getInventory().countItem(com.carlostm2.rpgmod.item.Materials.item(com.carlostm2.rpgmod.item.Material.EMBLEME_MAGE));
+			fp.getInventory().clearContent();
+			RpgMod.LOGGER.info("SELFTEST gardien du Panthéon : {} obtenus, {} de Mage, {} restants", got, mageE, left);
+			if (got != 2 || mageE != 2 || left != 1) error("gardien du Panthéon", new IllegalStateException(got + "/" + mageE + "/" + left));
 			if (forges < 40 || vues < 4 || vues > 5) error("panoplies de classe (recettes)", new IllegalStateException(forges + "/" + vues));
 			if (sets != 10 || lines < 30 || !mage || !pasGuerrier) error("panoplies de classe", new IllegalStateException(sets + "/" + lines));
 		} catch (RuntimeException e) {

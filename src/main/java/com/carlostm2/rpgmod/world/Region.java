@@ -621,6 +621,7 @@ public final class Region {
 		// Panthéon des Classes à l'ouest de la ville : les dix panoplies de classe exposées.
 		int px = -150, pz = -48, py = h(px, pz) + 1;
 		steps.addAll(Pantheon.steps(l, cx + px, py, cz + pz));
+		steps.add(() -> Pantheon.path(l, cx + px, cz, -5, pz + Pantheon.R + 4));
 		// Une grotte à la Wynncraft dans la campagne est (butte, galerie de mine, salle, coffres à paliers).
 		// Une grotte de chaque thème, à entrée sculptée, au sud-est et au nord-est (positions choisies pour le thème voulu).
 		int[][] caveSpots = {{178, 92}, {150, 200}, {205, -60}, {120, -175}};

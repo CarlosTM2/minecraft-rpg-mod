@@ -46,6 +46,56 @@ public final class Pantheon {
 		};
 	}
 
+	public static final String KEEPER_TAG = "rpgmod_gardien_pantheon";
+
+	/** Le Gardien du Panthéon échange les emblèmes : 3 d'autres classes contre 1 de la sienne (accroupi : tout le stock). */
+	public static void init() {
+		net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+			if (!entity.entityTags().contains(KEEPER_TAG)) return net.minecraft.world.InteractionResult.PASS;
+			if (player instanceof net.minecraft.server.level.ServerPlayer sp && hand == net.minecraft.world.InteractionHand.MAIN_HAND) {
+				var c = com.carlostm2.rpgmod.rpg.RpgAttachments.get(sp).clazz().orElse(null);
+				if (c == null) {
+					sp.sendSystemMessage(Component.literal("« Choisis d'abord ta voie, voyageur. Je ne sers que ceux qui ont une classe. »").withStyle(ChatFormatting.GRAY));
+				} else {
+					int n = exchange(sp, c, sp.isShiftKeyDown());
+					if (n > 0) {
+						sp.sendSystemMessage(Component.literal("« Les emblèmes se fondent et prennent ta couleur. » +" + n + " "
+								+ com.carlostm2.rpgmod.item.Material.emblem(c).displayName).withStyle(ChatFormatting.GOLD));
+						sp.level().playSound(null, entity.blockPosition(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE, net.minecraft.sounds.SoundSource.NEUTRAL, 1f, 1.2f);
+					} else
+						sp.sendSystemMessage(Component.literal("« Apporte-moi 3 emblèmes d'autres classes et je t'en forgerai un de la tienne"
+								+ " (accroupi : j'échange tout ton stock). »").withStyle(ChatFormatting.GRAY));
+				}
+			}
+			return net.minecraft.world.InteractionResult.SUCCESS;
+		});
+	}
+
+	/** Échange 3 emblèmes d'autres classes contre 1 de la classe {@code c}. Renvoie le nombre d'emblèmes obtenus. */
+	public static int exchange(net.minecraft.world.entity.player.Player p, RpgClass c, boolean all) {
+		var inv = p.getInventory();
+		var own = com.carlostm2.rpgmod.item.Materials.item(com.carlostm2.rpgmod.item.Material.emblem(c));
+		java.util.Set<net.minecraft.world.item.Item> others = new java.util.HashSet<>();
+		for (RpgClass o : RpgClass.values())
+			if (o != c) others.add(com.carlostm2.rpgmod.item.Materials.item(com.carlostm2.rpgmod.item.Material.emblem(o)));
+		int have = 0;
+		for (int i = 0; i < inv.getContainerSize(); i++) if (others.contains(inv.getItem(i).getItem())) have += inv.getItem(i).getCount();
+		int gain = all ? have / 3 : Math.min(1, have / 3);
+		int toTake = gain * 3;
+		for (int i = 0; i < inv.getContainerSize() && toTake > 0; i++) {
+			var st = inv.getItem(i);
+			if (!others.contains(st.getItem())) continue;
+			int t = Math.min(toTake, st.getCount());
+			st.shrink(t);
+			toTake -= t;
+		}
+		if (gain > 0) {
+			var give = new net.minecraft.world.item.ItemStack(own, gain);
+			if (!inv.add(give) && !give.isEmpty() && p.level() instanceof ServerLevel sl) p.spawnAtLocation(sl, give);
+		}
+		return gain;
+	}
+
 	public static List<Runnable> steps(ServerLevel l, int x, int y, int z) {
 		List<Runnable> s = new ArrayList<>();
 		s.add(() -> platform(l, x, y, z));
@@ -245,5 +295,50 @@ public final class Pantheon {
 		RandomSource r = RandomSource.create(cx * 31L + cz);
 		Caves.lootChest(l, new BlockPos(cx + 5, y, cz), 3, Direction.WEST, r);
 		Caves.lootChest(l, new BlockPos(cx - 5, y, cz), 3, Direction.EAST, r);
+		// Gardien du Panthéon, immobile devant l'autel côté sud (l'entrée du chemin).
+		var v = net.minecraft.world.entity.EntityTypes.VILLAGER.create(l, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+		if (v != null) {
+			v.setPos(cx + 0.5, y, cz + 3.5);
+			v.setVillagerData(v.getVillagerData().withProfession(l.registryAccess(), net.minecraft.world.entity.npc.villager.VillagerProfession.CLERIC));
+			v.setNoAi(true);
+			v.setInvulnerable(true);
+			v.setPersistenceRequired();
+			v.setYRot(0f);
+			v.setYHeadRot(0f);
+			v.setYBodyRot(0f);
+			v.setCustomName(Component.literal("Gardien du Panthéon").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+			v.setCustomNameVisible(true);
+			v.addTag(KEEPER_TAG);
+			l.addFreshEntity(v);
+		}
+	}
+
+	/**
+	 * Chemin sinueux (terre battue, bords de gravier et de terre grossière) de la route au sud du Panthéon jusqu'à ses
+	 * marches, avec des réverbères.
+	 */
+	public static void path(ServerLevel l, int cx, int cz, int fromZ, int toZ) {
+		int dir = toZ > fromZ ? 1 : -1;
+		for (int zr = fromZ, t = 0; zr != toZ; zr += dir, t++) {
+			int z = cz + zr;
+			int mid = cx + (int) Math.round(Math.sin(t / 5.5) * 1.8);
+			for (int w = -2; w <= 2; w++) {
+				int x = mid + w;
+				int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+				BlockPos p = new BlockPos(x, y, z);
+				var cur = l.getBlockState(p);
+				if (!(cur.is(Blocks.GRASS_BLOCK) || cur.is(Blocks.DIRT) || cur.is(Blocks.COARSE_DIRT) || cur.is(Blocks.PODZOL) || cur.is(Blocks.STONE))) continue;
+				double n = BuildKit.noise(x, y, z);
+				Block b = Math.abs(w) <= 1 ? Blocks.DIRT_PATH : n < 0.45 ? Blocks.COARSE_DIRT : n < 0.7 ? Blocks.GRAVEL : null;
+				if (b != null) l.setBlock(p, b.defaultBlockState(), 2);
+				var above = l.getBlockState(p.above());
+				if (!above.isAir() && above.canBeReplaced()) l.setBlock(p.above(), Blocks.AIR.defaultBlockState(), 2);
+			}
+			if (t % 8 == 4) {
+				int lx = mid + 3;
+				int ly = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, lx, z);
+				Village.lamp(l, lx, ly, z);
+			}
+		}
 	}
 }
