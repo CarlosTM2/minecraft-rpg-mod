@@ -61,6 +61,7 @@ public class RpgMod implements ModInitializer {
 		com.carlostm2.rpgmod.rpg.Fusion.init();
 		com.carlostm2.rpgmod.dungeon.ElementTrial.init();
 		com.carlostm2.rpgmod.dungeon.Arena.init();
+		com.carlostm2.rpgmod.dungeon.Rifts.init();
 		com.carlostm2.rpgmod.world.Market.init();
 		com.carlostm2.rpgmod.prof.Forgemagie.init();
 		MobLevels.init();

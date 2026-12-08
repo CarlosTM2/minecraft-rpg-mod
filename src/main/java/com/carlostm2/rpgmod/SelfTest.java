@@ -434,6 +434,28 @@ public final class SelfTest {
 				if (up != 20 || lv20 != 20 || sg20 != 17) error("familiers (niveaux)", new IllegalStateException(up + "/" + lv20 + "/" + sg20));
 				if (before != 0 || after != 6 || rolled > 20) error("familiers", new IllegalStateException(before + "/" + after + "/" + rolled));
 			}
+			// Faille : ouverture (terrain modifié), 3 vagues + gardien, coffre, puis restauration du terrain.
+			{
+				var at = fp.blockPosition().offset(60, 0, 60);
+				var rift = com.carlostm2.rpgmod.dungeon.Rifts.open(level, at.getX(), at.getZ());
+				var spike = rift.centre.offset(-3, 4, -3);
+				boolean built = level.getBlockState(spike).is(net.minecraft.world.level.block.Blocks.CRYING_OBSIDIAN);
+				int seen = 0;
+				for (int w = 0; w < 4 && !com.carlostm2.rpgmod.dungeon.Rifts.active().isEmpty(); w++) {
+					com.carlostm2.rpgmod.dungeon.Rifts.nextWave(rift);
+					seen = Math.max(seen, rift.aliveCount());
+					com.carlostm2.rpgmod.dungeon.Rifts.clearWave(rift);
+				}
+				com.carlostm2.rpgmod.dungeon.Rifts.nextWave(rift);
+				boolean chest = level.getBlockState(rift.centre).is(net.minecraft.world.level.block.Blocks.CHEST);
+				com.carlostm2.rpgmod.dungeon.Rifts.remove(rift);
+				boolean restored = !level.getBlockState(spike).is(net.minecraft.world.level.block.Blocks.CRYING_OBSIDIAN);
+				boolean chestKept = level.getBlockState(rift.centre).is(net.minecraft.world.level.block.Blocks.CHEST);
+				RpgMod.LOGGER.info("SELFTEST faille : construite {}, vague {}, {} monstres max, coffre {}, terrain restauré {}, coffre gardé {}",
+						built, rift.wave(), seen, chest, restored, chestKept);
+				if (!built || rift.wave() < 4 || seen < 6 || !chest || !restored || !chestKept) error("faille", new IllegalStateException(rift.wave() + "/" + seen));
+				level.setBlock(rift.centre, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+			}
 			// Gardien du Panthéon : 7 emblèmes de Guerrier → 2 de Mage (1 reste).
 			fp.getInventory().clearContent();
 			fp.getInventory().add(new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Materials.item(

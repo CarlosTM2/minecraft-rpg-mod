@@ -220,6 +220,14 @@ public final class RpgCommands {
 									src.sendSuccess(() -> Component.literal("Citadelle du Crépuscule en construction (90 blocs au sud)."), true);
 									return 1;
 								}))
+						.then(Commands.literal("faille")
+								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+								.executes(ctx -> {
+									var sp = ctx.getSource().getPlayerOrException();
+									var r = com.carlostm2.rpgmod.dungeon.Rifts.openNear(sp);
+									ctx.getSource().sendSuccess(() -> Component.literal("Faille ouverte en " + r.centre.toShortString() + "."), true);
+									return 1;
+								}))
 						.then(Commands.literal("arene")
 								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 								.executes(ctx -> {
