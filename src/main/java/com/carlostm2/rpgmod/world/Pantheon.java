@@ -168,9 +168,11 @@ public final class Pantheon {
 					// côtes (dix nervures) pleines, panneaux ajourés en verre teinté sombre
 					double rib = Math.abs(Math.sin(a * 5));
 					BlockState st;
-					if (rib < 0.16 || dy == 0) st = BuildKit.grad(pal, cx + dx, base + dy, cz + dz, dy / 10.0, 1.4);
-					else if (dy % 3 == 1) st = Blocks.SMOOTH_QUARTZ.defaultBlockState();
-					else st = Blocks.TINTED_GLASS.defaultBlockState();
+					// tambour plein en bas, nervures en dégradé, un seul anneau clair, panneaux vitrés au-dessus
+					if (dy <= 1) st = (dy == 0 ? Blocks.QUARTZ_BRICKS : Blocks.SMOOTH_QUARTZ).defaultBlockState();
+					else if (rib < 0.2) st = BuildKit.grad(pal, cx + dx, base + dy, cz + dz, 0.35 + dy / 15.0, 1.2);
+					else if (dy == 6) st = Blocks.CALCITE.defaultBlockState();
+					else st = Blocks.GLASS.defaultBlockState();
 					set(l, cx + dx, base + dy, cz + dz, st);
 				}
 		// couronne de l'oculus
