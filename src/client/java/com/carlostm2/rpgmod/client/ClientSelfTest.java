@@ -205,6 +205,12 @@ public final class ClientSelfTest {
 				sp.onUpdateAbilities();
 				sp.teleportTo(l, sp.getX(), sp.getY() + 24, sp.getZ(), java.util.Set.of(), 180f, 30f, false);
 			});
+			case 61 -> {
+				// Familier à l'épaule : vue de face, en plein ciel (le joueur vole 24 blocs plus haut).
+				mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+			}
+			case 65 -> shot(mc, "05b_familier");
+			case 66 -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 			case 68 -> shot(mc, "10_capitale");
 			case 70 -> server(mc, sp -> {
 				var l = (net.minecraft.server.level.ServerLevel) sp.level();
