@@ -75,6 +75,7 @@ public final class Passives {
 		crit += Math.min(40, com.carlostm2.rpgmod.rpg.ElementStats.gear(p, com.carlostm2.rpgmod.item.ItemProfiles.CRITIQUE)) / 100.0;
 		com.carlostm2.rpgmod.item.WeaponKind weapon = com.carlostm2.rpgmod.item.Gear.mainKind(p);
 		if (weapon == com.carlostm2.rpgmod.item.WeaponKind.KATANA && melee) crit += 0.10;
+		if (weapon == com.carlostm2.rpgmod.item.WeaponKind.RAPIERE && melee) crit += 0.12;
 		// Hache : chaque coup réduit un peu l'armure (la cible prend 10 % de plus pendant 3 s).
 		if (weapon == com.carlostm2.rpgmod.item.WeaponKind.HACHE && melee) Effects.apply(victim, Fx.VULNERABLE, 60, 0.10, p);
 		// Hallebarde : frappe en zone (50 % des dégâts autour de la cible).

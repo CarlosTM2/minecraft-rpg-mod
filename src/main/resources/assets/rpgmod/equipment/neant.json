@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:neant"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:neant"
+   }
+  ]
+ }
+}

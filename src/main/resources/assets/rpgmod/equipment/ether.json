@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:ether"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:ether"
+   }
+  ]
+ }
+}

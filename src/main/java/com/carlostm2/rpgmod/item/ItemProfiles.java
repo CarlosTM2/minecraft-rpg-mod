@@ -57,6 +57,15 @@ public final class ItemProfiles {
 		PROFILES.put(ArmorSet.ASTRAL, p(com.carlostm2.rpgmod.rpg.Stat.INTELLIGENCE, 0.5, com.carlostm2.rpgmod.rpg.Stat.SAGESSE, 0.3, d(Element.LUMIERE), 0.3, CRITIQUE, 0.3));
 		PROFILES.put(ArmorSet.CHRONOS, p(com.carlostm2.rpgmod.rpg.Stat.AGILITE, 0.5, com.carlostm2.rpgmod.rpg.Stat.CHANCE, 0.3, d(Element.FOUDRE), 0.3, PROSPECTION, 0.3));
 		PROFILES.put(ArmorSet.ECLIPSE, p(com.carlostm2.rpgmod.rpg.Stat.FORCE, 0.5, com.carlostm2.rpgmod.rpg.Stat.AGILITE, 0.2, d(Element.OMBRE), 0.3, CRITIQUE, 0.4));
+		PROFILES.put(ArmorSet.BRASIER, p(com.carlostm2.rpgmod.rpg.Stat.FORCE, 0.5, com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.3, d(Element.FEU), 0.4, r(Element.FEU), 0.3));
+		PROFILES.put(ArmorSet.SANG_NOIR, p(com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.5, com.carlostm2.rpgmod.rpg.Stat.FORCE, 0.3, RENVOI, 0.4, r(Element.OMBRE), 0.3));
+		PROFILES.put(ArmorSet.NEANT, p(com.carlostm2.rpgmod.rpg.Stat.INTELLIGENCE, 0.5, com.carlostm2.rpgmod.rpg.Stat.SAGESSE, 0.3, d(Element.OMBRE), 0.4, CRITIQUE, 0.2));
+		PROFILES.put(ArmorSet.ETHER, p(com.carlostm2.rpgmod.rpg.Stat.AGILITE, 0.5, com.carlostm2.rpgmod.rpg.Stat.CHANCE, 0.3, d(Element.VENT), 0.3, CRITIQUE, 0.4));
+		PROFILES.put(ArmorSet.CORSAIRE, p(com.carlostm2.rpgmod.rpg.Stat.AGILITE, 0.5, com.carlostm2.rpgmod.rpg.Stat.CHANCE, 0.3, PROSPECTION, 0.5));
+		PROFILES.put(ArmorSet.DRUIDE, p(com.carlostm2.rpgmod.rpg.Stat.SAGESSE, 0.5, com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.3, r(Element.TERRE), 0.4));
+		PROFILES.put(ArmorSet.SAMOURAI, p(com.carlostm2.rpgmod.rpg.Stat.FORCE, 0.5, com.carlostm2.rpgmod.rpg.Stat.AGILITE, 0.3, CRITIQUE, 0.4));
+		PROFILES.put(ArmorSet.NECROMANCIEN, p(com.carlostm2.rpgmod.rpg.Stat.INTELLIGENCE, 0.5, com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.3, d(Element.OMBRE), 0.4));
+		PROFILES.put(ArmorSet.FORGERON, p(com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.5, com.carlostm2.rpgmod.rpg.Stat.FORCE, 0.3, RENVOI, 0.3));
 		PROFILES.put(ArmorSet.SERAPHIN, p(com.carlostm2.rpgmod.rpg.Stat.SAGESSE, 0.4, com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.4, d(Element.LUMIERE), 0.3, r(Element.OMBRE), 0.3, PROSPECTION, 0.2));
 	}
 
@@ -88,6 +97,10 @@ public final class ItemProfiles {
 		WEAPONS.put(WeaponKind.TOTEM, p(W, 0.5, V, 0.3));
 		WEAPONS.put(WeaponKind.PISTOLET, p(I, 0.4, CRITIQUE, 0.4));
 		WEAPONS.put(WeaponKind.CLE_MARTEAU, p(F, 0.5, RENVOI, 0.3));
+		WEAPONS.put(WeaponKind.CLAYMORE, p(F, 0.7, V, 0.2));
+		WEAPONS.put(WeaponKind.RAPIERE, p(A, 0.4, C, 0.2, CRITIQUE, 0.4));
+		WEAPONS.put(WeaponKind.SCEPTRE, p(I, 0.5, W, 0.2, d(Element.LUMIERE), 0.3));
+		WEAPONS.put(WeaponKind.MARTEAU, p(V, 0.4, F, 0.3, RENVOI, 0.3));
 	}
 
 	/** Lignes fixes d'un type d'arme (comme les armes de Dofus : chaque arme a ses caractéristiques propres). */

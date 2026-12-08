@@ -97,6 +97,17 @@ public final class Shop {
 					+ "dans les donjons, les raids et les ruines.", p -> price, p -> com.carlostm2.rpgmod.mount.Mounts.whistle(k),
 					(p, r) -> com.carlostm2.rpgmod.mount.Mounts.whistle(k)));
 		}
+		// Objets insolites de l'aventurier.
+		for (Object[] c : new Object[][]{{Curios.GRAPPIN, "Grappin", "Tire vers le bloc visé (24 blocs). Recharge 3 s.", 400},
+				{Curios.LANTERNE_SPECTRALE, "Lanterne spectrale", "Fait luire les créatures à 32 blocs pendant 15 s.", 900},
+				{Curios.CLOCHE_DU_VOYAGEUR, "Cloche du voyageur", "Après 4 s immobile, ramène au point d'apparition du monde. Recharge 10 min.", 1500},
+				{Curios.PIERRE_DE_RAPPEL, "Pierre de rappel", "Ramène au lieu de ta dernière mort (usage unique).", 250},
+				{Curios.AIMANT_A_BUTIN, "Aimant à butin", "Activé, attire les objets au sol à 7 blocs.", 1200}}) {
+			Item it = (Item) c[0];
+			int price = (int) c[3];
+			OFFERS.add(new Offer("insolite_" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(it).getPath(), (String) c[1], (String) c[2], p -> price,
+					p -> new ItemStack(it), (p, r) -> new ItemStack(it)));
+		}
 		OFFERS.add(new Offer("sceau_blizzard", "Sceau de raid : Le Cœur gelé — Blizzard", "Variante du raid (niveau 75) : rafales de givre, seuls les piliers protègent. Coffret en plus et titre à la clé.",
 				p -> 1500 + 75 * 75 * 6, p -> com.carlostm2.rpgmod.raid.Raids.blizzardKey(), (p, r) -> com.carlostm2.rpgmod.raid.Raids.blizzardKey()));
 		OFFERS.add(new Offer("paquet_de_cartes", "Paquet de cartes", "3 cartes de monstres pour ta collection.", p -> 1200,

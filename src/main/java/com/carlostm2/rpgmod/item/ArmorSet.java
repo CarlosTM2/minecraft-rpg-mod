@@ -28,6 +28,17 @@ public enum ArmorSet {
 	CHRONOS("chronos", "Chronos", 0xD8B04A, new int[]{4, 8, 7, 4}, Stat.AGILITE, 18, null, 153, FULL(), Effect.VITESSE, 18),
 	ECLIPSE("eclipse", "Éclipse", 0xCF5B1C, new int[]{5, 9, 8, 4}, Stat.FORCE, 22, null, 174, FULL(), Effect.DEGATS, 18),
 	SERAPHIN("seraphin", "Séraphin", 0xF2DEA0, new int[]{5, 10, 8, 5}, Stat.SAGESSE, 24, null, 193, FULL(), Effect.VOL_DE_VIE, 7),
+	// Nether et End : panoplies des nouveaux minerais.
+	BRASIER("brasier", "Brasier", 0xE8631C, new int[]{4, 8, 7, 4}, Stat.FORCE, 18, null, 105, FULL(), Effect.DEGATS, 14),
+	SANG_NOIR("sang_noir", "Sang noir", 0xA01830, new int[]{4, 8, 7, 4}, Stat.VITALITE, 18, null, 120, FULL(), Effect.VOL_DE_VIE, 5),
+	NEANT("neant", "Néant", 0x4A2AB0, new int[]{4, 9, 8, 4}, Stat.INTELLIGENCE, 20, null, 160, FULL(), Effect.SORTS, 16),
+	ETHER("ether", "Éther", 0x30D0C8, new int[]{5, 9, 8, 5}, Stat.AGILITE, 22, null, 180, FULL(), Effect.CRIT, 10),
+	// Panoplies thématiques.
+	FORGERON("forgeron", "Forgeron", 0x7E7E86, new int[]{2, 6, 5, 2}, Stat.VITALITE, 6, null, 14, mask(0, 1, 2, 3), Effect.DEFENSE, 6),
+	CORSAIRE("corsaire", "Corsaire", 0xA82828, new int[]{2, 4, 3, 2}, Stat.AGILITE, 8, null, 30, mask(0, 1, 3, 5, 8), Effect.VITESSE, 10),
+	DRUIDE("druide", "Druide", 0x5A8034, new int[]{1, 4, 3, 1}, Stat.SAGESSE, 10, null, 45, mask(0, 1, 2, 4, 7), Effect.MANA, 25),
+	SAMOURAI("samourai", "Samouraï", 0x9A2020, new int[]{3, 6, 5, 3}, Stat.FORCE, 12, null, 62, mask(0, 1, 2, 3, 8), Effect.CRIT, 10),
+	NECROMANCIEN("necromancien", "Nécromancien", 0x58C060, new int[]{2, 6, 5, 2}, Stat.INTELLIGENCE, 14, null, 88, mask(0, 1, 2, 3, 4, 5), Effect.VOL_DE_VIE, 5),
 	// Petites et moyennes panoplies.
 	DUELLISTE("duelliste", "Duelliste", 0xD35400, new int[]{2, 5, 4, 2}, Stat.FORCE, 5, null, 9, mask(5, 8), Effect.DEGATS, 8),
 	VOYAGEUR("voyageur", "Voyageur", 0x48C9B0, new int[]{1, 3, 2, 2}, Stat.AGILITE, 6, null, 4, mask(3, 7, 5), Effect.VITESSE, 8),

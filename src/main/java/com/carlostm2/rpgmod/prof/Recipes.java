@@ -158,6 +158,7 @@ public final class Recipes {
 				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.OEIL_DU_NEANT, 1), ing(Material.CHAMPIGNON_LUMINEUX, 4)));
 		meals();
 		metals();
+		setForges();
 		// Lanterne de mineur : plan débloqué par la première victoire dans la Mine abandonnée.
 		add(new Recipe("lanterne_de_mineur", Profession.FORGERON, "Lanterne de mineur (x2) — plan de la Mine", 1, 1,
 				List.of(ing(Items.IRON_INGOT, 1), ing(Items.TORCH, 1), ing(Items.COAL, 2)),
@@ -225,6 +226,25 @@ public final class Recipes {
 				List.of(ing(Material.ASTRALITE_BRUTE, 7), ing(Material.AILE_DU_CAUCHEMAR, 1), ing(Material.TOTEM_BRISE, 1), ing(Material.OEIL_DU_GARDIEN, 1), ing(Material.LARME_DE_L_ABYSSE, 1)),
 				List.of(ing(Material.ASTRALITE_BRUTE, 5), ing(Material.COEUR_DETONANT, 1), ing(Material.ESSENCE_D_ENDER, 1), ing(Material.RUNE_ANTIQUE, 1)));
 	}
+	/** Panoplies des minerais du Nether et de l'End : une pièce au hasard de la panoplie, à l'Armurier. */
+	private static void setForges() {
+		setForge(ArmorSet.BRASIER, 105, List.of(ing(Material.PYROLITHE_BRUTE, 4), ing(Material.COEUR_DE_MAGMA, 2), ing(Items.NETHERITE_SCRAP, 1)));
+		setForge(ArmorSet.SANG_NOIR, 120, List.of(ing(Material.SANGUINITE, 4), ing(Material.COEUR_DE_MAGMA, 2), ing(Items.NETHERITE_SCRAP, 1)));
+		setForge(ArmorSet.NEANT, 160, List.of(ing(Material.NEANTITE_BRUTE, 4), ing(Material.ECAILLE_D_OMBRE, 2), ing(Items.SHULKER_SHELL, 1)));
+		setForge(ArmorSet.ETHER, 180, List.of(ing(Material.ETHERIUM, 3), ing(Material.ECAILLE_D_OMBRE, 2), ing(Material.PETALE_D_ETHER, 1)));
+	}
+
+	private static void setForge(ArmorSet set, int L, List<Recipe.Ingredient> ings) {
+		int prof = Math.min(com.carlostm2.rpgmod.prof.Profession.MAX_LEVEL, L / 2 + 5);
+		add(new Recipe("panoplie_" + set.id, Profession.ARMURIER, "Pièce " + set.of() + " (niv. " + L + "-" + (L + 10) + ")", L, prof, ings,
+				p -> new ItemStack(Equipment.armor(set, 1)),
+				(p, r) -> {
+					int lv = Math.min(com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL, L + r.nextInt(11));
+					List<Integer> pcs = set.armorPieces();
+					return Equipment.createArmor(set, pcs.get(r.nextInt(pcs.size())), lv, atLeast(roll(r, lv, p, Profession.ARMURIER), ItemRarity.EPIQUE), r);
+				}));
+	}
+
 
 	// ------------------------------------------------------------------ cuisine
 

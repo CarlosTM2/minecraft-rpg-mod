@@ -12,6 +12,15 @@ SETS = {
     'chronos':  (['#2e2010', '#5a4020', '#8a6a34', '#c09a52', '#ecd496'], ('#5a3414', '#d4943e'), ('#16728e', '#8ef0ff'), 'de Chronos', 'Chronos', ['#0c2028', '#163844', '#225462', '#3a7484', '#5a96a4']),
     'eclipse':  (['#0e0a12', '#1e1626', '#32263c', '#4c3c58', '#6e5a7c'], ('#5a1a0a', '#d0541c'), ('#b8200a', '#ffc040'), "d'Éclipse", 'Eclipse', ['#280606', '#480c0c', '#6c1414', '#8e2018', '#b03420']),
     'seraphin': (['#7a6c56', '#b4a684', '#dcd2b8', '#f2ecdc', '#ffffff'], ('#9a7414', '#ffd24a'), ('#1e78d8', '#b8e4ff'), 'du Séraphin', 'Seraph', ['#0e2a5a', '#184284', '#2660b0', '#4a86d4', '#7eb0ee']),
+    'brasier':  (['#1e0e0a', '#3e1a10', '#6a2a14', '#a8481c', '#e88a3a'], ('#6a3a0a', '#ffb040'), ('#c03008', '#ffd060'), 'du Brasier', 'Brazier', ['#141010', '#241a18', '#3a2a24', '#54403a', '#6e5a50']),
+    'sang_noir': (['#1a0a0e', '#34121a', '#561c28', '#86283a', '#c04a5a'], ('#3a3a3a', '#c0c0c8'), ('#800010', '#ff4060'), 'de Sang noir', 'Blackblood', ['#0a0a0a', '#1a1416', '#2a2024', '#3e3036', '#544448']),
+    'neant':    (['#08061a', '#141038', '#221a5c', '#3a2c8a', '#6a58c0'], ('#2a2050', '#a090ff'), ('#3010a0', '#c0b0ff'), 'du Néant', 'Void', ['#04040c', '#0c0a1e', '#161230', '#221c46', '#30285e']),
+    'ether':    (['#0a3030', '#165050', '#2a8080', '#58c0b8', '#b8fff4'], ('#7a8aa0', '#ffffff'), ('#10a0a0', '#c0fffa'), "d'Éther", 'Ether', ['#609898', '#80b0b0', '#a0c8c8', '#c8e0e0', '#e8f4f4']),
+    'corsaire': (['#20140c', '#3a2614', '#5a3c20', '#80583a', '#a87c58'], ('#7a5a1a', '#e8c25a'), ('#1a4a8a', '#60a0ff'), 'du Corsaire', 'Corsair', ['#3a0808', '#5a1010', '#801818', '#a82828', '#d04040']),
+    'druide':   (['#14200c', '#243a14', '#3a5a20', '#5a8034', '#8ab060'], ('#5a3a1a', '#a87a40'), ('#3a8a2a', '#c0ff80'), 'du Druide', 'Druid', ['#2a1a0c', '#3e2814', '#5a3c20', '#7a5430', '#9a7048']),
+    'samourai': (['#1a0808', '#3a0e0e', '#6a1414', '#9a2020', '#d04040'], ('#2a2a2a', '#d0b060'), ('#ffffff', '#ffe0a0'), 'du Samouraï', 'Samurai', ['#0a0a14', '#141428', '#20203c', '#2e2e54', '#40406c']),
+    'necromancien': (['#141414', '#262426', '#3a3638', '#58524e', '#8a8278'], ('#3a5a3a', '#80ff90'), ('#20a040', '#a0ffb0'), 'du Nécromancien', 'Necromancer', ['#0a140a', '#122012', '#1c301c', '#284428', '#385c38']),
+    'forgeron': (['#1e1e22', '#36363c', '#55555c', '#7e7e86', '#b0b0b8'], ('#6a3a14', '#d08040'), ('#c04010', '#ffa040'), 'du Forgeron', 'Smith', ['#2a1608', '#40220e', '#5a3216', '#764420', '#94582c']),
 }
 PIECES = [('casque', 'Casque', 'Helmet'), ('plastron', 'Plastron', 'Chestplate'), ('jambieres', 'Jambières', 'Leggings'), ('bottes', 'Bottes', 'Boots')]
 
@@ -119,9 +128,18 @@ EMBLEMS = {
     'chronos':  ["TTTTTT", ".gGGg.", "..gg..", ".gGGg.", "TTTTTT"],   # sablier
     'eclipse':  ["......", ".TTTT.", "TgGGgT", ".TTTT.", "......"],   # œil de l'éclipse
     'seraphin': ["T.GG.T", "TtGGtT", ".tggt.", "..gg..", "......"],   # ailes
+    'brasier':  ["..GG..", ".gGGg.", "gGggGg", "gGGGGg", ".gGGg."],   # flamme
+    'sang_noir': ["..GG..", ".gGGg.", "gGGGGg", "gGGGGg", ".gggg."],  # goutte
+    'neant':    ["TTTTTT", "T.gg.T", "TgGGgT", "T.gg.T", "TTTTTT"],   # anneau du vide
+    'ether':    ["..GG..", ".gGGg.", "gGtTGg", ".gGGg.", "..gg.."],   # cristal
+    'corsaire': ["T....T", ".T..T.", "..GG..", ".T..T.", "T....T"],   # sabres croisés
+    'druide':   ["...GG.", "..gGG.", ".gGg..", "gGg...", "tt...."],   # feuille
+    'samourai': ["..TT..", ".T..T.", "T.GG.T", ".T..T.", "..TT.."],   # mon
+    'necromancien': ["..TT..", ".TTTT.", "TgTTgT", ".TTTT.", ".T..T."],  # crâne
+    'forgeron': [".TTTT.", ".TTTT.", "..TT..", "..TT..", "..TT.."],   # marteau
 }
 # Visière fermée (fentes lumineuses) ou ouverte en T (le visage du joueur reste visible).
-CLOSED = {'chronos', 'eclipse'}
+CLOSED = {'chronos', 'eclipse', 'brasier', 'sang_noir', 'samourai', 'necromancien'}
 
 
 class Painter:

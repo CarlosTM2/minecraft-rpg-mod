@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:samourai"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:samourai"
+   }
+  ]
+ }
+}

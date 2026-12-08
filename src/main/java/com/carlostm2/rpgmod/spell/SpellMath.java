@@ -30,6 +30,9 @@ public final class SpellMath {
 		if (k == null) return 1f;
 		return switch (k) {
 			case BATON_MAGE -> s.magic() ? 1.15f : 1f;
+			case SCEPTRE -> s.magic() ? 1.12f : 1f;
+			case MARTEAU -> s.id().equals("gardien/coup_assommant") || s.id().equals("gardien/seisme") ? 1.3f : 1f;
+			case CLAYMORE -> s.magic() ? 1f : 1.1f;
 			case MASSE -> s.id().equals("gardien/coup_assommant") || s.id().equals("gardien/seisme") ? 1.25f : 1f;
 			case CLE_MARTEAU -> s.id().equals("mecanicien/cle_a_molette") ? 1.5f : 1f;
 			default -> 1f;

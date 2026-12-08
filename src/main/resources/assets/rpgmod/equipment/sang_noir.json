@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:sang_noir"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:sang_noir"
+   }
+  ]
+ }
+}

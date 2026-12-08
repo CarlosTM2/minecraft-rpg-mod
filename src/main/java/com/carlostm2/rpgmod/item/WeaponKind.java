@@ -25,7 +25,11 @@ public enum WeaponKind {
 	ORBE("orbe", "Orbe", RpgClass.INVOCATEUR, 2, -2.4, 0, true),
 	TOTEM("totem_invocateur", "Totem", RpgClass.INVOCATEUR, 2, -2.4, 0, true),
 	PISTOLET("pistolet", "Pistolet à engrenages", RpgClass.MECANICIEN, 1, -2.4, 0, true),
-	CLE_MARTEAU("cle_marteau", "Clé-marteau", RpgClass.MECANICIEN, 6, -2.8, 0, true);
+	CLE_MARTEAU("cle_marteau", "Clé-marteau", RpgClass.MECANICIEN, 6, -2.8, 0, true),
+	CLAYMORE("claymore", "Claymore", RpgClass.GUERRIER, 9, -3.2, 0.5, true),
+	RAPIERE("rapiere", "Rapière", RpgClass.VOLEUR, 4, -1.5, 0.5, true),
+	SCEPTRE("sceptre", "Sceptre", RpgClass.MAGE, 2, -2.2, 0, true),
+	MARTEAU("marteau", "Marteau de guerre", RpgClass.GARDIEN, 8, -3.2, 0, true);
 
 	public final String id;
 	public final String displayName;
