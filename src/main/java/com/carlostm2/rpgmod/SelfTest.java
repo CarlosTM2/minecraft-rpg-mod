@@ -407,8 +407,7 @@ public final class SelfTest {
 				for (int w = 0; w < 5 && com.carlostm2.rpgmod.dungeon.Arena.active(); w++) {
 					com.carlostm2.rpgmod.dungeon.Arena.nextWave(run);
 					seen = Math.max(seen, run.aliveCount());
-					for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(bell).inflate(40),
-							e -> e.entityTags().contains("rpgmod_arene"))) e.discard();
+					com.carlostm2.rpgmod.dungeon.Arena.clearWave(run);
 				}
 				com.carlostm2.rpgmod.dungeon.Arena.nextWave(run);
 				boolean done = !com.carlostm2.rpgmod.dungeon.Arena.active();

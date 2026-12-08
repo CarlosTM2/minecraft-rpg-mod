@@ -324,6 +324,12 @@ public final class Arena {
 		tickRun(r);
 	}
 
+	/** Retire les monstres de la vague en cours (autotest). */
+	public static void clearWave(Run r) {
+		for (Mob m : r.alive) m.discard();
+		r.alive.clear();
+	}
+
 	public static void abort(Run r) {
 		end(r, false, null);
 	}
