@@ -280,6 +280,7 @@ public final class SelfTest {
 			var before = new java.util.HashMap<>(st.get(RpgItems.DATA).affixes());
 			String a1 = com.carlostm2.rpgmod.prof.Forgemagie.rune(st, level.getRandom());
 			String a2 = com.carlostm2.rpgmod.prof.Forgemagie.exotic(st, level.getRandom());
+			if (com.carlostm2.rpgmod.prof.Forgemagie.target(st) == null || com.carlostm2.rpgmod.world.RpgBlocks.ETABLI_DE_FORGEMAGIE == null) a1 = null;
 			var after = st.get(RpgItems.DATA).affixes();
 			RpgMod.LOGGER.info("SELFTEST forgemagie : {} | {} | {} -> {}", a1, a2, before, after);
 			if (a1 == null || a2 == null || before.equals(after)) error("forgemagie", new IllegalStateException(a1 + " " + a2));

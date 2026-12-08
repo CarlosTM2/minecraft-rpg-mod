@@ -27,6 +27,7 @@ public class RpgModClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		com.carlostm2.rpgmod.prof.Forgemagie.OPEN_BENCH = () -> net.minecraft.client.Minecraft.getInstance().gui.setScreen(new com.carlostm2.rpgmod.client.screen.ForgeScreen());
 		statsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.rpgmod.stats", InputConstants.KEY_K, CATEGORY));
 		for (int i = 0; i < SPELL_KEYS.length; i++) {
 			String name = i == 5 ? "key.rpgmod.ultimate" : "key.rpgmod.spell" + (i + 1);

@@ -779,5 +779,6 @@
   "item.rpgmod.relique_ecaille_du_dragon": "Relique : Écaille du Dragon",
   "item.rpgmod.relique_oeil_de_l_archonte": "Relique : Œil de l'Archonte",
   "entity.rpgmod.souverain_des_braises": "Souverain des Braises",
-  "entity.rpgmod.archonte_du_vide": "Archonte du Vide"
+  "entity.rpgmod.archonte_du_vide": "Archonte du Vide",
+  "block.rpgmod.etabli_de_forgemagie": "Établi de forgemagie"
 }

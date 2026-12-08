@@ -22,6 +22,7 @@ public final class RpgNetwork {
 		PayloadTypeRegistry.serverboundPlay().register(CastSpellPayload.TYPE, CastSpellPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SetSlotPayload.TYPE, SetSlotPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(UnequipJewelPayload.TYPE, UnequipJewelPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(ForgePayload.TYPE, ForgePayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CastAnimPayload.TYPE, CastAnimPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(SlotRollPayload.TYPE, SlotRollPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(BasicAttackPayload.TYPE, BasicAttackPayload.CODEC);
@@ -44,6 +45,7 @@ public final class RpgNetwork {
 		ServerPlayNetworking.registerGlobalReceiver(CastSpellPayload.TYPE, (payload, ctx) -> SpellEngine.cast(ctx.player(), payload.slot()));
 		ServerPlayNetworking.registerGlobalReceiver(UnequipJewelPayload.TYPE, (payload, ctx) ->
 				com.carlostm2.rpgmod.item.JewelItem.unequip(ctx.player(), payload.slot()));
+		ServerPlayNetworking.registerGlobalReceiver(ForgePayload.TYPE, (payload, ctx) -> com.carlostm2.rpgmod.prof.Forgemagie.fromBench(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(SetSlotPayload.TYPE, (payload, ctx) -> SpellEngine.setSlot(ctx.player(), payload.slot(), payload.spellId()));
 	}
 

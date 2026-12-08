@@ -53,6 +53,8 @@ public final class RpgBlocks {
 	public static final List<Item> BLOCK_ITEMS = new ArrayList<>();
 	/** Lanterne de mineur (plan débloqué en terminant la Mine abandonnée). */
 	public static Item LANTERNE;
+	/** Établi de forgemagie : écran des chances, et chances meilleures à proximité. */
+	public static Block ETABLI_DE_FORGEMAGIE;
 
 	private RpgBlocks() {
 	}
@@ -97,6 +99,7 @@ public final class RpgBlocks {
 
 		block("lanterne_de_mineur", LanternShape::new, BlockBehaviour.Properties.of().strength(1f).lightLevel(s -> 15).sound(SoundType.LANTERN).noOcclusion(), true);
 		LANTERNE = BLOCK_ITEMS.get(BLOCK_ITEMS.size() - 1);
+		ETABLI_DE_FORGEMAGIE = block("etabli_de_forgemagie", ForgeBench::new, BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.WOOD).lightLevel(s -> 7), true);
 		wood("argent", "Bouleau d'argent", 1, 4);
 		wood("sang", "Arbre de sang", 14, 7);
 		wood("givre", "Pin de givre", 31, 10);
@@ -141,6 +144,27 @@ public final class RpgBlocks {
 	private static void addFeature(java.util.function.Predicate<net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext> where,
 								   GenerationStep.Decoration step, String id) {
 		BiomeModifications.addFeature(where, step, ResourceKey.create(Registries.PLACED_FEATURE, RpgMod.id(id)));
+	}
+
+	/** Établi de forgemagie : clic droit pour ouvrir l'écran (côté client). */
+	public static class ForgeBench extends Block {
+		public ForgeBench(Properties p) {
+			super(p);
+		}
+
+		@Override
+		protected net.minecraft.world.InteractionResult useWithoutItem(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.Level level,
+																		  BlockPos pos, net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+			if (level.isClientSide() && com.carlostm2.rpgmod.prof.Forgemagie.OPEN_BENCH != null) com.carlostm2.rpgmod.prof.Forgemagie.OPEN_BENCH.run();
+			return net.minecraft.world.InteractionResult.SUCCESS;
+		}
+
+		@Override
+		protected net.minecraft.world.InteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, net.minecraft.world.level.block.state.BlockState state,
+																   net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player,
+																   net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+			return useWithoutItem(state, level, pos, player, hit);
+		}
 	}
 
 	/** Petite lanterne posée au sol. */

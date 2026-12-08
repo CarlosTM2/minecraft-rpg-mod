@@ -779,5 +779,6 @@
   "item.rpgmod.relique_ecaille_du_dragon": "Relic: Dragon Scale",
   "item.rpgmod.relique_oeil_de_l_archonte": "Relic: Archon's Eye",
   "entity.rpgmod.souverain_des_braises": "Ember Sovereign",
-  "entity.rpgmod.archonte_du_vide": "Void Archon"
+  "entity.rpgmod.archonte_du_vide": "Void Archon",
+  "block.rpgmod.etabli_de_forgemagie": "Smithmagic workbench"
 }

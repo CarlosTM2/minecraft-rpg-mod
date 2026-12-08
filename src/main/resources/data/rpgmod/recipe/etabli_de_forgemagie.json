@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AAA",
+    "PSP",
+    "PPP"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "P": "#minecraft:planks",
+    "S": "minecraft:smithing_table"
+  },
+  "result": {
+    "count": 1,
+    "id": "rpgmod:etabli_de_forgemagie"
+  }
+}

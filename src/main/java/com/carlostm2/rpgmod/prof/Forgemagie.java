@@ -36,23 +36,80 @@ public final class Forgemagie {
 	private Forgemagie() {
 	}
 
+	/** Ouvre l'écran de l'établi (côté client ; renseigné par l'initialisation client). */
+	public static Runnable OPEN_BENCH = null;
+
+	/** Chances {réussite critique, réussite, échec} : l'établi les améliore. */
+	public static float[] odds(boolean bench) {
+		return bench ? new float[]{0.25f, 0.55f, 0.20f} : new float[]{0.20f, 0.50f, 0.30f};
+	}
+
+	/** Chance d'une rune exotique. */
+	public static float exoticOdds(boolean bench) {
+		return bench ? 0.32f : 0.25f;
+	}
+
+	/** Ligne naturelle que la rune de forgemagie visera (la plus faible par rapport à sa fourchette). */
+	public static String target(ItemStack st) {
+		Map<String, int[]> nat = ItemProfiles.natural(st);
+		RpgItemData d = st.get(RpgItems.DATA);
+		if (nat.isEmpty() || d == null) return null;
+		String low = null;
+		double worst = 9;
+		for (var e : nat.entrySet()) {
+			int v = d.affixes().getOrDefault(e.getKey(), 0), span = Math.max(1, e.getValue()[1] - e.getValue()[0]);
+			double q = (v - e.getValue()[0]) / (double) span;
+			if (q < worst) {
+				worst = q;
+				low = e.getKey();
+			}
+		}
+		return low;
+	}
+
+	public static boolean nearBench(ServerPlayer sp) {
+		for (var q : net.minecraft.core.BlockPos.betweenClosed(sp.blockPosition().offset(-5, -3, -5), sp.blockPosition().offset(5, 3, 5)))
+			if (sp.level().getBlockState(q).is(com.carlostm2.rpgmod.world.RpgBlocks.ETABLI_DE_FORGEMAGIE)) return true;
+		return false;
+	}
+
+	/** Forge depuis l'écran de l'établi : rune en main droite, objet en main gauche. */
+	public static void fromBench(ServerPlayer sp) {
+		apply(sp, nearBench(sp));
+	}
+
+	private static void apply(ServerPlayer sp, boolean bench) {
+		ItemStack rune = sp.getMainHandItem();
+		Material m = Materials.of(rune);
+		if (m != Material.RUNE_DE_FORGEMAGIE && m != Material.RUNE_EXOTIQUE) {
+			sp.sendOverlayMessage(Component.literal("Tiens une rune en main droite.").withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		ItemStack target = sp.getOffhandItem();
+		String res = m == Material.RUNE_DE_FORGEMAGIE ? rune(target, sp.getRandom(), bench) : exotic(target, sp.getRandom(), bench);
+		if (res == null) {
+			sp.sendOverlayMessage(Component.literal("Tiens l'équipement à forgemager en main gauche.").withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		if (!sp.isCreative()) rune.shrink(1);
+		boolean ok = !res.startsWith("Échec");
+		sp.sendSystemMessage(Component.literal("✦ Forgemagie : " + res).withStyle(ok ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.RED));
+		ServerLevel level = (ServerLevel) sp.level();
+		level.playSound(null, sp.blockPosition(), ok ? SoundEvents.SMITHING_TABLE_USE : SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.8f, ok ? 1.2f : 0.8f);
+		level.sendParticles(ok ? ParticleTypes.ENCHANT : ParticleTypes.SMOKE, sp.getX(), sp.getY() + 1.2, sp.getZ(), 30, 0.4, 0.4, 0.4, 0.3);
+	}
+
 	public static void init() {
 		net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((player, level, hand) -> {
 			if (level.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
 			ItemStack rune = sp.getMainHandItem();
 			Material m = Materials.of(rune);
 			if (m != Material.RUNE_DE_FORGEMAGIE && m != Material.RUNE_EXOTIQUE) return InteractionResult.PASS;
-			ItemStack target = sp.getOffhandItem();
-			String res = m == Material.RUNE_DE_FORGEMAGIE ? rune(target, sp.getRandom()) : exotic(target, sp.getRandom());
-			if (res == null) {
+			if (ItemProfiles.natural(sp.getOffhandItem()).isEmpty()) {
 				sp.sendOverlayMessage(Component.literal("Tiens l'équipement à forgemager en main gauche.").withStyle(ChatFormatting.GRAY));
 				return InteractionResult.FAIL;
 			}
-			if (!sp.isCreative()) rune.shrink(1);
-			boolean ok = !res.startsWith("Échec");
-			sp.sendSystemMessage(Component.literal("✦ Forgemagie : " + res).withStyle(ok ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.RED));
-			((ServerLevel) level).playSound(null, sp.blockPosition(), ok ? SoundEvents.SMITHING_TABLE_USE : SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.8f, ok ? 1.2f : 0.8f);
-			((ServerLevel) level).sendParticles(ok ? ParticleTypes.ENCHANT : ParticleTypes.SMOKE, sp.getX(), sp.getY() + 1.2, sp.getZ(), 30, 0.4, 0.4, 0.4, 0.3);
+			apply(sp, nearBench(sp));
 			return InteractionResult.SUCCESS;
 		});
 	}
@@ -70,6 +127,10 @@ public final class Forgemagie {
 
 	/** Rune de forgemagie ; null si l'objet n'a pas de lignes naturelles. Visible pour l'autotest. */
 	public static String rune(ItemStack st, RandomSource r) {
+		return rune(st, r, false);
+	}
+
+	public static String rune(ItemStack st, RandomSource r, boolean bench) {
 		Map<String, int[]> nat = ItemProfiles.natural(st);
 		RpgItemData d = st.get(RpgItems.DATA);
 		if (nat.isEmpty() || d == null) return null;
@@ -88,12 +149,13 @@ public final class Forgemagie {
 		int cur = aff.getOrDefault(low, 0);
 		float roll = r.nextFloat();
 		String msg;
-		if (roll < 0.2f) {
+		float[] od = odds(bench);
+		if (roll < od[0]) {
 			int over = rg[1] + Math.max(1, rg[1] / 10);
 			int nv = Math.max(cur, over);
 			aff.put(low, nv);
 			msg = "réussite critique ! " + name(low) + " " + cur + " → " + nv + " (au-delà du maximum)";
-		} else if (roll < 0.7f) {
+		} else if (roll < od[0] + od[1]) {
 			int gain = 1 + r.nextInt(Math.max(1, (rg[1] - Math.min(cur, rg[1])) / 3 + 1));
 			int nv = Math.max(cur, Math.min(rg[1] + Math.max(1, rg[1] / 10), cur + gain));
 			aff.put(low, nv);
@@ -114,6 +176,10 @@ public final class Forgemagie {
 
 	/** Rune exotique ; null si l'objet n'a pas de lignes naturelles. */
 	public static String exotic(ItemStack st, RandomSource r) {
+		return exotic(st, r, false);
+	}
+
+	public static String exotic(ItemStack st, RandomSource r, boolean bench) {
 		Map<String, int[]> nat = ItemProfiles.natural(st);
 		RpgItemData d = st.get(RpgItems.DATA);
 		if (nat.isEmpty() || d == null) return null;
@@ -121,7 +187,7 @@ public final class Forgemagie {
 		List<String> free = new ArrayList<>();
 		for (String k : new String[]{ItemProfiles.CRITIQUE, ItemProfiles.RENVOI, ItemProfiles.PROSPECTION}) if (!aff.containsKey(k)) free.add(k);
 		String msg;
-		if (!free.isEmpty() && r.nextFloat() < 0.25f) {
+		if (!free.isEmpty() && r.nextFloat() < exoticOdds(bench)) {
 			String k = free.get(r.nextInt(free.size()));
 			int[] rg = ItemProfiles.range(k, 0.3, 1, d.level(), d.rarityEnum());
 			aff.put(k, rg[1]);
