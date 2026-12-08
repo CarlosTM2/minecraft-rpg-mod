@@ -258,6 +258,27 @@ public final class Recipes {
 						fx(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 0)),
 				"+20 % de dégâts, Vitesse I, respiration aquatique pendant 20 min",
 				List.of(ing(Material.ANGUILLE_ABYSSALE, 1), ing(Material.PERLE_DES_PROFONDEURS, 1), ing(Material.EPICE_SOLAIRE, 2)));
+		// Nouveaux ingrédients : du monde au bout de l'End.
+		meal("confiture_de_baies", "Confiture de baies sauvages", 6, 5, 3, 5, 0.5f, 8, 0, 0.2f, List.of(fx(net.minecraft.world.effect.MobEffects.SPEED, 0)),
+				"Vitesse I et +20 % de régénération de mana pendant 8 min",
+				List.of(ing(Material.BAIE_SAUVAGE, 4), ing(Items.SUGAR, 1)));
+		meal("soupe_de_varech_luminescent", "Soupe de varech luminescent", 24, 20, 2, 8, 0.8f, 12, 0.05f, 0,
+				List.of(fx(net.minecraft.world.effect.MobEffects.WATER_BREATHING, 0), fx(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 0)),
+				"+5 % de dégâts, respiration aquatique et vision nocturne pendant 12 min",
+				List.of(ing(Material.VARECH_LUMINESCENT, 3), ing(Material.HERBE_MEDICINALE, 2), ing(Items.BOWL, 1)));
+		meal("roti_des_braises", "Rôti des braises", 100, 58, 2, 14, 1.2f, 20, 0.22f, 0,
+				List.of(fx(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 0), fx(net.minecraft.world.effect.MobEffects.STRENGTH, 0)),
+				"+22 % de dégâts, Résistance au feu et Force I pendant 20 min",
+				List.of(ing(Material.TRUFFE_DES_BRAISES, 2), ing(Material.COEUR_DE_MAGMA, 1), ing(Material.VIANDE_DE_BETE, 3), ing(Material.EPICE_SOLAIRE, 2)));
+		meal("tarte_au_fruit_du_vide", "Tarte au fruit du vide", 150, 78, 2, 14, 1.2f, 20, 0.25f, 0.4f,
+				List.of(fx(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 0), fx(net.minecraft.world.effect.MobEffects.REGENERATION, 0)),
+				"+25 % de dégâts, +40 % de mana, chute lente et Régénération I pendant 20 min",
+				List.of(ing(Material.FRUIT_DU_VIDE, 3), ing(Material.BLE_DORE, 3), ing(Material.MIEL_ROYAL, 1), ing(Material.ECAILLE_D_OMBRE, 1)));
+		meal("nectar_d_ether", "Nectar d'éther", 175, 92, 1, 10, 1.4f, 30, 0.30f, 0.6f,
+				List.of(fx(net.minecraft.world.effect.MobEffects.REGENERATION, 1), fx(net.minecraft.world.effect.MobEffects.SPEED, 0),
+						fx(net.minecraft.world.effect.MobEffects.RESISTANCE, 0)),
+				"+30 % de dégâts, +60 % de mana, Régénération II, Vitesse I et Résistance I pendant 30 min",
+				List.of(ing(Material.PETALE_D_ETHER, 2), ing(Material.FRUIT_DU_VIDE, 2), ing(Material.ETHERIUM, 1), ing(Material.MIEL_ROYAL, 1)));
 	}
 
 	public static final List<Item> MEALS = new ArrayList<>();

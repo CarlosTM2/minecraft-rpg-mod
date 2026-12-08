@@ -91,6 +91,10 @@ public enum Material {
 	ADAMANTITE_BRUTE("adamantite_brute", "Adamantite brute", ItemRarity.RARE, 44, "Minage : adamantite, sous la couche 0 (Mineur 28+)"),
 	INFERNITE_BRUTE("infernite_brute", "Infernite brute", ItemRarity.EPIQUE, 68, "Minage : infernite, dans le Nether (Mineur 47+)"),
 	ASTRALITE_BRUTE("astralite_brute", "Astralite brute", ItemRarity.EPIQUE, 82, "Minage : astralite, dans l'End (Mineur 61+)"),
+	PYROLITHE_BRUTE("pyrolithe_brute", "Pyrolithe brute", ItemRarity.EPIQUE, 105, "Minage : pyrolithe, dans le basalte et la pierre noire du Nether (Mineur 70+)"),
+	SANGUINITE("sanguinite", "Sanguinite", ItemRarity.LEGENDAIRE, 120, "Minage : sanguinite, dans le sable et la terre des âmes du Nether (Mineur 82+)"),
+	NEANTITE_BRUTE("neantite_brute", "Néantite brute", ItemRarity.LEGENDAIRE, 155, "Minage : néantite, dans la pierre de l'End (Mineur 92+)"),
+	ETHERIUM("etherium", "Éthérium", ItemRarity.MYTHIQUE, 175, "Minage : éthérium, rare, dans la pierre de l'End (Mineur 100)"),
 	FRAGMENT_D_AME("fragment_d_ame", "Fragment d'âme", ItemRarity.RARE, 1, "Tous les monstres"),
 	ECLAT_RUNIQUE("eclat_runique", "Éclat runique", ItemRarity.RARE, 63, "Monstres de niveau 63+"),
 	PLUME_CELESTE("plume_celeste", "Plume céleste", ItemRarity.EPIQUE, 78, "Monstres de niveau 78+"),
@@ -115,7 +119,14 @@ public enum Material {
 	SEVE_DOREE("seve_doree", "Sève dorée", ItemRarity.RARE, 32, "Bûcheronnage : bûches (rare)"),
 	HERBE_MEDICINALE("herbe_medicinale", "Herbe médicinale", ItemRarity.COMMUN, 1, "Herboristerie : herbes, fougères, fleurs"),
 	FLEUR_DE_LUNE("fleur_de_lune", "Fleur de lune", ItemRarity.RARE, 32, "Herboristerie : fleurs (rare)"),
-	CHAMPIGNON_LUMINEUX("champignon_lumineux", "Champignon lumineux", ItemRarity.RARE, 17, "Herboristerie : champignons");
+	CHAMPIGNON_LUMINEUX("champignon_lumineux", "Champignon lumineux", ItemRarity.RARE, 17, "Herboristerie : champignons"),
+	BAIE_SAUVAGE("baie_sauvage", "Baie sauvage", ItemRarity.COMMUN, 5, "Herboristerie : buissons de baies"),
+	VARECH_LUMINESCENT("varech_luminescent", "Varech luminescent", ItemRarity.RARE, 20, "Herboristerie : varech et herbes marines (Herboriste 15+)"),
+	TRUFFE_DES_BRAISES("truffe_des_braises", "Truffe des braises", ItemRarity.EPIQUE, 100, "Herboristerie : champignons et racines du Nether (Herboriste 55+)"),
+	FRUIT_DU_VIDE("fruit_du_vide", "Fruit du vide", ItemRarity.LEGENDAIRE, 150, "Herboristerie : plantes de chorus de l'End (Herboriste 75+)"),
+	PETALE_D_ETHER("petale_d_ether", "Pétale d'éther", ItemRarity.MYTHIQUE, 175, "Herboristerie : fleurs de chorus de l'End, rare (Herboriste 90+)"),
+	COEUR_DE_MAGMA("coeur_de_magma", "Cœur de magma", ItemRarity.EPIQUE, 100, "Monstres du Nether de niveau 100+"),
+	ECAILLE_D_OMBRE("ecaille_d_ombre", "Écaille d'ombre", ItemRarity.LEGENDAIRE, 150, "Monstres de l'End de niveau 150+");
 
 	public final String id;
 	public final String displayName;

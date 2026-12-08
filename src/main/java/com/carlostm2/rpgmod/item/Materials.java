@@ -192,6 +192,8 @@ public final class Materials {
 		if (mobLevel >= Material.ETOILE_DU_NEANT.level && r.nextDouble() < 0.0015 + luck / 20) drop(killer, victim, Material.ETOILE_DU_NEANT, 1);
 		if (mobLevel >= Material.ECLAT_PRIMORDIAL.level && r.nextDouble() < 0.06 + luck) drop(killer, victim, Material.ECLAT_PRIMORDIAL, 1);
 		if (mobLevel >= Material.RUNE_DE_FORGEMAGIE.level && r.nextDouble() < 0.02 + luck / 4) drop(killer, victim, Material.RUNE_DE_FORGEMAGIE, 1);
+		if (mobLevel >= 100 && victim.level().dimension() == net.minecraft.world.level.Level.NETHER && r.nextDouble() < 0.08 + luck) drop(killer, victim, Material.COEUR_DE_MAGMA, 1);
+		if (mobLevel >= 150 && victim.level().dimension() == net.minecraft.world.level.Level.END && r.nextDouble() < 0.07 + luck) drop(killer, victim, Material.ECAILLE_D_OMBRE, 1);
 		if (mobLevel >= Material.RUNE_EXOTIQUE.level && r.nextDouble() < 0.002 + luck / 20) drop(killer, victim, Material.RUNE_EXOTIQUE, 1);
 		if (mobLevel >= Material.POUSSIERE_D_ETOILE.level && r.nextDouble() < 0.05 + luck) drop(killer, victim, Material.POUSSIERE_D_ETOILE, 1);
 		if (mobLevel >= Material.SABLE_DU_TEMPS.level && r.nextDouble() < 0.04 + luck) drop(killer, victim, Material.SABLE_DU_TEMPS, 1);
@@ -267,6 +269,24 @@ public final class Materials {
 		boolean herb = state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN) || state.is(Blocks.LARGE_FERN)
 				|| state.is(BlockTags.FLOWERS);
 		boolean shroom = state.is(Blocks.RED_MUSHROOM) || state.is(Blocks.BROWN_MUSHROOM) || state.is(Blocks.GLOW_LICHEN);
+		// Nouveaux ingrédients : baies, varech, plantes du Nether et de l'End.
+		{
+			int hl = Professions.level(p, Profession.HERBORISTE);
+			double hb = 1 + hl / 50.0;
+			Material got = null;
+			double chance = 0;
+			if (state.is(Blocks.SWEET_BERRY_BUSH)) { got = Material.BAIE_SAUVAGE; chance = 0.3; }
+			else if ((state.is(Blocks.KELP) || state.is(Blocks.KELP_PLANT) || state.is(Blocks.SEAGRASS) || state.is(Blocks.TALL_SEAGRASS)) && hl >= 15) { got = Material.VARECH_LUMINESCENT; chance = 0.12; }
+			else if ((state.is(Blocks.CRIMSON_FUNGUS) || state.is(Blocks.WARPED_FUNGUS) || state.is(Blocks.CRIMSON_ROOTS) || state.is(Blocks.WARPED_ROOTS)
+					|| state.is(Blocks.NETHER_SPROUTS) || state.is(Blocks.SHROOMLIGHT)) && hl >= 55) { got = Material.TRUFFE_DES_BRAISES; chance = 0.15; }
+			else if (state.is(Blocks.CHORUS_FLOWER) && hl >= 90 && r.nextDouble() < 0.3) { got = Material.PETALE_D_ETHER; chance = 0.25; }
+			else if ((state.is(Blocks.CHORUS_PLANT) || state.is(Blocks.CHORUS_FLOWER)) && hl >= 75) { got = Material.FRUIT_DU_VIDE; chance = 0.12; }
+			if (got != null) {
+				Professions.addXp(p, Profession.HERBORISTE, got.level >= 150 ? 8 : got.level >= 100 ? 5 : 2);
+				if (r.nextDouble() < chance * hb) gather(p, level, x, y, z, got, Profession.HERBORISTE);
+				return;
+			}
+		}
 		if (herb || shroom) {
 			double bonus = 1 + Professions.level(p, Profession.HERBORISTE) / 50.0;
 			Professions.addXp(p, Profession.HERBORISTE, 1);

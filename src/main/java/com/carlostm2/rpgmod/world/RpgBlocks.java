@@ -90,6 +90,10 @@ public final class RpgBlocks {
 		ore("minerai_d_adamantite", Material.ADAMANTITE_BRUTE, 28, 15, SoundType.DEEPSLATE, 5f, 0);
 		ore("minerai_d_infernite", Material.INFERNITE_BRUTE, 47, 20, SoundType.NETHERRACK, 3f, 3);
 		ore("minerai_d_astralite", Material.ASTRALITE_BRUTE, 61, 30, SoundType.STONE, 4f, 9);
+		ore("minerai_de_pyrolithe", Material.PYROLITHE_BRUTE, 70, 36, SoundType.BASALT, 4.5f, 5);
+		ore("minerai_de_sanguinite", Material.SANGUINITE, 82, 42, SoundType.SOUL_SOIL, 4f, 4);
+		ore("minerai_de_neantite", Material.NEANTITE_BRUTE, 92, 50, SoundType.STONE, 5f, 0);
+		ore("minerai_d_etherium", Material.ETHERIUM, 100, 60, SoundType.AMETHYST, 5.5f, 10);
 
 		block("lanterne_de_mineur", LanternShape::new, BlockBehaviour.Properties.of().strength(1f).lightLevel(s -> 15).sound(SoundType.LANTERN).noOcclusion(), true);
 		LANTERNE = BLOCK_ITEMS.get(BLOCK_ITEMS.size() - 1);
@@ -104,6 +108,10 @@ public final class RpgBlocks {
 		addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES, "adamantite");
 		addFeature(BiomeSelectors.foundInTheNether(), GenerationStep.Decoration.UNDERGROUND_ORES, "infernite");
 		addFeature(BiomeSelectors.foundInTheEnd(), GenerationStep.Decoration.UNDERGROUND_ORES, "astralite");
+		addFeature(BiomeSelectors.foundInTheNether(), GenerationStep.Decoration.UNDERGROUND_ORES, "pyrolithe");
+		addFeature(BiomeSelectors.foundInTheNether(), GenerationStep.Decoration.UNDERGROUND_ORES, "sanguinite");
+		addFeature(BiomeSelectors.foundInTheEnd(), GenerationStep.Decoration.UNDERGROUND_ORES, "neantite");
+		addFeature(BiomeSelectors.foundInTheEnd(), GenerationStep.Decoration.UNDERGROUND_ORES, "etherium");
 		addFeature(BiomeSelectors.includeByKey(Biomes.BIRCH_FOREST, Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.PLAINS, Biomes.MEADOW, Biomes.FOREST,
 				Biomes.FLOWER_FOREST), GenerationStep.Decoration.VEGETAL_DECORATION, "arbres_argent");
 		addFeature(BiomeSelectors.includeByKey(Biomes.DARK_FOREST, Biomes.SWAMP, Biomes.MANGROVE_SWAMP, Biomes.PALE_GARDEN),

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:ore",
+  "discard_chance_on_air_exposure": 0.0,
+  "size": 4,
+  "targets": [
+    {
+      "state": "rpgmod:minerai_de_sanguinite",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "minecraft:soul_sand"
+      }
+    },
+    {
+      "state": "rpgmod:minerai_de_sanguinite",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "minecraft:soul_soil"
+      }
+    }
+  ]
+}
