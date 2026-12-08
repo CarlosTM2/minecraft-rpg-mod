@@ -66,6 +66,8 @@ public final class Monsters {
 	public static EntityType<Bosses.AvatarDesElements> AVATAR_DES_ELEMENTS;
 	public static EntityType<Bosses.RoiDuCrepuscule> ROI_DU_CREPUSCULE;
 	public static EntityType<Bosses.DameDeLaNuit> DAME_DE_LA_NUIT;
+	public static EntityType<Bosses.SouverainDesBraises> SOUVERAIN_DES_BRAISES;
+	public static EntityType<Bosses.ArchonteDuVide> ARCHONTE_DU_VIDE;
 	public static EntityType<Bosses.GardienDeLEspace> GARDIEN_DE_L_ESPACE;
 
 	/** Biomes de départ : les seuls où les monstres vanilla apparaissent encore. */
@@ -201,6 +203,11 @@ public final class Monsters {
 				() -> zombie(360, 8, 0.27).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 18));
 		GARDIEN_DE_L_ESPACE = reg("gardien_de_l_espace", Bosses.GardienDeLEspace::new, 1.6f, 5.6f,
 				() -> zombie(550, 9, 0.26).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 20));
+		// Boss du Nether et de l'End (apparition rare près des joueurs de haut niveau).
+		SOUVERAIN_DES_BRAISES = reg("souverain_des_braises", Bosses.SouverainDesBraises::new, 1.6f, 4.8f,
+				() -> zombie(400, 7, 0.26).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 14));
+		ARCHONTE_DU_VIDE = reg("archonte_du_vide", Bosses.ArchonteDuVide::new, 1.2f, 5.2f,
+				() -> zombie(370, 9, 0.28).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 16));
 		// Jumeaux du raid de la Citadelle du Crépuscule.
 		ROI_DU_CREPUSCULE = reg("roi_du_crepuscule", Bosses.RoiDuCrepuscule::new, 1.4f, 5.0f,
 				() -> zombie(90, 9, 0.26).get().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ARMOR, 16));

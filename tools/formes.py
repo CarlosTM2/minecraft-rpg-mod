@@ -1393,7 +1393,75 @@ def dame_de_la_nuit():
     return f
 
 
-BOSSES = [roi_des_goules, colosse, yeti_alpha, gardien_des_sables, heraut_du_neant, gardien_du_temps, gardien_de_l_espace, avatar_des_elements, roi_du_crepuscule, dame_de_la_nuit]
+def souverain_des_braises():
+    f = Form("souverain_des_braises", {
+        "roche": ("#2a1a16", "skin", False), "roche2": ("#46261a", "skin", False), "lave": ("#ff7a1e", "glowvein", True),
+        "braise": ("#ffcf4a", "crystal", True), "oeil": ("#fff0a0", "eye", True), "or": ("#c08a2a", "metal", False),
+    }, (1.6, 4.8), "ZOMBIE", shadow=1.4, scale=2.1)
+    for side in (1, -1):
+        l = f.part("jambe" + str(side), "root", (3 * side, 12, 0), anim=[W("walk", "x", 0.5, 1.0, 0 if side > 0 else PI)])
+        f.box(l, (-2.5, 0, -2.5), (5, 12, 5), "roche")
+        f.box(l, (-2.6, 5, -2.6), (5.2, 1, 5.2), "lave")
+    f.part("corps", "root", (0, 12, 0), anim=[W("walk", "z", 0.04), W("breathe", "x", 0.03, 0.5)])
+    f.box("corps", (-6, -14, -3.5), (12, 14, 7), "roche2")
+    f.box("corps", (-5, -12, -3.8), (10, 2, 1), "lave")
+    f.box("corps", (-1, -10, -4.2), (2, 7, 1), "lave")
+    f.box("corps", (-3, -7, -4), (6, 1, 1), "lave")
+    for side in (1, -1):
+        e = f.part("epaule" + str(side), "corps", (7 * side, -13, 0))
+        f.box(e, (-3, -3, -3.5), (6, 5, 7), "roche")
+        for k in range(3):
+            f.box(e, (-1.5 + k * 1.2 * side, -6 - k, -0.5), (1, 3 + k, 1), "braise")
+        b = f.part("bras" + str(side), "corps", (7 * side, -10, 0), (0, 0, 0.1 * side),
+                   [W("walk", "x", 0.4, 1.0, PI if side > 0 else 0), W("attack", "x", -1.5)])
+        f.box(b, (-2.2, 0, -2.2), (4.4, 12, 4.4), "roche2")
+        f.box(b, (-2.4, 4, -2.4), (4.8, 1, 4.8), "lave")
+        f.box(b, (-2.6, 10, -2.6), (5.2, 4, 5.2), "roche")
+    f.part("tete", "corps", (0, -14, 0), anim=[LOOK(0.7)])
+    f.box("tete", (-4, -8, -4), (8, 8, 8), "roche")
+    f.box("tete", (-3, -5, -4.2), (2, 1, 1), "oeil")
+    f.box("tete", (1, -5, -4.2), (2, 1, 1), "oeil")
+    f.box("tete", (-2, -2, -4.2), (4, 1, 1), "lave")
+    f.box("tete", (-4.3, -9, -4.3), (8.6, 1.5, 8.6), "or")
+    for i in range(6):
+        a = i * 2 * PI / 6
+        f.box("tete", (math.cos(a) * 3.6 - 0.5, -13 + (i % 2), math.sin(a) * 3.6 - 0.5), (1, 4 - (i % 2), 1), "braise")
+    return f
+
+
+def archonte_du_vide():
+    f = Form("archonte_du_vide", {
+        "vide": ("#120a24", "skin", False), "vide2": ("#2a1a50", "fur", False), "etoile": ("#c0b0ff", "crystal", True),
+        "oeil": ("#e0d0ff", "eye", True), "argent": ("#9aa0c0", "metal", False), "eclat": ("#8060ff", "glowvein", True),
+    }, (1.2, 5.2), "ZOMBIE", shadow=1.0, scale=2.1)
+    f.part("corps", "root", (0, 7, 0), anim=[W("bob", amp=1.6, speed=0.5)])
+    f.box("corps", (-4, -14, -2.5), (8, 14, 5), "vide")
+    f.box("corps", (-4.5, -14.5, -3), (9, 2, 6), "argent")
+    f.box("corps", (-0.5, -12, -2.9), (1, 9, 1), "eclat")
+    prev = "corps"
+    for i, w in enumerate((8, 6, 4, 2)):
+        q = f.part("voile%d" % i, prev, (0, 0 if i == 0 else 4, 0), (0.05, 0, 0), [W("idle", "x", 0.1, 0.6, -i), W("idle", "z", 0.08, 0.8, -i)])
+        f.box(q, (-w / 2, 0, -w / 2 + 0.5), (w, 4, max(1, w - 1)), "vide2" if i % 2 else "vide")
+        prev = q
+    for side in (1, -1):
+        b = f.part("bras" + str(side), "corps", (5 * side, -13, 0), (-0.25, 0, 0.4 * side), [W("idle", "x", 0.15, 0.7, side), W("attack", "x", -1.4)])
+        f.box(b, (-1.2, 0, -1.2), (2.4, 13, 2.4), "vide2")
+        f.box(b, (-1.5, 12, -1.5), (3, 3, 3), "etoile")
+    f.part("tete", "corps", (0, -14.5, 0), anim=[LOOK(0.8)])
+    f.box("tete", (-3, -7, -3), (6, 7, 6), "vide")
+    f.box("tete", (-1.5, -5, -3.3), (3, 2, 1), "oeil")
+    # couronne d'éclats et anneaux d'étoiles
+    for i in range(8):
+        a = i * 2 * PI / 8
+        f.box("tete", (math.cos(a) * 4.5 - 0.5, -9 - (i % 2) * 2, math.sin(a) * 4.5 - 0.5), (1, 3, 1), "eclat")
+    ring = f.part("anneau", "corps", (0, -8, 0), anim=[W("spin", "y", speed=0.4)])
+    for i in range(10):
+        a = i * 2 * PI / 10
+        f.box(ring, (math.cos(a) * 10 - 0.75, (i % 2) - 0.5, math.sin(a) * 10 - 0.75), (1.5, 1.5, 1.5), "etoile")
+    return f
+
+
+BOSSES = [roi_des_goules, colosse, yeti_alpha, gardien_des_sables, heraut_du_neant, gardien_du_temps, gardien_de_l_espace, avatar_des_elements, roi_du_crepuscule, dame_de_la_nuit, souverain_des_braises, archonte_du_vide]
 
 FORMS = [golem_de_cristal, scarabee_titan, wyverne, rampant, loup_garou, treant, mante, champignon, fourmi, basilic] + EXTRA + BOSSES
 

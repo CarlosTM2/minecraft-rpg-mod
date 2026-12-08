@@ -307,6 +307,17 @@ public final class SelfTest {
 			error("lignes de sort", e);
 		}
 
+		// Boss du Nether et de l'End, et nouvelles armes : création.
+		try {
+			var b1 = com.carlostm2.rpgmod.mob.Monsters.SOUVERAIN_DES_BRAISES.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			var b2 = com.carlostm2.rpgmod.mob.Monsters.ARCHONTE_DU_VIDE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			var w = RpgItems.create(WeaponKind.CLAYMORE, 150, ItemRarity.EPIQUE, level.getRandom());
+			RpgMod.LOGGER.info("SELFTEST boss Nether/End et armes : {} {} {}", b1 != null, b2 != null, w.getHoverName().getString());
+			if (b1 == null || b2 == null || w.isEmpty()) error("boss Nether/End", new IllegalStateException());
+		} catch (RuntimeException e) {
+			error("boss Nether/End", e);
+		}
+
 		// Reliques : chacune se crée et s'équipe dans l'emplacement Relique.
 		try {
 			var saved = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp);

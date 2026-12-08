@@ -37,7 +37,15 @@ public final class Relics {
 		BOUSSOLE_DU_VIDE("boussole_du_vide", "Boussole du Vide", 160, 0.15f, "Prospection +40. Tu ne subis plus de dégâts de chute.",
 				() -> com.carlostm2.rpgmod.mob.Monsters.GARDIEN_DE_L_ESPACE),
 		COEUR_DU_CREPUSCULE("coeur_du_crepuscule", "Cœur du Crépuscule", 190, 0.06f, "Sous 30 % de PV, tu récupères 30 % de tes PV (une fois toutes les 2 min).",
-				() -> com.carlostm2.rpgmod.mob.Monsters.ROI_DU_CREPUSCULE);
+				() -> com.carlostm2.rpgmod.mob.Monsters.ROI_DU_CREPUSCULE),
+		COURONNE_FLETRIE("couronne_fletrie", "Couronne flétrie", 100, 0.25f, "Tes coups infligent Flétrissement pendant 3 s.",
+				() -> net.minecraft.world.entity.EntityTypes.WITHER),
+		BRAISE_ETERNELLE("braise_eternelle", "Braise éternelle", 120, 0.12f, "Tu ne crains plus le feu ni la lave, et tes coups enflamment.",
+				() -> com.carlostm2.rpgmod.mob.Monsters.SOUVERAIN_DES_BRAISES),
+		ECAILLE_DU_DRAGON("ecaille_du_dragon", "Écaille du Dragon", 160, 0.5f, "Tu subis 15 % de dégâts en moins.",
+				() -> net.minecraft.world.entity.EntityTypes.ENDER_DRAGON),
+		OEIL_DE_L_ARCHONTE("oeil_de_l_archonte", "Œil de l'Archonte", 175, 0.10f, "+20 % de dégâts contre les boss.",
+				() -> com.carlostm2.rpgmod.mob.Monsters.ARCHONTE_DU_VIDE);
 
 		public final String id, name, power;
 		public final int level;
@@ -74,6 +82,23 @@ public final class Relics {
 					m.put("AGILITE", s);
 					m.put(ItemProfiles.PROSPECTION, 40);
 				}
+				case COURONNE_FLETRIE -> {
+					m.put("FORCE", s);
+					m.put(com.carlostm2.rpgmod.rpg.ElementStats.resKey(com.carlostm2.rpgmod.rpg.Element.OMBRE), 10);
+				}
+				case BRAISE_ETERNELLE -> {
+					m.put("FORCE", s);
+					m.put(com.carlostm2.rpgmod.rpg.ElementStats.dmgKey(com.carlostm2.rpgmod.rpg.Element.FEU), 15);
+				}
+				case ECAILLE_DU_DRAGON -> {
+					m.put("VITALITE", s + 10);
+					m.put(ItemProfiles.RENVOI, 8);
+				}
+				case OEIL_DE_L_ARCHONTE -> {
+					m.put("INTELLIGENCE", s);
+					m.put("AGILITE", s / 2);
+					m.put(ItemProfiles.CRITIQUE, 6);
+				}
 				case COEUR_DU_CREPUSCULE -> {
 					m.put("VITALITE", s + 10);
 					m.put("FORCE", s / 2);
@@ -95,6 +120,15 @@ public final class Relics {
 			BY_ITEM.put(item, r);
 			Equipment.registerJewelType(item, Jewel.Type.RELIQUE);
 		}
+		// Le Wither et le Dragon de l'End (boss vanilla) : relique au sol à leur mort.
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((e, src) -> {
+			if (e.getType() != net.minecraft.world.entity.EntityTypes.WITHER && e.getType() != net.minecraft.world.entity.EntityTypes.ENDER_DRAGON) return;
+			maybeDrop(e.getType(), e.getRandom(), st -> {
+				var it = new net.minecraft.world.entity.item.ItemEntity(e.level(), e.getX(), e.getY() + 1, e.getZ(), st);
+				it.setGlowingTag(true);
+				e.level().addFreshEntity(it);
+			});
+		});
 	}
 
 	public static Relic of(ItemStack st) {

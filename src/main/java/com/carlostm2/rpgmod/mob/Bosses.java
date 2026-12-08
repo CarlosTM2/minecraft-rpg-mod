@@ -998,4 +998,127 @@ public final class Bosses {
 			return new Material[]{Material.LARME_DIVINE, Material.POUSSIERE_D_ETOILE};
 		}
 	}
+
+	// ------------------------------------------------------------------ Boss du Nether et de l'End
+
+	/** Souverain des Braises (Nether, niveau 120) : pluie de cendres annoncée au sol, geysers de lave en couronne. */
+	public static class SouverainDesBraises extends Boss {
+		public SouverainDesBraises(EntityType<? extends Zombie> type, Level level) {
+			super(type, level, BossEvent.BossBarColor.RED);
+		}
+
+		@Override
+		public void onHit(LivingEntity target) {
+			target.igniteForSeconds(4f);
+		}
+
+		/** Pluie de cendres : un cercle de flammes sous chaque joueur proche, puis l'impact 1,5 s plus tard. */
+		@Override
+		protected void abilityA(LivingEntity target) {
+			for (Player p : playersAround(20)) {
+				Vec3 at = p.position();
+				com.carlostm2.rpgmod.spell.Tasks.repeat(5, 6, k -> {
+					for (int a = 0; a < 12; a++) {
+						double ang = Math.PI * 2 * a / 12;
+						sl().sendParticles(ParticleTypes.FLAME, at.x + Math.cos(ang) * 2.2, at.y + 0.2, at.z + Math.sin(ang) * 2.2, 1, 0, 0, 0, 0);
+					}
+					return isAlive();
+				});
+				com.carlostm2.rpgmod.spell.Tasks.later(30, () -> {
+					if (!isAlive()) return;
+					sl().sendParticles(ParticleTypes.LAVA, at.x, at.y + 1, at.z, 25, 0.8, 0.6, 0.8, 0.1);
+					sl().sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.5, at.z, 1, 0, 0, 0, 0);
+					for (Player q : level().getEntitiesOfClass(Player.class, new net.minecraft.world.phys.AABB(at, at).inflate(2.4, 2, 2.4))) {
+						hit(q, dmg(1.4f), 0.4, 0.5);
+						q.igniteForSeconds(5f);
+					}
+				});
+			}
+			sl().playSound(null, getX(), getY(), getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 2f, 0.5f);
+		}
+
+		/** Geysers : une couronne de colonnes de lave qui s'élargit autour du Souverain. */
+		@Override
+		protected void abilityB(LivingEntity target) {
+			com.carlostm2.rpgmod.spell.Tasks.repeat(4, 5, k -> {
+				if (!isAlive()) return false;
+				double r = 2.5 + k * 1.6;
+				for (int a = 0; a < 10; a++) {
+					double ang = Math.PI * 2 * a / 10 + k * 0.3;
+					double x = getX() + Math.cos(ang) * r, z = getZ() + Math.sin(ang) * r;
+					sl().sendParticles(ParticleTypes.FLAME, x, getY() + 0.5, z, 6, 0.15, 1.2, 0.15, 0.02);
+				}
+				for (Player p : playersAround(r + 1)) if (p.distanceTo(this) > r - 1.5 && p.hurtTime == 0) hit(p, dmg(1.0f), 0.8, 0.7);
+				return true;
+			});
+			sl().playSound(null, getX(), getY(), getZ(), SoundEvents.LAVA_POP, SoundSource.HOSTILE, 3f, 0.6f);
+		}
+
+		@Override
+		protected Material[] signatureMaterials() {
+			return new Material[]{Material.COEUR_DE_MAGMA, Material.PYROLITHE_BRUTE, Material.SANGUINITE};
+		}
+	}
+
+	/** Archonte du Vide (End, niveau 175) : rayon du néant annoncé, effondrement qui attire puis explose. */
+	public static class ArchonteDuVide extends Boss {
+		public ArchonteDuVide(EntityType<? extends Zombie> type, Level level) {
+			super(type, level, BossEvent.BossBarColor.PURPLE);
+		}
+
+		@Override
+		public void onHit(LivingEntity target) {
+			RpgMob.effect(target, MobEffects.LEVITATION, 20, 0);
+		}
+
+		/** Rayon du néant : une ligne de 18 blocs marquée pendant une seconde, puis tirée. */
+		@Override
+		protected void abilityA(LivingEntity target) {
+			Vec3 o = position().add(0, 1.5, 0);
+			Vec3 dir = target.position().add(0, 1, 0).subtract(o);
+			if (dir.lengthSqr() < 1e-3) return;
+			Vec3 u = dir.normalize();
+			com.carlostm2.rpgmod.spell.Tasks.repeat(4, 5, k -> {
+				for (int i = 1; i <= 18; i++) sl().sendParticles(ParticleTypes.PORTAL, o.x + u.x * i, o.y + u.y * i, o.z + u.z * i, 2, 0.05, 0.05, 0.05, 0);
+				return isAlive();
+			});
+			com.carlostm2.rpgmod.spell.Tasks.later(24, () -> {
+				if (!isAlive()) return;
+				for (int i = 1; i <= 18; i++) sl().sendParticles(ParticleTypes.DRAGON_BREATH, o.x + u.x * i, o.y + u.y * i, o.z + u.z * i, 4, 0.2, 0.2, 0.2, 0.01);
+				for (Player p : playersAround(20)) {
+					Vec3 d = p.position().add(0, 1, 0).subtract(o);
+					double along = d.dot(u);
+					if (along > 0 && along < 19 && d.subtract(u.scale(along)).length() < 1.8) hit(p, dmg(1.6f), 0.5, 0.3);
+				}
+				sl().playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_SHOOT, SoundSource.HOSTILE, 2f, 0.7f);
+			});
+		}
+
+		/** Effondrement : attire les joueurs vers l'Archonte pendant 1,5 s, puis une explosion de vide. */
+		@Override
+		protected void abilityB(LivingEntity target) {
+			com.carlostm2.rpgmod.spell.Tasks.repeat(3, 10, k -> {
+				if (!isAlive()) return false;
+				for (Player p : playersAround(14)) {
+					Vec3 d = position().subtract(p.position()).normalize().scale(0.35);
+					p.setDeltaMovement(d.x, 0.05, d.z);
+					p.needsSync = true;
+					if (p instanceof ServerPlayer sp) com.carlostm2.rpgmod.spell.Caster.setVelocity(sp, p.getDeltaMovement());
+				}
+				ring(ParticleTypes.REVERSE_PORTAL, 6 - k * 0.5, 24);
+				return true;
+			});
+			com.carlostm2.rpgmod.spell.Tasks.later(32, () -> {
+				if (!isAlive()) return;
+				ring(ParticleTypes.DRAGON_BREATH, 4, 40);
+				for (Player p : playersAround(5)) hit(p, dmg(1.5f), 1.6, 0.6);
+				sl().playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 2f, 0.5f);
+			});
+		}
+
+		@Override
+		protected Material[] signatureMaterials() {
+			return new Material[]{Material.ECAILLE_D_OMBRE, Material.NEANTITE_BRUTE, Material.ETHERIUM};
+		}
+	}
 }

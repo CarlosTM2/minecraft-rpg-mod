@@ -63,6 +63,12 @@ public final class Passives {
 
 		if (c == RpgClass.MOINE && !summon) addCombo(p);
 
+		// Reliques offensives
+		if (com.carlostm2.rpgmod.item.Relics.has(p, com.carlostm2.rpgmod.item.Relics.Relic.COURONNE_FLETRIE))
+			victim.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WITHER, 60, 0), p);
+		if (com.carlostm2.rpgmod.item.Relics.has(p, com.carlostm2.rpgmod.item.Relics.Relic.BRAISE_ETERNELLE)) victim.igniteForSeconds(3f);
+		if (victim instanceof com.carlostm2.rpgmod.mob.Bosses.Boss && com.carlostm2.rpgmod.item.Relics.has(p, com.carlostm2.rpgmod.item.Relics.Relic.OEIL_DE_L_ARCHONTE)) mult += 0.20f;
+
 		if (melee && Effects.has(p, Fx.POISON_BLADES)) {
 			victim.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 200, 0), p);
 		}

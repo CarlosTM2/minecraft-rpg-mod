@@ -773,5 +773,11 @@
   "item.rpgmod.lanterne_spectrale": "Spectral lantern",
   "item.rpgmod.cloche_du_voyageur": "Traveler's bell",
   "item.rpgmod.pierre_de_rappel": "Recall stone",
-  "item.rpgmod.aimant_a_butin": "Loot magnet"
+  "item.rpgmod.aimant_a_butin": "Loot magnet",
+  "item.rpgmod.relique_couronne_fletrie": "Relic: Withered Crown",
+  "item.rpgmod.relique_braise_eternelle": "Relic: Eternal Ember",
+  "item.rpgmod.relique_ecaille_du_dragon": "Relic: Dragon Scale",
+  "item.rpgmod.relique_oeil_de_l_archonte": "Relic: Archon's Eye",
+  "entity.rpgmod.souverain_des_braises": "Ember Sovereign",
+  "entity.rpgmod.archonte_du_vide": "Void Archon"
 }

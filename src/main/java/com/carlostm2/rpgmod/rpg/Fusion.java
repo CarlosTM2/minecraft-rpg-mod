@@ -209,12 +209,18 @@ public final class Fusion {
 			// Gardien de l'Espace : dans l'End, niveau 150+, 1 chance sur 40 par minute.
 			if (l.dimension() == Level.END && lvl >= 150 && !has(p, Hidden.ESPACE) && p.getRandom().nextInt(40) == 0)
 				spawn(l, p, com.carlostm2.rpgmod.mob.Monsters.GARDIEN_DE_L_ESPACE, Math.max(160, lvl), "Les étoiles se tordent… le Gardien de l'Espace apparaît !");
+			// Souverain des Braises (Nether, niveau 100+) et Archonte du Vide (End, niveau 150+) : 1 chance sur 40 par minute.
+			else if (l.dimension() == Level.NETHER && lvl >= 100 && p.getRandom().nextInt(40) == 0)
+				spawn(l, p, com.carlostm2.rpgmod.mob.Monsters.SOUVERAIN_DES_BRAISES, Math.max(120, Math.min(140, lvl)), "La lave gronde… le Souverain des Braises s'éveille !");
+			else if (l.dimension() == Level.END && lvl >= 150 && p.getRandom().nextInt(40) == 0)
+				spawn(l, p, com.carlostm2.rpgmod.mob.Monsters.ARCHONTE_DU_VIDE, Math.max(175, lvl), "Le vide s'ouvre… l'Archonte du Vide descend !");
 		}
 	}
 
 	private static boolean bossNear(ServerLevel l, ServerPlayer p) {
 		return !l.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(96),
-				m -> m.getType() == com.carlostm2.rpgmod.mob.Monsters.GARDIEN_DU_TEMPS || m.getType() == com.carlostm2.rpgmod.mob.Monsters.GARDIEN_DE_L_ESPACE).isEmpty();
+				m -> m.getType() == com.carlostm2.rpgmod.mob.Monsters.GARDIEN_DU_TEMPS || m.getType() == com.carlostm2.rpgmod.mob.Monsters.GARDIEN_DE_L_ESPACE
+						|| m.getType() == com.carlostm2.rpgmod.mob.Monsters.SOUVERAIN_DES_BRAISES || m.getType() == com.carlostm2.rpgmod.mob.Monsters.ARCHONTE_DU_VIDE).isEmpty();
 	}
 
 	public static Mob spawn(ServerLevel l, ServerPlayer near, net.minecraft.world.entity.EntityType<? extends Mob> type, int level, String announce) {
