@@ -31,7 +31,7 @@ public final class SocialTabs {
 	public static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(AuctionListPayload.TYPE, (payload, ctx) -> ctx.client().execute(() -> {
 			auctions = new ArrayList<>(payload.entries());
-			if (Minecraft.getInstance().screen instanceof RpgMenuScreen) {
+			if (Minecraft.getInstance().gui.screen() instanceof RpgMenuScreen) {
 				fromServer = true;
 				refresh.run();
 				fromServer = false;
