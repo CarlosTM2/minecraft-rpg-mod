@@ -220,6 +220,27 @@ public final class RpgCommands {
 									src.sendSuccess(() -> Component.literal("Citadelle du Crépuscule en construction (90 blocs au sud)."), true);
 									return 1;
 								}))
+						.then(Commands.literal("carnet")
+								.executes(ctx -> {
+									// Carnet de découvertes : lieux trouvés, et direction des autres.
+									var sp = ctx.getSource().getPlayerOrException();
+									var l = ctx.getSource().getLevel();
+									sp.sendSystemMessage(Component.literal("— Carnet de découvertes (" + com.carlostm2.rpgmod.event.Discoveries.count(sp) + "/"
+											+ com.carlostm2.rpgmod.event.Discoveries.NAMES.size() + ") —").withStyle(net.minecraft.ChatFormatting.GOLD));
+									for (var e : com.carlostm2.rpgmod.event.Discoveries.NAMES.entrySet()) {
+										boolean k = com.carlostm2.rpgmod.event.Discoveries.known(sp, e.getKey());
+										var pos = com.carlostm2.rpgmod.event.Discoveries.place(l, e.getKey());
+										String where = "";
+										if (!k && pos != null) {
+											double dx = pos.getX() - sp.getX(), dz = pos.getZ() - sp.getZ();
+											String[] n = {"est", "sud-est", "sud", "sud-ouest", "ouest", "nord-ouest", "nord", "nord-est"};
+											where = " — " + (int) Math.sqrt(dx * dx + dz * dz) + " blocs au " + n[Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(dz, dx)) / 45.0), 8)];
+										}
+										sp.sendSystemMessage(Component.literal((k ? "✔ " + e.getValue() : "✘ ???" + where))
+												.withStyle(k ? net.minecraft.ChatFormatting.GREEN : net.minecraft.ChatFormatting.GRAY));
+									}
+									return 1;
+								}))
 						.then(Commands.literal("faille")
 								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 								.executes(ctx -> {
