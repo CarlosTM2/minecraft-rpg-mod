@@ -467,6 +467,19 @@ public final class SelfTest {
 				RpgMod.LOGGER.info("SELFTEST découvertes : {} -> {}, position relue {}", before, after, back);
 				if (after != before + 1 || back == null || !back.equals(fp.blockPosition())) error("découvertes", new IllegalStateException(before + "/" + after));
 			}
+			// Chantier animé : la parcelle suivante d'une capitale se monte bloc par bloc, puis le chantier se termine.
+			{
+				var gk = com.carlostm2.rpgmod.kingdom.Kingdom.PYRRHOS;
+				var gcap = fp.blockPosition().offset(-200, 0, 200);
+				int before = com.carlostm2.rpgmod.kingdom.Growth.sites();
+				com.carlostm2.rpgmod.kingdom.Growth.nextSite(level, gk, gcap);
+				int open = com.carlostm2.rpgmod.kingdom.Growth.sites();
+				com.carlostm2.rpgmod.kingdom.Growth.flushForTest();
+				int after = com.carlostm2.rpgmod.kingdom.Growth.sites();
+				RpgMod.LOGGER.info("SELFTEST chantier : {} -> {} chantier(s) ouvert(s) -> {} après achèvement, étape {}", before, open, after,
+						com.carlostm2.rpgmod.kingdom.Growth.stage(level, gk));
+				if (open != before + 1 || after != 0) error("chantier", new IllegalStateException(before + "/" + open + "/" + after));
+			}
 			// Gardien du Panthéon : 7 emblèmes de Guerrier → 2 de Mage (1 reste).
 			fp.getInventory().clearContent();
 			fp.getInventory().add(new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Materials.item(

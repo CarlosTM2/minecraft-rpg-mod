@@ -61,6 +61,8 @@ public final class Growth {
 
 	public static void init() {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(Growth::tick);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(srv -> work());
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(srv -> flush());
 	}
 
 	static AttachmentTarget at(ServerLevel l) {
@@ -69,6 +71,11 @@ public final class Growth {
 
 	public static int stage(ServerLevel l, Kingdom k) {
 		return at(l).getAttachedOrCreate(STAGE).getOrDefault(k.id, 0);
+	}
+
+	/** Lance la parcelle suivante en chantier animé (comme la croissance en jeu). */
+	public static boolean nextSite(ServerLevel l, Kingdom k, BlockPos capital) {
+		return next(l, k, capital, true);
 	}
 
 	/** Bâtit les {@code n} premières parcelles d'une capitale (appelé avec le faubourg, ou par les tests). */
@@ -139,6 +146,7 @@ public final class Growth {
 			x = capital.getX() + (int) Math.round(Math.cos(a) * p.radius);
 			z = capital.getZ() + (int) Math.round(Math.sin(a) * p.radius);
 			g = new Growth(l, k, x, z, capital, RandomSource.create(capital.asLong() + s * 7919L + idx));
+			if (announce) g.ops = new ArrayList<>();
 			ok = g.build(p);
 		}
 		st.put(cur, idx);
@@ -146,10 +154,11 @@ public final class Growth {
 		if (g == null) return true;
 		if (ok && zoneFirst == 1) g.zoneSign(p);
 		if (s == 0) g.lamps();
+		if (ok && g.ops != null) g.startSite(p);
 		if (ok && announce)
 			for (ServerPlayer pl : l.players())
 				if (pl.blockPosition().distSqr(capital.atY(pl.getBlockY())) < 300 * 300)
-					pl.sendSystemMessage(Component.literal("✦ " + k.name + " s'agrandit : " + p.label + " vient d'être bâti (" + ZONE[zone(p)] + ").")
+					pl.sendSystemMessage(Component.literal("✦ " + k.name + " s'agrandit : les bâtisseurs commencent " + p.label + " (" + ZONE[zone(p)] + ").")
 							.withStyle(st2 -> st2.withColor(k.color)));
 		RpgMod.LOGGER.info("Croissance de {} : {} en {} {} ({})", k.name, p, x, z, ok ? "bâti" : "terrain impropre");
 		return true;
@@ -183,7 +192,85 @@ public final class Growth {
 	}
 
 	private void set(int x, int yy, int z, BlockState st) {
-		l.setBlock(new BlockPos(cx + x, y + yy, cz + z), st, 2);
+		BlockPos q = new BlockPos(cx + x, y + yy, cz + z);
+		if (ops != null) ops.add(new Object[]{q, st});
+		else l.setBlock(q, st, 2);
+	}
+
+	// ------------------------------------------------------------------ chantiers (à la MineColonies)
+
+	/** Blocs à poser un à un (chantier animé), ou null pour une construction immédiate. */
+	private List<Object[]> ops;
+
+	/** Chantier en cours : les blocs sont posés de bas en haut par le bâtisseur, quelques-uns par tick. */
+	static final class Site {
+		final ServerLevel l;
+		final List<Object[]> ops;
+		final BlockPos center;
+		final Kingdom k;
+		final String label, zone;
+		final net.minecraft.world.entity.Entity builder;
+		final List<BlockPos> scaffold;
+		int i;
+
+		Site(ServerLevel l, List<Object[]> ops, BlockPos center, Kingdom k, String label, String zone, net.minecraft.world.entity.Entity builder, List<BlockPos> scaffold) {
+			this.l = l;
+			this.ops = ops;
+			this.center = center;
+			this.k = k;
+			this.label = label;
+			this.zone = zone;
+			this.builder = builder;
+			this.scaffold = scaffold;
+		}
+	}
+
+	static final List<Site> SITES = new ArrayList<>();
+	/** Blocs posés par tick et par chantier : un atelier (~400 blocs) se monte en une trentaine de secondes. */
+	static final int PER_TICK = 1;
+
+	private static void work() {
+		for (Site site : new ArrayList<>(SITES)) {
+			for (int n = 0; n < PER_TICK && site.i < site.ops.size(); n++) {
+				Object[] o = site.ops.get(site.i++);
+				BlockPos q = (BlockPos) o[0];
+				site.l.setBlock(q, (BlockState) o[1], 3);
+				if (site.i % 6 == 0) {
+					site.l.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, q.getX() + 0.5, q.getY() + 0.5, q.getZ() + 0.5, 2, 0.2, 0.2, 0.2, 0.01);
+					site.l.playSound(null, q, ((BlockState) o[1]).getSoundType().getPlaceSound(), net.minecraft.sounds.SoundSource.BLOCKS, 0.6f, 1f);
+				}
+				if (site.builder != null && site.i % 20 == 0) site.builder.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, q.getCenter());
+			}
+			if (site.i >= site.ops.size()) finish(site);
+		}
+	}
+
+	private static void finish(Site site) {
+		SITES.remove(site);
+		for (BlockPos q : site.scaffold) if (site.l.getBlockState(q).is(Blocks.SCAFFOLDING)) site.l.setBlock(q, Blocks.AIR.defaultBlockState(), 3);
+		if (site.builder != null) site.builder.discard();
+		for (ServerPlayer pl : site.l.players())
+			if (pl.blockPosition().distSqr(site.center.atY(pl.getBlockY())) < 300 * 300)
+				pl.sendSystemMessage(Component.literal("✦ " + site.k.name + " : " + site.label + " est terminé (" + site.zone + ").").withStyle(st -> st.withColor(site.k.color)));
+	}
+
+	/** Termine tous les chantiers d'un coup (arrêt du serveur). */
+	static void flush() {
+		for (Site site : new ArrayList<>(SITES)) {
+			while (site.i < site.ops.size()) {
+				Object[] o = site.ops.get(site.i++);
+				site.l.setBlock((BlockPos) o[0], (BlockState) o[1], 3);
+			}
+			finish(site);
+		}
+	}
+
+	public static void flushForTest() {
+		flush();
+	}
+
+	public static int sites() {
+		return SITES.size();
 	}
 
 	private void set(int x, int yy, int z, Block b) {
@@ -240,6 +327,34 @@ public final class Growth {
 		}
 		path();
 		return true;
+	}
+
+	/** Lance le chantier : échafaudages aux angles, bâtisseur, blocs triés de bas en haut. */
+	private void startSite(Plot p) {
+		ops.sort(java.util.Comparator.comparingInt(o -> ((BlockPos) o[0]).getY()));
+		List<BlockPos> scaffold = new ArrayList<>();
+		for (int a : new int[]{-5, 5})
+			for (int b : new int[]{-5, 5})
+				for (int yy = 0; yy <= 6; yy++) {
+					BlockPos q = new BlockPos(cx + a, y + yy, cz + b);
+					if (l.getBlockState(q).isAir()) {
+						l.setBlock(q, Blocks.SCAFFOLDING.defaultBlockState(), 3);
+						scaffold.add(q);
+					}
+				}
+		var v = EntityTypes.VILLAGER.create(l, EntitySpawnReason.STRUCTURE);
+		if (v != null) {
+			v.setPos(cx + f.getStepX() * 4 + 0.5, y, cz + f.getStepZ() * 4 + 0.5);
+			v.setVillagerData(v.getVillagerData().withProfession(l.registryAccess(), net.minecraft.world.entity.npc.villager.VillagerProfession.MASON));
+			v.setNoAi(true);
+			v.setPersistenceRequired();
+			v.setCustomName(Component.literal(name() + ", bâtisseur").withStyle(ChatFormatting.GOLD));
+			v.setCustomNameVisible(true);
+			v.addTag("rpgmod_batisseur");
+			l.addFreshEntity(v);
+		}
+		SITES.add(new Site(l, ops, new BlockPos(cx, y, cz), k, Character.toUpperCase(p.label.charAt(0)) + p.label.substring(1), ZONE[zone(p)], v, scaffold));
+		ops = null;
 	}
 
 	/** Allée vers le chemin circulaire (vers la capitale). */
