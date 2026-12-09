@@ -534,19 +534,19 @@ public final class SelfTest {
 				var r2 = com.carlostm2.rpgmod.rpg.Reactions.hit(fp, dummy, com.carlostm2.rpgmod.rpg.Element.EAU, 10);
 				var r3 = com.carlostm2.rpgmod.rpg.Reactions.hit(fp, dummy, com.carlostm2.rpgmod.rpg.Element.EAU, 10);
 				var eclipse = com.carlostm2.rpgmod.rpg.Reactions.of(com.carlostm2.rpgmod.rpg.Element.OMBRE, com.carlostm2.rpgmod.rpg.Element.LUMIERE);
-				int before = com.carlostm2.rpgmod.spell.FloatingText.shown;
+				int wkBefore = com.carlostm2.rpgmod.spell.FloatingText.shown;
 				com.carlostm2.rpgmod.spell.FloatingText.show(level, dummy.position().add(0, 2, 0), net.minecraft.network.chat.Component.literal("12 FAIBLE !"), 10);
 				long texts = level.getEntitiesOfClass(net.minecraft.world.entity.Display.TextDisplay.class, dummy.getBoundingBox().inflate(4)).size();
 				dummy.discard();
 				RpgMod.LOGGER.info("SELFTEST réactions : {} paires sur 21, feu puis eau -> {} puis {}, eau seule -> {}, ombre+lumière {}, textes flottants {}",
 						pairs, r1, r2, r3, eclipse, texts);
 				if (pairs != 21 || r1 != null || r2 != com.carlostm2.rpgmod.rpg.Reactions.Reaction.VAPEUR || r3 != null
-						|| eclipse != com.carlostm2.rpgmod.rpg.Reactions.Reaction.ECLIPSE || com.carlostm2.rpgmod.spell.FloatingText.shown != before + 1 || texts < 1)
+						|| eclipse != com.carlostm2.rpgmod.rpg.Reactions.Reaction.ECLIPSE || com.carlostm2.rpgmod.spell.FloatingText.shown != wkBefore + 1 || texts < 1)
 					error("réactions élémentaires", new IllegalStateException(pairs + "/" + r1 + "/" + r2 + "/" + r3 + "/" + texts));
 			}
 			// Talents (points, rangs, clé de voûte) et aura des donjons élémentaires.
 			{
-				var saved = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp);
+				var tSaved = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp);
 				com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, com.carlostm2.rpgmod.rpg.RpgData.DEFAULT.withClass("mage").withProgress(120, 0, 0));
 				com.carlostm2.rpgmod.rpg.Talents.reset(fp);
 				var tree = com.carlostm2.rpgmod.rpg.Talents.tree(com.carlostm2.rpgmod.rpg.RpgClass.MAGE);
@@ -562,7 +562,7 @@ public final class SelfTest {
 				float mult = com.carlostm2.rpgmod.rpg.Talents.spellDamage(fp, strong);
 				float mana = com.carlostm2.rpgmod.rpg.Talents.mana(fp);
 				com.carlostm2.rpgmod.rpg.Talents.reset(fp);
-				com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, saved);
+				com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, tSaved);
 				RpgMod.LOGGER.info("SELFTEST talents : {} talents, {} points au niv. 120, clé trop tôt [{}], 4e rang [{}], clé [{}], sans point [{}], maîtrise x{}, mana x{}",
 						tree.size(), points, early, over, key, none, mult, mana);
 				if (tree.size() != 7 || points != 8 || early == null || over == null || key != null || none == null
@@ -577,6 +577,44 @@ public final class SelfTest {
 				RpgMod.LOGGER.info("SELFTEST aura : zombie du Tombeau -> feu {} %, eau {} %, attaque {}, nature {}", resFeu, resEau, atk, nature);
 				if (resFeu != 40 || resEau != -30 || atk != com.carlostm2.rpgmod.rpg.Element.FEU || nature != com.carlostm2.rpgmod.rpg.Element.FEU)
 					error("aura de donjon", new IllegalStateException(resFeu + "/" + resEau + "/" + atk));
+			}
+			// Fin de jeu : panoplies élémentaires, défis hebdomadaires, raid du Sanctuaire (bouclier), Titan des Éléments.
+			{
+				int elemSets = 0;
+				for (var as : com.carlostm2.rpgmod.item.ArmorSet.values()) if (as.element() != null) elemSets++;
+				var cs = com.carlostm2.rpgmod.event.Weekly.current();
+				var cs2 = com.carlostm2.rpgmod.event.Weekly.challenges(com.carlostm2.rpgmod.event.Weekly.week());
+				boolean stable = cs.equals(cs2) && cs.size() == 3 && new java.util.HashSet<>(cs).size() == 3;
+				var first = cs.get(0);
+				int wkBefore = com.carlostm2.rpgmod.event.Weekly.progress(fp, first.key());
+				com.carlostm2.rpgmod.event.Weekly.onCount(fp, first.key(), 1);
+				int wkAfter = com.carlostm2.rpgmod.event.Weekly.progress(fp, first.key());
+				boolean sanct = com.carlostm2.rpgmod.raid.Raids.all().stream().anyMatch(r -> r.id().equals(com.carlostm2.rpgmod.raid.Raids.SANCTUAIRE));
+				// Bouclier : un coup sans élément ne fait que 10 %.
+				var savedData = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp);
+				com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, com.carlostm2.rpgmod.rpg.RpgData.DEFAULT.withClass("guerrier").withProgress(150, 0, 0));
+				var shieldAv = com.carlostm2.rpgmod.mob.Monsters.AVATAR_DES_ELEMENTS.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				shieldAv.setPos(fp.getX() + 4, fp.getY(), fp.getZ());
+				shieldAv.setNoAi(true);
+				level.addFreshEntity(shieldAv);
+				float plain = com.carlostm2.rpgmod.spell.DamageHooks.scale(shieldAv, level, level.damageSources().magic(), 100f);
+				shieldAv.addTag(com.carlostm2.rpgmod.raid.RaidInstance.SHIELD_TAG);
+				float shielded = com.carlostm2.rpgmod.spell.DamageHooks.scale(shieldAv, level, fp.damageSources().playerAttack(fp), 100f);
+				float open = 0;
+				shieldAv.removeTag(com.carlostm2.rpgmod.raid.RaidInstance.SHIELD_TAG);
+				open = com.carlostm2.rpgmod.spell.DamageHooks.scale(shieldAv, level, fp.damageSources().playerAttack(fp), 100f);
+				shieldAv.discard();
+				com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, savedData);
+				var titan = com.carlostm2.rpgmod.event.WorldBoss.spawn(level);
+				boolean titanOk = titan != null && titan.entityTags().contains(com.carlostm2.rpgmod.event.WorldBoss.TAG) && titan.getMaxHealth() > 1000;
+				var titanAltar = com.carlostm2.rpgmod.event.WorldBoss.altar(level);
+				boolean floor = level.getBlockState(titanAltar).is(net.minecraft.world.level.block.Blocks.AMETHYST_BLOCK);
+				if (titan != null) titan.discard();
+				RpgMod.LOGGER.info("SELFTEST fin de jeu : {} panoplies élémentaires, défis {} stables {} ({} -> {}), sanctuaire {}, bouclier {} / ouvert {}, titan {} (PV {}), autel {} sol {}",
+						elemSets, cs.stream().map(c -> c.key()).toList(), stable, wkBefore, wkAfter, sanct, String.format("%.1f", shielded), String.format("%.1f", open),
+						titanOk, titan == null ? 0 : Math.round(titan.getMaxHealth()), titanAltar.toShortString(), floor);
+				if (elemSets != 7 || !stable || wkAfter != wkBefore + 1 || !sanct || shielded > open * 0.2f || !titanOk || !floor)
+					error("fin de jeu", new IllegalStateException(elemSets + "/" + stable + "/" + wkAfter + "/" + sanct + "/" + shielded + "/" + open + "/" + titanOk + "/" + floor));
 			}
 			// Faille : ouverture (terrain modifié), 3 vagues + gardien, coffre, puis restauration du terrain.
 			{

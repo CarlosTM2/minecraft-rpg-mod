@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:zephyr"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:zephyr"
+   }
+  ]
+ }
+}

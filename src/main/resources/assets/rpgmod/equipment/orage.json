@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:orage"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:orage"
+   }
+  ]
+ }
+}

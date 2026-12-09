@@ -110,7 +110,20 @@ public final class ElementStats {
 	}
 
 	public static int damage(Player p, Element e) {
-		return sum(p, dmgKey(e));
+		return sum(p, dmgKey(e)) + setBonus(p, e, true);
+	}
+
+	/** Panoplies élémentaires portées (4 pièces) : bonus dans leur élément, malus contre l'élément qui le bat. */
+	public static int setBonus(Player p, Element e, boolean dmg) {
+		int v = 0;
+		for (var s : com.carlostm2.rpgmod.item.ArmorSet.values()) {
+			Element se = s.element();
+			if (se == null || !com.carlostm2.rpgmod.item.Equipment.fullSet(p, s)) continue;
+			if (dmg && se == e) v += com.carlostm2.rpgmod.item.ArmorSet.ELEM_DMG;
+			if (!dmg && se == e) v += com.carlostm2.rpgmod.item.ArmorSet.ELEM_RES;
+			if (!dmg && se.counter() == e) v += com.carlostm2.rpgmod.item.ArmorSet.ELEM_MALUS;
+		}
+		return v;
 	}
 
 	/** % de dégâts venant de la stat liée à l'élément (Terre = Force, Feu = Intelligence…), plafonné à +75 %. */
@@ -172,7 +185,7 @@ public final class ElementStats {
 
 	/** Résistance totale : équipement (bonus et malus) + élément choisi (+15 % à soi, -10 % contre son contre). */
 	public static int resist(Player p, Element e) {
-		return sum(p, resKey(e)) + innate(p, e);
+		return sum(p, resKey(e)) + innate(p, e) + setBonus(p, e, false);
 	}
 
 	/** Part de la résistance qui vient de l'élément choisi. */

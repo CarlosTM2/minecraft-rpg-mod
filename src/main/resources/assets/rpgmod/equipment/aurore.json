@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:aurore"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:aurore"
+   }
+  ]
+ }
+}

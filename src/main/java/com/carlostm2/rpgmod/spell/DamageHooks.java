@@ -145,6 +145,11 @@ public final class DamageHooks {
 						: com.carlostm2.rpgmod.rpg.ElementStats.resOf(victim, el);
 				out *= 1f - Math.max(-100, Math.min(80, res)) / 100f;
 			}
+			// Bouclier élémentaire (Sanctuaire des Éléments) : seul l'élément fort contre la nature du boss le perce.
+			if (victim.entityTags().contains(com.carlostm2.rpgmod.raid.RaidInstance.SHIELD_TAG)) {
+				var ve = com.carlostm2.rpgmod.rpg.ElementStats.elementOf(victim);
+				if (el == null || ve == null || el.strongAgainst() != ve) out *= 0.1f;
+			}
 			out *= com.carlostm2.rpgmod.card.Cards.damageMultiplier(sp, victim.getType());
 			out = Passives.attackBonus(sp, victim, src, out);
 			out *= com.carlostm2.rpgmod.rpg.Talents.outgoing(sp, victim);

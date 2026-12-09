@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:tellurique"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:tellurique"
+   }
+  ]
+ }
+}

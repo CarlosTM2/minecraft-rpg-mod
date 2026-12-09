@@ -51,6 +51,14 @@ public enum ArmorSet {
 	MOISSONNEUR("moissonneur", "Moissonneur", 0x8E44AD, new int[]{3, 7, 6, 3}, Stat.CHANCE, 18, null, 130, FULL(), Effect.VOL_DE_VIE, 6),
 	CHAMAN("chaman", "Chaman", 0x1ABC9C, new int[]{2, 6, 5, 2}, Stat.SAGESSE, 20, null, 130, FULL(), Effect.SORTS, 15),
 	ARTIFICIER("artificier", "Artificier", 0x7F8C8D, new int[]{3, 7, 6, 3}, Stat.INTELLIGENCE, 18, null, 130, FULL(), Effect.SORTS, 12),
+	// Panoplies élémentaires (niveau 150) : bonus fort dans un élément, malus contre l'élément qui le bat.
+	FOURNAISE("fournaise", "Fournaise", 0xE0461C, new int[]{4, 8, 7, 4}, Stat.INTELLIGENCE, 20, "élémentaire", 150, mask(0, 1, 2, 3, 4, 5, 7), Effect.NONE, 0),
+	MAREE("maree", "Marée", 0x2A80C8, new int[]{4, 8, 7, 4}, Stat.CHANCE, 20, "élémentaire", 150, mask(0, 1, 2, 3, 4, 5, 7), Effect.NONE, 0),
+	ZEPHYR("zephyr", "Zéphyr", 0x56B4A0, new int[]{3, 7, 6, 3}, Stat.AGILITE, 20, "élémentaire", 150, mask(0, 1, 2, 3, 4, 5, 7), Effect.NONE, 0),
+	TELLURIQUE("tellurique", "Tellurique", 0x8A5A2C, new int[]{5, 10, 9, 5}, Stat.FORCE, 20, "élémentaire", 150, mask(0, 1, 2, 3, 4, 5, 7), Effect.NONE, 0),
+	ORAGE("orage", "Orage", 0xF0D010, new int[]{3, 7, 6, 3}, Stat.AGILITE, 20, "élémentaire", 150, mask(0, 1, 2, 3, 4, 5, 7), Effect.NONE, 0),
+	AURORE("aurore", "Aurore", 0xECDCA8, new int[]{4, 8, 7, 4}, Stat.SAGESSE, 20, "élémentaire", 150, mask(0, 1, 2, 3, 4, 5, 7), Effect.NONE, 0),
+	CREPUSCULE("crepuscule", "Crépuscule", 0x4A3070, new int[]{4, 8, 7, 4}, Stat.VITALITE, 20, "élémentaire", 150, mask(0, 1, 2, 3, 4, 5, 7), Effect.NONE, 0),
 	// Petites et moyennes panoplies.
 	DUELLISTE("duelliste", "Duelliste", 0xD35400, new int[]{2, 5, 4, 2}, Stat.FORCE, 5, null, 9, mask(5, 8), Effect.DEGATS, 8),
 	VOYAGEUR("voyageur", "Voyageur", 0x48C9B0, new int[]{1, 3, 2, 2}, Stat.AGILITE, 6, null, 4, mask(3, 7, 5), Effect.VITESSE, 8),
@@ -177,7 +185,7 @@ public enum ArmorSet {
 	public List<Object[]> tiers() {
 		List<Object[]> out = new ArrayList<>();
 		out.add(new Object[]{2, "+" + bonus2Value + " " + bonus2Stat.displayName});
-		out.add(new Object[]{effectAt(), bonus4});
+		out.add(new Object[]{effectAt(), element() != null ? elementText() : bonus4});
 		if (size() >= 6) out.add(new Object[]{6, "+" + bonus2Value + " " + bonus2Stat.displayName + " de plus"});
 		if (hasComplete()) out.add(new Object[]{size(), "Complète : +" + completeDamage() + " % de dégâts, -" + completeDefense() + " % de dégâts reçus"});
 		return out;
@@ -197,6 +205,29 @@ public enum ArmorSet {
 	public static ArmorSet byId(String id) {
 		for (ArmorSet s : values()) if (s.id.equals(id)) return s;
 		return null;
+	}
+
+	/** Bonus d'une panoplie élémentaire complète (texte remplacé par {@link #elementText()}). */
+	public static final int ELEM_DMG = 25, ELEM_RES = 20, ELEM_MALUS = -15;
+
+	/** Élément d'une panoplie élémentaire, sinon null. */
+	public com.carlostm2.rpgmod.rpg.Element element() {
+		return switch (this) {
+			case FOURNAISE -> com.carlostm2.rpgmod.rpg.Element.FEU;
+			case MAREE -> com.carlostm2.rpgmod.rpg.Element.EAU;
+			case ZEPHYR -> com.carlostm2.rpgmod.rpg.Element.VENT;
+			case TELLURIQUE -> com.carlostm2.rpgmod.rpg.Element.TERRE;
+			case ORAGE -> com.carlostm2.rpgmod.rpg.Element.FOUDRE;
+			case AURORE -> com.carlostm2.rpgmod.rpg.Element.LUMIERE;
+			case CREPUSCULE -> com.carlostm2.rpgmod.rpg.Element.OMBRE;
+			default -> null;
+		};
+	}
+
+	public String elementText() {
+		var e = element();
+		return e == null ? bonus4 : "+" + ELEM_DMG + " % dégâts " + e.displayName + ", +" + ELEM_RES + " % résistance " + e.displayName
+				+ ", " + ELEM_MALUS + " % résistance " + e.counter().displayName;
 	}
 
 	/** Complément de nom : "du Chevalier", "de l'Ombre", "céleste"… */
@@ -244,6 +275,13 @@ public enum ArmorSet {
 			case MOISSONNEUR -> "du Moissonneur";
 			case CHAMAN -> "du Chaman";
 			case ARTIFICIER -> "de l'Artificier";
+			case FOURNAISE -> "de la Fournaise";
+			case MAREE -> "de la Marée";
+			case ZEPHYR -> "du Zéphyr";
+			case TELLURIQUE -> "tellurique";
+			case ORAGE -> "de l'Orage";
+			case AURORE -> "de l'Aurore";
+			case CREPUSCULE -> "du Crépuscule";
 		};
 	}
 }

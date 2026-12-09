@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:fournaise"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:fournaise"
+   }
+  ]
+ }
+}

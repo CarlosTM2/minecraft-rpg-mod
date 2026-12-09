@@ -63,6 +63,11 @@ public final class RaidInstance {
 	int slot = -1;
 	/** Variante Blizzard : rafales périodiques, seuls les piliers protègent. */
 	boolean blizzard;
+	// Sanctuaire des Éléments : zones marquées sous les joueurs, puis boucliers à 66 % et 33 %.
+	private int zoneCd = 160, zoneWarn = -1, shieldTicks = 0;
+	private final List<double[]> zones = new ArrayList<>();
+	private boolean shield66, shield33;
+	public static final String SHIELD_TAG = "rpgmod_bouclier_elementaire";
 	private int gustCd = 600, gustWarn = -1;
 
 	record DungeonReturn(ServerLevel level, double x, double y, double z) {
@@ -303,6 +308,7 @@ public final class RaidInstance {
 		age += 10;
 		List<ServerPlayer> ps = players();
 		if (blizzard && !finished && closing < 0 && wave >= 0) blizzardTick(ps);
+		if (def.id().equals(Raids.SANCTUAIRE) && !finished && closing < 0 && wave >= def.waves()) elementalTick(ps);
 		if (closing >= 0) {
 			closing -= 10;
 			if (closing <= 0) {
@@ -350,6 +356,79 @@ public final class RaidInstance {
 			else spawnWave(wave + 1);
 		}
 		return true;
+	}
+
+	/**
+	 * Mécaniques du Sanctuaire (toutes les 10 ticks, pendant le combat de boss) :
+	 * - toutes les 8 s, un cercle se dessine sous chaque joueur ; 2 s plus tard il explose (35 % des PV max) ;
+	 * - à 66 % puis 33 % des PV, l'Avatar se couvre d'un bouclier (20 s max) : seul l'élément qui bat son élément
+	 *   du moment le perce (les autres coups font 10 %). Il change d'élément toutes les 12 s : il faut suivre.
+	 */
+	private void elementalTick(List<ServerPlayer> ps) {
+		Mob boss = bosses.isEmpty() ? null : bosses.get(0);
+		if (boss == null || !boss.isAlive()) return;
+		var el = com.carlostm2.rpgmod.rpg.ElementStats.elementOf(boss);
+		// Zones à éviter.
+		if (zoneWarn >= 0) {
+			zoneWarn -= 10;
+			for (double[] z : zones) ring(z[0], z[1], z[2], 2.5, el == null ? 0xFF4040 : el.color);
+			if (zoneWarn <= 0) {
+				zoneWarn = -1;
+				for (double[] z : zones) {
+					level.sendParticles(ParticleTypes.EXPLOSION, z[0], z[1] + 0.5, z[2], 1, 0, 0, 0, 0);
+					for (ServerPlayer p : ps) {
+						if (Math.pow(p.getX() - z[0], 2) + Math.pow(p.getZ() - z[2], 2) <= 2.5 * 2.5 && Math.abs(p.getY() - z[1]) < 3) {
+							p.hurtServer(level, level.damageSources().magic(), p.getMaxHealth() * 0.35f);
+							p.sendOverlayMessage(Component.literal("Tu étais dans la zone !").withStyle(ChatFormatting.RED));
+						}
+					}
+				}
+				level.playSound(null, center, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.2f, 1.2f);
+				zones.clear();
+			}
+		} else if ((zoneCd -= 10) <= 0) {
+			zoneCd = 160;
+			zoneWarn = 40;
+			zones.clear();
+			for (ServerPlayer p : ps) zones.add(new double[]{p.getX(), p.getY(), p.getZ()});
+			for (ServerPlayer p : ps) p.sendOverlayMessage(Component.literal("⚠ Un cercle se forme sous tes pieds : bouge !").withStyle(ChatFormatting.GOLD));
+		}
+		// Boucliers élémentaires.
+		float ratio = boss.getHealth() / boss.getMaxHealth();
+		if (!shield66 && ratio <= 0.66f || shield66 && !shield33 && ratio <= 0.33f) {
+			if (!shield66) shield66 = true;
+			else shield33 = true;
+			shieldTicks = 400;
+			boss.addTag(SHIELD_TAG);
+		}
+		if (boss.entityTags().contains(SHIELD_TAG)) {
+			shieldTicks -= 10;
+			var counter = el == null ? null : el.counter();
+			ring(boss.getX(), boss.getY(), boss.getZ(), 2.2, el == null ? 0xFFFFFF : el.color);
+			if (shieldTicks % 40 == 0 && counter != null) {
+				for (ServerPlayer p : ps) p.sendOverlayMessage(Component.literal("◆ Bouclier de " + el.displayName + " : seul l'élément " + counter.displayName + " le perce !")
+						.withStyle(st -> st.withColor(counter.color)));
+			}
+			if (shieldTicks <= 0) {
+				boss.removeTag(SHIELD_TAG);
+				for (ServerPlayer p : ps) p.sendOverlayMessage(Component.literal("Le bouclier se dissipe.").withStyle(ChatFormatting.GRAY));
+			}
+		}
+	}
+
+	private void ring(double x, double y, double z, double r, int color) {
+		var dust = new net.minecraft.core.particles.DustParticleOptions(color, 1.5f);
+		for (int k = 0; k < 20; k++) {
+			double a = k * Math.PI / 10;
+			level.sendParticles(dust, x + Math.cos(a) * r, y + 0.2, z + Math.sin(a) * r, 1, 0, 0, 0, 0);
+		}
+	}
+
+	/** Pour les tests : déclenche le bouclier comme à 66 %. */
+	public void forceShield(Mob boss) {
+		shield66 = true;
+		shieldTicks = 400;
+		boss.addTag(SHIELD_TAG);
 	}
 
 	/** Les 8 piliers lumineux de l'arène. */
@@ -435,6 +514,15 @@ public final class RaidInstance {
 			com.carlostm2.rpgmod.mount.Mounts.bonusDrop(p, lvl, 0.12, chest);
 			com.carlostm2.rpgmod.item.LootBags.addTo(chest, r.nextFloat() < 0.1f ? com.carlostm2.rpgmod.item.LootBags.Tier.RELIQUAIRE : com.carlostm2.rpgmod.item.LootBags.Tier.COFFRET);
 			com.carlostm2.rpgmod.item.SlotMachine.play(p, "Trésor du raid : " + def.name(), chest);
+			if (def.id().equals(Raids.SANCTUAIRE)) {
+				// Une pièce de panoplie élémentaire garantie.
+				var els = new java.util.ArrayList<com.carlostm2.rpgmod.item.ArmorSet>();
+				for (var as : com.carlostm2.rpgmod.item.ArmorSet.values()) if (as.element() != null) els.add(as);
+				var es = els.get(r.nextInt(els.size()));
+				var pcs = es.armorPieces();
+				ItemStack piece = Equipment.createArmor(es, pcs.get(r.nextInt(pcs.size())), lvl, ItemRarity.LEGENDAIRE, r);
+				if (!p.getInventory().add(piece)) p.spawnAtLocation(level, piece);
+			}
 			com.carlostm2.rpgmod.title.Titles.count(p, "raids", 1);
 			com.carlostm2.rpgmod.title.Titles.count(p, "raid_" + def.id(), 1);
 			// Raids d'Ascension : matériaux du palier du joueur en plus.

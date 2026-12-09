@@ -53,6 +53,8 @@ public final class Raids {
 				.component(DataComponents.TOOLTIP_STYLE, ItemRarity.MYTHIQUE.tooltipStyle()), r.id())));
 	}
 
+	public static final String SANCTUAIRE = "sanctuaire_des_elements";
+
 	/** Variante hebdomadaire du Cœur gelé : le Blizzard (sceau à part). */
 	public static final String BLIZZARD = "coeur_gele#blizzard";
 
@@ -72,6 +74,12 @@ public final class Raids {
 				mobs(() -> Monsters.SPECTRE_DE_GIVRE, () -> Monsters.ANCIEN_FORET_SOMBRE, () -> Monsters.RODEUR_DE_JUNGLE, () -> EntityTypes.ENDERMAN),
 				mobs(() -> Monsters.HERAUT_DU_NEANT, () -> Monsters.COLOSSE_DE_LA_FORET), Arrays.asList(null, "Le Colosse corrompu"),
 				"Le soleil s'éteint. Le Héraut ouvre la dernière porte, et ce qui en sort n'a plus de nom."));
+		// Raid à mécaniques : zones à éviter, boucliers que seul l'élément fort perce (voir RaidInstance.elementalTick).
+		def(new Raid(SANCTUAIRE, "Le Sanctuaire des Éléments", 150, 6,
+				new Raid.Arena(Blocks.POLISHED_DIORITE, Blocks.AMETHYST_BLOCK, Blocks.QUARTZ_BRICKS, Blocks.SEA_LANTERN, 0x48C9B0),
+				mobs(() -> Monsters.ESPRIT_DE_BRAISE, () -> Monsters.SPECTRE_DE_GIVRE, () -> Monsters.ANCIEN_FORET_SOMBRE, () -> Monsters.CULTISTE_DU_NEANT),
+				mobs(() -> Monsters.AVATAR_DES_ELEMENTS), java.util.Collections.singletonList("L'Avatar primordial"),
+				"Les sept éléments tourbillonnent autour d'un cœur vivant. Il change de nature sans cesse : seul un groupe aux éléments variés le fera plier."));
 		def(new Raid("crepuscule", "Le Crépuscule", 190, 8,
 				new Raid.Arena(Blocks.DEEPSLATE_TILES, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.DEEPSLATE_BRICKS, Blocks.SOUL_LANTERN, 0x6A3A8A),
 				mobs(() -> Monsters.CHEVALIER_DECHU, () -> Monsters.LICHE, () -> Monsters.CULTISTE_DU_NEANT, () -> Monsters.SPECTRE_DE_GIVRE),

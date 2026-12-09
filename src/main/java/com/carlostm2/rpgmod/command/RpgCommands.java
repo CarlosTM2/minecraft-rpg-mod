@@ -290,6 +290,19 @@ public final class RpgCommands {
 									src.sendSuccess(() -> Component.literal("Arène des Champions en construction (55 blocs au sud)."), true);
 									return 1;
 								}))
+						.then(Commands.literal("titan")
+								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+								.executes(ctx -> {
+									var m = com.carlostm2.rpgmod.event.WorldBoss.spawn(ctx.getSource().getLevel());
+									ctx.getSource().sendSuccess(() -> Component.literal(m == null ? "Le Titan n'a pas pu apparaître."
+											: "Titan des Éléments éveillé en " + m.blockPosition().toShortString() + "."), true);
+									return 1;
+								}))
+						.then(Commands.literal("hebdo")
+								.executes(ctx -> {
+									com.carlostm2.rpgmod.event.Weekly.show(ctx.getSource().getPlayerOrException());
+									return 1;
+								}))
 						.then(Commands.literal("halle")
 								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 								.executes(ctx -> {

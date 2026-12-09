@@ -156,6 +156,9 @@ public final class Titles {
 				b(Stat.AGILITE, 3, Stat.CHANCE, 3, Stat.SAGESSE, 3), p -> c(p, "decouvertes") >= 9);
 		t("grand_voyageur", "Grand voyageur", ItemRarity.LEGENDAIRE, false, "Découvrir tous les lieux du monde, capitales et merveilles des royaumes comprises",
 				b(Stat.AGILITE, 5, Stat.CHANCE, 5, Stat.SAGESSE, 5), p -> c(p, "decouvertes") >= com.carlostm2.rpgmod.event.Discoveries.NAMES.size());
+		t("tueur_de_titan", "Tueur de titan", E, false, "Participer à la chute du Titan des Éléments", b(Stat.FORCE, 3, Stat.VITALITE, 3), p -> c(p, "titans") >= 1);
+		t("fleau_des_titans", "Fléau des titans", R, true, "Abattre 10 fois le Titan des Éléments", b(Stat.FORCE, 4, Stat.INTELLIGENCE, 4), p -> c(p, "titans") >= 10);
+		t("heros_de_la_semaine", "Héros de la semaine", E, false, "Terminer les trois défis d'une semaine", b(Stat.CHANCE, 3, Stat.SAGESSE, 3), p -> c(p, "hebdo") >= 1);
 		t("alchimiste_elementaire", "Alchimiste élémentaire", R, false, "Déclencher 50 réactions élémentaires", b(Stat.INTELLIGENCE, 2, Stat.CHANCE, 2), p -> c(p, "reactions") >= 50);
 		t("maitre_des_elements", "Maître des éléments", E, true, "Déclencher 500 réactions élémentaires", b(Stat.INTELLIGENCE, 3, Stat.AGILITE, 3), p -> c(p, "reactions") >= 500);
 		t("gardien_des_failles", "Gardien des failles", R, false, "Refermer 5 failles dimensionnelles", b(Stat.INTELLIGENCE, 2, Stat.SAGESSE, 2), p -> c(p, "failles") >= 5);
@@ -220,6 +223,7 @@ public final class Titles {
 	public static void count(ServerPlayer p, String key, int amount) {
 		set(p, data(p).add(key, amount));
 		com.carlostm2.rpgmod.event.Daily.onCount(p, key, amount);
+		com.carlostm2.rpgmod.event.Weekly.onCount(p, key, amount);
 	}
 
 	public static void show(ServerPlayer p, String id) {

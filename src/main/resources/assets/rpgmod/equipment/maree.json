@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:maree"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:maree"
+   }
+  ]
+ }
+}
