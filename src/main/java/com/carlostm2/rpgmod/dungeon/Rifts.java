@@ -102,14 +102,18 @@ public final class Rifts {
 			int d = 40 + r.nextInt(31);
 			x = p.getBlockX() + (int) Math.round(Math.cos(a) * d);
 			z = p.getBlockZ() + (int) Math.round(Math.sin(a) * d);
-			if (!nearTown(x, z)) break;
+			if (!nearTown(l, x, z)) break;
 		}
 		return open(l, x, z);
 	}
 
 	/** Jamais dans la capitale et ses abords (bâtiments de la région) : à moins de 230 blocs du centre. */
-	public static boolean nearTown(int x, int z) {
+	public static boolean nearTown(ServerLevel l, int x, int z) {
 		var c = com.carlostm2.rpgmod.world.Region.center;
+		if (c == null) {
+			// après un redémarrage : la position sauvegardée de la capitale
+			c = com.carlostm2.rpgmod.event.Discoveries.place(l, "capitale");
+		}
 		if (c == null) return false;
 		double dx = x - c.getX(), dz = z - c.getZ();
 		return dx * dx + dz * dz < 230 * 230;
@@ -181,7 +185,7 @@ public final class Rifts {
 			next = now + 20L * 60 * (30 + ow.getRandom().nextInt(16));
 			var ps = new ArrayList<ServerPlayer>();
 			// pas pour un joueur en pleine capitale : la faille s'ouvrirait forcément trop près
-			for (ServerPlayer p : ow.players()) if (!nearTown(p.getBlockX(), p.getBlockZ()) || com.carlostm2.rpgmod.world.Region.center == null) ps.add(p);
+			for (ServerPlayer p : ow.players()) if (!nearTown(ow, p.getBlockX(), p.getBlockZ())) ps.add(p);
 			if (!ps.isEmpty()) openNear(ps.get(ow.getRandom().nextInt(ps.size())));
 		}
 		for (Rift r : new ArrayList<>(RIFTS)) tickRift(r);

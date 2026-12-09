@@ -456,6 +456,17 @@ public final class SelfTest {
 				if (!built || rift.wave() < 4 || seen < 6 || !chest || !restored || !chestKept) error("faille", new IllegalStateException(rift.wave() + "/" + seen));
 				level.setBlock(rift.centre, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
 			}
+			// Carnet de découvertes : un lieu enregistré, découvert une seule fois, compté.
+			{
+				com.carlostm2.rpgmod.event.Discoveries.register(level, "phare", fp.blockPosition());
+				int before = com.carlostm2.rpgmod.event.Discoveries.count(fp);
+				com.carlostm2.rpgmod.event.Discoveries.discover(fp, "phare");
+				com.carlostm2.rpgmod.event.Discoveries.discover(fp, "phare");
+				int after = com.carlostm2.rpgmod.event.Discoveries.count(fp);
+				var back = com.carlostm2.rpgmod.event.Discoveries.place(level, "phare");
+				RpgMod.LOGGER.info("SELFTEST découvertes : {} -> {}, position relue {}", before, after, back);
+				if (after != before + 1 || back == null || !back.equals(fp.blockPosition())) error("découvertes", new IllegalStateException(before + "/" + after));
+			}
 			// Gardien du Panthéon : 7 emblèmes de Guerrier → 2 de Mage (1 reste).
 			fp.getInventory().clearContent();
 			fp.getInventory().add(new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Materials.item(

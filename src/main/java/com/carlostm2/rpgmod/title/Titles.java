@@ -73,6 +73,10 @@ public final class Titles {
 		ALL.put(id, new Title(id, name, r, hidden, cond, bonus, test));
 	}
 
+	public static int counter(ServerPlayer p, String key) {
+		return data(p).counter(key);
+	}
+
 	private static int c(ServerPlayer p, String key) {
 		return data(p).counter(key);
 	}
@@ -147,6 +151,9 @@ public final class Titles {
 		}
 		t("fleau_du_crepuscule", "Fléau du Crépuscule", M, false, "Vaincre le Roi du Crépuscule et la Dame de la Nuit", b(Stat.FORCE, 6, Stat.AGILITE, 5, Stat.VITALITE, 5), p -> c(p, "raid_crepuscule") >= 1);
 		t("elu_des_elements", "Élu des Éléments", L, false, "Réussir l'Épreuve des Éléments au Temple", b(Stat.VITALITE, 4, Stat.INTELLIGENCE, 4), p -> c(p, "epreuve_elements") >= 1);
+		t("explorateur", "Explorateur", R, false, "Découvrir 5 grands lieux de la région", b(Stat.AGILITE, 2, Stat.CHANCE, 2), p -> c(p, "decouvertes") >= 5);
+		t("cartographe_du_royaume", "Cartographe du royaume", E, false, "Découvrir tous les grands lieux de la région",
+				b(Stat.AGILITE, 3, Stat.CHANCE, 3, Stat.SAGESSE, 3), p -> c(p, "decouvertes") >= com.carlostm2.rpgmod.event.Discoveries.NAMES.size());
 		t("gardien_des_failles", "Gardien des failles", R, false, "Refermer 5 failles dimensionnelles", b(Stat.INTELLIGENCE, 2, Stat.SAGESSE, 2), p -> c(p, "failles") >= 5);
 		t("fleau_des_failles", "Fléau des failles", E, false, "Refermer 25 failles dimensionnelles", b(Stat.INTELLIGENCE, 4, Stat.SAGESSE, 4, Stat.VITALITE, 2), p -> c(p, "failles") >= 25);
 		t("gladiateur", "Gladiateur", R, false, "Remporter 5 fois l'Arène des Champions", b(Stat.FORCE, 2, Stat.VITALITE, 2), p -> c(p, "arene") >= 5);

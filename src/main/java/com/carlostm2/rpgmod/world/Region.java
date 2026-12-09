@@ -618,6 +618,18 @@ public final class Region {
 				if ((x - tx) % 7 == 0) for (int side : new int[]{-5, 5}) cypress(cx + x, h(x, tz + side) + 1, cz + tz + side, 8 + Math.floorMod(x, 3), x * 31L + side);
 			}
 		});
+		// Carnet de découvertes : positions des grands lieux, sauvegardées avec le monde.
+		steps.add(() -> {
+			com.carlostm2.rpgmod.event.Discoveries.register(l, "capitale", new BlockPos(cx, base, cz));
+			com.carlostm2.rpgmod.event.Discoveries.register(l, "temple", new BlockPos(cx - 100, base, cz - 175));
+			com.carlostm2.rpgmod.event.Discoveries.register(l, "citadelle", new BlockPos(cx, base, cz + 330));
+			com.carlostm2.rpgmod.event.Discoveries.register(l, "pantheon", new BlockPos(cx - 150, base, cz - 48));
+			com.carlostm2.rpgmod.event.Discoveries.register(l, "observatoire", new BlockPos(cx + 180, base, cz - 125));
+			com.carlostm2.rpgmod.event.Discoveries.register(l, "halle", new BlockPos(cx + 143, base, cz + 9));
+			com.carlostm2.rpgmod.event.Discoveries.register(l, "arene", new BlockPos(cx + 125, base, cz + 150));
+			com.carlostm2.rpgmod.event.Discoveries.register(l, "phare", new BlockPos(cx + 180, base, cz + 180));
+			com.carlostm2.rpgmod.event.Discoveries.register(l, "ponton", new BlockPos(cx + 195, base, cz + 195));
+		});
 		// Lac du sud-est : phare sur un îlot, ponton de pêche, coffre englouti.
 		steps.addAll(Harbor.steps(l, cx + 180, cz + 180, cx + 195, cz + 195, base));
 		// Arène des Champions au sud-est, hors les murs.
