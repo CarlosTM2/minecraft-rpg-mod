@@ -115,7 +115,7 @@ public class RpgMenuScreen extends Screen {
 	protected void init() {
 		left = (width - W) / 2;
 		// Deux rangées d'onglets au-dessus du panneau (30 px) : on décale le panneau vers le bas si besoin.
-		top = Math.max(30, (height - H) / 2 + 15);
+		top = Math.max(36, (height - H) / 2 + 18);
 		nodes.clear();
 		slotButtons.clear();
 		statButtons.clear();
@@ -131,7 +131,7 @@ public class RpgMenuScreen extends Screen {
 			addRenderableWidget(Button.builder(Component.literal(t.label), b -> {
 				tab = t;
 				rebuildWidgets();
-			}).bounds(txs[t.row], t.row == 0 ? top - 30 : top - 15, w, 14).build());
+			}).bounds(txs[t.row], t.row == 0 ? top - 36 : top - 18, w, 18).build());
 			txs[t.row] += w + 2;
 		}
 
@@ -344,8 +344,8 @@ public class RpgMenuScreen extends Screen {
 			int w = font.width(t.label) + 6;
 			int tx = txs[t.row];
 			if (t == tab) {
-				int ty = t.row == 0 ? top - 30 : top - 15;
-				g.fill(tx, ty + 13, tx + w, ty + 15, GOLD);
+				int ty = t.row == 0 ? top - 36 : top - 18;
+				g.fill(tx, ty + 16, tx + w, ty + 18, GOLD);
 			}
 			txs[t.row] += w + 2;
 		}
