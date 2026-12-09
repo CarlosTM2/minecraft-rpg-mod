@@ -216,7 +216,8 @@ public final class Caster {
 		SUMMON_DAMAGE.set(true);
 		try {
 			float m = mult * (Effects.has(p, Fx.SPIRIT_LINK) ? 1.2f : 1f)
-					* (com.carlostm2.rpgmod.item.Gear.holds(p, com.carlostm2.rpgmod.item.WeaponKind.ORBE) ? 1.2f : 1f);
+					* (com.carlostm2.rpgmod.item.Gear.holds(p, com.carlostm2.rpgmod.item.WeaponKind.ORBE) ? 1.2f : 1f)
+					* com.carlostm2.rpgmod.rpg.Talents.summon(p);
 			return damage(target, m);
 		} finally {
 			SUMMON_DAMAGE.set(false);
@@ -257,6 +258,7 @@ public final class Caster {
 
 	public void heal(LivingEntity t, float amount) {
 		if (Effects.has(t, Fx.HEAL_REDUCTION)) amount *= 0.8f;
+		if (p != null) amount *= com.carlostm2.rpgmod.rpg.Talents.heal(p);
 		t.heal(amount);
 	}
 

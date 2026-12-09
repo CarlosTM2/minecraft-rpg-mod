@@ -131,12 +131,13 @@ public final class DamageHooks {
 					? RpgAttachments.element(sp).orElse(weaponEl) : weaponEl;
 			if (el != null && out > 0) {
 				out *= 1f + (com.carlostm2.rpgmod.rpg.ElementStats.damage(sp, el) + com.carlostm2.rpgmod.rpg.ElementStats.affinity(sp, el)) / 100f;
+				out *= com.carlostm2.rpgmod.rpg.Talents.elemental(sp);
 				// Cycle des éléments : +25 % contre l'élément faible, -20 % contre l'élément fort.
 				float wheel = com.carlostm2.rpgmod.rpg.Element.wheel(el, com.carlostm2.rpgmod.rpg.ElementStats.elementOf(victim));
 				out *= wheel;
 				// Réaction élémentaire si la cible porte la marque d'un autre élément.
 				var reaction = com.carlostm2.rpgmod.rpg.Reactions.hit(sp, victim, el, out);
-				if (reaction != null) out *= reaction.mult;
+				if (reaction != null) out *= reaction.mult * com.carlostm2.rpgmod.rpg.Talents.reaction(sp);
 				HIT.set(new HitInfo(el, wheel, reaction));
 				out *= com.carlostm2.rpgmod.rpg.Fusion.damageMult(sp);
 				int res = victim instanceof net.minecraft.world.entity.player.Player vp2
@@ -146,6 +147,9 @@ public final class DamageHooks {
 			}
 			out *= com.carlostm2.rpgmod.card.Cards.damageMultiplier(sp, victim.getType());
 			out = Passives.attackBonus(sp, victim, src, out);
+			out *= com.carlostm2.rpgmod.rpg.Talents.outgoing(sp, victim);
+			float talentLeech = com.carlostm2.rpgmod.rpg.Talents.leech(sp) * out;
+			if (talentLeech > 0) Tasks.later(0, () -> sp.heal(talentLeech));
 			out = com.carlostm2.rpgmod.rpg.AwakeningPassives.outgoing(sp, victim, level, Caster.SPELL_DAMAGE.get(), out);
 			com.carlostm2.rpgmod.item.ArmorSet whole = com.carlostm2.rpgmod.item.Equipment.completeSet(sp);
 			if (whole != null) out *= 1f + whole.completeDamage() / 100f;
@@ -215,6 +219,7 @@ public final class DamageHooks {
 				}
 			}
 			out *= 1f - Passives.gardienReduction(vp);
+			out *= com.carlostm2.rpgmod.rpg.Talents.incoming(vp);
 			out = com.carlostm2.rpgmod.rpg.AwakeningPassives.incoming(vp, attacker, level, src, out);
 			if (com.carlostm2.rpgmod.item.Equipment.fullSet(vp, com.carlostm2.rpgmod.item.ArmorSet.CHEVALIER)) out *= 0.9f;
 			com.carlostm2.rpgmod.item.ArmorSet wholeV = com.carlostm2.rpgmod.item.Equipment.completeSet(vp);

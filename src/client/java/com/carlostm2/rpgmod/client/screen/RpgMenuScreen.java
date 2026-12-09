@@ -37,12 +37,16 @@ import java.util.List;
  */
 public class RpgMenuScreen extends Screen {
 	public enum Tab {
-		PERSONNAGE("Personnage"), SORTS("Sorts"), EQUIPEMENT("Équipement"), METIERS("Métiers"), MARCHAND("Marchand"), QUETES("Quêtes"), TITRES("Titres"), CARTES("Cartes"), ROYAUMES("Royaumes");
+		PERSONNAGE("Personnage", 0), SORTS("Sorts", 0), TALENTS("Talents", 0), EQUIPEMENT("Équipement", 0), TITRES("Titres", 0), CARTES("Cartes", 0),
+		METIERS("Métiers", 1), MARCHAND("Marchand", 1), QUETES("Quêtes", 1), ROYAUMES("Royaumes", 1);
 
 		final String label;
+		/** 0 = onglets au-dessus du panneau (le personnage), 1 = en dessous (le monde). */
+		final int row;
 
-		Tab(String label) {
+		Tab(String label, int row) {
 			this.label = label;
+			this.row = row;
 		}
 	}
 
@@ -73,6 +77,7 @@ public class RpgMenuScreen extends Screen {
 	private final ShopTab shop = new ShopTab();
 	private final QuestsTab quests = new QuestsTab();
 	private final TitlesTab titles = new TitlesTab();
+	private final TalentsTab talents = new TalentsTab();
 	private final KingdomsTab kingdoms = new KingdomsTab();
 	private final CardsTab cards = new CardsTab();
 
@@ -118,13 +123,14 @@ public class RpgMenuScreen extends Screen {
 
 		// Onglets.
 		int tx = left + 8;
+		int[] txs = {tx, tx};
 		for (Tab t : Tab.values()) {
 			int w = font.width(t.label) + 6;
 			addRenderableWidget(Button.builder(Component.literal(t.label), b -> {
 				tab = t;
 				rebuildWidgets();
-			}).bounds(tx, top - 18, w, 18).build());
-			tx += w + 2;
+			}).bounds(txs[t.row], t.row == 0 ? top - 18 : bottomTabs(), w, 18).build());
+			txs[t.row] += w + 2;
 		}
 
 		switch (tab) {
@@ -136,6 +142,7 @@ public class RpgMenuScreen extends Screen {
 							.bounds(left + 14, top + H - 30, 170, 18).build());
 			}
 			case SORTS -> initSpells(p, d);
+			case TALENTS -> talents.init(left, top, W, p, this::addRenderableWidget);
 			case EQUIPEMENT -> initEquipment();
 			case METIERS -> professions.init(left, top, W, p, this::addRenderableWidget, this::rebuildWidgets);
 			case MARCHAND -> shop.init(left, top, p, this::addRenderableWidget, this::rebuildWidgets);
@@ -279,6 +286,7 @@ public class RpgMenuScreen extends Screen {
 		switch (tab) {
 			case PERSONNAGE -> drawCharacter(g, p, d, c, mouseX, mouseY);
 			case SORTS -> drawSpells(g, p, d, c, mouseX, mouseY);
+			case TALENTS -> talents.draw(this, g, font, left, top, W, H, p);
 			case EQUIPEMENT -> drawEquipment(g, p, d, mouseX, mouseY);
 			case METIERS -> professions.drawBackground(this, g, font, left, top, W, H, p, mouseX, mouseY);
 			case MARCHAND -> shop.drawBackground(this, g, font, left, top, W, H, p, mouseX, mouseY);
@@ -322,12 +330,21 @@ public class RpgMenuScreen extends Screen {
 		}
 	}
 
+	/** Rangée du bas : sous le panneau, ou sur son bord si l'écran est trop petit (grande échelle d'interface). */
+	private int bottomTabs() {
+		return Math.min(top + H, height - 18);
+	}
+
 	private void highlightTabs(GuiGraphicsExtractor g) {
-		int tx = left + 8;
+		int[] txs = {left + 8, left + 8};
 		for (Tab t : Tab.values()) {
 			int w = font.width(t.label) + 6;
-			if (t == tab) g.fill(tx, top - 2, tx + w, top, GOLD);
-			tx += w + 2;
+			int tx = txs[t.row];
+			if (t == tab) {
+				if (t.row == 0) g.fill(tx, top - 2, tx + w, top, GOLD);
+				else g.fill(tx, bottomTabs() + 16, tx + w, bottomTabs() + 18, GOLD);
+			}
+			txs[t.row] += w + 2;
 		}
 	}
 

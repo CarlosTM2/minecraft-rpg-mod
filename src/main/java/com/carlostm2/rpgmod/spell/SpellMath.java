@@ -70,7 +70,7 @@ public final class SpellMath {
 		over *= 1f + com.carlostm2.rpgmod.item.Equipment.setEffect(p, com.carlostm2.rpgmod.item.ArmorSet.Effect.SORTS) / 100f;
 		over *= 1f + Math.min(60, com.carlostm2.rpgmod.item.ItemProfiles.spellBonus(p, com.carlostm2.rpgmod.item.ItemProfiles.SORT_DMG, s.id())) / 100f;
 		if (com.carlostm2.rpgmod.item.Relics.has(p, com.carlostm2.rpgmod.item.Relics.Relic.PRISME_DES_SEPT)) over *= 1.15f;
-		return s.baseDamage() * mult * levelScale(p) * statScale(p, s) * weaponBonus(p, s) * classScale(s.clazz()) * over;
+		return s.baseDamage() * mult * levelScale(p) * statScale(p, s) * weaponBonus(p, s) * classScale(s.clazz()) * com.carlostm2.rpgmod.rpg.Talents.spellDamage(p, s) * over;
 	}
 
 	public static boolean dealsDamage(Spell s) {

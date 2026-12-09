@@ -544,6 +544,40 @@ public final class SelfTest {
 						|| eclipse != com.carlostm2.rpgmod.rpg.Reactions.Reaction.ECLIPSE || com.carlostm2.rpgmod.spell.FloatingText.shown != before + 1 || texts < 1)
 					error("réactions élémentaires", new IllegalStateException(pairs + "/" + r1 + "/" + r2 + "/" + r3 + "/" + texts));
 			}
+			// Talents (points, rangs, clé de voûte) et aura des donjons élémentaires.
+			{
+				var saved = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp);
+				com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, com.carlostm2.rpgmod.rpg.RpgData.DEFAULT.withClass("mage").withProgress(120, 0, 0));
+				com.carlostm2.rpgmod.rpg.Talents.reset(fp);
+				var tree = com.carlostm2.rpgmod.rpg.Talents.tree(com.carlostm2.rpgmod.rpg.RpgClass.MAGE);
+				int points = com.carlostm2.rpgmod.rpg.Talents.points(fp);
+				String early = com.carlostm2.rpgmod.rpg.Talents.spend(fp, "cle");
+				for (int k = 0; k < 3; k++) com.carlostm2.rpgmod.rpg.Talents.spend(fp, "puissance");
+				String over = com.carlostm2.rpgmod.rpg.Talents.spend(fp, "puissance");
+				for (int k = 0; k < 3; k++) com.carlostm2.rpgmod.rpg.Talents.spend(fp, "economie");
+				String key = com.carlostm2.rpgmod.rpg.Talents.spend(fp, "cle");
+				com.carlostm2.rpgmod.rpg.Talents.spend(fp, "harmonie");
+				String none = com.carlostm2.rpgmod.rpg.Talents.spend(fp, "harmonie");
+				var strong = tree.get(0).spell();
+				float mult = com.carlostm2.rpgmod.rpg.Talents.spellDamage(fp, strong);
+				float mana = com.carlostm2.rpgmod.rpg.Talents.mana(fp);
+				com.carlostm2.rpgmod.rpg.Talents.reset(fp);
+				com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, saved);
+				RpgMod.LOGGER.info("SELFTEST talents : {} talents, {} points au niv. 120, clé trop tôt [{}], 4e rang [{}], clé [{}], sans point [{}], maîtrise x{}, mana x{}",
+						tree.size(), points, early, over, key, none, mult, mana);
+				if (tree.size() != 7 || points != 8 || early == null || over == null || key != null || none == null
+						|| Math.abs(mult - 1.3f) > 0.001f && Math.abs(mult - 1.3f * 1.12f) > 0.001f || Math.abs(mana - 0.82f) > 0.001f)
+					error("talents", new IllegalStateException(tree.size() + "/" + points + "/" + mult + "/" + mana));
+				var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				com.carlostm2.rpgmod.rpg.RpgAttachments.setAura(zombie, com.carlostm2.rpgmod.dungeon.Dungeons.dominant("tombeau_des_sables"));
+				int resFeu = com.carlostm2.rpgmod.rpg.ElementStats.resOf(zombie, com.carlostm2.rpgmod.rpg.Element.FEU);
+				int resEau = com.carlostm2.rpgmod.rpg.ElementStats.resOf(zombie, com.carlostm2.rpgmod.rpg.Element.EAU);
+				var atk = com.carlostm2.rpgmod.rpg.ElementStats.attackOf(zombie);
+				var nature = com.carlostm2.rpgmod.rpg.ElementStats.elementOf(zombie);
+				RpgMod.LOGGER.info("SELFTEST aura : zombie du Tombeau -> feu {} %, eau {} %, attaque {}, nature {}", resFeu, resEau, atk, nature);
+				if (resFeu != 40 || resEau != -30 || atk != com.carlostm2.rpgmod.rpg.Element.FEU || nature != com.carlostm2.rpgmod.rpg.Element.FEU)
+					error("aura de donjon", new IllegalStateException(resFeu + "/" + resEau + "/" + atk));
+			}
 			// Faille : ouverture (terrain modifié), 3 vagues + gardien, coffre, puis restauration du terrain.
 			{
 				var at = fp.blockPosition().offset(60, 0, 60);

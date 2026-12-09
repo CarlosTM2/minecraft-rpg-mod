@@ -144,7 +144,7 @@ public final class SpellEngine {
 		float m = grimoire(p) ? 0.8f : 1f;
 		if (com.carlostm2.rpgmod.item.Equipment.fullSet(p, com.carlostm2.rpgmod.item.ArmorSet.ARCANISTE)) m *= 0.85f;
 		if (Effects.has(p, Fx.OVERCHARGE) && !s.id().endsWith("/surcharge")) m *= 2f;
-		return s.mana() * m;
+		return s.mana() * m * com.carlostm2.rpgmod.rpg.Talents.mana(p);
 	}
 
 	public static int cooldown(ServerPlayer p, Spell s) {
@@ -153,7 +153,7 @@ public final class SpellEngine {
 		if (com.carlostm2.rpgmod.item.Relics.has(p, com.carlostm2.rpgmod.item.Relics.Relic.SABLIER_FIGE)) m *= 0.88f;
 		// lignes de sort de l'équipement (plafond 40 %)
 		m *= 1f - Math.min(40, com.carlostm2.rpgmod.item.ItemProfiles.spellBonus(p, com.carlostm2.rpgmod.item.ItemProfiles.SORT_CD, s.id())) / 100f;
-		return Math.round(s.cooldown() * m);
+		return Math.round(s.cooldown() * m * com.carlostm2.rpgmod.rpg.Talents.cooldown(p, s));
 	}
 
 	private static void hint(ServerPlayer p, String text) {

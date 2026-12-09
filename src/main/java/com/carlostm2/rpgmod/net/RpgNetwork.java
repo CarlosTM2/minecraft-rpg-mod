@@ -31,6 +31,8 @@ public final class RpgNetwork {
 		PayloadTypeRegistry.serverboundPlay().register(ShopPayload.TYPE, ShopPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(QuestPayload.TYPE, QuestPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(TitlePayload.TYPE, TitlePayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(ActionPayload.TYPE, ActionPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(ActionPayload.TYPE, (payload, ctx) -> action(ctx.player(), payload.kind(), payload.arg()));
 		ServerPlayNetworking.registerGlobalReceiver(TitlePayload.TYPE, (payload, ctx) -> com.carlostm2.rpgmod.title.Titles.show(ctx.player(), payload.titleId()));
 		ServerPlayNetworking.registerGlobalReceiver(QuestPayload.TYPE, (payload, ctx) ->
 				com.carlostm2.rpgmod.quest.Quests.action(ctx.player(), payload.action(), payload.questId()));
@@ -102,5 +104,18 @@ public final class RpgNetwork {
 		Stat stat = Stat.values()[statIndex];
 		RpgAttachments.set(player, d.withStat(stat, d.stat(stat) + spend).withPoints(d.points() - spend));
 		StatEffects.apply(player);
+	}
+
+	/** Actions de menu génériques. */
+	public static void action(net.minecraft.server.level.ServerPlayer p, String kind, String arg) {
+		switch (kind) {
+			case "talent" -> {
+				String err = com.carlostm2.rpgmod.rpg.Talents.spend(p, arg);
+				if (err != null) p.sendOverlayMessage(net.minecraft.network.chat.Component.literal(err).withStyle(net.minecraft.ChatFormatting.RED));
+			}
+			case "talent_reset" -> com.carlostm2.rpgmod.rpg.Talents.reset(p);
+			default -> {
+			}
+		}
 	}
 }
