@@ -160,6 +160,11 @@ public final class Recipes {
 		meals();
 		metals();
 		setForges();
+		// Rune de purification : retire les malus élémentaires (Forgemagie).
+		add(new Recipe("rune_de_purification", Profession.JOAILLIER, "Rune de purification", 60, 40,
+				List.of(ing(Material.RUNE_DE_FORGEMAGIE, 3), ing(Material.CRISTAL_ELEMENTAIRE, 1)),
+				p -> new ItemStack(com.carlostm2.rpgmod.item.Materials.item(Material.RUNE_DE_PURIFICATION)),
+				(p, r) -> new ItemStack(com.carlostm2.rpgmod.item.Materials.item(Material.RUNE_DE_PURIFICATION))));
 		// Lanterne de mineur : plan débloqué par la première victoire dans la Mine abandonnée.
 		add(new Recipe("lanterne_de_mineur", Profession.FORGERON, "Lanterne de mineur (x2) — plan de la Mine", 1, 1,
 				List.of(ing(Items.IRON_INGOT, 1), ing(Items.TORCH, 1), ing(Items.COAL, 2)),

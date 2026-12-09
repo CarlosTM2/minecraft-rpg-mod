@@ -487,6 +487,25 @@ public final class SelfTest {
 						}
 					}
 				}
+				// Rune de purification : 200 essais sur un objet « +30 % Feu / -20 % rés. Eau » ; le malus baisse ou disparaît.
+				int gone = 0, halved = 0, failed = 0;
+				for (int k = 0; k < 200; k++) {
+					var st = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK);
+					st.set(com.carlostm2.rpgmod.item.RpgItems.DATA, new com.carlostm2.rpgmod.item.RpgItemData(ItemRarity.EPIQUE.name(), 60,
+							java.util.Map.of("DEG_FEU", 30, "RES_EAU", -20)));
+					String msg = com.carlostm2.rpgmod.prof.Forgemagie.purify(st, level.getRandom(), true);
+					var af = st.get(com.carlostm2.rpgmod.item.RpgItems.DATA).affixes();
+					int eau = af.getOrDefault("RES_EAU", 0);
+					if (eau == 0) gone++;
+					else if (eau == -10) halved++;
+					else if (eau == -20 && af.get("DEG_FEU") == 27 && msg.startsWith("Échec")) failed++;
+				}
+				var clean = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK);
+				clean.set(com.carlostm2.rpgmod.item.RpgItems.DATA, new com.carlostm2.rpgmod.item.RpgItemData(ItemRarity.EPIQUE.name(), 60, java.util.Map.of("DEG_FEU", 30)));
+				boolean noTarget = com.carlostm2.rpgmod.prof.Forgemagie.purify(clean, level.getRandom(), true) == null;
+				RpgMod.LOGGER.info("SELFTEST purification : {} effacés, {} réduits, {} échecs sur 200 ; objet sans malus ignoré {}", gone, halved, failed, noTarget);
+				if (gone + halved + failed != 200 || gone < 40 || halved < 60 || failed < 15 || !noTarget)
+					error("rune de purification", new IllegalStateException(gone + "/" + halved + "/" + failed + "/" + noTarget));
 				RpgMod.LOGGER.info("SELFTEST résistances : élément Feu -> feu {} %, eau {} % ; {} malus sur 400 armes, {} mal placés", resFeu, resEau, malus, wrong);
 				if (resFeu != 15 || resEau != -10 || malus < 80 || malus > 260 || wrong > 0)
 					error("résistances élémentaires", new IllegalStateException(resFeu + "/" + resEau + "/" + malus + "/" + wrong));

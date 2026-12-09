@@ -81,12 +81,17 @@ public final class Forgemagie {
 	private static void apply(ServerPlayer sp, boolean bench) {
 		ItemStack rune = sp.getMainHandItem();
 		Material m = Materials.of(rune);
-		if (m != Material.RUNE_DE_FORGEMAGIE && m != Material.RUNE_EXOTIQUE) {
+		if (!isRune(m)) {
 			sp.sendOverlayMessage(Component.literal("Tiens une rune en main droite.").withStyle(ChatFormatting.GRAY));
 			return;
 		}
 		ItemStack target = sp.getOffhandItem();
-		String res = m == Material.RUNE_DE_FORGEMAGIE ? rune(target, sp.getRandom(), bench) : exotic(target, sp.getRandom(), bench);
+		if (m == Material.RUNE_DE_PURIFICATION && worstMalus(target) == null) {
+			sp.sendOverlayMessage(Component.literal("Cet objet n'a aucun malus à purifier.").withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		String res = m == Material.RUNE_DE_FORGEMAGIE ? rune(target, sp.getRandom(), bench)
+				: m == Material.RUNE_DE_PURIFICATION ? purify(target, sp.getRandom(), bench) : exotic(target, sp.getRandom(), bench);
 		if (res == null) {
 			sp.sendOverlayMessage(Component.literal("Tiens l'équipement à forgemager en main gauche.").withStyle(ChatFormatting.GRAY));
 			return;
@@ -104,8 +109,8 @@ public final class Forgemagie {
 			if (level.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
 			ItemStack rune = sp.getMainHandItem();
 			Material m = Materials.of(rune);
-			if (m != Material.RUNE_DE_FORGEMAGIE && m != Material.RUNE_EXOTIQUE) return InteractionResult.PASS;
-			if (ItemProfiles.natural(sp.getOffhandItem()).isEmpty()) {
+			if (!isRune(m)) return InteractionResult.PASS;
+			if (sp.getOffhandItem().get(RpgItems.DATA) == null || (m != Material.RUNE_DE_PURIFICATION && ItemProfiles.natural(sp.getOffhandItem()).isEmpty())) {
 				sp.sendOverlayMessage(Component.literal("Tiens l'équipement à forgemager en main gauche.").withStyle(ChatFormatting.GRAY));
 				return InteractionResult.FAIL;
 			}
@@ -163,12 +168,77 @@ public final class Forgemagie {
 		} else {
 			List<String> others = new ArrayList<>(aff.keySet());
 			others.remove(low);
+			others.removeIf(k -> aff.get(k) <= 0); // un malus ne sert pas de puits (il disparaîtrait)
 			if (others.isEmpty()) return "Échec : la rune se brise sans effet.";
 			String k = others.get(r.nextInt(others.size()));
 			int v = aff.get(k), loss = Math.max(1, v / 8);
 			aff.put(k, Math.max(0, v - loss));
 			if (aff.get(k) == 0) aff.remove(k);
 			msg = "Échec : " + name(k) + " perd " + loss + " (le puits).";
+		}
+		st.set(RpgItems.DATA, new RpgItemData(d.rarity(), d.level(), aff, d.set()));
+		return msg;
+	}
+
+	public static boolean isRune(Material m) {
+		return m == Material.RUNE_DE_FORGEMAGIE || m == Material.RUNE_EXOTIQUE || m == Material.RUNE_DE_PURIFICATION;
+	}
+
+	/** Chances de la rune de purification {malus effacé, malus réduit de moitié, échec}. */
+	public static float[] purifyOdds(boolean bench) {
+		return bench ? new float[]{0.35f, 0.45f, 0.20f} : new float[]{0.30f, 0.40f, 0.30f};
+	}
+
+	/** Le pire malus (ligne négative) de l'objet, ou null. */
+	public static String worstMalus(ItemStack st) {
+		RpgItemData d = st.get(RpgItems.DATA);
+		if (d == null) return null;
+		String worst = null;
+		int min = 0;
+		for (var e : d.affixes().entrySet()) {
+			if (e.getValue() < min) {
+				min = e.getValue();
+				worst = e.getKey();
+			}
+		}
+		return worst;
+	}
+
+	/**
+	 * Rune de purification : vise le pire malus. Réussite critique : il disparaît ; réussite : il est divisé par deux ;
+	 * échec : la rune se brise et la meilleure ligne élémentaire perd un huitième (le puits). Null s'il n'y a pas de malus.
+	 */
+	public static String purify(ItemStack st, RandomSource r, boolean bench) {
+		RpgItemData d = st.get(RpgItems.DATA);
+		String key = worstMalus(st);
+		if (d == null || key == null) return null;
+		Map<String, Integer> aff = new HashMap<>(d.affixes());
+		int cur = aff.get(key);
+		float[] od = purifyOdds(bench);
+		float roll = r.nextFloat();
+		String msg;
+		if (roll < od[0]) {
+			aff.remove(key);
+			msg = "purification parfaite ! Le malus " + name(key) + " (" + cur + ") disparaît.";
+		} else if (roll < od[0] + od[1]) {
+			int nv = cur / 2;
+			if (nv == 0) aff.remove(key);
+			else aff.put(key, nv);
+			msg = "réussite. " + name(key) + " " + cur + " → " + nv;
+		} else {
+			String best = null;
+			int max = 0;
+			for (var e : aff.entrySet()) {
+				boolean elem = e.getKey().startsWith("DEG_") || e.getKey().startsWith("RES_");
+				if (elem && e.getValue() > max) {
+					max = e.getValue();
+					best = e.getKey();
+				}
+			}
+			if (best == null) return "Échec : la rune se brise sans effet.";
+			int loss = Math.max(1, max / 8);
+			aff.put(best, max - loss);
+			msg = "Échec : " + name(best) + " perd " + loss + " (le puits).";
 		}
 		st.set(RpgItems.DATA, new RpgItemData(d.rarity(), d.level(), aff, d.set()));
 		return msg;
@@ -193,7 +263,7 @@ public final class Forgemagie {
 			aff.put(k, rg[1]);
 			msg = "exotique réussie ! +" + rg[1] + " " + name(k);
 		} else {
-			aff.replaceAll((k, v) -> Math.max(1, (int) Math.round(v * 0.9)));
+			aff.replaceAll((k, v) -> v < 0 ? v : Math.max(1, (int) Math.round(v * 0.9)));
 			msg = "Échec : toutes les lignes perdent 10 %.";
 		}
 		st.set(RpgItems.DATA, new RpgItemData(d.rarity(), d.level(), aff, d.set()));

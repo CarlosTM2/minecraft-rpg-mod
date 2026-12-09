@@ -110,6 +110,7 @@ public enum Material {
 	// Forgemagie (à la Dofus) : modifier les jets d'un équipement.
 	RUNE_DE_FORGEMAGIE("rune_de_forgemagie", "Rune de forgemagie", ItemRarity.RARE, 30, "Monstres de niveau 30+ (peu commun). Clic droit, l'équipement en main gauche"),
 	RUNE_EXOTIQUE("rune_exotique", "Rune exotique", ItemRarity.LEGENDAIRE, 100, "Monstres de niveau 100+ (très rare). Clic droit, l'équipement en main gauche"),
+	RUNE_DE_PURIFICATION("rune_de_purification", "Rune de purification", ItemRarity.EPIQUE, 60, "Monstres de niveau 60+ (rare) ou Joaillier. Efface un malus élémentaire : clic droit, l'équipement en main gauche"),
 	// Récoltes.
 	MINERAI_DE_MITHRIL("minerai_de_mithril", "Minerai de mithril", ItemRarity.RARE, 18, "Minage : minerais de fer"),
 	ECLAT_D_OBSIDIENNE("eclat_d_obsidienne", "Éclat d'obsidienne", ItemRarity.RARE, 44, "Minage : minerais des profondeurs, obsidienne"),

@@ -66,14 +66,15 @@ public class ForgeScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float pt) {
 		{
 			Material mm = Materials.of(minecraft.player.getMainHandItem());
-			forge.active = (mm == Material.RUNE_DE_FORGEMAGIE || mm == Material.RUNE_EXOTIQUE) && !ItemProfiles.natural(minecraft.player.getOffhandItem()).isEmpty();
+			forge.active = mm == Material.RUNE_DE_PURIFICATION ? Forgemagie.worstMalus(minecraft.player.getOffhandItem()) != null
+					: Forgemagie.isRune(mm) && !ItemProfiles.natural(minecraft.player.getOffhandItem()).isEmpty();
 		}
 		super.extractRenderState(g, mx, my, pt);
 		g.centeredText(font, "✦ Établi de forgemagie ✦", left + W / 2, top + 8, GOLD);
 		Player p = minecraft.player;
 		ItemStack target = p.getOffhandItem(), rune = p.getMainHandItem();
 		Material m = Materials.of(rune);
-		boolean hasRune = m == Material.RUNE_DE_FORGEMAGIE || m == Material.RUNE_EXOTIQUE;
+		boolean hasRune = Forgemagie.isRune(m);
 		Map<String, int[]> nat = ItemProfiles.natural(target);
 		RpgItemData d = target.get(RpgItems.DATA);
 		// objet
@@ -87,6 +88,31 @@ public class ForgeScreen extends Screen {
 		g.outline(left + W - 30, top + 24, 20, 20, 0xFF5A5040);
 		if (hasRune) g.item(rune, left + W - 28, top + 26);
 		int y = top + 52;
+		if (m == Material.RUNE_DE_PURIFICATION && d != null) {
+			String worst = Forgemagie.worstMalus(target);
+			int shown = 0;
+			for (var e : d.affixes().entrySet()) {
+				if (e.getValue() >= 0) continue;
+				g.text(font, (e.getKey().equals(worst) ? "▶ " : "  ") + name(e.getKey()) + " : " + e.getValue() + " (malus)", left + 12, y,
+						e.getKey().equals(worst) ? GOLD : 0xFFE05A4A, false);
+				y += 12;
+				shown++;
+			}
+			if (shown == 0) {
+				g.text(font, "Aucun malus sur cet objet : rien à purifier.", left + 12, y, MUTED, false);
+				forge.active = false;
+				return;
+			}
+			float[] od = Forgemagie.purifyOdds(true);
+			y += 6;
+			g.text(font, "Rune de purification — vise le pire malus ▶", left + 12, y, GOLD, false);
+			g.text(font, "Parfaite " + pct(od[0]) + " : le malus disparaît", left + 12, y + 12, 0xFF7FE3FF, false);
+			g.text(font, "Réussite " + pct(od[1]) + " : le malus est divisé par deux", left + 12, y + 24, 0xFF7DCEA0, false);
+			g.text(font, "Échec " + pct(od[2]) + " : ta meilleure ligne élémentaire perd 1/8", left + 12, y + 36, 0xFFE05A4A, false);
+			forge.active = true;
+			g.text(font, "Chances de l'établi (meilleures qu'à la main)", left + 90, top + H - 40, MUTED, false);
+			return;
+		}
 		if (nat.isEmpty() || d == null) {
 			g.text(font, "Cet objet n'a pas de lignes naturelles.", left + 12, y, MUTED, false);
 			g.text(font, "Armures, armes et bijoux du mod peuvent être forgés.", left + 12, y + 12, MUTED, false);
@@ -110,7 +136,7 @@ public class ForgeScreen extends Screen {
 		y += 6;
 		boolean bench = true;
 		if (!hasRune) {
-			g.text(font, "Main droite : une rune de forgemagie ou une rune exotique.", left + 12, y, MUTED, false);
+			g.text(font, "Main droite : rune de forgemagie, exotique ou de purification.", left + 12, y, MUTED, false);
 			forge.active = false;
 		} else if (m == Material.RUNE_DE_FORGEMAGIE) {
 			float[] od = Forgemagie.odds(bench);

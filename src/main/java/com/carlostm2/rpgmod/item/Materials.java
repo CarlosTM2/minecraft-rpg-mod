@@ -195,6 +195,7 @@ public final class Materials {
 		if (mobLevel >= 100 && victim.level().dimension() == net.minecraft.world.level.Level.NETHER && r.nextDouble() < 0.08 + luck) drop(killer, victim, Material.COEUR_DE_MAGMA, 1);
 		if (mobLevel >= 150 && victim.level().dimension() == net.minecraft.world.level.Level.END && r.nextDouble() < 0.07 + luck) drop(killer, victim, Material.ECAILLE_D_OMBRE, 1);
 		if (mobLevel >= Material.RUNE_EXOTIQUE.level && r.nextDouble() < 0.002 + luck / 20) drop(killer, victim, Material.RUNE_EXOTIQUE, 1);
+		if (mobLevel >= Material.RUNE_DE_PURIFICATION.level && r.nextDouble() < 0.004 + luck / 15) drop(killer, victim, Material.RUNE_DE_PURIFICATION, 1);
 		if (mobLevel >= Material.POUSSIERE_D_ETOILE.level && r.nextDouble() < 0.05 + luck) drop(killer, victim, Material.POUSSIERE_D_ETOILE, 1);
 		if (mobLevel >= Material.SABLE_DU_TEMPS.level && r.nextDouble() < 0.04 + luck) drop(killer, victim, Material.SABLE_DU_TEMPS, 1);
 		if (mobLevel >= Material.CENDRE_D_ECLIPSE.level && r.nextDouble() < 0.035 + luck) drop(killer, victim, Material.CENDRE_D_ECLIPSE, 1);
