@@ -116,6 +116,12 @@ public final class Suburbs {
 		hx = x;
 		hz = z;
 		hy = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		// pas de maison sur l'eau (elle finirait sur un îlot carré)
+		for (int a = -5; a <= 5; a += 5)
+			for (int b = -5; b <= 5; b += 5) {
+				int h = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + a, z + b);
+				if (l.getBlockState(new BlockPos(x + a, h - 1, z + b)).is(Blocks.WATER)) return;
+			}
 		int ddx = cx - x, ddz = cz - z;
 		// la façade (z local négatif) regarde la capitale
 		f = Math.abs(ddx) >= Math.abs(ddz) ? (ddx > 0 ? Direction.EAST : Direction.WEST) : (ddz > 0 ? Direction.NORTH : Direction.SOUTH);
