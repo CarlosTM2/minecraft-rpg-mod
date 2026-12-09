@@ -358,7 +358,10 @@ public final class ClientSelfTest {
 				var w = com.carlostm2.rpgmod.kingdom.Landmarks.build(l, k, cap);
 				RpgMod.LOGGER.info("CLIENTTEST merveille de {} en {}", k.name, w);
 				if (w != null) {
-					double[] v1 = {w.getX() + 0.5 - 4, w.getY() + 12, w.getZ() + 34.5, 172, 16};
+					// vue de face : les merveilles à entrée ouest (forge, fosse) se regardent depuis l'ouest
+					boolean west = k == com.carlostm2.rpgmod.kingdom.Kingdom.KHAZ_DURIM || k == com.carlostm2.rpgmod.kingdom.Kingdom.GOR_THAK;
+					double[] v1 = west ? new double[]{w.getX() - 30.5, w.getY() + 9, w.getZ() + 6.5, 258, 12}
+							: new double[]{w.getX() + 0.5 - 4, w.getY() + 12, w.getZ() + 34.5, 172, 16};
 					double[] v2 = {cap.getX() + 0.5, cap.getY() + 40, cap.getZ() + 70.5, 180, 30};
 					mc.execute(() -> {
 						com.carlostm2.rpgmod.world.Region.views.add(v1);

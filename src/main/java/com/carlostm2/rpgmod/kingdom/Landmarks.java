@@ -280,39 +280,59 @@ public final class Landmarks {
 	// ------------------------------------------------------------------ Khaz-Durim : la Grande Forge
 
 	private void greatForge() {
-		// montagne : dôme rocheux irrégulier
-		for (int dx = -13; dx <= 13; dx++)
-			for (int dz = -13; dz <= 13; dz++) {
-				double d = Math.sqrt(dx * dx + dz * dz);
-				int top = (int) Math.round(15 - d * 1.05 + (BuildKit.noise(cx + dx, 0, cz + dz) - 0.5) * 3);
+		// montagne : massif en gradins, strates de roche (bandes horizontales), front ouest taillé à pic
+		for (int dx = -14; dx <= 14; dx++)
+			for (int dz = -14; dz <= 14; dz++) {
+				double d = Math.sqrt(dx * dx * 0.8 + dz * dz);
+				double n0 = BuildKit.noise(cx + dx, 0, cz + dz);
+				int top = (int) Math.round(18 - d * 1.15 + (n0 - 0.5) * 2);
+				top = top - Math.floorMod(top, 3) + 1; // gradins de 3
+				if (dx <= -8) top = Math.min(top, 11); // front taillé
+				if (dx < -8) continue;
 				for (int yy = -1; yy <= top; yy++) {
-					double n = BuildKit.noise(cx + dx, y + yy, cz + dz);
-					set(dx, yy, dz, yy == top && top > 2 && n < 0.3 ? Blocks.COBBLESTONE : n < 0.3 ? Blocks.DEEPSLATE : n < 0.65 ? Blocks.STONE : Blocks.TUFF);
+					int band = Math.floorMod(yy + (int) (n0 * 2), 7);
+					Block b = band < 2 ? Blocks.DEEPSLATE : band < 4 ? Blocks.STONE : band < 5 ? Blocks.TUFF : Blocks.ANDESITE;
+					if (yy == top && top > 12) b = Blocks.SNOW_BLOCK;
+					else if (yy == top) b = n0 < 0.5 ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE;
+					set(dx, yy, dz, b);
 				}
 			}
+		// façade taillée : parement de pierre de deepslate, deux colonnes géantes, linteau orné d'or
+		for (int dz = -7; dz <= 7; dz++)
+			for (int yy = 0; yy <= 11; yy++) set(-8, yy, dz, Math.abs(dz) >= 6 ? Blocks.DEEPSLATE_BRICKS : yy % 4 == 3 ? Blocks.DEEPSLATE_TILES : Blocks.POLISHED_DEEPSLATE);
+		for (int s2 : new int[]{-4, 4})
+			for (int yy = 0; yy <= 10; yy++) {
+				set(-9, yy, s2, yy == 0 || yy == 10 ? Blocks.CHISELED_DEEPSLATE : Blocks.POLISHED_BASALT);
+				set(-9, yy, s2 - Integer.signum(s2), yy == 10 ? Blocks.CHISELED_DEEPSLATE : Blocks.AIR);
+			}
+		for (int dz = -5; dz <= 5; dz++) {
+			set(-9, 8, dz, Blocks.CHISELED_DEEPSLATE);
+			set(-9, 9, dz, Math.abs(dz) % 2 == 0 ? Blocks.GOLD_BLOCK : Blocks.POLISHED_DEEPSLATE);
+		}
+		for (int dz = -7; dz <= 7; dz++) set(-9, 12, dz, stair(Blocks.DEEPSLATE_BRICK_STAIRS, Direction.EAST, false));
 		// salle intérieure 9 × 13, voûtée
 		for (int dx = -4; dx <= 4; dx++)
 			for (int dz = -6; dz <= 6; dz++)
 				for (int yy = 0; yy <= 6 - (Math.abs(dx) >= 4 ? 1 : 0); yy++) set(dx, yy, dz, Blocks.AIR);
 		for (int dx = -4; dx <= 4; dx++) for (int dz = -6; dz <= 6; dz++) set(dx, -1, dz, (dx + dz) % 2 == 0 ? Blocks.POLISHED_DEEPSLATE : Blocks.DEEPSLATE_TILES);
-		// portail monumental côté ouest : cadre de deepslate poli, linteau ciselé, grille
-		for (int yy = 0; yy <= 7; yy++)
-			for (int dz = -4; dz <= 4; dz++) {
-				int x = -13 + Math.max(0, 6 - yy / 2);
-				boolean opening = Math.abs(dz) <= 2 && yy <= 4;
-				for (int dx = -13; dx <= -5; dx++) if (Math.abs(dz) <= 2 && yy <= 4) set(dx, yy, dz, Blocks.AIR);
-				if (!opening && Math.abs(dz) <= 4) set(-8, yy, dz, Math.abs(dz) == 3 ? Blocks.POLISHED_DEEPSLATE : Blocks.DEEPSLATE_BRICKS);
-			}
-		for (int dz = -3; dz <= 3; dz++) set(-8, 5, dz, Blocks.CHISELED_DEEPSLATE);
-		for (int dz = -2; dz <= 2; dz++) set(-8, 4, dz, Blocks.IRON_BARS);
-		for (int s : new int[]{-4, 4}) for (int yy = 0; yy <= 6; yy++) set(-9, yy, s, Blocks.POLISHED_DEEPSLATE_WALL);
-		for (int s : new int[]{-4, 4}) set(-9, 7, s, Blocks.LANTERN);
+		// portail : passage de 5 × 6 du parvis à la salle, grille relevée en haut
+		for (int dx = -9; dx <= -5; dx++)
+			for (int dz = -2; dz <= 2; dz++)
+				for (int yy = 0; yy <= 5; yy++) set(dx, yy, dz, Blocks.AIR);
+		for (int dz = -2; dz <= 2; dz++) set(-8, 5, dz, Blocks.IRON_BARS);
+		for (int dz = -2; dz <= 2; dz++) set(-8, 6, dz, Blocks.CHISELED_DEEPSLATE);
+		for (int s2 : new int[]{-6, 6}) {
+			set(-10, 0, s2, Blocks.POLISHED_DEEPSLATE);
+			set(-10, 1, s2, Blocks.CAMPFIRE);
+		}
+		// parvis dallé
+		for (int dx = -14; dx <= -9; dx++) for (int dz = -5; dz <= 5; dz++) set(dx, -1, dz, (dx + dz) % 2 == 0 ? Blocks.POLISHED_DEEPSLATE : Blocks.DEEPSLATE_TILES);
 		// statues de gardiens nains (blocs) de part et d'autre du portail
-		for (int s : new int[]{-6, 6}) {
-			set(-10, 0, s, Blocks.POLISHED_ANDESITE);
-			set(-10, 1, s, Blocks.POLISHED_ANDESITE);
-			set(-10, 2, s, Blocks.CHISELED_STONE_BRICKS);
-			set(-10, 3, s, Interiors.prop(Blocks.STONE_BRICK_STAIRS.defaultBlockState(), "facing", "east"));
+		for (int s : new int[]{-4, 4}) {
+			set(-12, 0, s, Blocks.POLISHED_ANDESITE);
+			set(-12, 1, s, Blocks.POLISHED_ANDESITE);
+			set(-12, 2, s, Blocks.CHISELED_STONE_BRICKS);
+			set(-12, 3, s, Interiors.prop(Blocks.STONE_BRICK_STAIRS.defaultBlockState(), "facing", "east"));
 		}
 		// coulée de lave au fond, derrière une rambarde, forge et enclumes
 		for (int dx = -2; dx <= 2; dx++) {
@@ -332,7 +352,7 @@ public final class Landmarks {
 			set(0, 4, dz, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
 		}
 		chest(3, 0, -5, Direction.WEST);
-		label(-11, 9, 0, "La Grande Forge", 0xCA8A4A);
+		label(-11, 8, 0, "La Grande Forge", 0xCA8A4A);
 	}
 
 	// ------------------------------------------------------------------ Pyrrhos : le Sanctuaire du Dragon
