@@ -114,7 +114,8 @@ public class RpgMenuScreen extends Screen {
 	@Override
 	protected void init() {
 		left = (width - W) / 2;
-		top = (height - H) / 2;
+		// Deux rangées d'onglets au-dessus du panneau (30 px) : on décale le panneau vers le bas si besoin.
+		top = Math.max(30, (height - H) / 2 + 15);
 		nodes.clear();
 		slotButtons.clear();
 		statButtons.clear();
@@ -130,7 +131,7 @@ public class RpgMenuScreen extends Screen {
 			addRenderableWidget(Button.builder(Component.literal(t.label), b -> {
 				tab = t;
 				rebuildWidgets();
-			}).bounds(txs[t.row], t.row == 0 ? top - 18 : bottomTabs(), w, 18).build());
+			}).bounds(txs[t.row], t.row == 0 ? top - 30 : top - 15, w, 14).build());
 			txs[t.row] += w + 2;
 		}
 
@@ -337,19 +338,14 @@ public class RpgMenuScreen extends Screen {
 		}
 	}
 
-	/** Rangée du bas : sous le panneau, ou sur son bord si l'écran est trop petit (grande échelle d'interface). */
-	private int bottomTabs() {
-		return Math.min(top + H, height - 18);
-	}
-
 	private void highlightTabs(GuiGraphicsExtractor g) {
 		int[] txs = {left + 8, left + 8};
 		for (Tab t : Tab.values()) {
 			int w = font.width(t.label) + 6;
 			int tx = txs[t.row];
 			if (t == tab) {
-				if (t.row == 0) g.fill(tx, top - 2, tx + w, top, GOLD);
-				else g.fill(tx, bottomTabs() + 16, tx + w, bottomTabs() + 18, GOLD);
+				int ty = t.row == 0 ? top - 30 : top - 15;
+				g.fill(tx, ty + 13, tx + w, ty + 15, GOLD);
 			}
 			txs[t.row] += w + 2;
 		}

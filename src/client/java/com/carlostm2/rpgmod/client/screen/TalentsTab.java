@@ -14,7 +14,7 @@ import java.util.function.Consumer;
 
 /** Onglet Talents : 7 talents de la classe principale, rangs, points restants. */
 final class TalentsTab {
-	private static final int ROW = 28;
+	private static final int ROW = 26;
 
 	void init(int left, int top, int w, Player p, Consumer<Button> add) {
 		var c = RpgAttachments.get(p).clazz().orElse(null);
@@ -44,7 +44,7 @@ final class TalentsTab {
 			int y = top + 44 + i * ROW;
 			int rank = Talents.rank(p, t.id());
 			boolean key = t.kind() == Talents.Kind.CLE;
-			g.fill(left + 14, y - 2, left + w - 40, y + 24, key ? 0x55402A10 : 0x33000000);
+			g.fill(left + 14, y - 2, left + w - 40, y + 22, key ? 0x55402A10 : 0x33000000);
 			g.text(font, t.name(), left + 18, y + 1, key ? 0xFFF4D03F : 0xFFEDE6D6, false);
 			for (int r = 0; r < t.maxRank(); r++) {
 				int px = left + w - 52 - (t.maxRank() - r) * 10;
@@ -52,6 +52,6 @@ final class TalentsTab {
 			}
 			g.text(font, t.desc(), left + 18, y + 12, 0xFF9A9384, false);
 		}
-		g.text(font, "1 point tous les " + Talents.LEVELS_PER_POINT + " niveaux. Réinitialisation gratuite.", left + 16, top + h - 20, 0xFF6B6455, false);
+		g.text(font, "1 point tous les " + Talents.LEVELS_PER_POINT + " niveaux. Réinitialisation gratuite.", left + 16, top + h - 17, 0xFF6B6455, false);
 	}
 }
