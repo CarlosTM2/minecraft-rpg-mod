@@ -904,6 +904,14 @@ public final class SelfTest {
 			RpgMod.LOGGER.info("SELFTEST capitale {} construite en {} avec {} PNJ ; capitales placées : {}", capK.name, cap, npcs,
 					com.carlostm2.rpgmod.kingdom.Kingdoms.capitals(level).size());
 			if (npcs < 8) error("capitale sans habitants", new IllegalStateException());
+			// Croissance : 3 parcelles bâties autour de cette capitale, étape comptée.
+			{
+				int before = com.carlostm2.rpgmod.kingdom.Growth.stage(level, capK);
+				com.carlostm2.rpgmod.kingdom.Growth.grow(level, capK, cap, 3);
+				int after = com.carlostm2.rpgmod.kingdom.Growth.stage(level, capK);
+				RpgMod.LOGGER.info("SELFTEST croissance de {} : étape {} -> {}", capK.name, before, after);
+				if (after != before + 3) error("croissance", new IllegalStateException(before + "/" + after));
+			}
 			com.carlostm2.rpgmod.event.WorldEvents.startBloodMoon(level);
 			var wb = com.carlostm2.rpgmod.event.WorldEvents.spawnWorldBossAt(level, base.offset(60, 0, -60));
 			RpgMod.LOGGER.info("SELFTEST lune de sang={} boss mondial {} PV={}", com.carlostm2.rpgmod.event.WorldEvents.bloodMoon(),

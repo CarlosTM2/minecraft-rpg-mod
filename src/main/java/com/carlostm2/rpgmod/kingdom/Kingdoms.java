@@ -265,7 +265,10 @@ public final class Kingdoms {
 	public static void buildWonder(ServerLevel ow, Kingdom k, BlockPos capital) {
 		Map<String, Boolean> was = ((AttachmentTarget) ow).getAttachedOrCreate(BUILT);
 		BlockPos w = was.getOrDefault("merveille_" + k.id, false) ? null : Landmarks.build(ow, k, capital);
-		if (Landmarks.name(k) != null && !was.getOrDefault("faubourg_" + k.id, false)) Suburbs.build(ow, k, capital);
+		if (Landmarks.name(k) != null && !was.getOrDefault("faubourg_" + k.id, false)) {
+			Suburbs.build(ow, k, capital);
+			Growth.grow(ow, k, capital, 3);
+		}
 		Map<String, Boolean> nb = new HashMap<>(was);
 		nb.put("merveille_" + k.id, true);
 		nb.put("faubourg_" + k.id, true);

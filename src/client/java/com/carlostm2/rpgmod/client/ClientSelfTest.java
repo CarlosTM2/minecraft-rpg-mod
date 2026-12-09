@@ -357,6 +357,7 @@ public final class ClientSelfTest {
 				var cap = com.carlostm2.rpgmod.kingdom.Capital.build(l, new net.minecraft.core.BlockPos(c.getX() - 340 + i * 170, 0, c.getZ() - 520), k);
 				var w = com.carlostm2.rpgmod.kingdom.Landmarks.build(l, k, cap);
 				com.carlostm2.rpgmod.kingdom.Suburbs.build(l, k, cap);
+				com.carlostm2.rpgmod.kingdom.Growth.grow(l, k, cap, 12);
 				RpgMod.LOGGER.info("CLIENTTEST merveille de {} en {}", k.name, w);
 				if (w != null) {
 					// vue de face : les merveilles à entrée ouest (forge, fosse) se regardent depuis l'ouest
@@ -365,10 +366,12 @@ public final class ClientSelfTest {
 							: new double[]{w.getX() + 0.5 - 4, w.getY() + 12, w.getZ() + 34.5, 172, 16};
 					double[] v2 = {cap.getX() + 0.5, cap.getY() + 40, cap.getZ() + 70.5, 180, 30};
 					double[] v3 = {cap.getX() - 18.5, cap.getY() + 8, cap.getZ() + 68.5, 195, 8};
+					double[] v4 = {cap.getX() + 0.5, cap.getY() + 75, cap.getZ() + 120.5, 180, 38};
 					mc.execute(() -> {
 						com.carlostm2.rpgmod.world.Region.views.add(v1);
 						com.carlostm2.rpgmod.world.Region.views.add(v2);
 						com.carlostm2.rpgmod.world.Region.views.add(v3);
+						com.carlostm2.rpgmod.world.Region.views.add(v4);
 					});
 				}
 			});
