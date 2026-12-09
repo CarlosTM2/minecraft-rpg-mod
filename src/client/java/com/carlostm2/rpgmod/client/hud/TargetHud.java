@@ -48,7 +48,7 @@ public final class TargetHud {
 			else if (wh < 1f) g.text(mc.font, "▼", nx - 8, ny + 2, 0xFFE74C3C, true);
 		}
 		// Faiblesses (rouge) et résistances (vert) élémentaires : icône + pourcentage.
-		java.util.Map<com.carlostm2.rpgmod.rpg.Element, Integer> res = com.carlostm2.rpgmod.rpg.ElementStats.mobResAll(le.getType());
+		java.util.Map<com.carlostm2.rpgmod.rpg.Element, Integer> res = com.carlostm2.rpgmod.rpg.ElementStats.resAllOf(le);
 		if (!res.isEmpty()) {
 			int total = res.size() * 34;
 			int ix = sw / 2 - total / 2;

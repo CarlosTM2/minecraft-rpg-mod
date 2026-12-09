@@ -141,7 +141,7 @@ public final class DamageHooks {
 				out *= com.carlostm2.rpgmod.rpg.Fusion.damageMult(sp);
 				int res = victim instanceof net.minecraft.world.entity.player.Player vp2
 						? com.carlostm2.rpgmod.rpg.ElementStats.resist(vp2, el)
-						: com.carlostm2.rpgmod.rpg.ElementStats.mobRes(victim.getType(), el);
+						: com.carlostm2.rpgmod.rpg.ElementStats.resOf(victim, el);
 				out *= 1f - Math.max(-100, Math.min(80, res)) / 100f;
 			}
 			out *= com.carlostm2.rpgmod.card.Cards.damageMultiplier(sp, victim.getType());
@@ -164,7 +164,7 @@ public final class DamageHooks {
 
 		// Attaque élémentaire d'un monstre contre un joueur : réduite par sa résistance.
 		if (attacker != null && !(attacker instanceof ServerPlayer) && victim instanceof ServerPlayer target && out > 0) {
-			com.carlostm2.rpgmod.rpg.Element mobEl = com.carlostm2.rpgmod.rpg.ElementStats.mobAttack(attacker.getType());
+			com.carlostm2.rpgmod.rpg.Element mobEl = com.carlostm2.rpgmod.rpg.ElementStats.attackOf(attacker);
 			if (mobEl != null) {
 				out *= 1f - Math.max(-100, Math.min(80, com.carlostm2.rpgmod.rpg.ElementStats.resist(target, mobEl))) / 100f;
 				out *= com.carlostm2.rpgmod.rpg.Element.wheel(mobEl, RpgAttachments.element(target).orElse(null));

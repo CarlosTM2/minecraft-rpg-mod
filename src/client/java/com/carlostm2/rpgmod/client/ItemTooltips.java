@@ -40,6 +40,13 @@ public final class ItemTooltips {
 
 	public static void init() {
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+			if (stack.getItem() instanceof com.carlostm2.rpgmod.dungeon.DungeonKeyItem key) {
+				var dom = com.carlostm2.rpgmod.dungeon.Dungeons.dominant(key.dungeon);
+				if (dom != null) {
+					lines.add(Math.min(1, lines.size()), Component.literal("◆ Élément dominant : " + dom.displayName + " (craint " + dom.counter().displayName + ")")
+							.withStyle(st -> st.withColor(dom.color)));
+				}
+			}
 			var pet = com.carlostm2.rpgmod.item.Pets.of(stack);
 			if (pet != null) {
 				if (!lines.isEmpty()) lines.set(0, Component.literal("Œuf de familier : " + pet.name).withStyle(st -> st.withColor(pet.rarity.color)));

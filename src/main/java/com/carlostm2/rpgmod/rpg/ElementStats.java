@@ -139,7 +139,35 @@ public final class ElementStats {
 		if (e instanceof Player pl) return RpgAttachments.element(pl).orElse(null);
 		// L'Avatar change d'élément à chaque phase : il faut changer d'angle d'attaque avec lui.
 		if (e instanceof com.carlostm2.rpgmod.mob.Bosses.AvatarDesElements av) return av.element();
+		var aura = RpgAttachments.aura(e);
+		if (aura.isPresent()) return aura.get();
 		return mobElement(e.getType());
+	}
+
+	/** Aura d'un donjon élémentaire : +40 % contre son élément, -30 % contre l'élément qui le bat. */
+	public static final int AURA_RES = 40, AURA_WEAK = -30;
+
+	/** Élément des attaques d'une créature : son aura, sinon celui de son espèce. */
+	public static Element attackOf(net.minecraft.world.entity.LivingEntity e) {
+		return RpgAttachments.aura(e).orElseGet(() -> mobAttack(e.getType()));
+	}
+
+	/** Résistance d'une créature à un élément : son aura remplace la table de l'espèce. */
+	public static int resOf(net.minecraft.world.entity.LivingEntity e, Element el) {
+		var aura = RpgAttachments.aura(e);
+		if (aura.isEmpty()) return mobRes(e.getType(), el);
+		if (aura.get() == el) return AURA_RES;
+		if (aura.get().counter() == el) return AURA_WEAK;
+		return 0;
+	}
+
+	public static Map<Element, Integer> resAllOf(net.minecraft.world.entity.LivingEntity e) {
+		var aura = RpgAttachments.aura(e);
+		if (aura.isEmpty()) return mobResAll(e.getType());
+		Map<Element, Integer> m = new java.util.EnumMap<>(Element.class);
+		m.put(aura.get(), AURA_RES);
+		m.put(aura.get().counter(), AURA_WEAK);
+		return m;
 	}
 
 	/** Résistance totale : équipement (bonus et malus) + élément choisi (+15 % à soi, -10 % contre son contre). */

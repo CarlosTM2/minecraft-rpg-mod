@@ -36,6 +36,21 @@ public final class RpgAttachments {
 			.copyOnDeath()
 			.syncWith(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8, AttachmentSyncPredicate.targetOnly()));
 
+	/** Aura élémentaire d'une créature (donjons élémentaires) : synchronisée avec tous les clients pour l'affichage. */
+	public static final AttachmentType<String> MOB_ELEMENT = AttachmentRegistry.create(RpgMod.id("aura"), b -> b
+			.persistent(com.mojang.serialization.Codec.STRING)
+			.initializer(() -> "")
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8, AttachmentSyncPredicate.all()));
+
+	public static java.util.Optional<Element> aura(net.minecraft.world.entity.Entity e) {
+		String s = ((AttachmentTarget) e).getAttachedOrElse(MOB_ELEMENT, "");
+		return s.isEmpty() ? java.util.Optional.empty() : Element.byId(s);
+	}
+
+	public static void setAura(net.minecraft.world.entity.Entity e, Element el) {
+		((AttachmentTarget) e).setAttached(MOB_ELEMENT, el == null ? "" : el.id);
+	}
+
 	public static java.util.Optional<RpgClass> secondClass(Player player) {
 		return RpgClass.byId(((AttachmentTarget) player).getAttachedOrElse(SECOND_CLASS, ""));
 	}

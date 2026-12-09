@@ -143,6 +143,22 @@ public final class Dungeons {
 		return List.copyOf(DEFS.values());
 	}
 
+	/** Élément dominant de chaque donjon (null = donjon neutre). */
+	private static final Map<String, com.carlostm2.rpgmod.rpg.Element> DOMINANT = Map.of(
+			"crypte_des_marais", com.carlostm2.rpgmod.rpg.Element.EAU,
+			"racines_de_l_ancien", com.carlostm2.rpgmod.rpg.Element.TERRE,
+			"tombeau_des_sables", com.carlostm2.rpgmod.rpg.Element.FEU,
+			"glacier_hurlant", com.carlostm2.rpgmod.rpg.Element.VENT,
+			"citadelle_du_neant", com.carlostm2.rpgmod.rpg.Element.OMBRE,
+			"mine_abandonnee", com.carlostm2.rpgmod.rpg.Element.TERRE,
+			"ruines_de_la_jungle", com.carlostm2.rpgmod.rpg.Element.FOUDRE,
+			"caverne_de_cristal", com.carlostm2.rpgmod.rpg.Element.LUMIERE,
+			"temple_englouti", com.carlostm2.rpgmod.rpg.Element.EAU);
+
+	public static com.carlostm2.rpgmod.rpg.Element dominant(String id) {
+		return DOMINANT.get(id);
+	}
+
 	public static Dungeon get(String id) {
 		return DEFS.get(id);
 	}

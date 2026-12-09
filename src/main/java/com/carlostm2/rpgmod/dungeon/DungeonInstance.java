@@ -645,6 +645,15 @@ public final class DungeonInstance {
 			tp(p, level, e0[0], e0[1], e0[2]);
 			p.sendSystemMessage(Component.literal("⚔ " + def.name() + " — niveau " + def.level()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 			p.sendSystemMessage(Component.literal(def.lore()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+			com.carlostm2.rpgmod.rpg.Element dom = Dungeons.dominant(def.id());
+			if (dom != null) {
+				p.sendSystemMessage(Component.literal("◆ Élément dominant : " + dom.displayName + " — les créatures résistent au " + dom.displayName
+						+ " (+40 %) mais craignent l'élément " + dom.counter().displayName + " (-30 %), et frappent en " + dom.displayName + ".")
+						.withStyle(st -> st.withColor(dom.color)));
+				int myRes = com.carlostm2.rpgmod.rpg.ElementStats.resist(p, dom);
+				p.sendSystemMessage(Component.literal("  Ta résistance au " + dom.displayName + " : " + myRes + " %"
+						+ (myRes < 10 ? " — prévois de l'équipement adapté !" : "")).withStyle(myRes < 10 ? ChatFormatting.RED : ChatFormatting.GREEN));
+			}
 			p.sendSystemMessage(leaveButton());
 		}
 		// Les coffres secrets se remplissent maintenant que les blocs sont posés.
@@ -739,6 +748,9 @@ public final class DungeonInstance {
 
 	void prepare(Mob m, int lvl) {
 		((AttachmentTarget) m).setAttached(MobLevels.LEVEL, lvl);
+		// Donjon élémentaire : chaque créature porte l'aura de l'élément dominant.
+		com.carlostm2.rpgmod.rpg.Element dom = Dungeons.dominant(def.id());
+		if (dom != null) com.carlostm2.rpgmod.rpg.RpgAttachments.setAura(m, dom);
 		MobLevels.apply(m, lvl);
 		// Groupe : plus de PV par joueur en plus (les salles ont déjà plus de monstres ; le boss tient la distance).
 		int n = Math.max(1, players().size());

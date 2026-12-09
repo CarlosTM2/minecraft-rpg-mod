@@ -179,8 +179,7 @@ public final class Reactions {
 						if (e == t || n++ >= 3) continue;
 						hurt(level, p, e, dmg * 0.4f);
 						var d = e.position().subtract(t.position()).normalize();
-						e.push(d.x * 0.6, 0.3, d.z * 0.6);
-						e.hurtMarked = true;
+						com.carlostm2.rpgmod.spell.Caster.setVelocity(e, new net.minecraft.world.phys.Vec3(d.x * 0.6, 0.3, d.z * 0.6));
 					}
 				}
 				case TEMPETE_DE_SABLE -> {
