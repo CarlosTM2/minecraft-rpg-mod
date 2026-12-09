@@ -618,6 +618,8 @@ public final class Region {
 				if ((x - tx) % 7 == 0) for (int side : new int[]{-5, 5}) cypress(cx + x, h(x, tz + side) + 1, cz + tz + side, 8 + Math.floorMod(x, 3), x * 31L + side);
 			}
 		});
+		// Lac du sud-est : phare sur un îlot, ponton de pêche, coffre englouti.
+		steps.addAll(Harbor.steps(l, cx + 180, cz + 180, cx + 195, cz + 195, base));
 		// Arène des Champions au sud-est, hors les murs.
 		int ax = 125, az = 150, ay = h(ax, az) + 1;
 		steps.addAll(com.carlostm2.rpgmod.dungeon.Arena.steps(l, cx + ax, ay, cz + az));
@@ -698,6 +700,8 @@ public final class Region {
 		views.add(new double[]{cx + 125 - 50.5, ayv + 12, cz + 150 + 32.5, 237, 8});
 		views.add(new double[]{cx + 125 + 0.5, ayv + 2.6, cz + 150 + 14.5, 180, 6});
 		views.add(new double[]{cx + 180 - 9.5, h(180, 40) + 5, cz + 40 + 9.5, 225, 20});
+		views.add(new double[]{cx + 207.5, base + 9, cz + 207.5, 135, 6});
+		views.add(new double[]{cx + 199.5, base + 2.6, cz + 197.5, 95, 4});
 		int myv = h(143, 9) + 1;
 		views.add(new double[]{cx + 143 + 20.5, myv + 8, cz + 9 - 16 + 0.5, 51, 15});
 		views.add(new double[]{cx + 143 - 9.5, myv + 1.6, cz + 9 + 0.5, 270, 4});

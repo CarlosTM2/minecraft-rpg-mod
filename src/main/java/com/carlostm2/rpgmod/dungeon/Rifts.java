@@ -96,10 +96,23 @@ public final class Rifts {
 	public static Rift openNear(ServerPlayer p) {
 		ServerLevel l = (ServerLevel) p.level();
 		var r = p.getRandom();
-		double a = r.nextDouble() * Math.PI * 2;
-		int d = 40 + r.nextInt(31);
-		int x = p.getBlockX() + (int) Math.round(Math.cos(a) * d), z = p.getBlockZ() + (int) Math.round(Math.sin(a) * d);
+		int x = 0, z = 0;
+		for (int tries = 0; tries < 12; tries++) {
+			double a = r.nextDouble() * Math.PI * 2;
+			int d = 40 + r.nextInt(31);
+			x = p.getBlockX() + (int) Math.round(Math.cos(a) * d);
+			z = p.getBlockZ() + (int) Math.round(Math.sin(a) * d);
+			if (!nearTown(x, z)) break;
+		}
 		return open(l, x, z);
+	}
+
+	/** Jamais dans la capitale et ses abords (bâtiments de la région) : à moins de 230 blocs du centre. */
+	public static boolean nearTown(int x, int z) {
+		var c = com.carlostm2.rpgmod.world.Region.center;
+		if (c == null) return false;
+		double dx = x - c.getX(), dz = z - c.getZ();
+		return dx * dx + dz * dz < 230 * 230;
 	}
 
 	public static Rift open(ServerLevel l, int x, int z) {
@@ -166,8 +179,10 @@ public final class Rifts {
 		if (next < 0) next = now + 20L * 60 * (30 + ow.getRandom().nextInt(16));
 		if (now >= next && RIFTS.isEmpty() && !ow.players().isEmpty() && !Arena.active()) {
 			next = now + 20L * 60 * (30 + ow.getRandom().nextInt(16));
-			var ps = ow.players();
-			openNear(ps.get(ow.getRandom().nextInt(ps.size())));
+			var ps = new ArrayList<ServerPlayer>();
+			// pas pour un joueur en pleine capitale : la faille s'ouvrirait forcément trop près
+			for (ServerPlayer p : ow.players()) if (!nearTown(p.getBlockX(), p.getBlockZ()) || com.carlostm2.rpgmod.world.Region.center == null) ps.add(p);
+			if (!ps.isEmpty()) openNear(ps.get(ow.getRandom().nextInt(ps.size())));
 		}
 		for (Rift r : new ArrayList<>(RIFTS)) tickRift(r);
 	}
