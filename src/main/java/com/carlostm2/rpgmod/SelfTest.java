@@ -517,6 +517,33 @@ public final class SelfTest {
 				if (utils != 20 || perClass != 2 || poisoned || healed < 1f || gardien <= 1f)
 					error("sorts utilitaires", new IllegalStateException(utils + "/" + perClass + "/" + poisoned + "/" + healed));
 			}
+			// Réactions élémentaires et chiffres flottants.
+			{
+				var Rx = com.carlostm2.rpgmod.rpg.Reactions.class;
+				var els = com.carlostm2.rpgmod.rpg.Element.values();
+				int pairs = 0;
+				for (int a = 0; a < els.length; a++)
+					for (int b = a + 1; b < els.length; b++)
+						if (com.carlostm2.rpgmod.rpg.Reactions.of(els[a], els[b]) != null) pairs++;
+				var dummy = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				dummy.setPos(fp.getX() + 3, fp.getY(), fp.getZ());
+				dummy.setNoAi(true);
+				level.addFreshEntity(dummy);
+				com.carlostm2.rpgmod.rpg.Reactions.clear();
+				var r1 = com.carlostm2.rpgmod.rpg.Reactions.hit(fp, dummy, com.carlostm2.rpgmod.rpg.Element.FEU, 10);
+				var r2 = com.carlostm2.rpgmod.rpg.Reactions.hit(fp, dummy, com.carlostm2.rpgmod.rpg.Element.EAU, 10);
+				var r3 = com.carlostm2.rpgmod.rpg.Reactions.hit(fp, dummy, com.carlostm2.rpgmod.rpg.Element.EAU, 10);
+				var eclipse = com.carlostm2.rpgmod.rpg.Reactions.of(com.carlostm2.rpgmod.rpg.Element.OMBRE, com.carlostm2.rpgmod.rpg.Element.LUMIERE);
+				int before = com.carlostm2.rpgmod.spell.FloatingText.shown;
+				com.carlostm2.rpgmod.spell.FloatingText.show(level, dummy.position().add(0, 2, 0), net.minecraft.network.chat.Component.literal("12 FAIBLE !"), 10);
+				long texts = level.getEntitiesOfClass(net.minecraft.world.entity.Display.TextDisplay.class, dummy.getBoundingBox().inflate(4)).size();
+				dummy.discard();
+				RpgMod.LOGGER.info("SELFTEST réactions : {} paires sur 21, feu puis eau -> {} puis {}, eau seule -> {}, ombre+lumière {}, textes flottants {}",
+						pairs, r1, r2, r3, eclipse, texts);
+				if (pairs != 21 || r1 != null || r2 != com.carlostm2.rpgmod.rpg.Reactions.Reaction.VAPEUR || r3 != null
+						|| eclipse != com.carlostm2.rpgmod.rpg.Reactions.Reaction.ECLIPSE || com.carlostm2.rpgmod.spell.FloatingText.shown != before + 1 || texts < 1)
+					error("réactions élémentaires", new IllegalStateException(pairs + "/" + r1 + "/" + r2 + "/" + r3 + "/" + texts));
+			}
 			// Faille : ouverture (terrain modifié), 3 vagues + gardien, coffre, puis restauration du terrain.
 			{
 				var at = fp.blockPosition().offset(60, 0, 60);

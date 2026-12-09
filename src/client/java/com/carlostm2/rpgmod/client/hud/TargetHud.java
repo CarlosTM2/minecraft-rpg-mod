@@ -37,6 +37,16 @@ public final class TargetHud {
 		} else {
 			y = 0; // barre de boss vanilla : nom à y=3, barre à y=12..17
 		}
+		// Nature élémentaire du monstre, et si ton élément est fort (▲) ou faible (▼) contre elle.
+		com.carlostm2.rpgmod.rpg.Element nature = com.carlostm2.rpgmod.rpg.ElementStats.elementOf(le);
+		if (nature != null) {
+			int nx = boss ? sw / 2 - 110 : x - 16, ny = boss ? 6 : y + 2;
+			g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, com.carlostm2.rpgmod.RpgMod.id("spell/" + nature.icon), nx, ny, 12, 12);
+			com.carlostm2.rpgmod.rpg.Element mine = RpgAttachments.element(mc.player).orElse(null);
+			float wh = com.carlostm2.rpgmod.rpg.Element.wheel(mine, nature);
+			if (wh > 1f) g.text(mc.font, "▲", nx - 8, ny + 2, 0xFFF4D03F, true);
+			else if (wh < 1f) g.text(mc.font, "▼", nx - 8, ny + 2, 0xFFE74C3C, true);
+		}
 		// Faiblesses (rouge) et résistances (vert) élémentaires : icône + pourcentage.
 		java.util.Map<com.carlostm2.rpgmod.rpg.Element, Integer> res = com.carlostm2.rpgmod.rpg.ElementStats.mobResAll(le.getType());
 		if (!res.isEmpty()) {

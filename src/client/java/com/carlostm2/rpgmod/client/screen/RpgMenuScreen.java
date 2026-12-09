@@ -428,7 +428,7 @@ public class RpgMenuScreen extends Screen {
 			g.centeredText(font, (resAll > 0 ? "+" : "") + resAll + "%", ex + 11, y + 25,
 					resAll > 0 ? 0xFF7DCEA0 : resAll < 0 ? 0xFFE74C3C : 0xFF6B6455);
 			if (inside(mx, my, ex, y, 22, 22)) {
-				g.setComponentTooltipForNextFrame(font, List.of(
+				List<Component> tip = new java.util.ArrayList<>(List.of(
 						Component.literal((String) ELEMENTS[i][0]).withStyle(s -> s.withColor(color & 0xFFFFFF)),
 						Component.literal((String) ELEMENTS[i][2]).withStyle(ChatFormatting.GRAY),
 						Component.literal(isChosen ? "Ton élément actuel" : open ? (chosen == null ? "Clique pour le choisir (définitif)" : "Change avec une Pierre de réharmonisation") : "Se débloque au niveau 50")
@@ -446,9 +446,22 @@ public class RpgMenuScreen extends Screen {
 						Component.literal("Ton équipement : +" + com.carlostm2.rpgmod.rpg.ElementStats.damage(player(), com.carlostm2.rpgmod.rpg.Element.values()[i])
 								+ " % de dégâts, " + String.format("%+d", com.carlostm2.rpgmod.rpg.ElementStats.resist(player(), com.carlostm2.rpgmod.rpg.Element.values()[i])
 								- com.carlostm2.rpgmod.rpg.ElementStats.innate(player(), com.carlostm2.rpgmod.rpg.Element.values()[i])) + " % de résistance")
-								.withStyle(ChatFormatting.AQUA)), mx, my);
+								.withStyle(ChatFormatting.AQUA)));
+				tip.addAll(reactionLines(com.carlostm2.rpgmod.rpg.Element.values()[i]));
+				g.setComponentTooltipForNextFrame(font, tip, mx, my);
 			}
 		}
+	}
+
+	/** Les réactions où entre cet élément, pour l'infobulle. */
+	private static List<Component> reactionLines(com.carlostm2.rpgmod.rpg.Element e) {
+		List<Component> out = new java.util.ArrayList<>();
+		out.add(Component.literal("Réactions (avec un autre élément en 5 s) :").withStyle(ChatFormatting.GOLD));
+		for (var r : com.carlostm2.rpgmod.rpg.Reactions.Reaction.values()) {
+			if (!r.recipe().contains(e.displayName) && !r.recipe().contains("tout autre")) continue;
+			out.add(Component.literal(" ✦ " + r.displayName + " (" + r.recipe() + ") : " + r.effect).withStyle(st -> st.withColor(r.color)));
+		}
+		return out;
 	}
 
 	private static String elementWheelLine(com.carlostm2.rpgmod.rpg.Element e) {

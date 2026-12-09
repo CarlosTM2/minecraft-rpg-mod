@@ -79,7 +79,31 @@ public final class DamageHooks {
 	/** Montant final des dégâts (bonus de l'attaquant, réductions de la victime). */
 	private static final java.util.Map<java.util.UUID, Long> RELIC_HEAL = new java.util.HashMap<>();
 
+	/** Ce que le coup en cours a d'élémentaire, pour le chiffre flottant. */
+	private record HitInfo(com.carlostm2.rpgmod.rpg.Element element, float wheel, com.carlostm2.rpgmod.rpg.Reactions.Reaction reaction) {
+	}
+
+	private static final ThreadLocal<HitInfo> HIT = new ThreadLocal<>();
+
 	public static float scale(LivingEntity victim, ServerLevel level, DamageSource src, float amount) {
+		HIT.remove();
+		float out = scaleInner(victim, level, src, amount);
+		LivingEntity attacker = attackerOf(victim, src);
+		if (attacker instanceof ServerPlayer && out >= 0.5f && victim.isAlive() && !(victim instanceof ServerPlayer)) {
+			HitInfo h = HIT.get();
+			net.minecraft.network.chat.MutableComponent txt = net.minecraft.network.chat.Component.literal(
+					out >= 100 ? String.valueOf(Math.round(out)) : String.format("%.1f", out));
+			int color = h != null && h.element() != null ? h.element().color : 0xFFFFFF;
+			txt = txt.withStyle(s -> s.withColor(color));
+			if (h != null && h.wheel() > 1f) txt.append(net.minecraft.network.chat.Component.literal(" FAIBLE !").withStyle(s -> s.withColor(0xF4D03F).withBold(true)));
+			else if (h != null && h.wheel() < 1f) txt.append(net.minecraft.network.chat.Component.literal(" résiste").withStyle(s -> s.withColor(0x95A5A6)));
+			com.carlostm2.rpgmod.spell.FloatingText.damage(level, victim, txt);
+		}
+		HIT.remove();
+		return out;
+	}
+
+	private static float scaleInner(LivingEntity victim, ServerLevel level, DamageSource src, float amount) {
 		LivingEntity attacker = attackerOf(victim, src);
 		float out = amount;
 		// Endurance : monstres dont les PV dépassent le plafond de Minecraft (1024).
@@ -108,7 +132,12 @@ public final class DamageHooks {
 			if (el != null && out > 0) {
 				out *= 1f + (com.carlostm2.rpgmod.rpg.ElementStats.damage(sp, el) + com.carlostm2.rpgmod.rpg.ElementStats.affinity(sp, el)) / 100f;
 				// Cycle des éléments : +25 % contre l'élément faible, -20 % contre l'élément fort.
-				out *= com.carlostm2.rpgmod.rpg.Element.wheel(el, com.carlostm2.rpgmod.rpg.ElementStats.elementOf(victim));
+				float wheel = com.carlostm2.rpgmod.rpg.Element.wheel(el, com.carlostm2.rpgmod.rpg.ElementStats.elementOf(victim));
+				out *= wheel;
+				// Réaction élémentaire si la cible porte la marque d'un autre élément.
+				var reaction = com.carlostm2.rpgmod.rpg.Reactions.hit(sp, victim, el, out);
+				if (reaction != null) out *= reaction.mult;
+				HIT.set(new HitInfo(el, wheel, reaction));
 				out *= com.carlostm2.rpgmod.rpg.Fusion.damageMult(sp);
 				int res = victim instanceof net.minecraft.world.entity.player.Player vp2
 						? com.carlostm2.rpgmod.rpg.ElementStats.resist(vp2, el)

@@ -31,6 +31,12 @@ public final class Visual {
 	private static final Set<Visual> ALL = new HashSet<>();
 	private static final Set<java.util.UUID> LIVE = new HashSet<>();
 
+	/** Garde une entité d'affichage créée ailleurs (texte flottant) à l'abri du nettoyage. */
+	public static void track(net.minecraft.world.entity.Entity e, boolean live) {
+		if (live) LIVE.add(e.getUUID());
+		else LIVE.remove(e.getUUID());
+	}
+
 	private final Display.ItemDisplay entity;
 	private float scale;
 	private Quaternionf rotation = new Quaternionf();
