@@ -154,8 +154,12 @@ public final class ClientSelfTest {
 			case 26 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.EQUIPEMENT));
 			case 32 -> shot(mc, "04_menu_equipement");
 			case 30 -> server(mc, sp -> sp.setGameMode(net.minecraft.world.level.GameType.SURVIVAL));
-			case 33 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.TITRES));
-			case 40 -> shot(mc, "04b_titres");
+			case 31 -> server(mc, sp -> {
+				for (String id : new String[]{"puissance", "puissance", "economie", "harmonie", "harmonie", "celerite"})
+					com.carlostm2.rpgmod.rpg.Talents.spend(sp, id);
+			});
+			case 33 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.TALENTS));
+			case 40 -> shot(mc, "04b_talents");
 			case 42 -> mc.gui.setScreen(new com.carlostm2.rpgmod.client.screen.ClassSelectScreen(true));
 			case 46 -> shot(mc, "04c_deuxieme_classe");
 			case 47 -> {
@@ -249,8 +253,8 @@ public final class ClientSelfTest {
 				RpgMod.LOGGER.info("CLIENTTEST faille : {}", g.pos);
 			});
 			case 85 -> shot(mc, "11b_faille");
-			case 86 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.ROYAUMES));
-			case 88 -> shot(mc, "12_royaumes");
+			case 86 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.CARNET));
+			case 88 -> shot(mc, "12_carnet");
 			case 89 -> {
 				mc.gui.setScreen(new HoldScreen());
 				mc.options.setCameraType(CameraType.FIRST_PERSON);
