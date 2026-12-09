@@ -621,8 +621,14 @@ public final class SelfTest {
 				var fb = fp.blockPosition().offset(-60, 0, -60);
 				level.getChunk(fb.getX() >> 4, fb.getZ() >> 4);
 				int fy = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fb.getX(), fb.getZ());
+				// colonnes dégagées (arbres, herbes) puis un sol plat, pour un test qui ne dépend pas du décor
 				for (int dx = 0; dx < 3; dx++)
-					for (int dz = 0; dz < 3; dz++) level.setBlock(new net.minecraft.core.BlockPos(fb.getX() + dx, fy + 6, fb.getZ() + dz), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+					for (int dz = 0; dz < 3; dz++) {
+						level.setBlock(new net.minecraft.core.BlockPos(fb.getX() + dx, fy - 1, fb.getZ() + dz), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
+						for (int yy = 0; yy <= 12; yy++)
+							level.setBlock(new net.minecraft.core.BlockPos(fb.getX() + dx, fy + yy, fb.getZ() + dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+						level.setBlock(new net.minecraft.core.BlockPos(fb.getX() + dx, fy + 6, fb.getZ() + dz), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+					}
 				level.setBlock(new net.minecraft.core.BlockPos(fb.getX(), fy + 7, fb.getZ()), net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState(), 2);
 				int removedFloat = com.carlostm2.rpgmod.kingdom.Landmarks.unfloatAt(level, fb.getX(), fy, fb.getZ(), 4);
 				boolean plankKept = level.getBlockState(new net.minecraft.core.BlockPos(fb.getX(), fy + 7, fb.getZ())).is(net.minecraft.world.level.block.Blocks.OAK_PLANKS);
