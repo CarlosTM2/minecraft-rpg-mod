@@ -469,6 +469,27 @@ public final class SelfTest {
 				float healed = fp.getHealth() - hpBefore;
 				fp.setHealth(fp.getMaxHealth());
 				float gardien = com.carlostm2.rpgmod.spell.SpellMath.classScale(com.carlostm2.rpgmod.rpg.RpgClass.GARDIEN);
+				// Résistances : l'élément choisi donne +15 % contre lui-même et -10 % contre son contre (Eau pour le Feu).
+				com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, com.carlostm2.rpgmod.rpg.Element.FEU);
+				int resFeu = com.carlostm2.rpgmod.rpg.ElementStats.innate(fp, com.carlostm2.rpgmod.rpg.Element.FEU);
+				int resEau = com.carlostm2.rpgmod.rpg.ElementStats.innate(fp, com.carlostm2.rpgmod.rpg.Element.EAU);
+				com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, null);
+				// Malus : sur 400 tirages, des résistances négatives apparaissent, toujours sur l'élément qui bat le bonus.
+				int malus = 0, wrong = 0;
+				for (int k = 0; k < 400; k++) {
+					java.util.Map<String, Integer> af = new java.util.HashMap<>();
+					com.carlostm2.rpgmod.rpg.ElementStats.roll(af, 60, ItemRarity.EPIQUE, level.getRandom(), 1f, 0f);
+					for (var el : com.carlostm2.rpgmod.rpg.Element.values()) {
+						if (af.getOrDefault(com.carlostm2.rpgmod.rpg.ElementStats.resKey(el), 0) < 0) {
+							malus++;
+							if (af.getOrDefault(com.carlostm2.rpgmod.rpg.ElementStats.dmgKey(el.strongAgainst()), 0) <= 0
+									&& af.getOrDefault(com.carlostm2.rpgmod.rpg.ElementStats.resKey(el.strongAgainst()), 0) <= 0) wrong++;
+						}
+					}
+				}
+				RpgMod.LOGGER.info("SELFTEST résistances : élément Feu -> feu {} %, eau {} % ; {} malus sur 400 armes, {} mal placés", resFeu, resEau, malus, wrong);
+				if (resFeu != 15 || resEau != -10 || malus < 80 || malus > 260 || wrong > 0)
+					error("résistances élémentaires", new IllegalStateException(resFeu + "/" + resEau + "/" + malus + "/" + wrong));
 				RpgMod.LOGGER.info("SELFTEST éléments : fort x{}, faible x{}, lumière/ombre x{}, neutre x{}, cycle {}/7, braise {}, zombie {} ; utilitaires {} (min {} par classe), paume +{} PV, poison {} ; gardien x{}",
 						strong, weak, mirror, neutral, cycleOk, braise, zombie, utils, perClass, String.format("%.1f", healed), poisoned, gardien);
 				if (strong != 1.25f || weak != 0.8f || mirror != 1.25f || neutral != 1f || cycleOk != 7

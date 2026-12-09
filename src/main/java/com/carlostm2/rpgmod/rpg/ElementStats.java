@@ -142,8 +142,18 @@ public final class ElementStats {
 		return mobElement(e.getType());
 	}
 
+	/** Résistance totale : équipement (bonus et malus) + élément choisi (+15 % à soi, -10 % contre son contre). */
 	public static int resist(Player p, Element e) {
-		return sum(p, resKey(e));
+		return sum(p, resKey(e)) + innate(p, e);
+	}
+
+	/** Part de la résistance qui vient de l'élément choisi. */
+	public static int innate(Player p, Element e) {
+		Element own = RpgAttachments.element(p).orElse(null);
+		if (own == null || e == null) return 0;
+		if (own == e) return Element.OWN_RES;
+		if (own.counter() == e) return Element.COUNTER_RES;
+		return 0;
 	}
 
 	/** Élément d'une arme : son plus gros bonus de dégâts élémentaires. */
@@ -168,12 +178,28 @@ public final class ElementStats {
 		Element[] els = Element.values();
 		float boost = rarity.ordinal() * 0.08f;
 		if (r.nextFloat() < dmgChance + boost) {
+			Element el = els[r.nextInt(els.length)];
 			int v = Math.max(2, Math.round((5 + level / 5f) * rarity.power * (0.7f + r.nextFloat() * 0.6f)));
-			affixes.merge(dmgKey(els[r.nextInt(els.length)]), v, Integer::sum);
+			// Façon Wynncraft : un objet très marqué par un élément devient vulnérable à l'élément qui le bat,
+			// en échange d'un bonus plus fort.
+			if (r.nextFloat() < MALUS_CHANCE) {
+				v = Math.round(v * 1.3f);
+				affixes.merge(resKey(el.counter()), -Math.max(2, Math.round(v * 0.6f)), Integer::sum);
+			}
+			affixes.merge(dmgKey(el), v, Integer::sum);
 		}
 		if (r.nextFloat() < resChance + boost) {
+			Element el = els[r.nextInt(els.length)];
 			int v = Math.max(2, Math.round((4 + level / 6f) * rarity.power * (0.7f + r.nextFloat() * 0.6f)));
-			affixes.merge(resKey(els[r.nextInt(els.length)]), v, Integer::sum);
+			if (r.nextFloat() < MALUS_CHANCE) {
+				v = Math.round(v * 1.3f);
+				affixes.merge(resKey(el.counter()), -Math.max(2, Math.round(v * 0.7f)), Integer::sum);
+			}
+			affixes.merge(resKey(el), v, Integer::sum);
 		}
+		affixes.values().removeIf(x -> x == 0);
 	}
+
+	/** Chance qu'une ligne élémentaire vienne avec un malus (et un bonus plus fort). */
+	public static final float MALUS_CHANCE = 0.4f;
 }

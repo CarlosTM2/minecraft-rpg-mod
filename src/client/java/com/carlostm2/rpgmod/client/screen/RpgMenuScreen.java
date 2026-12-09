@@ -423,6 +423,10 @@ public class RpgMenuScreen extends Screen {
 			g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
 					com.carlostm2.rpgmod.RpgMod.id("spell/" + ELEMENT_ICONS[i]), ex + 3, y + 3, 16, 16);
 			if (!open) g.fill(ex + 1, y + 1, ex + 21, y + 21, 0x99101010);
+			// Résistance totale à cet élément (équipement + élément choisi), en vert ou en rouge si malus.
+			int resAll = com.carlostm2.rpgmod.rpg.ElementStats.resist(player(), com.carlostm2.rpgmod.rpg.Element.values()[i]);
+			g.centeredText(font, (resAll > 0 ? "+" : "") + resAll + "%", ex + 11, y + 25,
+					resAll > 0 ? 0xFF7DCEA0 : resAll < 0 ? 0xFFE74C3C : 0xFF6B6455);
 			if (inside(mx, my, ex, y, 22, 22)) {
 				g.setComponentTooltipForNextFrame(font, List.of(
 						Component.literal((String) ELEMENTS[i][0]).withStyle(s -> s.withColor(color & 0xFFFFFF)),
@@ -435,8 +439,13 @@ public class RpgMenuScreen extends Screen {
 						Component.literal("Stat liée : " + com.carlostm2.rpgmod.rpg.Element.values()[i].affinity.displayName
 								+ " (+0,5 % par point, max +75 %) → +" + com.carlostm2.rpgmod.rpg.ElementStats.affinity(player(), com.carlostm2.rpgmod.rpg.Element.values()[i]) + " %")
 								.withStyle(ChatFormatting.LIGHT_PURPLE),
+						Component.literal("Résistance totale : " + com.carlostm2.rpgmod.rpg.ElementStats.resist(player(), com.carlostm2.rpgmod.rpg.Element.values()[i])
+								+ " % (élément choisi : " + com.carlostm2.rpgmod.rpg.ElementStats.innate(player(), com.carlostm2.rpgmod.rpg.Element.values()[i])
+								+ " %). Choisir cet élément : +15 % contre lui-même, -10 % contre " + com.carlostm2.rpgmod.rpg.Element.values()[i].counter().displayName + ".")
+								.withStyle(ChatFormatting.AQUA),
 						Component.literal("Ton équipement : +" + com.carlostm2.rpgmod.rpg.ElementStats.damage(player(), com.carlostm2.rpgmod.rpg.Element.values()[i])
-								+ " % de dégâts, +" + com.carlostm2.rpgmod.rpg.ElementStats.resist(player(), com.carlostm2.rpgmod.rpg.Element.values()[i]) + " % de résistance")
+								+ " % de dégâts, " + String.format("%+d", com.carlostm2.rpgmod.rpg.ElementStats.resist(player(), com.carlostm2.rpgmod.rpg.Element.values()[i])
+								- com.carlostm2.rpgmod.rpg.ElementStats.innate(player(), com.carlostm2.rpgmod.rpg.Element.values()[i])) + " % de résistance")
 								.withStyle(ChatFormatting.AQUA)), mx, my);
 			}
 		}

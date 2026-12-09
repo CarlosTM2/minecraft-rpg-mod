@@ -59,6 +59,15 @@ public enum Element {
 		return null;
 	}
 
+	/** L'élément qui bat celui-ci (Eau pour le Feu, Ombre pour la Lumière…). */
+	public Element counter() {
+		for (Element e : values()) if (e.strongAgainst() == this) return e;
+		return null;
+	}
+
+	/** Résistances données par l'élément choisi : forte contre soi-même, faible contre l'élément qui le bat. */
+	public static final int OWN_RES = 15, COUNTER_RES = -10;
+
 	/** Multiplicateur de dégâts d'une attaque {@code att} contre une cible d'élément {@code def}. */
 	public static float wheel(Element att, Element def) {
 		if (att == null || def == null) return 1f;
