@@ -239,7 +239,7 @@ public final class Growth {
 					site.l.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, q.getX() + 0.5, q.getY() + 0.5, q.getZ() + 0.5, 2, 0.2, 0.2, 0.2, 0.01);
 					site.l.playSound(null, q, ((BlockState) o[1]).getSoundType().getPlaceSound(), net.minecraft.sounds.SoundSource.BLOCKS, 0.6f, 1f);
 				}
-				if (site.builder != null && site.i % 20 == 0) site.builder.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, q.getCenter());
+				if (site.builder != null && site.i % 20 == 0) site.builder.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, new net.minecraft.world.phys.Vec3(q.getX() + 0.5, q.getY() + 0.5, q.getZ() + 0.5));
 			}
 			if (site.i >= site.ops.size()) finish(site);
 		}
