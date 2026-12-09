@@ -220,6 +220,34 @@ public final class RpgCommands {
 									src.sendSuccess(() -> Component.literal("Citadelle du Crépuscule en construction (90 blocs au sud)."), true);
 									return 1;
 								}))
+						.then(Commands.literal("isole")
+								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+								.then(Commands.argument("type", com.mojang.brigadier.arguments.StringArgumentType.word())
+										.suggests((c, b) -> {
+											for (var k : com.carlostm2.rpgmod.world.Wilds.Kind.values()) b.suggest(k.name().toLowerCase());
+											return b.buildFuture();
+										})
+										.executes(ctx -> {
+											var src = ctx.getSource();
+											var k = com.carlostm2.rpgmod.world.Wilds.Kind.valueOf(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "type").toUpperCase());
+											var p = src.getPosition();
+											com.carlostm2.rpgmod.world.Wilds.build(src.getLevel(), (int) p.x, (int) p.y, (int) p.z + 14, k, src.getLevel().getRandom());
+											src.sendSuccess(() -> Component.literal(k + " construit(e) 14 blocs au sud."), true);
+											return 1;
+										})))
+						.then(Commands.literal("merveille")
+								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+								.then(Commands.argument("royaume", com.mojang.brigadier.arguments.StringArgumentType.word())
+										.executes(ctx -> {
+											var src = ctx.getSource();
+											var k = com.carlostm2.rpgmod.kingdom.Kingdom.byId(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "royaume"));
+											if (k == null) return 0;
+											var p = src.getPosition();
+											// la merveille est bâtie à l'est d'une « capitale » fictive placée ici
+											var at = com.carlostm2.rpgmod.kingdom.Landmarks.build(src.getLevel(), k, net.minecraft.core.BlockPos.containing(p).offset(-com.carlostm2.rpgmod.kingdom.Capital.HALF - 26, 0, 20));
+											src.sendSuccess(() -> Component.literal("Merveille bâtie en " + at), true);
+											return 1;
+										})))
 						.then(Commands.literal("carnet")
 								.executes(ctx -> {
 									// Carnet de découvertes : lieux trouvés, et direction des autres.

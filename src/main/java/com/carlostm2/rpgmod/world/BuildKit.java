@@ -15,7 +15,7 @@ public final class BuildKit {
 	private BuildKit() {
 	}
 
-	static double noise(int x, int y, int z) {
+	public static double noise(int x, int y, int z) {
 		long h = x * 3129871L ^ z * 116129781L ^ y * 1431655765L;
 		h = h * h * 42317861L + h * 11L;
 		return ((h >> 16) & 0xFFFF) / 65535.0;
@@ -34,16 +34,16 @@ public final class BuildKit {
 		return s;
 	}
 
-	static Direction out(int dx, int dz) {
+	public static Direction out(int dx, int dz) {
 		if (Math.abs(dx) >= Math.abs(dz)) return dx >= 0 ? Direction.EAST : Direction.WEST;
 		return dz >= 0 ? Direction.SOUTH : Direction.NORTH;
 	}
 
-	static boolean inCircle(int dx, int dz, double r) {
+	public static boolean inCircle(int dx, int dz, double r) {
 		return dx * dx + dz * dz <= (r + 0.45) * (r + 0.45);
 	}
 
-	static boolean onRing(int dx, int dz, double r) {
+	public static boolean onRing(int dx, int dz, double r) {
 		return inCircle(dx, dz, r) && !inCircle(dx, dz, r - 1);
 	}
 

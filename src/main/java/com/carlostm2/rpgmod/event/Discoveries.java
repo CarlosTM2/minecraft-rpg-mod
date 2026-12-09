@@ -46,6 +46,12 @@ public final class Discoveries {
 		NAMES.put("arene", "L'Arène des Champions");
 		NAMES.put("phare", "Le Phare des Brumes");
 		NAMES.put("ponton", "Le Ponton du Lac");
+		for (var k : com.carlostm2.rpgmod.kingdom.Kingdom.values()) {
+			if (k == com.carlostm2.rpgmod.kingdom.Kingdom.ALDORIA) continue;
+			NAMES.put("capitale_" + k.id, k.name + ", capitale des " + k.people);
+			String w = com.carlostm2.rpgmod.kingdom.Landmarks.name(k);
+			if (w != null) NAMES.put("merveille_" + k.id, w + " (" + k.name + ")");
+		}
 	}
 
 	private Discoveries() {
@@ -93,7 +99,7 @@ public final class Discoveries {
 				if (!NAMES.containsKey(e.getKey()) || known(p, e.getKey())) continue;
 				BlockPos c = BlockPos.of(e.getValue());
 				double dx = p.getX() - c.getX(), dz = p.getZ() - c.getZ();
-				double r = e.getKey().equals("capitale") ? 60 : 24;
+				double r = e.getKey().startsWith("capitale") ? 60 : 24;
 				if (dx * dx + dz * dz < r * r) discover(p, e.getKey());
 			}
 		}

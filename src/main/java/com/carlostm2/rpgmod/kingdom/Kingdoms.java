@@ -222,7 +222,17 @@ public final class Kingdoms {
 		Map<String, Boolean> built = ((AttachmentTarget) ow).getAttachedOrCreate(BUILT);
 		for (Kingdom k : Kingdom.values()) {
 			// « v3_ » : version actuelle des capitales. Une ancienne capitale est reconstruite au même endroit.
-			if (built.getOrDefault("v3_" + k.id, false)) continue;
+			if (built.getOrDefault("v3_" + k.id, false)) {
+				// capitale déjà bâtie (monde plus ancien) : sa merveille arrive à la prochaine visite
+				BlockPos cc = capital(ow, k);
+				if (cc != null && !built.getOrDefault("merveille_" + k.id, false) && Landmarks.name(k) != null)
+					for (ServerPlayer p : ow.players()) if (p.blockPosition().distSqr(cc.atY(p.getBlockY())) < 160 * 160) {
+						buildWonder(ow, k, cc);
+						com.carlostm2.rpgmod.event.Discoveries.register(ow, "capitale_" + k.id, cc);
+						return;
+					}
+				continue;
+			}
 			BlockPos c = capital(ow, k);
 			if (c == null) continue;
 			boolean near = false;
@@ -251,6 +261,18 @@ public final class Kingdoms {
 		}
 	}
 
+	/** Bâtit la merveille d'un royaume à côté de sa capitale, et l'inscrit (carnet, état). */
+	public static void buildWonder(ServerLevel ow, Kingdom k, BlockPos capital) {
+		BlockPos w = Landmarks.build(ow, k, capital);
+		Map<String, Boolean> nb = new HashMap<>(((AttachmentTarget) ow).getAttachedOrCreate(BUILT));
+		nb.put("merveille_" + k.id, true);
+		((AttachmentTarget) ow).setAttached(BUILT, nb);
+		if (w != null) {
+			com.carlostm2.rpgmod.event.Discoveries.register(ow, "merveille_" + k.id, w);
+			RpgMod.LOGGER.info("Merveille de {} bâtie en {}", k.name, w);
+		}
+	}
+
 	/** Chantier de capitale en cours : une étape par tick, tant que ses chunks restent chargés. */
 	private static Capital.Job job;
 
@@ -271,6 +293,8 @@ public final class Kingdoms {
 		Map<String, Long> caps = new HashMap<>(capitals(ow));
 		caps.put(k.id, at.asLong());
 		((AttachmentTarget) ow).setAttached(CAPITALS, caps);
+		buildWonder(ow, k, at);
+		com.carlostm2.rpgmod.event.Discoveries.register(ow, "capitale_" + k.id, at);
 		for (ServerPlayer p : ow.players()) if (p.blockPosition().distSqr(at) < 300 * 300) {
 			p.sendSystemMessage(Component.literal("Tu aperçois les remparts de " + k.name + ", capitale des " + k.people + ".")
 					.withStyle(st -> st.withColor(k.color).withItalic(true)));

@@ -345,6 +345,41 @@ public final class ClientSelfTest {
 		var c = com.carlostm2.rpgmod.world.Region.center;
 		// Faille de vitrine (seulement pour les captures), près de la route de l'est.
 		if (regionTick == 1) server(mc, sp -> com.carlostm2.rpgmod.dungeon.Rifts.showcase((net.minecraft.server.level.ServerLevel) sp.level(), c.getX() + 180, c.getZ() + 40));
+		// Capitales des autres royaumes avec leur merveille, puis les bâtiments isolés : une construction par tick,
+		// au nord de la région ; leurs vues s'ajoutent à la fin de la liste.
+		var others = new java.util.ArrayList<com.carlostm2.rpgmod.kingdom.Kingdom>();
+		for (var k : com.carlostm2.rpgmod.kingdom.Kingdom.values()) if (com.carlostm2.rpgmod.kingdom.Landmarks.name(k) != null) others.add(k);
+		if (regionTick >= 2 && regionTick < 2 + others.size()) {
+			var k = others.get(regionTick - 2);
+			int i = regionTick - 2;
+			server(mc, sp -> {
+				var l = (net.minecraft.server.level.ServerLevel) sp.level();
+				var cap = com.carlostm2.rpgmod.kingdom.Capital.build(l, new net.minecraft.core.BlockPos(c.getX() - 340 + i * 170, 0, c.getZ() - 520), k);
+				var w = com.carlostm2.rpgmod.kingdom.Landmarks.build(l, k, cap);
+				RpgMod.LOGGER.info("CLIENTTEST merveille de {} en {}", k.name, w);
+				if (w != null) {
+					double[] v1 = {w.getX() + 0.5 - 4, w.getY() + 12, w.getZ() + 34.5, 172, 16};
+					double[] v2 = {cap.getX() + 0.5, cap.getY() + 40, cap.getZ() + 70.5, 180, 30};
+					mc.execute(() -> {
+						com.carlostm2.rpgmod.world.Region.views.add(v1);
+						com.carlostm2.rpgmod.world.Region.views.add(v2);
+					});
+				}
+			});
+		}
+		int wk = regionTick - 2 - others.size();
+		if (wk >= 0 && wk < com.carlostm2.rpgmod.world.Wilds.Kind.values().length) {
+			var kind = com.carlostm2.rpgmod.world.Wilds.Kind.values()[wk];
+			server(mc, sp -> {
+				var l = (net.minecraft.server.level.ServerLevel) sp.level();
+				int x = c.getX() - 120 + wk * 60, z = c.getZ() - 330;
+				l.getChunk(x >> 4, z >> 4);
+				int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+				com.carlostm2.rpgmod.world.Wilds.build(l, x, y, z, kind, l.getRandom());
+				double[] v = {x + 0.5 + 12, y + 7, z + 0.5 + 18, 146, 14};
+				mc.execute(() -> com.carlostm2.rpgmod.world.Region.views.add(v));
+			});
+		}
 		double[][] views = com.carlostm2.rpgmod.world.Region.views.toArray(new double[0][]);
 		int k = (regionTick - 1) / 180, ph = (regionTick - 1) % 180;
 		if (k >= views.length) {
