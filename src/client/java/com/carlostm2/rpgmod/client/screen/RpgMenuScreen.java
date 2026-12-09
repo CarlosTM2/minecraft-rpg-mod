@@ -38,7 +38,7 @@ import java.util.List;
 public class RpgMenuScreen extends Screen {
 	public enum Tab {
 		PERSONNAGE("Personnage", 0), SORTS("Sorts", 0), TALENTS("Talents", 0), EQUIPEMENT("Équipement", 0), TITRES("Titres", 0), CARTES("Cartes", 0), CARNET("Carnet", 0),
-		METIERS("Métiers", 1), MARCHAND("Marchand", 1), QUETES("Quêtes", 1), ROYAUMES("Royaumes", 1);
+		METIERS("Métiers", 1), MARCHAND("Marchand", 1), QUETES("Quêtes", 1), ROYAUMES("Royaumes", 1), GUILDE("Guilde", 1), VENTES("Ventes", 1);
 
 		final String label;
 		/** 0 = onglets au-dessus du panneau (le personnage), 1 = en dessous (le monde). */
@@ -145,6 +145,8 @@ public class RpgMenuScreen extends Screen {
 			case SORTS -> initSpells(p, d);
 			case TALENTS -> talents.init(left, top, W, p, this::addRenderableWidget);
 			case CARNET -> carnet.init(left, top, W, this::addRenderableWidget, this::rebuildWidgets);
+			case GUILDE -> SocialTabs.initGuild();
+			case VENTES -> SocialTabs.initAuctions(left, top, W, this::addRenderableWidget, this::rebuildWidgets);
 			case EQUIPEMENT -> initEquipment();
 			case METIERS -> professions.init(left, top, W, p, this::addRenderableWidget, this::rebuildWidgets);
 			case MARCHAND -> shop.init(left, top, p, this::addRenderableWidget, this::rebuildWidgets);
@@ -290,6 +292,8 @@ public class RpgMenuScreen extends Screen {
 			case SORTS -> drawSpells(g, p, d, c, mouseX, mouseY);
 			case TALENTS -> talents.draw(this, g, font, left, top, W, H, p);
 			case CARNET -> carnet.draw(this, g, font, left, top, W, H, p);
+			case GUILDE -> SocialTabs.drawGuild(this, g, font, left, top, W, H);
+			case VENTES -> SocialTabs.drawAuctions(this, g, font, left, top, W, H);
 			case EQUIPEMENT -> drawEquipment(g, p, d, mouseX, mouseY);
 			case METIERS -> professions.drawBackground(this, g, font, left, top, W, H, p, mouseX, mouseY);
 			case MARCHAND -> shop.drawBackground(this, g, font, left, top, W, H, p, mouseX, mouseY);

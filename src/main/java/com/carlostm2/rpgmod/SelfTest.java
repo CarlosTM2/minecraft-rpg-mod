@@ -654,6 +654,34 @@ public final class SelfTest {
 						|| ironDaily != 4 * lvl1 || ironAgain != ironDaily)
 					error("monde et bâtiments", new IllegalStateException(removedFloat + "/" + plankKept + "/" + lvl0 + "/" + lvl1 + "/" + ironLeft + "/" + ironDaily));
 			}
+			// Social : guilde (création, banque, départ), hôtel des ventes (vente, achat refusé, retrait), quêtes de métier.
+			{
+				int purse0 = com.carlostm2.rpgmod.item.Economy.purse(fp);
+				com.carlostm2.rpgmod.item.Economy.setPurse(fp, 20000);
+				String gc = com.carlostm2.rpgmod.social.Guilds.create(fp, "Les Testeurs");
+				String gdep = com.carlostm2.rpgmod.social.Guilds.deposit(fp, 1000);
+				var guild = com.carlostm2.rpgmod.social.Guilds.of(fp);
+				float bonus = com.carlostm2.rpgmod.social.Guilds.xpBonus(fp);
+				int purseG = com.carlostm2.rpgmod.item.Economy.purse(fp);
+				com.carlostm2.rpgmod.social.Guilds.leave(fp);
+				boolean gone = com.carlostm2.rpgmod.social.Guilds.of(fp) == null;
+				fp.getInventory().clearContent();
+				fp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 3));
+				String sell = com.carlostm2.rpgmod.social.AuctionHouse.sell(fp, 500);
+				var ls = com.carlostm2.rpgmod.social.AuctionHouse.listings(level.getServer());
+				var mine = ls.stream().filter(x -> x.seller().equals(fp.getUUID())).findFirst().orElse(null);
+				String buyOwn = mine == null ? null : com.carlostm2.rpgmod.social.AuctionHouse.buy(fp, mine.id());
+				String cancel = mine == null ? "?" : com.carlostm2.rpgmod.social.AuctionHouse.cancel(fp, mine.id());
+				int back = fp.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND);
+				fp.getInventory().clearContent();
+				com.carlostm2.rpgmod.item.Economy.setPurse(fp, purse0);
+				boolean jobTask = java.util.Arrays.stream(com.carlostm2.rpgmod.event.Daily.Task.values()).anyMatch(t -> t.id.equals("recolte"));
+				RpgMod.LOGGER.info("SELFTEST social : guilde [{}] dépôt [{}] banque {} bonus x{} bourse {} partie {} ; hdv vente [{}] annonce {} achat de soi [{}] retrait [{}] diamants {} ; quête de métier {}",
+						gc, gdep, guild == null ? -1 : guild.bank(), bonus, purseG, gone, sell, mine != null, buyOwn, cancel, back, jobTask);
+				if (gc != null || gdep != null || guild == null || guild.bank() != 1000 || bonus != 1f || purseG != 20000 - 5000 - 1000 || !gone
+						|| sell != null || mine == null || buyOwn == null || cancel != null || back != 3 || !jobTask)
+					error("social", new IllegalStateException(gc + "/" + gdep + "/" + sell + "/" + buyOwn + "/" + cancel + "/" + back));
+			}
 			// Faille : ouverture (terrain modifié), 3 vagues + gardien, coffre, puis restauration du terrain.
 			{
 				var at = fp.blockPosition().offset(60, 0, 60);

@@ -27,6 +27,43 @@ public final class RpgCommands {
 											+ " | Points : " + d.points()), false);
 							return 1;
 						}))
+						.then(Commands.literal("guilde")
+								.executes(ctx -> {
+									com.carlostm2.rpgmod.social.Guilds.send(ctx.getSource().getPlayerOrException());
+									var gp = ctx.getSource().getPlayerOrException();
+									var g = com.carlostm2.rpgmod.social.Guilds.of(gp);
+									gp.sendSystemMessage(Component.literal(g == null ? "Pas de guilde. /rpg guilde creer <nom> (5 000 pièces)"
+											: "Guilde « " + g.name() + " » : " + String.join(", ", g.names()) + " — banque " + com.carlostm2.rpgmod.item.Economy.format(g.bank())));
+									return 1;
+								})
+								.then(Commands.literal("creer").then(Commands.argument("nom", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(ctx ->
+										guildResult(ctx.getSource().getPlayerOrException(), com.carlostm2.rpgmod.social.Guilds.create(ctx.getSource().getPlayerOrException(),
+												com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "nom"))))))
+								.then(Commands.literal("inviter").then(Commands.argument("joueur", net.minecraft.commands.arguments.EntityArgument.player()).executes(ctx ->
+										guildResult(ctx.getSource().getPlayerOrException(), com.carlostm2.rpgmod.social.Guilds.invite(ctx.getSource().getPlayerOrException(),
+												net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "joueur"))))))
+								.then(Commands.literal("rejoindre").then(Commands.argument("nom", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(ctx ->
+										guildResult(ctx.getSource().getPlayerOrException(), com.carlostm2.rpgmod.social.Guilds.join(ctx.getSource().getPlayerOrException(),
+												com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "nom"))))))
+								.then(Commands.literal("quitter").executes(ctx ->
+										guildResult(ctx.getSource().getPlayerOrException(), com.carlostm2.rpgmod.social.Guilds.leave(ctx.getSource().getPlayerOrException()))))
+								.then(Commands.literal("exclure").then(Commands.argument("nom", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx ->
+										guildResult(ctx.getSource().getPlayerOrException(), com.carlostm2.rpgmod.social.Guilds.kick(ctx.getSource().getPlayerOrException(),
+												com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "nom"))))))
+								.then(Commands.literal("deposer").then(Commands.argument("montant", IntegerArgumentType.integer(1)).executes(ctx ->
+										guildResult(ctx.getSource().getPlayerOrException(), com.carlostm2.rpgmod.social.Guilds.deposit(ctx.getSource().getPlayerOrException(),
+												IntegerArgumentType.getInteger(ctx, "montant"))))))
+								.then(Commands.literal("retirer").then(Commands.argument("montant", IntegerArgumentType.integer(1)).executes(ctx ->
+										guildResult(ctx.getSource().getPlayerOrException(), com.carlostm2.rpgmod.social.Guilds.withdraw(ctx.getSource().getPlayerOrException(),
+												IntegerArgumentType.getInteger(ctx, "montant")))))))
+						.then(Commands.literal("g").then(Commands.argument("message", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(ctx -> {
+							com.carlostm2.rpgmod.social.Guilds.chat(ctx.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "message"));
+							return 1;
+						})))
+						.then(Commands.literal("hdv")
+								.then(Commands.literal("vendre").then(Commands.argument("prix", IntegerArgumentType.integer(1)).executes(ctx ->
+										guildResult(ctx.getSource().getPlayerOrException(), com.carlostm2.rpgmod.social.AuctionHouse.sell(ctx.getSource().getPlayerOrException(),
+												IntegerArgumentType.getInteger(ctx, "prix")))))))
 						.then(Commands.literal("groupe")
 								.executes(ctx -> {
 									com.carlostm2.rpgmod.party.Parties.list(ctx.getSource().getPlayerOrException());
@@ -457,5 +494,11 @@ public final class RpgCommands {
 									return 1;
 								}))
 		));
+	}
+
+	/** Affiche l'erreur d'une action de guilde ou d'hôtel des ventes. */
+	private static int guildResult(ServerPlayer p, String err) {
+		if (err != null) p.sendSystemMessage(Component.literal(err).withStyle(net.minecraft.ChatFormatting.RED));
+		return err == null ? 1 : 0;
 	}
 }

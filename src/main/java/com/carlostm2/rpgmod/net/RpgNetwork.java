@@ -32,6 +32,8 @@ public final class RpgNetwork {
 		PayloadTypeRegistry.serverboundPlay().register(QuestPayload.TYPE, QuestPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(TitlePayload.TYPE, TitlePayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ActionPayload.TYPE, ActionPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(AuctionListPayload.TYPE, AuctionListPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(InfoPayload.TYPE, InfoPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ActionPayload.TYPE, (payload, ctx) -> action(ctx.player(), payload.kind(), payload.arg()));
 		ServerPlayNetworking.registerGlobalReceiver(TitlePayload.TYPE, (payload, ctx) -> com.carlostm2.rpgmod.title.Titles.show(ctx.player(), payload.titleId()));
 		ServerPlayNetworking.registerGlobalReceiver(QuestPayload.TYPE, (payload, ctx) ->
@@ -114,6 +116,13 @@ public final class RpgNetwork {
 				if (err != null) p.sendOverlayMessage(net.minecraft.network.chat.Component.literal(err).withStyle(net.minecraft.ChatFormatting.RED));
 			}
 			case "talent_reset" -> com.carlostm2.rpgmod.rpg.Talents.reset(p);
+			case "ah_open" -> com.carlostm2.rpgmod.social.AuctionHouse.send(p);
+			case "ah_buy", "ah_cancel" -> {
+				String err = kind.equals("ah_buy") ? com.carlostm2.rpgmod.social.AuctionHouse.buy(p, arg) : com.carlostm2.rpgmod.social.AuctionHouse.cancel(p, arg);
+				if (err != null) p.sendOverlayMessage(net.minecraft.network.chat.Component.literal(err).withStyle(net.minecraft.ChatFormatting.RED));
+				com.carlostm2.rpgmod.social.AuctionHouse.send(p);
+			}
+			case "guild_open" -> com.carlostm2.rpgmod.social.Guilds.send(p);
 			default -> {
 			}
 		}

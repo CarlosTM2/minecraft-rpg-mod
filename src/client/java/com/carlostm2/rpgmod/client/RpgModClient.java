@@ -56,6 +56,7 @@ public class RpgModClient implements ClientModInitializer {
 		HudElementRegistry.addLast(RpgMod.id("quests"), com.carlostm2.rpgmod.client.hud.QuestTracker::extract);
 		HudElementRegistry.addLast(RpgMod.id("machine_a_sous"), com.carlostm2.rpgmod.client.hud.SlotMachineHud::extract);
 		com.carlostm2.rpgmod.client.hud.SlotMachineHud.init();
+		com.carlostm2.rpgmod.client.screen.SocialTabs.init();
 		ItemTooltips.init();
 		MonsterRenderers.init();
 		SpellAnimations.init();
