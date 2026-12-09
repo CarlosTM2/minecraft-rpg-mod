@@ -112,7 +112,7 @@ public final class Rifts {
 				.withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD);
 		for (ServerPlayer p : l.getServer().getPlayerList().getPlayers()) {
 			p.sendSystemMessage(msg);
-			if (p.level() == l) p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(SoundEvents.WITHER_SPAWN,
+			if (p.level() == l) p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.WITHER_SPAWN),
 					SoundSource.HOSTILE, p.getX(), p.getY(), p.getZ(), 0.4f, 1.6f, l.getRandom().nextLong()));
 		}
 		RpgMod.LOGGER.info("Faille ouverte en {} (niveau {})", rift.centre, rift.mobLevel);
