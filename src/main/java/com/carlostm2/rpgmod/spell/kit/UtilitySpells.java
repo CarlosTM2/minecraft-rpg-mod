@@ -108,9 +108,9 @@ public final class UtilitySpells {
 
 		// ---------------- Guerrier : meneur d'hommes.
 		add(RpgClass.GUERRIER, LEVEL_SUPPORT, "etendard_de_guerre", "Étendard de guerre", 20, 30,
-				"Plante un étendard 12 s : les alliés à 7 blocs gagnent +15 % de dégâts et de la vitesse.", c -> {
+				"Plante une lame-étendard 12 s : les alliés à 7 blocs gagnent +15 % de dégâts et de la vitesse.", c -> {
 					Vec3 at = c.feet();
-					zone(c, at, Items.RED_BANNER, 1.6f, 240, i -> {
+					zone(c, at, Items.GOLDEN_SWORD, 1.8f, 240, i -> {
 						c.ring(gold, at.add(0, 0.2, 0), 7, 28);
 						for (ServerPlayer a : c.allies(at, 7)) {
 							Effects.apply(a, Fx.DAMAGE_BUFF, 20, 0.15, c.p);
