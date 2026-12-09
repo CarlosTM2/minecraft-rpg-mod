@@ -106,7 +106,9 @@ public final class DamageHooks {
 			com.carlostm2.rpgmod.rpg.Element el = Caster.SPELL_DAMAGE.get() || weaponEl == null
 					? RpgAttachments.element(sp).orElse(weaponEl) : weaponEl;
 			if (el != null && out > 0) {
-				out *= 1f + com.carlostm2.rpgmod.rpg.ElementStats.damage(sp, el) / 100f;
+				out *= 1f + (com.carlostm2.rpgmod.rpg.ElementStats.damage(sp, el) + com.carlostm2.rpgmod.rpg.ElementStats.affinity(sp, el)) / 100f;
+				// Cycle des éléments : +25 % contre l'élément faible, -20 % contre l'élément fort.
+				out *= com.carlostm2.rpgmod.rpg.Element.wheel(el, com.carlostm2.rpgmod.rpg.ElementStats.elementOf(victim));
 				out *= com.carlostm2.rpgmod.rpg.Fusion.damageMult(sp);
 				int res = victim instanceof net.minecraft.world.entity.player.Player vp2
 						? com.carlostm2.rpgmod.rpg.ElementStats.resist(vp2, el)
@@ -134,7 +136,10 @@ public final class DamageHooks {
 		// Attaque élémentaire d'un monstre contre un joueur : réduite par sa résistance.
 		if (attacker != null && !(attacker instanceof ServerPlayer) && victim instanceof ServerPlayer target && out > 0) {
 			com.carlostm2.rpgmod.rpg.Element mobEl = com.carlostm2.rpgmod.rpg.ElementStats.mobAttack(attacker.getType());
-			if (mobEl != null) out *= 1f - Math.max(-100, Math.min(80, com.carlostm2.rpgmod.rpg.ElementStats.resist(target, mobEl))) / 100f;
+			if (mobEl != null) {
+				out *= 1f - Math.max(-100, Math.min(80, com.carlostm2.rpgmod.rpg.ElementStats.resist(target, mobEl))) / 100f;
+				out *= com.carlostm2.rpgmod.rpg.Element.wheel(mobEl, RpgAttachments.element(target).orElse(null));
+			}
 			// Renvoi de dégâts (équipement) : une part revient à l'attaquant, en dégâts magiques (pas de boucle).
 			int renvoi = Math.min(50, com.carlostm2.rpgmod.rpg.ElementStats.gear(target, com.carlostm2.rpgmod.item.ItemProfiles.RENVOI));
 			if (renvoi > 0 && attacker.isAlive()) {

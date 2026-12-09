@@ -113,6 +113,35 @@ public final class ElementStats {
 		return sum(p, dmgKey(e));
 	}
 
+	/** % de dégâts venant de la stat liée à l'élément (Terre = Force, Feu = Intelligence…), plafonné à +75 %. */
+	public static int affinity(Player p, Element e) {
+		if (e == null) return 0;
+		return Math.min(75, Math.round(Element.PER_STAT * Stats.total(p, e.affinity)));
+	}
+
+	/** Élément « de nature » d'une créature : son attaque, sinon sa plus forte résistance (au moins 15 %). */
+	public static Element mobElement(EntityType<?> t) {
+		Element a = MOB_ATTACK.get(t);
+		if (a != null) return a;
+		Element best = null;
+		int max = 14;
+		for (var en : MOB_RES.getOrDefault(t, Map.of()).entrySet()) {
+			if (en.getValue() > max) {
+				max = en.getValue();
+				best = en.getKey();
+			}
+		}
+		return best;
+	}
+
+	/** Élément d'une cible : celui choisi par un joueur, ou la nature d'un monstre. */
+	public static Element elementOf(net.minecraft.world.entity.LivingEntity e) {
+		if (e instanceof Player pl) return RpgAttachments.element(pl).orElse(null);
+		// L'Avatar change d'élément à chaque phase : il faut changer d'angle d'attaque avec lui.
+		if (e instanceof com.carlostm2.rpgmod.mob.Bosses.AvatarDesElements av) return av.element();
+		return mobElement(e.getType());
+	}
+
 	public static int resist(Player p, Element e) {
 		return sum(p, resKey(e));
 	}

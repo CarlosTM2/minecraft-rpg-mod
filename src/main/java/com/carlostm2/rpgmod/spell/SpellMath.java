@@ -1,5 +1,7 @@
 package com.carlostm2.rpgmod.spell;
 
+import com.carlostm2.rpgmod.rpg.RpgClass;
+
 import com.carlostm2.rpgmod.item.Gear;
 import com.carlostm2.rpgmod.item.WeaponKind;
 import com.carlostm2.rpgmod.rpg.RpgAttachments;
@@ -21,6 +23,27 @@ public final class SpellMath {
 	/** Bonus de la stat principale du sort : +1 % par point de Force (physique) ou d'Intelligence (magie). */
 	public static float statScale(Player p, Spell s) {
 		return 1f + 0.01f * Stats.total(p, s.magic() ? Stat.INTELLIGENCE : Stat.FORCE);
+	}
+
+	/**
+	 * Équilibrage des classes : multiplicateur des sorts pour ramener les kits dans la même fourchette de dégâts
+	 * par seconde (voir tools/equilibrage_classes.py). Les classes de dégâts purs sont un peu freinées, le tank et
+	 * les soutiens gardent moins de dégâts mais ont plus d'utilitaires.
+	 */
+	public static float classScale(RpgClass c) {
+		if (c == null) return 1f;
+		return switch (c) {
+			case GUERRIER -> 1.0f;
+			case GARDIEN -> 1.15f;
+			case VOLEUR -> 1.25f;
+			case MOINE -> 1.2f;
+			case CHASSEUR -> 1.15f;
+			case MAGE -> 0.9f;
+			case LANCIER -> 0.9f;
+			case FAUCHEUR -> 1.1f;
+			case INVOCATEUR -> 1.0f;
+			case MECANICIEN -> 0.95f;
+		};
 	}
 
 	/** Bonus de l'arme tenue sur certains sorts. */
@@ -47,7 +70,7 @@ public final class SpellMath {
 		over *= 1f + com.carlostm2.rpgmod.item.Equipment.setEffect(p, com.carlostm2.rpgmod.item.ArmorSet.Effect.SORTS) / 100f;
 		over *= 1f + Math.min(60, com.carlostm2.rpgmod.item.ItemProfiles.spellBonus(p, com.carlostm2.rpgmod.item.ItemProfiles.SORT_DMG, s.id())) / 100f;
 		if (com.carlostm2.rpgmod.item.Relics.has(p, com.carlostm2.rpgmod.item.Relics.Relic.PRISME_DES_SEPT)) over *= 1.15f;
-		return s.baseDamage() * mult * levelScale(p) * statScale(p, s) * weaponBonus(p, s) * over;
+		return s.baseDamage() * mult * levelScale(p) * statScale(p, s) * weaponBonus(p, s) * classScale(s.clazz()) * over;
 	}
 
 	public static boolean dealsDamage(Spell s) {

@@ -215,6 +215,16 @@ public class RpgMenuScreen extends Screen {
 			}).bounds(pos[0], pos[1], 34, 34).build());
 			nodes.add(new Node(50, ult, null, b));
 		}
+		// Rangée des sorts utilitaires (niveaux 25 et 45).
+		List<Spell> utils = com.carlostm2.rpgmod.spell.kit.UtilitySpells.of(c);
+		for (int j = 0; j < utils.size(); j++) {
+			Spell s = utils.get(j);
+			int[] pos = utilPos(j);
+			Button b = addRenderableWidget(Button.builder(Component.empty(), btn -> {
+				if (SpellEngine.unlocked(d, s)) selected = s;
+			}).bounds(pos[0], pos[1], 30, 30).build());
+			nodes.add(new Node(s.level(), s, null, b));
+		}
 		for (int i = 0; i < SpellData.ULT_SLOT; i++) {
 			final int slot = i;
 			Button b = addRenderableWidget(Button.builder(Component.empty(), btn -> {
@@ -233,6 +243,11 @@ public class RpgMenuScreen extends Screen {
 	private int[] nodePos(int i) {
 		int row = i / 5, col = i % 5;
 		return new int[]{left + 16 + col * 48, top + 40 + row * 78};
+	}
+
+	/** Sorts utilitaires : 3e rangée, à droite de l'ultime. */
+	private int[] utilPos(int j) {
+		return new int[]{left + 16 + (2 + j) * 48, top + 196};
 	}
 
 	private int[] ultPos() {
@@ -415,11 +430,22 @@ public class RpgMenuScreen extends Screen {
 						Component.literal(isChosen ? "Ton élément actuel" : open ? (chosen == null ? "Clique pour le choisir (définitif)" : "Change avec une Pierre de réharmonisation") : "Se débloque au niveau 50")
 								.withStyle(isChosen ? ChatFormatting.GOLD : open ? ChatFormatting.GREEN : ChatFormatting.RED),
 						Component.literal("S'ajoute à tous tes sorts, et à 1 attaque de base sur 4.").withStyle(ChatFormatting.DARK_GRAY),
+						Component.literal("Effet : " + com.carlostm2.rpgmod.rpg.Element.values()[i].effect).withStyle(ChatFormatting.GRAY),
+						Component.literal(elementWheelLine(com.carlostm2.rpgmod.rpg.Element.values()[i])).withStyle(ChatFormatting.YELLOW),
+						Component.literal("Stat liée : " + com.carlostm2.rpgmod.rpg.Element.values()[i].affinity.displayName
+								+ " (+0,5 % par point, max +75 %) → +" + com.carlostm2.rpgmod.rpg.ElementStats.affinity(player(), com.carlostm2.rpgmod.rpg.Element.values()[i]) + " %")
+								.withStyle(ChatFormatting.LIGHT_PURPLE),
 						Component.literal("Ton équipement : +" + com.carlostm2.rpgmod.rpg.ElementStats.damage(player(), com.carlostm2.rpgmod.rpg.Element.values()[i])
 								+ " % de dégâts, +" + com.carlostm2.rpgmod.rpg.ElementStats.resist(player(), com.carlostm2.rpgmod.rpg.Element.values()[i]) + " % de résistance")
 								.withStyle(ChatFormatting.AQUA)), mx, my);
 			}
 		}
+	}
+
+	private static String elementWheelLine(com.carlostm2.rpgmod.rpg.Element e) {
+		String strong = e.strongAgainst().displayName;
+		var weak = e.weakAgainst();
+		return "Fort contre " + strong + " (+25 %)" + (weak == null ? "" : ", faible contre " + weak.displayName + " (-20 %)");
 	}
 
 	// ---------------------------------------------------------------- onglet Sorts
@@ -445,6 +471,12 @@ public class RpgMenuScreen extends Screen {
 		}
 		int[] p50 = nodePos(5), pu = ultPos();
 		g.fill(p50[0] + 14, p50[1] + 30, p50[0] + 16, pu[1], d.level() >= 50 ? 0xFFF4D03F : 0xFF4A4438);
+		if (!com.carlostm2.rpgmod.spell.kit.UtilitySpells.of(c).isEmpty()) {
+			int[] u0 = utilPos(0);
+			g.text(font, "Utilitaires", u0[0] - 52, u0[1] + 11, 0xFF7DCEA0, false);
+			int[] u1 = utilPos(1);
+			g.fill(u0[0] + 30, u0[1] + 14, u1[0], u0[1] + 16, d.level() >= com.carlostm2.rpgmod.spell.kit.UtilitySpells.LEVEL_CONTROL ? 0xFF7DCEA0 : 0xFF4A4438);
+		}
 
 		// Colonne de droite : emplacements, puissance, élément.
 		int x = left + 264;
@@ -455,7 +487,7 @@ public class RpgMenuScreen extends Screen {
 
 		panel(g, x, top + 172, left + W - 4, top + H - 8, "Puissance");
 		g.text(font, "Force " + Stats.total(p, Stat.FORCE) + "  ·  Intel. " + Stats.total(p, Stat.INTELLIGENCE), x + 6, top + 188, TEXT, false);
-		g.text(font, String.format("Niveau : x%.2f", SpellMath.levelScale(p)), x + 6, top + 200, MUTED, false);
+		g.text(font, String.format("Niveau x%.2f · Classe x%.2f", SpellMath.levelScale(p), SpellMath.classScale(c)), x + 6, top + 200, MUTED, false);
 		String el = RpgAttachments.element(p).map(e -> e.displayName).orElse(d.level() >= 50 ? "à choisir (menu Personnage)" : "au niveau 50");
 		g.text(font, "Élément : " + el, x + 6, top + 212, MUTED, false);
 		WeaponKind wk = Gear.classWeapon(p);

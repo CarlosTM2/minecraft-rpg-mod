@@ -37,6 +37,7 @@ public final class Spells {
 		InvocateurSpells.register();
 		MecanicienSpells.register();
 		com.carlostm2.rpgmod.spell.kit.HighSpells.register();
+		com.carlostm2.rpgmod.spell.kit.UtilitySpells.register();
 	}
 
 	/**

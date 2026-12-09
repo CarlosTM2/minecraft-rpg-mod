@@ -168,7 +168,8 @@ public final class ItemProfiles {
 	public static void classSpellLine(Map<String, Integer> out, ArmorSet set, int slot, ItemRarity rarity) {
 		var c = classOf(set);
 		if (c == null) return;
-		var spells = com.carlostm2.rpgmod.spell.Spells.of(c);
+		var spells = new java.util.ArrayList<>(com.carlostm2.rpgmod.spell.Spells.of(c));
+		spells.removeIf(com.carlostm2.rpgmod.spell.kit.UtilitySpells::isUtility);
 		if (spells.isEmpty()) return;
 		var sp = spells.get(Math.floorMod(slot * 2 + 1, spells.size()));
 		int bonus = Math.max(0, rarity.ordinal() - ItemRarity.RARE.ordinal());

@@ -434,6 +434,49 @@ public final class SelfTest {
 				if (up != 20 || lv20 != 20 || sg20 != 17) error("familiers (niveaux)", new IllegalStateException(up + "/" + lv20 + "/" + sg20));
 				if (before != 0 || after != 6 || rolled > 20) error("familiers", new IllegalStateException(before + "/" + after + "/" + rolled));
 			}
+			// Éléments : cycle des forces/faiblesses, stat liée, nature des monstres ; sorts utilitaires.
+			{
+				var E = com.carlostm2.rpgmod.rpg.Element.class;
+				float strong = com.carlostm2.rpgmod.rpg.Element.wheel(com.carlostm2.rpgmod.rpg.Element.FEU, com.carlostm2.rpgmod.rpg.Element.VENT);
+				float weak = com.carlostm2.rpgmod.rpg.Element.wheel(com.carlostm2.rpgmod.rpg.Element.VENT, com.carlostm2.rpgmod.rpg.Element.FEU);
+				float mirror = com.carlostm2.rpgmod.rpg.Element.wheel(com.carlostm2.rpgmod.rpg.Element.OMBRE, com.carlostm2.rpgmod.rpg.Element.LUMIERE);
+				float neutral = com.carlostm2.rpgmod.rpg.Element.wheel(com.carlostm2.rpgmod.rpg.Element.FEU, com.carlostm2.rpgmod.rpg.Element.TERRE);
+				int cycleOk = 0;
+				for (var e : E.getEnumConstants()) {
+					int st = 0, wk = 0;
+					for (var o : E.getEnumConstants()) {
+						float m = com.carlostm2.rpgmod.rpg.Element.wheel(e, o);
+						if (m > 1f) st++;
+						if (m < 1f) wk++;
+					}
+					if (st == 1 && wk <= 1) cycleOk++;
+				}
+				var braise = com.carlostm2.rpgmod.rpg.ElementStats.mobElement(com.carlostm2.rpgmod.mob.Monsters.ESPRIT_DE_BRAISE);
+				var zombie = com.carlostm2.rpgmod.rpg.ElementStats.mobElement(net.minecraft.world.entity.EntityTypes.ZOMBIE);
+				int utils = 0, perClass = Integer.MAX_VALUE;
+				for (var rc : com.carlostm2.rpgmod.rpg.RpgClass.values()) {
+					int n = com.carlostm2.rpgmod.spell.kit.UtilitySpells.of(rc).size();
+					utils += n;
+					perClass = Math.min(perClass, n);
+				}
+				// Paume purificatrice : purifie (poison) et soigne le lanceur faute d'allié visé.
+				fp.setHealth(fp.getMaxHealth() * 0.5f);
+				fp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 200, 0));
+				float hpBefore = fp.getHealth();
+				var palm = com.carlostm2.rpgmod.spell.Spells.get("moine/paume_purificatrice");
+				palm.action().cast(new com.carlostm2.rpgmod.spell.Caster(fp, palm));
+				boolean poisoned = fp.hasEffect(net.minecraft.world.effect.MobEffects.POISON);
+				float healed = fp.getHealth() - hpBefore;
+				fp.setHealth(fp.getMaxHealth());
+				float gardien = com.carlostm2.rpgmod.spell.SpellMath.classScale(com.carlostm2.rpgmod.rpg.RpgClass.GARDIEN);
+				RpgMod.LOGGER.info("SELFTEST éléments : fort x{}, faible x{}, lumière/ombre x{}, neutre x{}, cycle {}/7, braise {}, zombie {} ; utilitaires {} (min {} par classe), paume +{} PV, poison {} ; gardien x{}",
+						strong, weak, mirror, neutral, cycleOk, braise, zombie, utils, perClass, String.format("%.1f", healed), poisoned, gardien);
+				if (strong != 1.25f || weak != 0.8f || mirror != 1.25f || neutral != 1f || cycleOk != 7
+						|| braise != com.carlostm2.rpgmod.rpg.Element.FEU || zombie != null)
+					error("éléments", new IllegalStateException(strong + "/" + weak + "/" + cycleOk + "/" + braise));
+				if (utils != 20 || perClass != 2 || poisoned || healed < 1f || gardien <= 1f)
+					error("sorts utilitaires", new IllegalStateException(utils + "/" + perClass + "/" + poisoned + "/" + healed));
+			}
 			// Faille : ouverture (terrain modifié), 3 vagues + gardien, coffre, puis restauration du terrain.
 			{
 				var at = fp.blockPosition().offset(60, 0, 60);
