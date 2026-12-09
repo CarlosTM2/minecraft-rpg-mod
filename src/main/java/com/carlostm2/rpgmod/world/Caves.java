@@ -381,7 +381,7 @@ public final class Caves {
 	}
 
 	/** Étiquette flottante : porte-armure invisible, sans gravité, invulnérable, au nom toujours visible. */
-	static ArmorStand label(ServerLevel l, double x, double y, double z, Component text, String tag) {
+	public static ArmorStand label(ServerLevel l, double x, double y, double z, Component text, String tag) {
 		ArmorStand a = EntityTypes.ARMOR_STAND.create(l, EntitySpawnReason.STRUCTURE);
 		if (a == null) return null;
 		a.setPos(x, y - 1.8, z);
