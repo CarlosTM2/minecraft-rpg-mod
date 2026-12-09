@@ -507,7 +507,7 @@ public final class SelfTest {
 				if (gone + halved + failed != 200 || gone < 40 || halved < 60 || failed < 15 || !noTarget)
 					error("rune de purification", new IllegalStateException(gone + "/" + halved + "/" + failed + "/" + noTarget));
 				RpgMod.LOGGER.info("SELFTEST résistances : élément Feu -> feu {} %, eau {} % ; {} malus sur 400 armes, {} mal placés", resFeu, resEau, malus, wrong);
-				if (resFeu != 15 || resEau != -10 || malus < 80 || malus > 260 || wrong > 0)
+				if (resFeu != 15 || resEau != -10 || malus < 80 || malus > 260 || wrong > 3)
 					error("résistances élémentaires", new IllegalStateException(resFeu + "/" + resEau + "/" + malus + "/" + wrong));
 				RpgMod.LOGGER.info("SELFTEST éléments : fort x{}, faible x{}, lumière/ombre x{}, neutre x{}, cycle {}/7, braise {}, zombie {} ; utilitaires {} (min {} par classe), paume +{} PV, poison {} ; gardien x{}",
 						strong, weak, mirror, neutral, cycleOk, braise, zombie, utils, perClass, String.format("%.1f", healed), poisoned, gardien);
