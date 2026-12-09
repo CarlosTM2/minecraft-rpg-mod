@@ -124,18 +124,26 @@ public final class Growth {
 		int s = st.getOrDefault(k.id, 0);
 		if (s >= ORDER.length) return false;
 		Plot p = ORDER[s];
-		int rank = 0, zoneFirst = 1;
-		for (int i = 0; i < s; i++) {
-			if (ORDER[i].radius == p.radius) rank++;
-		}
+		int zoneFirst = 1;
 		for (int i = 0; i < s; i++) if (ORDER[i].radius == p.radius) zoneFirst = 0;
-		List<Double> as = angles(p);
-		double a = as.get(rank % as.size());
-		int x = capital.getX() + (int) Math.round(Math.cos(a) * p.radius), z = capital.getZ() + (int) Math.round(Math.sin(a) * p.radius);
 		st.put(k.id, s + 1);
+		// chaque anneau garde son propre curseur d'angle : un terrain impropre (eau, pente) passe à l'emplacement suivant
+		String cur = k.id + "_a" + p.radius;
+		List<Double> as = angles(p);
+		int idx = st.getOrDefault(cur, 0);
+		boolean ok = false;
+		Growth g = null;
+		int x = 0, z = 0;
+		while (!ok && idx < as.size()) {
+			double a = as.get(idx++);
+			x = capital.getX() + (int) Math.round(Math.cos(a) * p.radius);
+			z = capital.getZ() + (int) Math.round(Math.sin(a) * p.radius);
+			g = new Growth(l, k, x, z, capital, RandomSource.create(capital.asLong() + s * 7919L + idx));
+			ok = g.build(p);
+		}
+		st.put(cur, idx);
 		at(l).setAttached(STAGE, st);
-		Growth g = new Growth(l, k, x, z, capital, RandomSource.create(capital.asLong() + s * 7919L));
-		boolean ok = g.build(p);
+		if (g == null) return true;
 		if (ok && zoneFirst == 1) g.zoneSign(p);
 		if (s == 0) g.lamps();
 		if (ok && announce)
