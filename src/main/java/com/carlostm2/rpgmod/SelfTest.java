@@ -616,6 +616,44 @@ public final class SelfTest {
 				if (elemSets != 7 || !stable || wkAfter != wkBefore + 1 || !sanct || shielded > open * 0.2f || !titanOk || !floor)
 					error("fin de jeu", new IllegalStateException(elemSets + "/" + stable + "/" + wkAfter + "/" + sanct + "/" + shielded + "/" + open + "/" + titanOk + "/" + floor));
 			}
+			// Monde : falaises flottantes retirées, amélioration des bâtiments (MineColonies).
+			{
+				var fb = fp.blockPosition().offset(-60, 0, -60);
+				level.getChunk(fb.getX() >> 4, fb.getZ() >> 4);
+				int fy = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fb.getX(), fb.getZ());
+				for (int dx = 0; dx < 3; dx++)
+					for (int dz = 0; dz < 3; dz++) level.setBlock(new net.minecraft.core.BlockPos(fb.getX() + dx, fy + 6, fb.getZ() + dz), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+				level.setBlock(new net.minecraft.core.BlockPos(fb.getX(), fy + 7, fb.getZ()), net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState(), 2);
+				int removedFloat = com.carlostm2.rpgmod.kingdom.Landmarks.unfloatAt(level, fb.getX(), fy, fb.getZ(), 4);
+				boolean plankKept = level.getBlockState(new net.minecraft.core.BlockPos(fb.getX(), fy + 7, fb.getZ())).is(net.minecraft.world.level.block.Blocks.OAK_PLANKS);
+				level.setBlock(new net.minecraft.core.BlockPos(fb.getX(), fy + 7, fb.getZ()), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+				var worker = net.minecraft.world.entity.EntityTypes.VILLAGER.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				worker.setPos(fp.getX() + 2, fp.getY(), fp.getZ());
+				worker.setNoAi(true);
+				worker.setCustomName(net.minecraft.network.chat.Component.literal("Testeur, forgeron"));
+				worker.addTag(com.carlostm2.rpgmod.kingdom.Upgrades.PLOT_TAG + "atelier");
+				worker.addTag(com.carlostm2.rpgmod.kingdom.Upgrades.KINGDOM_TAG + com.carlostm2.rpgmod.kingdom.Kingdom.KHAZ_DURIM.id);
+				level.addFreshEntity(worker);
+				var plotOf = com.carlostm2.rpgmod.kingdom.Upgrades.plotOf(worker);
+				int lvl0 = com.carlostm2.rpgmod.kingdom.Upgrades.level(level, com.carlostm2.rpgmod.kingdom.Kingdom.KHAZ_DURIM, plotOf);
+				fp.getInventory().clearContent();
+				fp.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 16));
+				com.carlostm2.rpgmod.kingdom.Upgrades.resetCollected();
+				com.carlostm2.rpgmod.kingdom.Upgrades.interact(fp, level, worker, com.carlostm2.rpgmod.kingdom.Kingdom.KHAZ_DURIM, plotOf);
+				int lvl1 = com.carlostm2.rpgmod.kingdom.Upgrades.level(level, com.carlostm2.rpgmod.kingdom.Kingdom.KHAZ_DURIM, plotOf);
+				int ironLeft = fp.getInventory().countItem(net.minecraft.world.item.Items.IRON_INGOT);
+				com.carlostm2.rpgmod.kingdom.Upgrades.interact(fp, level, worker, com.carlostm2.rpgmod.kingdom.Kingdom.KHAZ_DURIM, plotOf);
+				int ironDaily = fp.getInventory().countItem(net.minecraft.world.item.Items.IRON_INGOT);
+				com.carlostm2.rpgmod.kingdom.Upgrades.interact(fp, level, worker, com.carlostm2.rpgmod.kingdom.Kingdom.KHAZ_DURIM, plotOf);
+				int ironAgain = fp.getInventory().countItem(net.minecraft.world.item.Items.IRON_INGOT);
+				worker.discard();
+				fp.getInventory().clearContent();
+				RpgMod.LOGGER.info("SELFTEST monde : falaise flottante {} blocs retirés (planches gardées {}), atelier {} niv. {} -> {}, fer restant {}, récolte {} puis {}",
+						removedFloat, plankKept, plotOf, lvl0, lvl1, ironLeft, ironDaily, ironAgain);
+				if (removedFloat < 9 || !plankKept || plotOf != com.carlostm2.rpgmod.kingdom.Growth.Plot.ATELIER || lvl1 != lvl0 + 1 || ironLeft != 0
+						|| ironDaily != 4 * lvl1 || ironAgain != ironDaily)
+					error("monde et bâtiments", new IllegalStateException(removedFloat + "/" + plankKept + "/" + lvl0 + "/" + lvl1 + "/" + ironLeft + "/" + ironDaily));
+			}
 			// Faille : ouverture (terrain modifié), 3 vagues + gardien, coffre, puis restauration du terrain.
 			{
 				var at = fp.blockPosition().offset(60, 0, 60);

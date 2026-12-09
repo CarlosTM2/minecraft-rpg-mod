@@ -83,7 +83,7 @@ public final class WorldBoss {
 	public static void build(ServerLevel l, BlockPos o) {
 		for (int dx = -RADIUS - 2; dx <= RADIUS + 2; dx++) for (int dz = -RADIUS - 2; dz <= RADIUS + 2; dz++) l.getChunk((o.getX() + dx) >> 4, (o.getZ() + dz) >> 4);
 		BlockState[] ring = {Blocks.MAGMA_BLOCK.defaultBlockState(), Blocks.PRISMARINE_BRICKS.defaultBlockState(), Blocks.CALCITE.defaultBlockState(),
-				Blocks.PACKED_MUD.defaultBlockState(), Blocks.WAXED_COPPER_BLOCK.defaultBlockState(), Blocks.QUARTZ_BLOCK.defaultBlockState(), Blocks.OBSIDIAN.defaultBlockState()};
+				Blocks.PACKED_MUD.defaultBlockState(), Blocks.GOLD_BLOCK.defaultBlockState(), Blocks.QUARTZ_BLOCK.defaultBlockState(), Blocks.OBSIDIAN.defaultBlockState()};
 		for (int dx = -RADIUS; dx <= RADIUS; dx++) {
 			for (int dz = -RADIUS; dz <= RADIUS; dz++) {
 				double d = Math.sqrt(dx * dx + dz * dz);

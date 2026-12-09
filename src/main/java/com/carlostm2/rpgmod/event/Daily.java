@@ -49,7 +49,9 @@ public final class Daily {
 		CHAMPION("champion", "Vaincre %d champion", 1, 1),
 		INSTANCE("instance", "Finir %d donjon, portail ou raid", 1, 1),
 		PRIME("prime", "Remplir %d prime de royaume", 1, 1),
-		COFFRE("coffre", "Ouvrir %d coffres de bâtiments", 2, 3);
+		COFFRE("coffre", "Ouvrir %d coffres de bâtiments", 2, 3),
+		RECOLTE("recolte", "Récolter %d ressources de métier (minerai, bois, herbes, poissons, cultures)", 40, 80),
+		ARTISAN("artisan", "Fabriquer %d objets à un établi de métier", 3, 6);
 
 		public final String id, label;
 		public final int min, max;
@@ -107,8 +109,12 @@ public final class Daily {
 		List<Task> pool = new ArrayList<>(List.of(Task.values()));
 		java.util.Collections.shuffle(pool, new java.util.Random(r.nextLong()));
 		// Toujours une tâche de chasse, puis deux autres.
+		// Toujours une tâche de métier (récolte ou artisanat), puis une autre au hasard.
 		pool.remove(Task.TUER);
-		List<Task> chosen = new ArrayList<>(List.of(Task.TUER, pool.get(0), pool.get(1)));
+		Task job = r.nextBoolean() ? Task.RECOLTE : Task.ARTISAN;
+		pool.remove(Task.RECOLTE);
+		pool.remove(Task.ARTISAN);
+		List<Task> chosen = new ArrayList<>(List.of(Task.TUER, job, pool.get(0)));
 		List<String> ids = new ArrayList<>();
 		List<Integer> goals = new ArrayList<>(), prog = new ArrayList<>();
 		for (Task t : chosen) {
@@ -155,6 +161,8 @@ public final class Daily {
 			case "donjons", "portails", "raids" -> progress(p, Task.INSTANCE, amount);
 			case "primes" -> progress(p, Task.PRIME, amount);
 			case "coffres" -> progress(p, Task.COFFRE, amount);
+			case "recoltes" -> progress(p, Task.RECOLTE, amount);
+			case "crafts" -> progress(p, Task.ARTISAN, amount);
 			default -> {
 			}
 		}

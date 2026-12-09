@@ -50,6 +50,9 @@ public final class RpgEvents {
 				// Les titres de chasse comptent les monstres hostiles, pas les animaux.
 				if (entity instanceof net.minecraft.world.entity.monster.Enemy) {
 					com.carlostm2.rpgmod.title.Titles.count(killer, "kills", 1);
+					// Carnet de chasse : une ligne par espèce du mod.
+					var tid = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+					if (tid != null && tid.getNamespace().equals(com.carlostm2.rpgmod.RpgMod.MOD_ID)) com.carlostm2.rpgmod.title.Titles.count(killer, "chasse_" + tid.getPath(), 1);
 					if (killer.level().isDarkOutside()) com.carlostm2.rpgmod.title.Titles.count(killer, "kills_nuit", 1);
 				}
 				if (entity instanceof com.carlostm2.rpgmod.mob.Bosses.Boss || entity.entityTags().contains(com.carlostm2.rpgmod.dungeon.Dungeons.ELITE_TAG)) {

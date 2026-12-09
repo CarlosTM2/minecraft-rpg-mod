@@ -131,6 +131,60 @@ public final class Landmarks {
 				}
 			}
 		BuildKit.skirt(l, cx - R - 2, cz - R - 2, cx + R + 2, cz + R + 2, y - 1, 5);
+		// Talus en pente douce autour du chantier (au lieu d'une falaise verticale), puis on retire les morceaux de
+		// terrain restés suspendus dans le vide (les « falaises flottantes »).
+		for (int dx = -R - 14; dx <= R + 14; dx++)
+			for (int dz = -R - 14; dz <= R + 14; dz++) {
+				double d = Math.sqrt(dx * dx + dz * dz);
+				if (d <= R + 4 || d > R + 14) continue;
+				int from = (int) Math.ceil((d - (R + 4)) * 1.2);
+				for (int yy = from; yy <= 40; yy++) {
+					BlockPos p = new BlockPos(cx + dx, y + yy, cz + dz);
+					if (natural(l.getBlockState(p))) l.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+				}
+			}
+		unfloat(R + 16);
+	}
+
+	/** Terrain naturel (on ne touche jamais aux constructions). */
+	private static boolean natural(BlockState st) {
+		return st.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) || st.is(net.minecraft.tags.BlockTags.DIRT)
+				|| st.is(net.minecraft.tags.BlockTags.SAND) || st.is(Blocks.GRAVEL) || st.is(Blocks.SNOW_BLOCK) || st.is(Blocks.SNOW)
+				|| st.is(Blocks.SHORT_GRASS) || st.is(Blocks.TALL_GRASS) || st.is(Blocks.FERN) || st.is(Blocks.COAL_ORE) || st.is(Blocks.IRON_ORE)
+				|| st.is(Blocks.COPPER_ORE) || st.is(Blocks.CLAY) || st.is(Blocks.TERRACOTTA) || st.is(net.minecraft.tags.BlockTags.TERRACOTTA)
+				|| st.is(net.minecraft.tags.BlockTags.LOGS) || st.is(net.minecraft.tags.BlockTags.LEAVES);
+	}
+
+	/** Pour les tests et la réparation des mondes existants : retire le terrain suspendu autour d'un point. */
+	public static int unfloatAt(ServerLevel l, int x, int y, int z, int radius) {
+		return new Landmarks(l, x, y, z).unfloat(radius);
+	}
+
+	/**
+	 * Retire les blocs de terrain naturels suspendus : dans chaque colonne, au-dessus du sol du chantier, tout bloc
+	 * naturel qui a de l'air en dessous (et ce qu'il porte) disparaît.
+	 */
+	public int unfloat(int radius) {
+		int removed = 0;
+		for (int dx = -radius; dx <= radius; dx++)
+			for (int dz = -radius; dz <= radius; dz++) {
+				if (dx * dx + dz * dz > radius * radius) continue;
+				boolean gap = false;
+				for (int yy = 0; yy <= 48; yy++) {
+					BlockPos p = new BlockPos(cx + dx, y + yy, cz + dz);
+					BlockState st = l.getBlockState(p);
+					if (st.isAir()) {
+						gap = true;
+						continue;
+					}
+					boolean ground = natural(st) && !st.is(net.minecraft.tags.BlockTags.LOGS) && !st.is(net.minecraft.tags.BlockTags.LEAVES);
+					if (gap && ground) {
+						l.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+						removed++;
+					} else if (!ground) gap = false;
+				}
+			}
+		return removed;
 	}
 
 	// ------------------------------------------------------------------ Sylvaëlle : l'Arbre-Monde

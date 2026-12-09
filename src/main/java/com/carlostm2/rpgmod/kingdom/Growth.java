@@ -292,7 +292,11 @@ public final class Growth {
 		com.carlostm2.rpgmod.world.Caves.label(l, cx + 0.5, y + yy, cz + 0.5, Component.literal(text).withStyle(c), "rpgmod_croissance");
 	}
 
+	/** Parcelle en cours de construction (pour étiqueter son habitant). */
+	private Plot building;
+
 	private boolean build(Plot p) {
+		building = p;
 		for (int gx = (cx - 10) >> 4; gx <= (cx + 10) >> 4; gx++)
 			for (int gz = (cz - 10) >> 4; gz <= (cz + 10) >> 4; gz++) l.getChunk(gx, gz);
 		y = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz);
@@ -406,6 +410,10 @@ public final class Growth {
 		v.setCustomName(Component.literal(name() + ", " + job).withStyle(ChatFormatting.YELLOW));
 		v.setCustomNameVisible(true);
 		v.addTag("rpgmod_habitant");
+		if (building != null) {
+			v.addTag(Upgrades.PLOT_TAG + building.name().toLowerCase());
+			v.addTag(Upgrades.KINGDOM_TAG + k.id);
+		}
 		l.addFreshEntity(v);
 	}
 

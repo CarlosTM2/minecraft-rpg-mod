@@ -28,6 +28,7 @@ public class RpgMod implements ModInitializer {
 		com.carlostm2.rpgmod.rpg.Talents.init();
 		com.carlostm2.rpgmod.event.WorldBoss.init();
 		com.carlostm2.rpgmod.event.Weekly.init();
+		com.carlostm2.rpgmod.kingdom.Upgrades.init();
 		com.carlostm2.rpgmod.mob.Mimics.init();
 		com.carlostm2.rpgmod.world.Pantheon.init();
 		com.carlostm2.rpgmod.mob.Monsters.init();
