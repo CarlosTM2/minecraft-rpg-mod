@@ -447,6 +447,7 @@ public final class Growth {
 		set(0, 2, 0, Blocks.IRON_CHAIN);
 		set(2, 0, 2, Blocks.BARREL);
 		label(4.6, "Puits", ChatFormatting.GRAY);
+		worker(2, 2, net.minecraft.world.entity.npc.villager.VillagerProfession.CLERIC, "porteur d'eau");
 	}
 
 	private void stall() {
@@ -521,6 +522,7 @@ public final class Growth {
 		set(3, 1, 3, Blocks.HAY_BLOCK);
 		set(3, 2, 3, Interiors.prop(Blocks.CARVED_PUMPKIN.defaultBlockState(), "facing", "north"));
 		set(-3, 1, -4, s.light());
+		worker(0, 5, net.minecraft.world.entity.npc.villager.VillagerProfession.FARMER, "fermier");
 	}
 
 	private void pen() {
@@ -543,6 +545,7 @@ public final class Growth {
 			m.setPersistenceRequired();
 			l.addFreshEntity(m);
 		}
+		worker(0, 5, net.minecraft.world.entity.npc.villager.VillagerProfession.SHEPHERD, "éleveur");
 	}
 
 	private void sawmill() {

@@ -506,6 +506,18 @@ public final class SelfTest {
 				RpgMod.LOGGER.info("SELFTEST purification : {} effacés, {} réduits, {} échecs sur 200 ; objet sans malus ignoré {}", gone, halved, failed, noTarget);
 				if (gone + halved + failed != 200 || gone < 40 || halved < 60 || failed < 15 || !noTarget)
 					error("rune de purification", new IllegalStateException(gone + "/" + halved + "/" + failed + "/" + noTarget));
+				int withPref = 0;
+				for (var rc : com.carlostm2.rpgmod.rpg.RpgClass.values()) if (com.carlostm2.rpgmod.rpg.ElementStats.classElement(rc) != null) withPref++;
+				var hSaved = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp);
+				com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, com.carlostm2.rpgmod.rpg.RpgData.DEFAULT.withClass("mage").withProgress(60, 0, 0));
+				com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, com.carlostm2.rpgmod.rpg.Element.FEU);
+				float harmFeu = com.carlostm2.rpgmod.rpg.ElementStats.harmony(fp, com.carlostm2.rpgmod.rpg.Element.FEU);
+				com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, com.carlostm2.rpgmod.rpg.Element.EAU);
+				float harmEau = com.carlostm2.rpgmod.rpg.ElementStats.harmony(fp, com.carlostm2.rpgmod.rpg.Element.EAU);
+				com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, null);
+				com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, hSaved);
+				RpgMod.LOGGER.info("SELFTEST prédilection : {} classes avec un élément, mage+feu x{}, mage+eau x{}", withPref, harmFeu, harmEau);
+				if (withPref != 10 || harmFeu != 1.10f || harmEau != 1f) error("prédilection", new IllegalStateException(withPref + "/" + harmFeu + "/" + harmEau));
 				RpgMod.LOGGER.info("SELFTEST résistances : élément Feu -> feu {} %, eau {} % ; {} malus sur 400 armes, {} mal placés", resFeu, resEau, malus, wrong);
 				if (resFeu != 15 || resEau != -10 || malus < 80 || malus > 260 || wrong > 3)
 					error("résistances élémentaires", new IllegalStateException(resFeu + "/" + resEau + "/" + malus + "/" + wrong));

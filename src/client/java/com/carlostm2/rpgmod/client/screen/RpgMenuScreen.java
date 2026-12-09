@@ -426,7 +426,16 @@ public class RpgMenuScreen extends Screen {
 		panel(g, x, top + 136, left + W - 8, top + 190, c == null ? "Passif" : "Passif : " + c.passiveName());
 		if (c != null) g.textWithWordWrap(font, Component.literal(c.passive()), x + 6, top + 151, W - 214, 0xFFD5D0C4);
 
-		panel(g, x, top + 194, left + W - 8, top + H - 8, "Éléments");
+		panel(g, x, top + 194, left + W - 8, top + H - 8, elementsTitle());
+	}
+
+	/** Titre du panneau : tes deux éléments actifs (sorts, arme) et la réaction qu'ils déclenchent. */
+	private String elementsTitle() {
+		var act = com.carlostm2.rpgmod.rpg.ElementStats.active(player());
+		if (act[0] == null && act[1] == null) return "Éléments";
+		if (act[0] == null || act[1] == null) return "Élément : " + (act[0] != null ? act[0] : act[1]).displayName;
+		var r = com.carlostm2.rpgmod.rpg.Reactions.of(act[0], act[1]);
+		return act[0].displayName + " + " + act[1].displayName + (r == null ? "" : " → " + r.displayName);
 	}
 
 	private void drawElements(GuiGraphicsExtractor g, int x, int y, RpgData d, int mx, int my) {
@@ -440,6 +449,9 @@ public class RpgMenuScreen extends Screen {
 			g.fill(ex + 1, y + 1, ex + 21, y + 21, open ? (color & 0x00FFFFFF) | (isChosen ? 0xDD000000 : 0x66000000) : 0x55333333);
 			g.outline(ex, y, 22, 22, isChosen ? 0xFFFFD700 : open ? color : 0xFF555555);
 			if (isChosen) g.outline(ex - 2, y - 2, 26, 26, 0xFFFFD700);
+			// Élément de prédilection de la classe : petite étoile.
+			var cls = com.carlostm2.rpgmod.rpg.ElementStats.classElement(d.clazz().orElse(null));
+			if (cls != null && cls.ordinal() == i) g.text(font, "★", ex + 15, y - 6, 0xFFFFD700, true);
 			g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
 					com.carlostm2.rpgmod.RpgMod.id("spell/" + ELEMENT_ICONS[i]), ex + 3, y + 3, 16, 16);
 			if (!open) g.fill(ex + 1, y + 1, ex + 21, y + 21, 0x99101010);
@@ -455,6 +467,11 @@ public class RpgMenuScreen extends Screen {
 								.withStyle(isChosen ? ChatFormatting.GOLD : open ? ChatFormatting.GREEN : ChatFormatting.RED),
 						Component.literal("S'ajoute à tous tes sorts, et à 1 attaque de base sur 4.").withStyle(ChatFormatting.DARK_GRAY),
 						Component.literal("Effet : " + com.carlostm2.rpgmod.rpg.Element.values()[i].effect).withStyle(ChatFormatting.GRAY),
+						Component.literal(com.carlostm2.rpgmod.rpg.ElementStats.classElement(RpgAttachments.get(player()).clazz().orElse(null)) == com.carlostm2.rpgmod.rpg.Element.values()[i]
+								? "★ Élément de prédilection de ta classe : +10 % de dégâts si tu le choisis." : "Tu peux le choisir même s'il n'est pas celui de ta classe (★).")
+								.withStyle(ChatFormatting.GOLD),
+						Component.literal("Tes sorts utilisent ton élément ; ton arme peut en porter un second (ligne élémentaire). Deux éléments différents = réactions.")
+								.withStyle(ChatFormatting.DARK_AQUA),
 						Component.literal(elementWheelLine(com.carlostm2.rpgmod.rpg.Element.values()[i])).withStyle(ChatFormatting.YELLOW),
 						Component.literal("Stat liée : " + com.carlostm2.rpgmod.rpg.Element.values()[i].affinity.displayName
 								+ " (+0,5 % par point, max +75 %) → +" + com.carlostm2.rpgmod.rpg.ElementStats.affinity(player(), com.carlostm2.rpgmod.rpg.Element.values()[i]) + " %")

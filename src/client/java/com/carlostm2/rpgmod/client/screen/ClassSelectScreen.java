@@ -91,6 +91,9 @@ public class ClassSelectScreen extends Screen {
 				g.centeredText(font, Component.literal("Il sera sur la touche ").append(com.carlostm2.rpgmod.client.RpgModClient.SPELL_KEYS[0].getTranslatedKeyMessage())
 						.append(Component.literal(" (barre de sorts en bas de l'écran).")), width / 2, y + 38, 0xFFB0A890);
 			}
+			var pref = com.carlostm2.rpgmod.rpg.ElementStats.classElement(shown);
+			if (pref != null) g.centeredText(font, Component.literal("★ Élément de prédilection : " + pref.displayName
+					+ " (+10 % si tu le choisis au niveau 50, mais tous les éléments restent possibles)").withStyle(st -> st.withColor(pref.color)), width / 2, y + 50, 0xFFFFFFFF);
 		} else {
 			g.centeredText(font, Component.literal(second ? "Elle complète ta classe. Ou reste pur pour la Maîtrise au niveau 200."
 							: "Ce choix est définitif. Une 2e classe s'ajoutera au niveau 150."),

@@ -126,6 +126,41 @@ public final class ElementStats {
 		return v;
 	}
 
+	/**
+	 * Élément de prédilection de chaque classe. On reste libre de choisir un autre élément au niveau 50 ; choisir
+	 * celui de sa classe donne l'« harmonie de classe » : +10 % de dégâts dans cet élément.
+	 */
+	public static Element classElement(RpgClass c) {
+		if (c == null) return null;
+		return switch (c) {
+			case GUERRIER -> Element.TERRE;
+			case GARDIEN -> Element.LUMIERE;
+			case VOLEUR -> Element.OMBRE;
+			case MOINE -> Element.VENT;
+			case CHASSEUR -> Element.EAU;
+			case MAGE -> Element.FEU;
+			case LANCIER -> Element.FOUDRE;
+			case FAUCHEUR -> Element.OMBRE;
+			case INVOCATEUR -> Element.LUMIERE;
+			case MECANICIEN -> Element.FOUDRE;
+		};
+	}
+
+	public static final float CLASS_HARMONY = 1.10f;
+
+	/** Multiplicateur d'harmonie de classe pour un coup de l'élément {@code el}. */
+	public static float harmony(Player p, Element el) {
+		Element own = RpgAttachments.element(p).orElse(null);
+		return own != null && own == el && own == classElement(RpgAttachments.get(p).clazz().orElse(null)) ? CLASS_HARMONY : 1f;
+	}
+
+	/** Les deux éléments actifs d'un joueur : celui de ses sorts et celui de son arme (null si aucun ou identique). */
+	public static Element[] active(Player p) {
+		Element spells = RpgAttachments.element(p).orElse(null);
+		Element weapon = weaponElement(p.getMainHandItem());
+		return new Element[]{spells, weapon == spells ? null : weapon};
+	}
+
 	/** % de dégâts venant de la stat liée à l'élément (Terre = Force, Feu = Intelligence…), plafonné à +75 %. */
 	public static int affinity(Player p, Element e) {
 		if (e == null) return 0;

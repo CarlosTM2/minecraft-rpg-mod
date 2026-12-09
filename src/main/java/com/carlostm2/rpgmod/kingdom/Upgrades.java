@@ -71,12 +71,47 @@ public final class Upgrades {
 	public static void init() {
 		UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
 			if (world.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
+			adopt((ServerLevel) world, entity);
 			Growth.Plot plot = plotOf(entity);
 			Kingdom k = kingdomOf(entity);
 			if (plot == null || k == null) return InteractionResult.PASS;
 			interact(sp, (ServerLevel) world, entity, k, plot);
 			return InteractionResult.SUCCESS;
 		});
+	}
+
+	/** Métier écrit dans le nom des habitants (« Nom, métier ») -> parcelle : pour reconnaître les anciens habitants. */
+	private static final Map<String, Growth.Plot> JOBS = Map.of("porteur d'eau", Growth.Plot.PUITS, "marchand", Growth.Plot.ETAL,
+			"artisan", Growth.Plot.ATELIER, "fermier", Growth.Plot.CHAMP, "éleveur", Growth.Plot.ENCLOS, "bûcheron", Growth.Plot.SCIERIE,
+			"mineur", Growth.Plot.MINE);
+
+	/**
+	 * Habitant d'avant les améliorations (sans étiquette) : on retrouve sa parcelle par son métier et son royaume par la
+	 * capitale la plus proche (250 blocs), puis on l'étiquette. Renvoie vrai si c'est fait.
+	 */
+	public static boolean adopt(ServerLevel l, Entity e) {
+		if (plotOf(e) != null || !e.entityTags().contains("rpgmod_habitant")) return plotOf(e) != null;
+		String n = e.getName().getString();
+		int i = n.lastIndexOf(", ");
+		if (i < 0) return false;
+		String job = n.substring(i + 2).replaceAll(" ★+$", "");
+		Growth.Plot p = JOBS.get(job);
+		if (p == null) return false;
+		Kingdom best = null;
+		double bd = 250 * 250;
+		for (Kingdom k : Kingdom.values()) {
+			BlockPos c = Kingdoms.capital(l, k);
+			if (c == null) continue;
+			double d = c.distSqr(e.blockPosition());
+			if (d < bd) {
+				bd = d;
+				best = k;
+			}
+		}
+		if (best == null) return false;
+		e.addTag(PLOT_TAG + p.name().toLowerCase());
+		e.addTag(KINGDOM_TAG + best.id);
+		return true;
 	}
 
 	public static Growth.Plot plotOf(Entity e) {
