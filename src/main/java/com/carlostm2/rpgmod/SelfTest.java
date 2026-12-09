@@ -724,10 +724,14 @@ public final class SelfTest {
 			// Chantier animé : la parcelle suivante d'une capitale se monte bloc par bloc, puis le chantier se termine.
 			{
 				var gk = com.carlostm2.rpgmod.kingdom.Kingdom.PYRRHOS;
-				var gcap = fp.blockPosition().offset(-200, 0, 200);
 				int before = com.carlostm2.rpgmod.kingdom.Growth.sites();
-				com.carlostm2.rpgmod.kingdom.Growth.nextSite(level, gk, gcap);
-				int open = com.carlostm2.rpgmod.kingdom.Growth.sites();
+				int open = before;
+				// Le monde de test change à chaque lancement : si le terrain est impropre (eau, pente), on essaie ailleurs.
+				for (int tryN = 0; tryN < 4 && open == before; tryN++) {
+					var gcap = fp.blockPosition().offset(-200 + tryN * 160, 0, 200 + tryN * 90);
+					com.carlostm2.rpgmod.kingdom.Growth.nextSite(level, tryN % 2 == 0 ? gk : com.carlostm2.rpgmod.kingdom.Kingdom.UMBRA, gcap);
+					open = com.carlostm2.rpgmod.kingdom.Growth.sites();
+				}
 				com.carlostm2.rpgmod.kingdom.Growth.flushForTest();
 				int after = com.carlostm2.rpgmod.kingdom.Growth.sites();
 				RpgMod.LOGGER.info("SELFTEST chantier : {} -> {} chantier(s) ouvert(s) -> {} après achèvement, étape {}", before, open, after,
