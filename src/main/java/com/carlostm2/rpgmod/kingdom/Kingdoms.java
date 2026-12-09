@@ -225,7 +225,7 @@ public final class Kingdoms {
 			if (built.getOrDefault("v3_" + k.id, false)) {
 				// capitale déjà bâtie (monde plus ancien) : sa merveille arrive à la prochaine visite
 				BlockPos cc = capital(ow, k);
-				if (cc != null && !built.getOrDefault("merveille_" + k.id, false) && Landmarks.name(k) != null)
+				if (cc != null && !built.getOrDefault("faubourg_" + k.id, false) && Landmarks.name(k) != null)
 					for (ServerPlayer p : ow.players()) if (p.blockPosition().distSqr(cc.atY(p.getBlockY())) < 160 * 160) {
 						buildWonder(ow, k, cc);
 						com.carlostm2.rpgmod.event.Discoveries.register(ow, "capitale_" + k.id, cc);
@@ -263,9 +263,12 @@ public final class Kingdoms {
 
 	/** Bâtit la merveille d'un royaume à côté de sa capitale, et l'inscrit (carnet, état). */
 	public static void buildWonder(ServerLevel ow, Kingdom k, BlockPos capital) {
-		BlockPos w = Landmarks.build(ow, k, capital);
-		Map<String, Boolean> nb = new HashMap<>(((AttachmentTarget) ow).getAttachedOrCreate(BUILT));
+		Map<String, Boolean> was = ((AttachmentTarget) ow).getAttachedOrCreate(BUILT);
+		BlockPos w = was.getOrDefault("merveille_" + k.id, false) ? null : Landmarks.build(ow, k, capital);
+		if (Landmarks.name(k) != null && !was.getOrDefault("faubourg_" + k.id, false)) Suburbs.build(ow, k, capital);
+		Map<String, Boolean> nb = new HashMap<>(was);
 		nb.put("merveille_" + k.id, true);
+		nb.put("faubourg_" + k.id, true);
 		((AttachmentTarget) ow).setAttached(BUILT, nb);
 		if (w != null) {
 			com.carlostm2.rpgmod.event.Discoveries.register(ow, "merveille_" + k.id, w);
