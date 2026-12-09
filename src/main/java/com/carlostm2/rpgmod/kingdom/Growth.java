@@ -59,9 +59,6 @@ public final class Growth {
 			Plot.ATELIER, Plot.ENCLOS, Plot.ETAL, Plot.CHAMP};
 	static final String[] ZONE = {"Le Cœur", "Les Champs", "Les Confins"};
 
-	private Growth() {
-	}
-
 	public static void init() {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(Growth::tick);
 	}
