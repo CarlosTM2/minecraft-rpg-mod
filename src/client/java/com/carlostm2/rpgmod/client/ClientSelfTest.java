@@ -322,7 +322,7 @@ public final class ClientSelfTest {
 			case 119 -> server(mc, sp -> {
 				var l = (net.minecraft.server.level.ServerLevel) sp.level();
 				var a = com.carlostm2.rpgmod.event.WorldBoss.altar(l);
-				sp.teleportTo(l, a.getX() + 0.5, a.getY() + 3, a.getZ() - 13.5, java.util.Set.of(), 0f, 12f, false);
+				sp.teleportTo(l, a.getX() + 0.5, a.getY() + 9, a.getZ() - 26.5, java.util.Set.of(), 0f, 18f, false);
 				var m = com.carlostm2.rpgmod.event.WorldBoss.spawn(l);
 				if (m != null) m.setNoAi(true);
 				RpgMod.LOGGER.info("CLIENTTEST titan : autel {}, titan {}", a.toShortString(), m != null);

@@ -106,6 +106,20 @@ public final class WorldBoss {
 				for (int y = 1; y <= 8; y++) l.setBlock(p.offset(0, y, 0), Blocks.AIR.defaultBlockState(), 2);
 			}
 		}
+		// Dégage les arbres et le relief autour de la plate-forme (vue dégagée, pas de combat dans les feuilles).
+		for (int dx = -RADIUS - 8; dx <= RADIUS + 8; dx++)
+			for (int dz = -RADIUS - 8; dz <= RADIUS + 8; dz++) {
+				double d = Math.sqrt(dx * dx + dz * dz);
+				if (d <= RADIUS + 0.5 || d > RADIUS + 8) continue;
+				for (int y = 1; y <= 24; y++) {
+					BlockPos q = o.offset(dx, y, dz);
+					BlockState st = l.getBlockState(q);
+					if (st.isAir()) continue;
+					boolean tree = st.is(net.minecraft.tags.BlockTags.LOGS) || st.is(net.minecraft.tags.BlockTags.LEAVES) || st.canBeReplaced();
+					boolean ground = y <= (d - RADIUS) * 0.8 + 1;
+					if (tree || !ground) l.setBlock(q, Blocks.AIR.defaultBlockState(), 2);
+				}
+			}
 		for (int k = 0; k < 8; k++) {
 			double a = k * Math.PI / 4;
 			BlockPos b = o.offset((int) Math.round(Math.cos(a) * (RADIUS - 1)), 1, (int) Math.round(Math.sin(a) * (RADIUS - 1)));
