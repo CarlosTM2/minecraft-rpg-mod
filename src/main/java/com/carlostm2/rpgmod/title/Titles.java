@@ -153,9 +153,11 @@ public final class Titles {
 		t("elu_des_elements", "Élu des Éléments", L, false, "Réussir l'Épreuve des Éléments au Temple", b(Stat.VITALITE, 4, Stat.INTELLIGENCE, 4), p -> c(p, "epreuve_elements") >= 1);
 		t("explorateur", "Explorateur", R, false, "Découvrir 5 grands lieux de la région", b(Stat.AGILITE, 2, Stat.CHANCE, 2), p -> c(p, "decouvertes") >= 5);
 		t("cartographe_du_royaume", "Cartographe du royaume", E, false, "Découvrir tous les grands lieux de la région",
-				b(Stat.AGILITE, 3, Stat.CHANCE, 3, Stat.SAGESSE, 3), p -> c(p, "decouvertes") >= 9);
+				b(Stat.AGILITE, 3, Stat.CHANCE, 3, Stat.SAGESSE, 3), p -> c(p, "decouvertes") >= 10);
 		t("grand_voyageur", "Grand voyageur", ItemRarity.LEGENDAIRE, false, "Découvrir tous les lieux du monde, capitales et merveilles des royaumes comprises",
 				b(Stat.AGILITE, 5, Stat.CHANCE, 5, Stat.SAGESSE, 5), p -> c(p, "decouvertes") >= com.carlostm2.rpgmod.event.Discoveries.NAMES.size());
+		t("duelliste", "Duelliste", R, false, "Gagner un duel au Cercle des Duellistes", b(Stat.FORCE, 2, Stat.AGILITE, 2), p -> c(p, "duels_gagnes") >= 1);
+		t("maitre_d_armes", "Maître d'armes", L, true, "Gagner 25 duels", b(Stat.FORCE, 5, Stat.AGILITE, 5, Stat.VITALITE, 4), p -> c(p, "duels_gagnes") >= 25);
 		t("tueur_de_titan", "Tueur de titan", E, false, "Participer à la chute du Titan des Éléments", b(Stat.FORCE, 3, Stat.VITALITE, 3), p -> c(p, "titans") >= 1);
 		t("fleau_des_titans", "Fléau des titans", R, true, "Abattre 10 fois le Titan des Éléments", b(Stat.FORCE, 4, Stat.INTELLIGENCE, 4), p -> c(p, "titans") >= 10);
 		t("heros_de_la_semaine", "Héros de la semaine", E, false, "Terminer les trois défis d'une semaine", b(Stat.CHANCE, 3, Stat.SAGESSE, 3), p -> c(p, "hebdo") >= 1);

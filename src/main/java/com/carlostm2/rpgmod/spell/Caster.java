@@ -100,13 +100,15 @@ public final class Caster {
 	/** Ennemi touché par les zones : monstres, ou créatures qui ciblent un joueur. */
 	public static boolean isEnemy(LivingEntity e, Player caster) {
 		if (!isValidTarget(e, caster)) return false;
-		if (e instanceof Enemy) return true;
+		if (e instanceof Enemy || com.carlostm2.rpgmod.social.Duels.opponents(caster, e)) return true;
 		return e instanceof Mob m && m.getTarget() instanceof Player;
 	}
 
 	/** Cible acceptable pour un sort visé : tout sauf les joueurs, les animaux apprivoisés et les supports d'armure. */
 	public static boolean isValidTarget(LivingEntity e, Player caster) {
 		if (e == caster || !e.isAlive() || e.isRemoved()) return false;
+		// En duel, l'adversaire est une cible comme une autre.
+		if (e instanceof Player && caster != null && com.carlostm2.rpgmod.social.Duels.opponents(caster, e)) return true;
 		if (e instanceof Player || e instanceof ArmorStand || e instanceof com.carlostm2.rpgmod.mob.TurretEntity) return false;
 		return !(e instanceof OwnableEntity o && o.getOwner() != null);
 	}

@@ -46,6 +46,7 @@ public final class Discoveries {
 		NAMES.put("arene", "L'Arène des Champions");
 		NAMES.put("phare", "Le Phare des Brumes");
 		NAMES.put("ponton", "Le Ponton du Lac");
+		NAMES.put("duels", "Le Cercle des Duellistes");
 		for (var k : com.carlostm2.rpgmod.kingdom.Kingdom.values()) {
 			if (k == com.carlostm2.rpgmod.kingdom.Kingdom.ALDORIA) continue;
 			NAMES.put("capitale_" + k.id, k.name + ", capitale des " + k.people);

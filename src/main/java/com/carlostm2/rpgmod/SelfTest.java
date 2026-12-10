@@ -700,6 +700,40 @@ public final class SelfTest {
 						|| sell != null || mine == null || buyOwn == null || cancel != null || back != 3 || !jobTask)
 					error("social", new IllegalStateException(gc + "/" + gdep + "/" + sell + "/" + buyOwn + "/" + cancel + "/" + back));
 			}
+			// Duels : Cercle des Duellistes, deux duellistes, ciblage de l'adversaire, défaite sans mort, cote Elo.
+			{
+				var dc = fp.blockPosition().offset(90, 0, -90);
+				level.getChunk(dc.getX() >> 4, dc.getZ() >> 4);
+				int dyy = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, dc.getX(), dc.getZ()) + 1;
+				var dcenter = new net.minecraft.core.BlockPos(dc.getX(), dyy, dc.getZ());
+				for (Runnable r : com.carlostm2.rpgmod.world.DuelArena.steps(level, dcenter.getX(), dcenter.getY(), dcenter.getZ())) r.run();
+				boolean sand = level.getBlockState(dcenter.offset(4, -1, 0)).is(net.minecraft.world.level.block.Blocks.SAND)
+						|| level.getBlockState(dcenter.offset(4, -1, 0)).is(net.minecraft.world.level.block.Blocks.SANDSTONE);
+				var rival = FakePlayer.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("rival".getBytes()), "Rival"));
+				var dSaved = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp);
+				com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, com.carlostm2.rpgmod.rpg.RpgData.DEFAULT.withClass("guerrier").withProgress(100, 0, 0));
+				com.carlostm2.rpgmod.rpg.RpgAttachments.set(rival, com.carlostm2.rpgmod.rpg.RpgData.DEFAULT.withClass("mage").withProgress(100, 0, 0));
+				com.carlostm2.rpgmod.social.Duels.clear();
+				boolean before = com.carlostm2.rpgmod.social.Duels.opponents(fp, rival);
+				var duel = com.carlostm2.rpgmod.social.Duels.start(level, fp, rival, dcenter);
+				boolean frozen = !com.carlostm2.rpgmod.social.Duels.opponents(fp, rival);
+				// après le compte à rebours (on recule le départ), ils deviennent adversaires
+				com.carlostm2.rpgmod.social.Duels.clear();
+				duel = com.carlostm2.rpgmod.social.Duels.start(level, fp, rival, dcenter);
+				com.carlostm2.rpgmod.social.Duels.forceStarted(duel);
+				boolean opp = com.carlostm2.rpgmod.social.Duels.opponents(fp, rival) && com.carlostm2.rpgmod.spell.Caster.isEnemy(rival, fp);
+				int r0 = com.carlostm2.rpgmod.social.Duels.rank(level.getServer(), fp).rating();
+				com.carlostm2.rpgmod.social.Duels.end(duel, fp, "a battu");
+				int r1 = com.carlostm2.rpgmod.social.Duels.rank(level.getServer(), fp).rating();
+				int rr = com.carlostm2.rpgmod.social.Duels.rank(level.getServer(), rival).rating();
+				boolean after = com.carlostm2.rpgmod.social.Duels.inDuel(fp) || com.carlostm2.rpgmod.social.Duels.inDuel(rival);
+				com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, dSaved);
+				fp.teleportTo(level, dcenter.getX() - 90, dcenter.getY(), dcenter.getZ() + 90, java.util.Set.of(), 0f, 0f, false);
+				RpgMod.LOGGER.info("SELFTEST duels : lice de sable {}, adversaires avant {}, figés au départ {}, puis adversaires {}, cote {} -> {} (rival {}), terminé {}",
+						sand, before, frozen, opp, r0, r1, rr, !after);
+				if (!sand || before || !frozen || !opp || r1 != r0 + 16 || rr != 1000 - 16 || after)
+					error("duels", new IllegalStateException(sand + "/" + before + "/" + frozen + "/" + opp + "/" + r0 + "/" + r1 + "/" + rr));
+			}
 			// Faille : ouverture (terrain modifié), 3 vagues + gardien, coffre, puis restauration du terrain.
 			{
 				var at = fp.blockPosition().offset(60, 0, 60);

@@ -89,6 +89,9 @@ public final class DamageHooks {
 		HIT.remove();
 		float out = scaleInner(victim, level, src, amount);
 		LivingEntity attacker = attackerOf(victim, src);
+		// Duels : dégâts entre joueurs réduits de moitié (pas de mort en un sort).
+		if (attacker instanceof ServerPlayer ap && victim instanceof ServerPlayer && com.carlostm2.rpgmod.social.Duels.opponents(ap, victim))
+			out *= com.carlostm2.rpgmod.social.Duels.PVP_DAMAGE;
 		if (attacker instanceof ServerPlayer && out >= 0.5f && victim.isAlive() && !(victim instanceof ServerPlayer)) {
 			HitInfo h = HIT.get();
 			net.minecraft.network.chat.MutableComponent txt = net.minecraft.network.chat.Component.literal(

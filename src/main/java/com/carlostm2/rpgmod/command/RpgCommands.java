@@ -60,6 +60,32 @@ public final class RpgCommands {
 							com.carlostm2.rpgmod.social.Guilds.chat(ctx.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "message"));
 							return 1;
 						})))
+						.then(Commands.literal("duel")
+								.executes(ctx -> {
+									com.carlostm2.rpgmod.social.Duels.board(ctx.getSource().getPlayerOrException());
+									return 1;
+								})
+								.then(Commands.literal("defier").then(Commands.argument("joueur", net.minecraft.commands.arguments.EntityArgument.player()).executes(ctx ->
+										guildResult(ctx.getSource().getPlayerOrException(), com.carlostm2.rpgmod.social.Duels.challenge(ctx.getSource().getPlayerOrException(),
+												net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "joueur"))))))
+								.then(Commands.literal("accepter").executes(ctx ->
+										guildResult(ctx.getSource().getPlayerOrException(), com.carlostm2.rpgmod.social.Duels.accept(ctx.getSource().getPlayerOrException()))))
+								.then(Commands.literal("refuser").executes(ctx ->
+										guildResult(ctx.getSource().getPlayerOrException(), com.carlostm2.rpgmod.social.Duels.refuse(ctx.getSource().getPlayerOrException()))))
+								.then(Commands.literal("abandonner").executes(ctx ->
+										guildResult(ctx.getSource().getPlayerOrException(), com.carlostm2.rpgmod.social.Duels.forfeit(ctx.getSource().getPlayerOrException()))))
+								.then(Commands.literal("classement").executes(ctx -> {
+									com.carlostm2.rpgmod.social.Duels.board(ctx.getSource().getPlayerOrException());
+									return 1;
+								}))
+								.then(Commands.literal("construire").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
+									var sp = ctx.getSource().getPlayerOrException();
+									var l = ctx.getSource().getLevel();
+									var at = sp.blockPosition();
+									for (Runnable r : com.carlostm2.rpgmod.world.DuelArena.steps(l, at.getX(), at.getY(), at.getZ())) r.run();
+									ctx.getSource().sendSuccess(() -> Component.literal("Cercle des Duellistes construit ici."), true);
+									return 1;
+								})))
 						.then(Commands.literal("hdv")
 								.then(Commands.literal("vendre").then(Commands.argument("prix", IntegerArgumentType.integer(1)).executes(ctx ->
 										guildResult(ctx.getSource().getPlayerOrException(), com.carlostm2.rpgmod.social.AuctionHouse.sell(ctx.getSource().getPlayerOrException(),

@@ -645,6 +645,9 @@ public final class Region {
 		int px = -150, pz = -48, py = h(px, pz) + 1;
 		steps.addAll(Pantheon.steps(l, cx + px, py, cz + pz));
 		steps.add(() -> Pantheon.path(l, cx + px, cz, -5, pz + Pantheon.R + 4));
+		// Cercle des Duellistes au sud-ouest : duels 1 contre 1.
+		int dax = -135, daz = 120, day = h(dax, daz) + 1;
+		steps.addAll(DuelArena.steps(l, cx + dax, day, cz + daz));
 		// Une grotte à la Wynncraft dans la campagne est (butte, galerie de mine, salle, coffres à paliers).
 		// Une grotte de chaque thème, à entrée sculptée, au sud-est et au nord-est (positions choisies pour le thème voulu).
 		int[][] caveSpots = {{178, 92}, {150, 200}, {205, -60}, {120, -175}};
@@ -695,6 +698,7 @@ public final class Region {
 		views.add(new double[]{cx - 40.5, h(-40, -130) + 40, cz - 120.5, 130, 28});
 		views.add(new double[]{cx - 100.5, h(-100, -175) + 3, cz - 166.5, 180, -12});
 		views.add(new double[]{cx - 99.5, h(-100, -175) + 2.6, cz - 175 + 28.5, 180, 8});
+		views.add(new double[]{cx - 135.5, h(-135, 120) + 16, cz + 120 - 30.5, 0, 32});
 		// vue d'ensemble en dernier : les chunks lointains ont eu le temps de charger
 		int cgy = citadelGround, cT = cgy + Citadel.RISE;
 		views.add(new double[]{cx + 0.5, cgy + 70, cz + 205.5, 0, 25});
