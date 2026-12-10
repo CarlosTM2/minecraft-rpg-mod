@@ -51,7 +51,7 @@ public final class Talents {
 			.copyOnDeath()
 			.syncWith(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8, AttachmentSyncPredicate.targetOnly()));
 
-	private static final Map<RpgClass, List<Talent>> TREES = new LinkedHashMap<>();
+	private static final Map<RpgClass, List<Talent>> TREES = new java.util.concurrent.ConcurrentHashMap<>();
 
 	private Talents() {
 	}
