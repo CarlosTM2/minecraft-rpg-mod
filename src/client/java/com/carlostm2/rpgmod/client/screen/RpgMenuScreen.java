@@ -113,6 +113,22 @@ public class RpgMenuScreen extends Screen {
 
 	@Override
 	protected void init() {
+		initInner();
+		hideOffscreen();
+	}
+
+	/**
+	 * Un bouton entièrement hors de l'écran (petite fenêtre, grande échelle d'interface) ferait planter le rendu
+	 * (zone de découpe de hauteur nulle) : on le cache.
+	 */
+	private void hideOffscreen() {
+		for (var c : children()) {
+			if (c instanceof net.minecraft.client.gui.components.AbstractWidget w
+					&& (w.getY() + w.getHeight() <= 1 || w.getY() >= height - 1 || w.getX() >= width - 1 || w.getX() + w.getWidth() <= 1)) w.visible = false;
+		}
+	}
+
+	private void initInner() {
 		left = (width - W) / 2;
 		// Deux rangées d'onglets au-dessus du panneau (30 px) : on décale le panneau vers le bas si besoin.
 		top = Math.max(36, (height - H) / 2 + 18);
