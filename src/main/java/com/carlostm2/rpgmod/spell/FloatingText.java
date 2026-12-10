@@ -57,6 +57,9 @@ public final class FloatingText {
 		acc.rpgmod$setBillboardConstraints(Display.BillboardConstraints.CENTER);
 		acc.rpgmod$setPosRotInterpolationDuration(3);
 		acc.rpgmod$setViewRange(0.6f);
+		// Un peu plus grand que le texte de base, pour rester lisible en combat.
+		acc.rpgmod$setTransformation(new com.mojang.math.Transformation(new org.joml.Vector3f(), new org.joml.Quaternionf(),
+				new org.joml.Vector3f(1.4f, 1.4f, 1.4f), new org.joml.Quaternionf()));
 		Visual.track(d, true);
 		level.addFreshEntity(d);
 		shown++;

@@ -301,7 +301,15 @@ public final class ClientSelfTest {
 				RpgMod.LOGGER.info("CLIENTTEST combat élémentaire : {} cibles, réactions {}, textes {}", zs.size(),
 						com.carlostm2.rpgmod.rpg.Reactions.triggered, com.carlostm2.rpgmod.spell.FloatingText.shown);
 			});
-			case 106 -> shot(mc, "13_combat_elementaire");
+			case 106 -> {
+				int texts = 0, hurt = 0;
+				for (var e : mc.level.entitiesForRendering()) {
+					if (e instanceof net.minecraft.world.entity.Display.TextDisplay) texts++;
+					if (e instanceof net.minecraft.world.entity.monster.zombie.Zombie z && z.hurtTime > 0) hurt++;
+				}
+				RpgMod.LOGGER.info("CLIENTTEST combat vu par le client : {} textes flottants, {} zombies touchés", texts, hurt);
+				shot(mc, "13_combat_elementaire");
+			}
 			case 108 -> server(mc, sp -> {
 				var l = (net.minecraft.server.level.ServerLevel) sp.level();
 				for (var e : l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(30))) e.discard();
