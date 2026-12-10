@@ -336,11 +336,12 @@ public final class ClientSelfTest {
 			// Sanctuaire de l'Éveil, bâti au point d'apparition à l'arrivée du joueur : vue plongeante.
 			case 143 -> server(mc, sp -> {
 				var l = (net.minecraft.server.level.ServerLevel) sp.level();
-				var sp0 = l.getRespawnData().pos();
-				int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sp0.getX(), sp0.getZ());
-				sp.teleportTo(l, sp0.getX() + 0.5, y + 14, sp0.getZ() - 30.5, java.util.Set.of(), 0f, 28f, false);
+				// Le point d'apparition du monde de test est occupé par la capitale d'essai : on bâtit le sanctuaire à l'écart.
+				var sp0 = sp.blockPosition().offset(-420, 0, 380);
+				int y = com.carlostm2.rpgmod.world.SpawnSanctuary.build(l, sp0.getX(), sp0.getZ());
+				sp.teleportTo(l, sp0.getX() + 0.5, y + 15, sp0.getZ() - 31.5, java.util.Set.of(), 0f, 26f, false);
 			});
-			case 149 -> shot(mc, "16_sanctuaire_eveil");
+			case 157 -> shot(mc, "16_sanctuaire_eveil");
 			default -> {
 				if (REGION_ONLY && t >= 160) {
 					// Passage « région » : seulement la région de 500 × 500 et ses vues.
