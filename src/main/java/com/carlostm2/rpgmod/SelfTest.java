@@ -739,14 +739,25 @@ public final class SelfTest {
 				int before = com.carlostm2.rpgmod.kingdom.Growth.sites();
 				int open = before;
 				// Le monde de test change à chaque lancement : si le terrain est impropre (eau, pente), on essaie ailleurs.
-				for (int tryN = 0; tryN < 4 && open == before; tryN++) {
-					var gcap = fp.blockPosition().offset(-200 + tryN * 160, 0, 200 + tryN * 90);
-					com.carlostm2.rpgmod.kingdom.Growth.nextSite(level, tryN % 2 == 0 ? gk : com.carlostm2.rpgmod.kingdom.Kingdom.UMBRA, gcap);
+				var kings = com.carlostm2.rpgmod.kingdom.Kingdom.values();
+				int tryN = 0;
+				for (int cand = 0; cand < 24 && open == before && tryN < kings.length; cand++) {
+					var gcap = fp.blockPosition().offset(-300 + (cand % 6) * 160, 0, 250 + (cand / 6) * 160);
+					// on ne garde qu'un centre dont l'anneau des parcelles est surtout de la terre ferme
+					int land = 0;
+					for (int a = 0; a < 8; a++) {
+						int qx = gcap.getX() + (int) (Math.cos(a * Math.PI / 4) * 64), qz = gcap.getZ() + (int) (Math.sin(a * Math.PI / 4) * 64);
+						level.getChunk(qx >> 4, qz >> 4);
+						int qy = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, qx, qz);
+						if (!level.getBlockState(new net.minecraft.core.BlockPos(qx, qy - 1, qz)).is(net.minecraft.world.level.block.Blocks.WATER)) land++;
+					}
+					if (land < 7) continue;
+					com.carlostm2.rpgmod.kingdom.Growth.nextSite(level, kings[tryN++], gcap);
 					open = com.carlostm2.rpgmod.kingdom.Growth.sites();
 				}
 				com.carlostm2.rpgmod.kingdom.Growth.flushForTest();
 				int after = com.carlostm2.rpgmod.kingdom.Growth.sites();
-				RpgMod.LOGGER.info("SELFTEST chantier : {} -> {} chantier(s) ouvert(s) -> {} après achèvement, étape {}", before, open, after,
+				RpgMod.LOGGER.info("SELFTEST chantier : {} -> {} chantier(s) ouvert(s) -> {} après achèvement ({} essai(s)), étape {}", before, open, after, tryN,
 						com.carlostm2.rpgmod.kingdom.Growth.stage(level, gk));
 				if (open != before + 1 || after != 0) error("chantier", new IllegalStateException(before + "/" + open + "/" + after));
 			}
