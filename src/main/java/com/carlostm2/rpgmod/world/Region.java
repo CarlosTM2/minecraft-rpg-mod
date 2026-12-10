@@ -645,9 +645,8 @@ public final class Region {
 		int px = -150, pz = -48, py = h(px, pz) + 1;
 		steps.addAll(Pantheon.steps(l, cx + px, py, cz + pz));
 		steps.add(() -> Pantheon.path(l, cx + px, cz, -5, pz + Pantheon.R + 4));
-		// Cercle des Duellistes au sud-ouest : duels 1 contre 1.
-		int dax = -135, daz = 120, day = h(dax, daz) + 1;
-		steps.addAll(DuelArena.steps(l, cx + dax, day, cz + daz));
+		// Le Cercle des Duellistes n'est plus posé automatiquement : son emplacement sera choisi plus tard
+		// (/rpg duel construire, à l'endroit voulu).
 		// Une grotte à la Wynncraft dans la campagne est (butte, galerie de mine, salle, coffres à paliers).
 		// Une grotte de chaque thème, à entrée sculptée, au sud-est et au nord-est (positions choisies pour le thème voulu).
 		int[][] caveSpots = {{178, 92}, {150, 200}, {205, -60}, {120, -175}};

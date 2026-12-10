@@ -60,6 +60,22 @@ public final class RpgCommands {
 							com.carlostm2.rpgmod.social.Guilds.chat(ctx.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "message"));
 							return 1;
 						})))
+						.then(Commands.literal("reactions")
+								.executes(ctx -> {
+									boolean solo = com.carlostm2.rpgmod.rpg.Reactions.solo(ctx.getSource().getLevel());
+									ctx.getSource().sendSuccess(() -> Component.literal("Réactions élémentaires : mode " + (solo ? "solo (arme + sorts d'un même joueur)" : "groupe (entre joueurs différents)")), false);
+									return 1;
+								})
+								.then(Commands.literal("groupe").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
+									com.carlostm2.rpgmod.rpg.Reactions.setSolo(ctx.getSource().getLevel(), false);
+									ctx.getSource().sendSuccess(() -> Component.literal("Réactions : seulement entre joueurs différents."), true);
+									return 1;
+								}))
+								.then(Commands.literal("solo").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
+									com.carlostm2.rpgmod.rpg.Reactions.setSolo(ctx.getSource().getLevel(), true);
+									ctx.getSource().sendSuccess(() -> Component.literal("Réactions : aussi entre l'arme et les sorts d'un même joueur."), true);
+									return 1;
+								})))
 						.then(Commands.literal("duel")
 								.executes(ctx -> {
 									com.carlostm2.rpgmod.social.Duels.board(ctx.getSource().getPlayerOrException());
@@ -78,6 +94,15 @@ public final class RpgCommands {
 									com.carlostm2.rpgmod.social.Duels.board(ctx.getSource().getPlayerOrException());
 									return 1;
 								}))
+								.then(Commands.literal("construire")
+										.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+										.executes(ctx -> {
+											var sp = ctx.getSource().getPlayerOrException();
+											var pos = sp.blockPosition();
+											for (Runnable r : com.carlostm2.rpgmod.world.DuelArena.steps(ctx.getSource().getLevel(), pos.getX(), pos.getY(), pos.getZ())) r.run();
+											ctx.getSource().sendSuccess(() -> Component.literal("Cercle des Duellistes construit ici (" + pos.toShortString() + ")."), true);
+											return 1;
+										}))
 								.then(Commands.literal("construire").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
 									var sp = ctx.getSource().getPlayerOrException();
 									var l = ctx.getSource().getLevel();

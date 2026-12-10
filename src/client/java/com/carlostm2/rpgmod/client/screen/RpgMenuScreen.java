@@ -450,8 +450,7 @@ public class RpgMenuScreen extends Screen {
 		var act = com.carlostm2.rpgmod.rpg.ElementStats.active(player());
 		if (act[0] == null && act[1] == null) return "Éléments";
 		if (act[0] == null || act[1] == null) return "Élément : " + (act[0] != null ? act[0] : act[1]).displayName;
-		var r = com.carlostm2.rpgmod.rpg.Reactions.of(act[0], act[1]);
-		return act[0].displayName + " + " + act[1].displayName + (r == null ? "" : " → " + r.displayName);
+		return "Sorts : " + act[0].displayName + " · Arme : " + act[1].displayName;
 	}
 
 	private void drawElements(GuiGraphicsExtractor g, int x, int y, RpgData d, int mx, int my) {
@@ -486,7 +485,7 @@ public class RpgMenuScreen extends Screen {
 						Component.literal(com.carlostm2.rpgmod.rpg.ElementStats.classElement(RpgAttachments.get(player()).clazz().orElse(null)) == com.carlostm2.rpgmod.rpg.Element.values()[i]
 								? "★ Élément de prédilection de ta classe : +10 % de dégâts si tu le choisis." : "Tu peux le choisir même s'il n'est pas celui de ta classe (★).")
 								.withStyle(ChatFormatting.GOLD),
-						Component.literal("Tes sorts utilisent ton élément ; ton arme peut en porter un second (ligne élémentaire). Deux éléments différents = réactions.")
+						Component.literal("Tes sorts utilisent ton élément ; ton arme peut en porter un second (ligne élémentaire). Réactions : avec l'élément d'un autre joueur.")
 								.withStyle(ChatFormatting.DARK_AQUA),
 						Component.literal(elementWheelLine(com.carlostm2.rpgmod.rpg.Element.values()[i])).withStyle(ChatFormatting.YELLOW),
 						Component.literal("Stat liée : " + com.carlostm2.rpgmod.rpg.Element.values()[i].affinity.displayName

@@ -94,6 +94,22 @@ public final class Reactions {
 		return m != null && now - m.tick <= MARK_TICKS ? m.element : null;
 	}
 
+	/**
+	 * Mode des réactions : en « groupe » (par défaut), seule la marque posée par UN AUTRE joueur réagit — chaque joueur
+	 * garde un seul élément et les réactions deviennent un jeu d'équipe. En « solo », le même joueur peut aussi
+	 * combiner l'élément de son arme et celui de ses sorts. Réglable par /rpg reactions groupe|solo.
+	 */
+	public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Boolean> SOLO = net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(
+			com.carlostm2.rpgmod.RpgMod.id("reactions_solo"), b -> b.persistent(com.mojang.serialization.Codec.BOOL).initializer(() -> false));
+
+	public static boolean solo(ServerLevel l) {
+		return ((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) l.getServer().overworld()).getAttachedOrElse(SOLO, false);
+	}
+
+	public static void setSolo(ServerLevel l, boolean v) {
+		((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) l.getServer().overworld()).setAttached(SOLO, v);
+	}
+
 	private static final ThreadLocal<Boolean> BUSY = ThreadLocal.withInitial(() -> false);
 
 	/**
@@ -106,7 +122,7 @@ public final class Reactions {
 		long now = level.getGameTime();
 		Mark m = MARKS.get(victim.getUUID());
 		if (MARKS.size() > 2048) MARKS.entrySet().removeIf(e -> now - e.getValue().tick > MARK_TICKS);
-		if (m == null || now - m.tick > MARK_TICKS || m.element == el) {
+		if (m == null || now - m.tick > MARK_TICKS || m.element == el || (!solo(level) && m.by.equals(p.getUUID()))) {
 			MARKS.put(victim.getUUID(), new Mark(el, now, p.getUUID()));
 			return null;
 		}

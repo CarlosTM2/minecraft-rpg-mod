@@ -264,6 +264,7 @@ public final class ClientSelfTest {
 				var l = (net.minecraft.server.level.ServerLevel) sp.level();
 				for (var e : l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(30))) e.discard();
 				com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(sp, com.carlostm2.rpgmod.rpg.Element.FEU);
+				com.carlostm2.rpgmod.rpg.Reactions.setSolo(l, true); // un seul joueur : on montre le mode solo
 				var sword = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
 				sword.set(com.carlostm2.rpgmod.item.RpgItems.DATA, new com.carlostm2.rpgmod.item.RpgItemData("rare", 60, java.util.Map.of("DEG_FOUDRE", 30)));
 				sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, sword);

@@ -541,10 +541,17 @@ public final class SelfTest {
 				dummy.setPos(fp.getX() + 3, fp.getY(), fp.getZ());
 				dummy.setNoAi(true);
 				level.addFreshEntity(dummy);
+				// Mode groupe (par défaut) : un même joueur ne déclenche pas de réaction avec deux éléments.
+				com.carlostm2.rpgmod.rpg.Reactions.clear();
+				com.carlostm2.rpgmod.rpg.Reactions.hit(fp, dummy, com.carlostm2.rpgmod.rpg.Element.FEU, 10);
+				var groupSame = com.carlostm2.rpgmod.rpg.Reactions.hit(fp, dummy, com.carlostm2.rpgmod.rpg.Element.EAU, 10);
+				// Mode solo : arme + sorts d'un même joueur.
+				com.carlostm2.rpgmod.rpg.Reactions.setSolo(level, true);
 				com.carlostm2.rpgmod.rpg.Reactions.clear();
 				var r1 = com.carlostm2.rpgmod.rpg.Reactions.hit(fp, dummy, com.carlostm2.rpgmod.rpg.Element.FEU, 10);
 				var r2 = com.carlostm2.rpgmod.rpg.Reactions.hit(fp, dummy, com.carlostm2.rpgmod.rpg.Element.EAU, 10);
 				var r3 = com.carlostm2.rpgmod.rpg.Reactions.hit(fp, dummy, com.carlostm2.rpgmod.rpg.Element.EAU, 10);
+				com.carlostm2.rpgmod.rpg.Reactions.setSolo(level, false);
 				var eclipse = com.carlostm2.rpgmod.rpg.Reactions.of(com.carlostm2.rpgmod.rpg.Element.OMBRE, com.carlostm2.rpgmod.rpg.Element.LUMIERE);
 				int wkBefore = com.carlostm2.rpgmod.spell.FloatingText.shown;
 				com.carlostm2.rpgmod.spell.FloatingText.show(level, dummy.position().add(0, 2, 0), net.minecraft.network.chat.Component.literal("12 FAIBLE !"), 10);
@@ -552,6 +559,7 @@ public final class SelfTest {
 				dummy.discard();
 				RpgMod.LOGGER.info("SELFTEST réactions : {} paires sur 21, feu puis eau -> {} puis {}, eau seule -> {}, ombre+lumière {}, textes flottants {}",
 						pairs, r1, r2, r3, eclipse, texts);
+				if (groupSame != null) error("réactions en mode groupe", new IllegalStateException("même joueur : " + groupSame));
 				if (pairs != 21 || r1 != null || r2 != com.carlostm2.rpgmod.rpg.Reactions.Reaction.VAPEUR || r3 != null
 						|| eclipse != com.carlostm2.rpgmod.rpg.Reactions.Reaction.ECLIPSE || com.carlostm2.rpgmod.spell.FloatingText.shown != wkBefore + 1 || texts < 1)
 					error("réactions élémentaires", new IllegalStateException(pairs + "/" + r1 + "/" + r2 + "/" + r3 + "/" + texts));
