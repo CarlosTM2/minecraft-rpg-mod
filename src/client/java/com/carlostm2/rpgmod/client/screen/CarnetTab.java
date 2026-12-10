@@ -22,7 +22,7 @@ final class CarnetTab {
 	private static final int PER_PAGE = 36;
 
 	void init(int left, int top, int w, Consumer<Button> add, Runnable rebuild) {
-		String[] names = {"Lieux", "Chasse", "Semaine"};
+		String[] names = {"Lieux", "Chasse", "Semaine", "Guide"};
 		for (int i = 0; i < names.length; i++) {
 			final int k = i;
 			add.accept(Button.builder(Component.literal(names[i]), b -> {
@@ -31,17 +31,44 @@ final class CarnetTab {
 				rebuild.run();
 			}).bounds(left + 12 + i * 64, top + 30, 60, 14).build());
 		}
-		if (section == 1) {
+		if (section == 1 || section == 3) {
 			add.accept(Button.builder(Component.literal("<"), b -> {
 				page = Math.max(0, page - 1);
 				rebuild.run();
 			}).bounds(left + w - 60, top + 30, 20, 14).build());
 			add.accept(Button.builder(Component.literal(">"), b -> {
-				page = Math.min(Math.max(0, (species().size() - 1) / PER_PAGE), page + 1);
+				int max = section == 3 ? GUIDE.length - 1 : Math.max(0, (species().size() - 1) / PER_PAGE);
+				page = Math.min(max, page + 1);
 				rebuild.run();
 			}).bounds(left + w - 36, top + 30, 20, 14).build());
 		}
 	}
+
+	/** Guide du joueur : une page par système (titre, lignes). */
+	static final String[][] GUIDE = {
+			{"Éléments", "Au niveau 50, tu choisis UN élément (menu Personnage).", "Tes sorts frappent avec cet élément.",
+					"Ton arme peut porter un 2e élément (ligne « dégâts X ») : il sert", "à tes coups au corps à corps.",
+					"★ = élément de prédilection de ta classe : +10 % s'il est choisi.", "Cycle : Feu > Vent > Terre > Foudre > Eau > Feu (+25 % / -20 %),",
+					"Lumière et Ombre se battent l'une l'autre.", "Chaque élément est lié à une stat (Feu = Intelligence…)."},
+			{"Réactions", "Frappe une cible avec un élément, puis avec un AUTRE dans les 5 s :", "une réaction se déclenche (✦ au-dessus de la cible).",
+					"Solo : épée de Foudre puis sort de Feu = Surchauffe.", "Groupe : chacun apporte son élément.",
+					"Feu+Eau Vapeur · Eau+Foudre Électrocution · Eau+Vent Blizzard", "Feu+Vent Tornade · Terre+Foudre Surcharge · Lumière+Ombre Éclipse",
+					"Lumière + autre : Purification · Ombre + autre : Corruption.", "Le détail est dans l'infobulle de chaque élément."},
+			{"Résistances", "Chaque élément a sa résistance (chiffre sous son icône).", "Ton élément : +15 % contre lui-même, -10 % contre celui qui le bat.",
+					"Les objets peuvent avoir des malus (en rouge) en échange", "d'un bonus plus fort. La rune de purification les efface.",
+					"Donjons élémentaires : leurs créatures résistent à leur élément", "(+40 %) et craignent celui qui le bat (-30 %).",
+					"L'élément du donjon est écrit sur sa clé."},
+			{"Talents", "1 point tous les 15 niveaux (onglet Talents).", "Maîtrise et Célérité visent un sort précis de ta classe.",
+					"Économie, Harmonie, Polyvalence et Ultime touchent tous tes sorts.", "La clé de voûte (dernière ligne) demande 6 points dépensés :",
+					"c'est l'effet propre à ta classe.", "Réinitialisation gratuite à tout moment."},
+			{"Fin de jeu", "Titan des Éléments : toutes les 2 h sur son autel (annoncé 5 min avant).",
+					"Fais au moins 3 % de ses dégâts pour ta part de butin.", "Raid du Sanctuaire : sors des cercles, et perce les boucliers",
+					"avec l'élément qui bat celui du boss (il change toutes les 12 s).", "Panoplies élémentaires (niv. 150) : 4 pièces = gros bonus",
+					"dans un élément, malus contre celui qui le bat.", "Défis de la semaine : onglet Carnet, section Semaine."},
+			{"Villes et social", "Clic droit sur un habitant de parcelle (★ dans son nom) :",
+					"avec les ressources, il améliore son bâtiment ; sinon il te", "donne la production du jour. Accroupi : le détail.",
+					"Guildes : /rpg guilde creer <nom>, banque commune, +5 à +10 % d'XP", "quand un membre est proche. /rpg g pour parler à ta guilde.",
+					"Hôtel des ventes : /rpg hdv vendre <prix> (objet en main),", "puis onglet Ventes pour acheter."}};
 
 	/** Espèces hostiles du mod (ordre du registre). */
 	static List<EntityType<?>> species() {
@@ -85,6 +112,11 @@ final class CarnetTab {
 					if (k > 0) g.text(font, "×" + k, x + 96, y, k >= 100 ? 0xFFF4D03F : 0xFF9A9384, false);
 				}
 				g.text(font, "Page " + (page + 1) + "/" + Math.max(1, (all.size() + PER_PAGE - 1) / PER_PAGE), left + w - 110, top + h - 20, 0xFF9A9384, false);
+			}
+			case 3 -> {
+				String[] pg = GUIDE[Math.min(page, GUIDE.length - 1)];
+				s.panelPublic(g, left + 8, top + 48, left + w - 8, top + h - 8, "Guide — " + pg[0] + " (" + (page + 1) + "/" + GUIDE.length + ")");
+				for (int i = 1; i < pg.length; i++) g.text(font, pg[i], left + 18, top + 56 + i * 15, 0xFFEDE6D6, false);
 			}
 			default -> {
 				var cs = Weekly.current();

@@ -20,7 +20,7 @@ import java.util.UUID;
  */
 public final class FloatingText {
 	/** Pas plus d'un chiffre toutes les 2 ticks par cible (dégâts sur la durée, rafales). */
-	private static final Map<UUID, Long> LAST = new HashMap<>();
+	private static final Map<UUID, long[]> SLOTS = new HashMap<>();
 	public static int shown;
 
 	private FloatingText() {
@@ -28,12 +28,17 @@ public final class FloatingText {
 
 	public static void damage(ServerLevel level, LivingEntity victim, Component text) {
 		long now = level.getGameTime();
-		Long last = LAST.get(victim.getUUID());
-		if (last != null && now - last < 2) return;
-		LAST.put(victim.getUUID(), now);
-		if (LAST.size() > 512) LAST.clear();
+		// Au plus 3 chiffres par cible toutes les 2 ticks, empilés (coup d'arme + sort dans le même instant).
+		long[] st = SLOTS.computeIfAbsent(victim.getUUID(), k -> new long[]{-10, 0});
+		if (now - st[0] >= 2) {
+			st[0] = now;
+			st[1] = 0;
+		}
+		if (st[1] >= 3) return;
+		int stack = (int) st[1]++;
+		if (SLOTS.size() > 512) SLOTS.clear();
 		var r = victim.getRandom();
-		Vec3 at = new Vec3(victim.getX() + (r.nextDouble() - 0.5) * 0.8, victim.getY() + victim.getBbHeight() + 0.2,
+		Vec3 at = new Vec3(victim.getX() + (r.nextDouble() - 0.5) * 0.8, victim.getY() + victim.getBbHeight() + 0.2 + stack * 0.3,
 				victim.getZ() + (r.nextDouble() - 0.5) * 0.8);
 		show(level, at, text, 18);
 	}

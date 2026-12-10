@@ -253,14 +253,61 @@ public final class ClientSelfTest {
 				RpgMod.LOGGER.info("CLIENTTEST faille : {}", g.pos);
 			});
 			case 85 -> shot(mc, "11b_faille");
-			case 86 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.CARNET));
-			case 88 -> shot(mc, "12_carnet");
-			case 89 -> {
+			case 87 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.CARNET));
+			case 94 -> shot(mc, "12_carnet");
+			case 95 -> {
 				mc.gui.setScreen(new HoldScreen());
 				mc.options.setCameraType(CameraType.FIRST_PERSON);
 			}
+			case 96 -> server(mc, sp -> {
+				// Combat élémentaire : 3 zombies à l'aura du Vent devant le joueur, élément Feu, épée de Foudre.
+				var l = (net.minecraft.server.level.ServerLevel) sp.level();
+				for (var e : l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(30))) e.discard();
+				com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(sp, com.carlostm2.rpgmod.rpg.Element.FEU);
+				var sword = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
+				sword.set(com.carlostm2.rpgmod.item.RpgItems.DATA, new com.carlostm2.rpgmod.item.RpgItemData("rare", 60, java.util.Map.of("DEG_FOUDRE", 30)));
+				sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, sword);
+				sp.setXRot(10);
+				var look = net.minecraft.world.phys.Vec3.directionFromRotation(0, sp.getYRot());
+				var side = new net.minecraft.world.phys.Vec3(-look.z, 0, look.x);
+				for (int i = 0; i < 3; i++) {
+					var z = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(l, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+					var at = sp.position().add(look.scale(4.5)).add(side.scale((i - 1) * 2.2));
+					z.setPos(at.x, sp.getY(), at.z);
+					z.setNoAi(true);
+					z.setYRot(sp.getYRot() + 180);
+					z.setYHeadRot(sp.getYRot() + 180);
+					com.carlostm2.rpgmod.rpg.RpgAttachments.setAura(z, com.carlostm2.rpgmod.rpg.Element.VENT);
+					z.addTag("rpgmod_combat_test");
+					l.addFreshEntity(z);
+				}
+			});
+			case 98, 101, 104 -> server(mc, sp -> {
+				var l = (net.minecraft.server.level.ServerLevel) sp.level();
+				var zs = l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(10), e -> e.entityTags().contains("rpgmod_combat_test"));
+				for (var z : zs) {
+					// coup d'épée (Foudre, pose la marque) puis sort (Feu) : Surchauffe, et « FAIBLE ! » car le Feu bat le Vent
+					z.damageCooldownTime = 0;
+					z.hurtServer(l, sp.damageSources().playerAttack(sp), 6f);
+					z.damageCooldownTime = 0;
+					com.carlostm2.rpgmod.spell.Caster.SPELL_DAMAGE.set(true);
+					try {
+						z.hurtServer(l, l.damageSources().indirectMagic(sp, sp), 9f);
+					} finally {
+						com.carlostm2.rpgmod.spell.Caster.SPELL_DAMAGE.set(false);
+					}
+					z.setHealth(z.getMaxHealth());
+				}
+				RpgMod.LOGGER.info("CLIENTTEST combat élémentaire : {} cibles, réactions {}, textes {}", zs.size(),
+						com.carlostm2.rpgmod.rpg.Reactions.triggered, com.carlostm2.rpgmod.spell.FloatingText.shown);
+			});
+			case 106 -> shot(mc, "13_combat_elementaire");
+			case 108 -> server(mc, sp -> {
+				var l = (net.minecraft.server.level.ServerLevel) sp.level();
+				for (var e : l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(30))) e.discard();
+			});
 			default -> {
-				if (REGION_ONLY && t >= 90) {
+				if (REGION_ONLY && t >= 120) {
 					// Passage « région » : seulement la région de 500 × 500 et ses vues.
 					if (!regionShown) regionStep(mc);
 					else if (!done) {
@@ -272,8 +319,8 @@ public final class ClientSelfTest {
 					}
 					return;
 				}
-				if (t >= 90 && t < 90 + SHOW) showStep(mc, t - 90);
-				int d0 = 90 + SHOW;
+				if (t >= 120 && t < 120 + SHOW) showStep(mc, t - 120);
+				int d0 = 120 + SHOW;
 				if (t >= d0 && t < d0 + DUNGEON_SHOTS.length * 260) dungeonStep(mc, t - d0);
 				int rEnd = d0 + DUNGEON_SHOTS.length * 260 + 5;
 				if (t == rEnd) {
