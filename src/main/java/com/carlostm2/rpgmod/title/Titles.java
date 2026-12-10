@@ -161,8 +161,6 @@ public final class Titles {
 		t("tueur_de_titan", "Tueur de titan", E, false, "Participer à la chute du Titan des Éléments", b(Stat.FORCE, 3, Stat.VITALITE, 3), p -> c(p, "titans") >= 1);
 		t("fleau_des_titans", "Fléau des titans", R, true, "Abattre 10 fois le Titan des Éléments", b(Stat.FORCE, 4, Stat.INTELLIGENCE, 4), p -> c(p, "titans") >= 10);
 		t("heros_de_la_semaine", "Héros de la semaine", E, false, "Terminer les trois défis d'une semaine", b(Stat.CHANCE, 3, Stat.SAGESSE, 3), p -> c(p, "hebdo") >= 1);
-		t("alchimiste_elementaire", "Alchimiste élémentaire", R, false, "Déclencher 50 réactions élémentaires", b(Stat.INTELLIGENCE, 2, Stat.CHANCE, 2), p -> c(p, "reactions") >= 50);
-		t("maitre_des_elements", "Maître des éléments", E, true, "Déclencher 500 réactions élémentaires", b(Stat.INTELLIGENCE, 3, Stat.AGILITE, 3), p -> c(p, "reactions") >= 500);
 		t("gardien_des_failles", "Gardien des failles", R, false, "Refermer 5 failles dimensionnelles", b(Stat.INTELLIGENCE, 2, Stat.SAGESSE, 2), p -> c(p, "failles") >= 5);
 		t("fleau_des_failles", "Fléau des failles", E, false, "Refermer 25 failles dimensionnelles", b(Stat.INTELLIGENCE, 4, Stat.SAGESSE, 4, Stat.VITALITE, 2), p -> c(p, "failles") >= 25);
 		t("gladiateur", "Gladiateur", R, false, "Remporter 5 fois l'Arène des Champions", b(Stat.FORCE, 2, Stat.VITALITE, 2), p -> c(p, "arene") >= 5);

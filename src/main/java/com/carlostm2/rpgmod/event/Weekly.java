@@ -36,7 +36,7 @@ public final class Weekly {
 	}
 
 	public static final List<Challenge> POOL = List.of(
-			new Challenge("reactions", "Déclencher %d réactions élémentaires", 100),
+			new Challenge("duels_gagnes", "Gagner %d duels au Cercle des Duellistes", 3),
 			new Challenge("donjons", "Terminer %d donjons", 5),
 			new Challenge("failles", "Refermer %d failles dimensionnelles", 3),
 			new Challenge("raids", "Réussir %d raid", 1),

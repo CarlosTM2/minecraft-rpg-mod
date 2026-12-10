@@ -107,8 +107,13 @@ public final class Shop {
 				{Treasure.FIOLE_D_ETOILE, "Fiole d'étoile", "Rend tout le mana et donne Vision nocturne 3 min.", 300},
 				{Treasure.LONGUE_VUE, "Longue-vue", "Fait luire les monstres à 64 blocs dans la direction visée.", 1800},
 				{Treasure.BAGUETTE_DE_SOURCIER, "Baguette de sourcier", "Révèle les minerais à 8 blocs autour de toi. Recharge 15 s.", 1400},
-				{Storage.SAC_DE_VOYAGEUR, "Sac de voyageur", "Sac à dos de 27 places : clic droit pour l'ouvrir.", 2500},
-				{Storage.SAC_D_AVENTURIER, "Sac d'aventurier", "Grand sac à dos de 54 places : clic droit pour l'ouvrir.", 15000},
+				{Storage.SAC_DE_TOILE, "Sac de toile", "Sac à dos de 18 places, 1 module. Clic droit : ouvrir ; accroupi : options.", 800},
+				{Storage.SAC_DE_VOYAGEUR, "Sac de voyageur", "Sac à dos de 27 places, 2 modules. Clic droit : ouvrir ; accroupi : options.", 2500},
+				{Storage.SAC_D_AVENTURIER, "Sac d'aventurier", "Grand sac de 45 places, 3 modules. Clic droit : ouvrir ; accroupi : options.", 15000},
+				{Storage.MODULE_AGRANDISSEMENT, "Module : Agrandissement", "+1 rangée de 9 places (jusqu'à 6). Accroupi + clic droit avec le sac, module en main gauche.", 3000},
+				{Storage.MODULE_COLLECTE, "Module : Collecte", "Range seul dans le sac les objets déjà présents dedans (hors barre rapide).", 4000},
+				{Storage.MODULE_LIEN_D_AME, "Module : Lien d'âme", "Le sac reste avec toi à la mort.", 6000},
+				{Storage.MODULE_TRI, "Module : Tri", "Regroupe et trie le contenu à chaque fermeture.", 1500},
 				{Pets.OEUF_MYSTERE, "Œuf mystère", "Éclot en un familier au hasard (commun à légendaire) qui flotte à ton épaule et donne des caractéristiques.", 8000}}) {
 			Item it = (Item) c[0];
 			int price = (int) c[3];

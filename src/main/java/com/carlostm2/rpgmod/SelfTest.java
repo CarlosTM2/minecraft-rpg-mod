@@ -506,18 +506,15 @@ public final class SelfTest {
 				RpgMod.LOGGER.info("SELFTEST purification : {} effacés, {} réduits, {} échecs sur 200 ; objet sans malus ignoré {}", gone, halved, failed, noTarget);
 				if (gone + halved + failed != 200 || gone < 40 || halved < 60 || failed < 15 || !noTarget)
 					error("rune de purification", new IllegalStateException(gone + "/" + halved + "/" + failed + "/" + noTarget));
-				int withPref = 0;
-				for (var rc : com.carlostm2.rpgmod.rpg.RpgClass.values()) if (com.carlostm2.rpgmod.rpg.ElementStats.classElement(rc) != null) withPref++;
 				var hSaved = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp);
 				com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, com.carlostm2.rpgmod.rpg.RpgData.DEFAULT.withClass("mage").withProgress(60, 0, 0));
-				com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, com.carlostm2.rpgmod.rpg.Element.FEU);
-				float harmFeu = com.carlostm2.rpgmod.rpg.ElementStats.harmony(fp, com.carlostm2.rpgmod.rpg.Element.FEU);
 				com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, com.carlostm2.rpgmod.rpg.Element.EAU);
-				float harmEau = com.carlostm2.rpgmod.rpg.ElementStats.harmony(fp, com.carlostm2.rpgmod.rpg.Element.EAU);
+				float specOwn = com.carlostm2.rpgmod.rpg.ElementStats.specialty(fp, com.carlostm2.rpgmod.rpg.Element.EAU);
+				float specOther = com.carlostm2.rpgmod.rpg.ElementStats.specialty(fp, com.carlostm2.rpgmod.rpg.Element.FEU);
 				com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, null);
 				com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, hSaved);
-				RpgMod.LOGGER.info("SELFTEST prédilection : {} classes avec un élément, mage+feu x{}, mage+eau x{}", withPref, harmFeu, harmEau);
-				if (withPref != 10 || harmFeu != 1.10f || harmEau != 1f) error("prédilection", new IllegalStateException(withPref + "/" + harmFeu + "/" + harmEau));
+				RpgMod.LOGGER.info("SELFTEST spécialité : élément choisi x{}, autre élément x{}", specOwn, specOther);
+				if (specOwn != 1.15f || specOther != 1f) error("spécialité", new IllegalStateException(specOwn + "/" + specOther));
 				RpgMod.LOGGER.info("SELFTEST résistances : élément Feu -> feu {} %, eau {} % ; {} malus sur 400 armes, {} mal placés", resFeu, resEau, malus, wrong);
 				if (resFeu != 15 || resEau != -10 || malus < 80 || malus > 260 || wrong > 3)
 					error("résistances élémentaires", new IllegalStateException(resFeu + "/" + resEau + "/" + malus + "/" + wrong));
@@ -529,40 +526,18 @@ public final class SelfTest {
 				if (utils != 20 || perClass != 2 || poisoned || healed < 1f || gardien <= 1f)
 					error("sorts utilitaires", new IllegalStateException(utils + "/" + perClass + "/" + poisoned + "/" + healed));
 			}
-			// Réactions élémentaires et chiffres flottants.
+			// Chiffres flottants.
 			{
-				var Rx = com.carlostm2.rpgmod.rpg.Reactions.class;
-				var els = com.carlostm2.rpgmod.rpg.Element.values();
-				int pairs = 0;
-				for (int a = 0; a < els.length; a++)
-					for (int b = a + 1; b < els.length; b++)
-						if (com.carlostm2.rpgmod.rpg.Reactions.of(els[a], els[b]) != null) pairs++;
 				var dummy = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
 				dummy.setPos(fp.getX() + 3, fp.getY(), fp.getZ());
 				dummy.setNoAi(true);
 				level.addFreshEntity(dummy);
-				// Mode groupe (par défaut) : un même joueur ne déclenche pas de réaction avec deux éléments.
-				com.carlostm2.rpgmod.rpg.Reactions.clear();
-				com.carlostm2.rpgmod.rpg.Reactions.hit(fp, dummy, com.carlostm2.rpgmod.rpg.Element.FEU, 10);
-				var groupSame = com.carlostm2.rpgmod.rpg.Reactions.hit(fp, dummy, com.carlostm2.rpgmod.rpg.Element.EAU, 10);
-				// Mode solo : arme + sorts d'un même joueur.
-				com.carlostm2.rpgmod.rpg.Reactions.setSolo(level, true);
-				com.carlostm2.rpgmod.rpg.Reactions.clear();
-				var r1 = com.carlostm2.rpgmod.rpg.Reactions.hit(fp, dummy, com.carlostm2.rpgmod.rpg.Element.FEU, 10);
-				var r2 = com.carlostm2.rpgmod.rpg.Reactions.hit(fp, dummy, com.carlostm2.rpgmod.rpg.Element.EAU, 10);
-				var r3 = com.carlostm2.rpgmod.rpg.Reactions.hit(fp, dummy, com.carlostm2.rpgmod.rpg.Element.EAU, 10);
-				com.carlostm2.rpgmod.rpg.Reactions.setSolo(level, false);
-				var eclipse = com.carlostm2.rpgmod.rpg.Reactions.of(com.carlostm2.rpgmod.rpg.Element.OMBRE, com.carlostm2.rpgmod.rpg.Element.LUMIERE);
-				int wkBefore = com.carlostm2.rpgmod.spell.FloatingText.shown;
+				int before = com.carlostm2.rpgmod.spell.FloatingText.shown;
 				com.carlostm2.rpgmod.spell.FloatingText.show(level, dummy.position().add(0, 2, 0), net.minecraft.network.chat.Component.literal("12 FAIBLE !"), 10);
 				long texts = level.getEntitiesOfClass(net.minecraft.world.entity.Display.TextDisplay.class, dummy.getBoundingBox().inflate(4)).size();
 				dummy.discard();
-				RpgMod.LOGGER.info("SELFTEST réactions : {} paires sur 21, feu puis eau -> {} puis {}, eau seule -> {}, ombre+lumière {}, textes flottants {}",
-						pairs, r1, r2, r3, eclipse, texts);
-				if (groupSame != null) error("réactions en mode groupe", new IllegalStateException("même joueur : " + groupSame));
-				if (pairs != 21 || r1 != null || r2 != com.carlostm2.rpgmod.rpg.Reactions.Reaction.VAPEUR || r3 != null
-						|| eclipse != com.carlostm2.rpgmod.rpg.Reactions.Reaction.ECLIPSE || com.carlostm2.rpgmod.spell.FloatingText.shown != wkBefore + 1 || texts < 1)
-					error("réactions élémentaires", new IllegalStateException(pairs + "/" + r1 + "/" + r2 + "/" + r3 + "/" + texts));
+				RpgMod.LOGGER.info("SELFTEST chiffres flottants : {}", texts);
+				if (com.carlostm2.rpgmod.spell.FloatingText.shown != before + 1 || texts < 1) error("chiffres flottants", new IllegalStateException("" + texts));
 			}
 			// Talents (points, rangs, clé de voûte) et aura des donjons élémentaires.
 			{
@@ -744,7 +719,8 @@ public final class SelfTest {
 			}
 			// Spawn et rangement : niveaux près du point d'apparition, XP plafonnée, sanctuaire, banque, sac à dos, coffres de butin.
 			{
-				int cap0 = com.carlostm2.rpgmod.world.MobLevels.distanceCap(0), cap600 = com.carlostm2.rpgmod.world.MobLevels.distanceCap(600);
+				int cap0 = com.carlostm2.rpgmod.world.MobLevels.distanceCap(0), cap600 = com.carlostm2.rpgmod.world.MobLevels.distanceCap(99),
+						capOut = com.carlostm2.rpgmod.world.MobLevels.distanceCap(150);
 				double xpRatio = com.carlostm2.rpgmod.rpg.RpgEvents.baseXp(6) / com.carlostm2.rpgmod.rpg.RpgEvents.baseXp(20);
 				var sc = fp.blockPosition().offset(260, 0, -260);
 				int sy = com.carlostm2.rpgmod.world.SpawnSanctuary.build(level, sc.getX(), sc.getZ());
@@ -769,6 +745,30 @@ public final class SelfTest {
 				var inBag = fp.getInventory().getItem(0).getOrDefault(net.minecraft.core.component.DataComponents.CONTAINER,
 						net.minecraft.world.item.component.ItemContainerContents.EMPTY).nonEmptyItemCopyStream().toList();
 				int ejected = fp.getInventory().countItem(com.carlostm2.rpgmod.item.Storage.SAC_D_AVENTURIER);
+				// Modules : agrandissement (+1 rangée), collecte (les diamants de l'inventaire rejoignent ceux du sac), lien d'âme.
+				var bagS = fp.getInventory().getItem(0);
+				int rowsBefore = com.carlostm2.rpgmod.item.Storage.rows(bagS);
+				String inst1 = com.carlostm2.rpgmod.item.Storage.install(bagS, com.carlostm2.rpgmod.item.Storage.Module.AGRANDISSEMENT);
+				String inst2 = com.carlostm2.rpgmod.item.Storage.install(bagS, com.carlostm2.rpgmod.item.Storage.Module.COLLECTE);
+				String inst3 = com.carlostm2.rpgmod.item.Storage.install(bagS, com.carlostm2.rpgmod.item.Storage.Module.LIEN_D_AME);
+				int rowsAfter = com.carlostm2.rpgmod.item.Storage.rows(bagS);
+				fp.getInventory().setItem(20, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 5));
+				int collected = com.carlostm2.rpgmod.item.Storage.collect(fp);
+				String toggled = com.carlostm2.rpgmod.item.Storage.toggle(bagS, com.carlostm2.rpgmod.item.Storage.Module.COLLECTE);
+				boolean collectOff = !com.carlostm2.rpgmod.item.Storage.active(bagS, com.carlostm2.rpgmod.item.Storage.Module.COLLECTE);
+				fp.getInventory().clearContent();
+				var soulBag = new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Storage.SAC_DE_TOILE);
+				com.carlostm2.rpgmod.item.Storage.install(soulBag, com.carlostm2.rpgmod.item.Storage.Module.LIEN_D_AME);
+				fp.getInventory().add(soulBag);
+				com.carlostm2.rpgmod.item.Storage.keepSoulboundForTest(fp);
+				int duringDeath = fp.getInventory().countItem(com.carlostm2.rpgmod.item.Storage.SAC_DE_TOILE);
+				com.carlostm2.rpgmod.item.Storage.returnSoulboundForTest(fp);
+				int afterRespawn = fp.getInventory().countItem(com.carlostm2.rpgmod.item.Storage.SAC_DE_TOILE);
+				RpgMod.LOGGER.info("SELFTEST modules de sac : rangées {} -> {}, 3e module refusé [{}], collecte {} objet(s), option [{}] coupée {}, lien d'âme {} -> {}",
+						rowsBefore, rowsAfter, inst3, collected, toggled, collectOff, duringDeath, afterRespawn);
+				if (inst1 != null || inst2 != null || inst3 == null || rowsAfter != rowsBefore + 1 || collected != 5 || toggled != null || !collectOff
+						|| duringDeath != 0 || afterRespawn != 1)
+					error("modules de sac", new IllegalStateException(rowsBefore + "/" + rowsAfter + "/" + collected + "/" + duringDeath + "/" + afterRespawn));
 				fp.getInventory().clearContent();
 				// Coffre de butin : texte reconnu et retiré quand le coffre est ouvert.
 				var cpos = fp.blockPosition().offset(-5, 0, 5);
@@ -777,10 +777,10 @@ public final class SelfTest {
 				com.carlostm2.rpgmod.world.ChestLabels.onOpened(level, cpos);
 				int labelsAfter = com.carlostm2.rpgmod.world.ChestLabels.labels(level, cpos).size();
 				level.setBlock(cpos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
-				RpgMod.LOGGER.info("SELFTEST spawn et rangement : niveaux spawn {} / 600 blocs {}, XP d'un niv. 20 pour un niv. 1 x{}, sanctuaire sol {} banquier {} fontaine {}, banque [{}] [{}] [{}] solde {} bourse {}, sac {} objet(s) (sac imbriqué sorti {}), texte de coffre {} -> {}",
-						cap0, cap600, String.format("%.2f", xpRatio), sy, bankers.size(), fountain, dep, tooMuch != null, wd, bankLeft, purseAfter,
+				RpgMod.LOGGER.info("SELFTEST spawn et rangement : niveaux spawn {} / 99 blocs {} (au-delà : biome, {}), XP d'un niv. 20 pour un niv. 1 x{}, sanctuaire sol {} banquier {} fontaine {}, banque [{}] [{}] [{}] solde {} bourse {}, sac {} objet(s) (sac imbriqué sorti {}), texte de coffre {} -> {}",
+						cap0, cap600, capOut == Integer.MAX_VALUE, String.format("%.2f", xpRatio), sy, bankers.size(), fountain, dep, tooMuch != null, wd, bankLeft, purseAfter,
 						inBag.size(), ejected, labelsBefore, labelsAfter);
-				if (cap0 > 2 || cap600 != 15 || bankers.isEmpty() || !fountain || dep != null || tooMuch == null || wd != null || bankLeft != 2000
+				if (cap0 != 1 || cap600 != 10 || capOut != Integer.MAX_VALUE || bankers.isEmpty() || !fountain || dep != null || tooMuch == null || wd != null || bankLeft != 2000
 						|| purseAfter != 3000 || inBag.size() != 1 || ejected != 1 || labelsBefore != 1 || labelsAfter != 0)
 					error("spawn et rangement", new IllegalStateException(cap0 + "/" + cap600 + "/" + bankers.size() + "/" + fountain + "/" + bankLeft + "/" + inBag.size() + "/" + ejected + "/" + labelsBefore + "/" + labelsAfter));
 			}

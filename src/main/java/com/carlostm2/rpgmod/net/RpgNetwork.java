@@ -123,6 +123,21 @@ public final class RpgNetwork {
 				com.carlostm2.rpgmod.social.AuctionHouse.send(p);
 			}
 			case "guild_open" -> com.carlostm2.rpgmod.social.Guilds.send(p);
+			case "bank_open" -> com.carlostm2.rpgmod.item.Storage.openBank(p);
+			case "bank_guild" -> com.carlostm2.rpgmod.item.Storage.openGuildChest(p);
+			case "bank_dep", "bank_wd" -> {
+				int amount;
+				try {
+					amount = Integer.parseInt(arg);
+				} catch (NumberFormatException e) {
+					return;
+				}
+				boolean dep = kind.equals("bank_dep");
+				if (amount < 0) amount = dep ? com.carlostm2.rpgmod.item.Economy.purse(p) : com.carlostm2.rpgmod.item.Storage.coins(p);
+				if (amount <= 0) return;
+				String err = dep ? com.carlostm2.rpgmod.item.Storage.deposit(p, amount) : com.carlostm2.rpgmod.item.Storage.withdraw(p, amount);
+				if (err != null) p.sendOverlayMessage(net.minecraft.network.chat.Component.literal(err).withStyle(net.minecraft.ChatFormatting.RED));
+			}
 			default -> {
 			}
 		}

@@ -65,6 +65,15 @@ public final class RpgCommands {
 							com.carlostm2.rpgmod.social.Guilds.chat(ctx.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "message"));
 							return 1;
 						})))
+						.then(Commands.literal("sac").then(Commands.literal("option").then(Commands.argument("module", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx -> {
+							var sp = ctx.getSource().getPlayerOrException();
+							var bag = sp.getMainHandItem();
+							var m = com.carlostm2.rpgmod.item.Storage.Module.byId(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "module"));
+							if (!(bag.getItem() instanceof com.carlostm2.rpgmod.item.Storage.Backpack) || m == null) return guildResult(sp, "Tiens le sac en main.");
+							String err = com.carlostm2.rpgmod.item.Storage.toggle(bag, m);
+							if (err == null) com.carlostm2.rpgmod.item.Storage.showOptions(sp, bag);
+							return guildResult(sp, err);
+						}))))
 						.then(Commands.literal("sanctuaire")
 								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 								.executes(ctx -> {
@@ -92,22 +101,6 @@ public final class RpgCommands {
 									if (!com.carlostm2.rpgmod.item.Storage.nearBanker(sp)) return guildResult(sp, "Il faut être près d'un banquier.");
 									return guildResult(sp, com.carlostm2.rpgmod.item.Storage.withdraw(sp, IntegerArgumentType.getInteger(ctx, "montant")));
 								}))))
-						.then(Commands.literal("reactions")
-								.executes(ctx -> {
-									boolean solo = com.carlostm2.rpgmod.rpg.Reactions.solo(ctx.getSource().getLevel());
-									ctx.getSource().sendSuccess(() -> Component.literal("Réactions élémentaires : mode " + (solo ? "solo (arme + sorts d'un même joueur)" : "groupe (entre joueurs différents)")), false);
-									return 1;
-								})
-								.then(Commands.literal("groupe").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
-									com.carlostm2.rpgmod.rpg.Reactions.setSolo(ctx.getSource().getLevel(), false);
-									ctx.getSource().sendSuccess(() -> Component.literal("Réactions : seulement entre joueurs différents."), true);
-									return 1;
-								}))
-								.then(Commands.literal("solo").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
-									com.carlostm2.rpgmod.rpg.Reactions.setSolo(ctx.getSource().getLevel(), true);
-									ctx.getSource().sendSuccess(() -> Component.literal("Réactions : aussi entre l'arme et les sorts d'un même joueur."), true);
-									return 1;
-								})))
 						.then(Commands.literal("duel")
 								.executes(ctx -> {
 									com.carlostm2.rpgmod.social.Duels.board(ctx.getSource().getPlayerOrException());

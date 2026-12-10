@@ -93,7 +93,7 @@ public final class Talents {
 		if (strong != null) t.add(new Talent("puissance", Kind.PUISSANCE, "Maîtrise : " + strong.name(), "+10 % de dégâts de " + strong.name() + " par rang.", strong));
 		if (slow != null) t.add(new Talent("celerite", Kind.CELERITE, "Célérité : " + slow.name(), "-8 % de recharge de " + slow.name() + " par rang.", slow));
 		t.add(new Talent("economie", Kind.ECONOMIE, "Économie de mana", "-6 % de mana sur tous tes sorts par rang.", null));
-		t.add(new Talent("harmonie", Kind.HARMONIE, "Harmonie élémentaire", "+5 % dégâts élémentaires, +10 % réactions par rang.", null));
+		t.add(new Talent("harmonie", Kind.HARMONIE, "Harmonie élémentaire", "+5 % de dégâts élémentaires par rang.", null));
 		t.add(new Talent("polyvalence", Kind.POLYVALENCE, "Polyvalence", "-10 % de recharge des utilitaires par rang.", null));
 		t.add(new Talent("ultime", Kind.ULTIME, "Ultime aiguisé", "-8 % de recharge de l'ultime par rang.", null));
 		String[] k = keystone(c);
@@ -206,9 +206,6 @@ public final class Talents {
 		return 1f + 0.05f * rank(p, "harmonie");
 	}
 
-	public static float reaction(Player p) {
-		return 1f + 0.10f * rank(p, "harmonie");
-	}
 
 	/** Dégâts infligés (clés de voûte offensives). */
 	public static float outgoing(ServerPlayer p, LivingEntity victim) {

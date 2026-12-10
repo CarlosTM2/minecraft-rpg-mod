@@ -46,14 +46,19 @@ import java.util.function.Consumer;
 public final class Storage {
 	public static final String BANKER_TAG = "rpgmod_banquier";
 	public static final int BANK_SLOTS = 54, BANKER_RANGE = 10;
-	public static Item SAC_DE_VOYAGEUR, SAC_D_AVENTURIER;
+	public static Item SAC_DE_TOILE, SAC_DE_VOYAGEUR, SAC_D_AVENTURIER;
+	public static Item MODULE_AGRANDISSEMENT, MODULE_COLLECTE, MODULE_LIEN_D_AME, MODULE_TRI;
 
 	/** Coffre de banque du joueur. */
 	public static final AttachmentType<List<ItemStack>> BANK = AttachmentRegistry.create(RpgMod.id("banque"),
 			b -> b.persistent(ItemStack.OPTIONAL_CODEC.listOf()).initializer(ArrayList::new).copyOnDeath());
 	/** Argent en banque (cuivre). */
 	public static final AttachmentType<Integer> BANK_COINS = AttachmentRegistry.create(RpgMod.id("banque_pieces"),
-			b -> b.persistent(Codec.INT).initializer(() -> 0).copyOnDeath());
+			b -> b.persistent(Codec.INT).initializer(() -> 0).copyOnDeath()
+					.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.targetOnly()));
+	/** Sacs liés à l'âme, mis de côté à la mort et rendus à la réapparition. */
+	public static final AttachmentType<List<ItemStack>> SOULBOUND = AttachmentRegistry.create(RpgMod.id("sacs_lies"),
+			b -> b.persistent(ItemStack.OPTIONAL_CODEC.listOf()).initializer(ArrayList::new).copyOnDeath());
 	/** Coffres de guilde (monde) : nom de guilde en minuscules -> objets. */
 	public static final AttachmentType<Map<String, List<ItemStack>>> GUILD_CHESTS = AttachmentRegistry.create(RpgMod.id("coffres_de_guilde"),
 			b -> b.persistent(Codec.unboundedMap(Codec.STRING, ItemStack.OPTIONAL_CODEC.listOf())).initializer(HashMap::new));
@@ -69,8 +74,25 @@ public final class Storage {
 	}
 
 	public static void init() {
-		SAC_DE_VOYAGEUR = reg("sac_de_voyageur", p -> new Backpack(p, 3), new Item.Properties().stacksTo(1));
-		SAC_D_AVENTURIER = reg("sac_d_aventurier", p -> new Backpack(p, 6), new Item.Properties().stacksTo(1));
+		SAC_DE_TOILE = reg("sac_de_toile", p -> new Backpack(p, 2, 1), new Item.Properties().stacksTo(1));
+		SAC_DE_VOYAGEUR = reg("sac_de_voyageur", p -> new Backpack(p, 3, 2), new Item.Properties().stacksTo(1));
+		SAC_D_AVENTURIER = reg("sac_d_aventurier", p -> new Backpack(p, 5, 3), new Item.Properties().stacksTo(1));
+		MODULE_AGRANDISSEMENT = reg("module_agrandissement", Item::new, new Item.Properties().stacksTo(16));
+		MODULE_COLLECTE = reg("module_collecte", Item::new, new Item.Properties().stacksTo(16));
+		MODULE_LIEN_D_AME = reg("module_lien_d_ame", Item::new, new Item.Properties().stacksTo(16));
+		MODULE_TRI = reg("module_tri", Item::new, new Item.Properties().stacksTo(16));
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(srv -> {
+			if (srv.getTickCount() % 40 != 0) return;
+			for (ServerPlayer p : srv.getPlayerList().getPlayers()) {
+				if (!p.isAlive()) continue;
+				returnSoulbound(p);
+				collect(p);
+			}
+		});
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
+			if (entity instanceof ServerPlayer p) keepSoulbound(p);
+			return true;
+		});
 		UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
 			if (world.isClientSide() || hand != InteractionHand.MAIN_HAND || !entity.entityTags().contains(BANKER_TAG)
 					|| !(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
@@ -166,39 +188,253 @@ public final class Storage {
 
 	// ------------------------------------------------------------------ sacs à dos
 
+	/** Les modules d'amélioration de sac. */
+	public enum Module {
+		AGRANDISSEMENT("agrandissement", "Agrandissement", "+1 rangée (9 places), jusqu'à 6 rangées."),
+		COLLECTE("collecte", "Collecte", "Range seul dans le sac les objets de ton inventaire déjà présents dans le sac (hors barre rapide)."),
+		LIEN_D_AME("lien_d_ame", "Lien d'âme", "Le sac reste avec toi quand tu meurs."),
+		TRI("tri", "Tri", "Trie le contenu du sac à chaque fermeture.");
+
+		public final String id, name, desc;
+
+		Module(String id, String name, String desc) {
+			this.id = id;
+			this.name = name;
+			this.desc = desc;
+		}
+
+		public Item item() {
+			return switch (this) {
+				case AGRANDISSEMENT -> MODULE_AGRANDISSEMENT;
+				case COLLECTE -> MODULE_COLLECTE;
+				case LIEN_D_AME -> MODULE_LIEN_D_AME;
+				case TRI -> MODULE_TRI;
+			};
+		}
+
+		public static Module of(Item it) {
+			for (Module m : values()) if (m.item() == it) return m;
+			return null;
+		}
+
+		public static Module byId(String id) {
+			for (Module m : values()) if (m.id.equals(id)) return m;
+			return null;
+		}
+	}
+
+	private static CompoundTag tag(ItemStack bag) {
+		return bag.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+	}
+
+	public static List<Module> modules(ItemStack bag) {
+		List<Module> out = new ArrayList<>();
+		for (String m : tag(bag).getStringOr("modules", "").split(",")) {
+			Module mod = Module.byId(m);
+			if (mod != null) out.add(mod);
+		}
+		return out;
+	}
+
+	/** Module installé et activé (option). */
+	public static boolean active(ItemStack bag, Module m) {
+		if (!modules(bag).contains(m)) return false;
+		return !List.of(tag(bag).getStringOr("off", "").split(",")).contains(m.id);
+	}
+
+	public static int rows(ItemStack bag) {
+		if (!(bag.getItem() instanceof Backpack b)) return 0;
+		int extra = (int) modules(bag).stream().filter(m -> m == Module.AGRANDISSEMENT).count();
+		return Math.min(6, b.rows + extra);
+	}
+
+	/** Installe un module (accroupi + clic droit, module en main gauche). Message d'erreur ou null. */
+	public static String install(ItemStack bag, Module m) {
+		if (!(bag.getItem() instanceof Backpack b)) return "Ce n'est pas un sac.";
+		List<Module> mods = modules(bag);
+		if (mods.size() >= b.slots) return "Ce sac n'a plus d'emplacement de module (" + b.slots + " au plus).";
+		if (m != Module.AGRANDISSEMENT && mods.contains(m)) return "Ce module est déjà installé.";
+		if (m == Module.AGRANDISSEMENT && rows(bag) >= 6) return "Ce sac a déjà 6 rangées.";
+		CompoundTag t = tag(bag);
+		String cur = t.getStringOr("modules", "");
+		t.putString("modules", cur.isEmpty() ? m.id : cur + "," + m.id);
+		bag.set(DataComponents.CUSTOM_DATA, CustomData.of(t));
+		return null;
+	}
+
+	/** Active ou désactive un module installé (/rpg sac option). */
+	public static String toggle(ItemStack bag, Module m) {
+		if (!modules(bag).contains(m)) return "Ce module n'est pas installé.";
+		if (m == Module.AGRANDISSEMENT) return "L'agrandissement est permanent.";
+		CompoundTag t = tag(bag);
+		List<String> off = new ArrayList<>(List.of(t.getStringOr("off", "").split(",")));
+		off.removeIf(String::isEmpty);
+		if (off.contains(m.id)) off.remove(m.id);
+		else off.add(m.id);
+		t.putString("off", String.join(",", off));
+		bag.set(DataComponents.CUSTOM_DATA, CustomData.of(t));
+		return null;
+	}
+
+	/** Panneau d'options dans le chat (liens cliquables). */
+	public static void showOptions(ServerPlayer p, ItemStack bag) {
+		Backpack b = (Backpack) bag.getItem();
+		p.sendSystemMessage(Component.literal("✦ " + bag.getHoverName().getString() + " — " + rows(bag) * 9 + " places, modules "
+				+ modules(bag).size() + "/" + b.slots).withStyle(ChatFormatting.GOLD));
+		if (modules(bag).isEmpty())
+			p.sendSystemMessage(Component.literal("  Aucun module. Accroupi + clic droit avec un module en main gauche pour l'installer.").withStyle(ChatFormatting.GRAY));
+		for (Module m : Module.values()) {
+			if (!modules(bag).contains(m)) continue;
+			boolean on = active(bag, m);
+			var line = Component.literal("  • " + m.name + " : " + m.desc + " ").withStyle(ChatFormatting.GRAY);
+			if (m != Module.AGRANDISSEMENT) {
+				line.append(Component.literal(on ? "[Désactiver]" : "[Activer]").withStyle(st -> st.withColor(on ? ChatFormatting.RED : ChatFormatting.GREEN)
+						.withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/rpg sac option " + m.id))));
+			}
+			p.sendSystemMessage(line);
+		}
+	}
+
 	/**
-	 * Sac à dos : clic droit pour l'ouvrir. Son contenu vit dans le sac (composant « conteneur »). Pendant qu'il est
-	 * ouvert, le sac est vidé et retrouvé à la fermeture par son identifiant : le jeter ou le ranger ailleurs ne duplique
-	 * rien. On ne peut pas mettre un sac dans un sac (il ressort dans l'inventaire).
+	 * Sac à dos : clic droit pour l'ouvrir. Accroupi : options, ou installation du module tenu en main gauche.
+	 * Son contenu vit dans le sac (composant « conteneur »). Pendant qu'il est ouvert, le sac est vidé et retrouvé à
+	 * la fermeture par son identifiant : le jeter ou le ranger ailleurs ne duplique rien. On ne peut pas mettre un sac
+	 * dans un sac (il ressort dans l'inventaire).
 	 */
 	public static class Backpack extends Item {
-		final int rows;
+		final int rows, slots;
 
-		public Backpack(Properties p, int rows) {
+		public Backpack(Properties p, int rows, int slots) {
 			super(p);
 			this.rows = rows;
+			this.slots = slots;
 		}
 
 		@Override
 		public InteractionResult use(Level level, Player player, InteractionHand hand) {
-			if (!(player instanceof ServerPlayer sp) || !(level instanceof ServerLevel)) return InteractionResult.SUCCESS;
+			if (!(player instanceof ServerPlayer sp) || !(level instanceof ServerLevel) || hand != InteractionHand.MAIN_HAND) return InteractionResult.SUCCESS;
 			ItemStack bag = player.getItemInHand(hand);
+			if (player.isShiftKeyDown()) {
+				Module m = Module.of(player.getOffhandItem().getItem());
+				if (m != null) {
+					String err = install(bag, m);
+					if (err != null) sp.sendOverlayMessage(Component.literal(err).withStyle(ChatFormatting.RED));
+					else {
+						player.getOffhandItem().shrink(1);
+						sp.sendSystemMessage(Component.literal("✦ Module « " + m.name + " » installé.").withStyle(ChatFormatting.GOLD));
+						level.playSound(null, player.blockPosition(), SoundEvents.SMITHING_TABLE_USE, SoundSource.PLAYERS, 0.8f, 1.3f);
+					}
+				} else showOptions(sp, bag);
+				return InteractionResult.SUCCESS;
+			}
+			int r = rows(bag);
 			String id = idOf(bag);
-			NonNullList<ItemStack> items = NonNullList.withSize(rows * 9, ItemStack.EMPTY);
+			NonNullList<ItemStack> items = NonNullList.withSize(r * 9, ItemStack.EMPTY);
 			bag.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(items);
 			bag.set(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
-			Box box = new Box(rows * 9, items, content -> close(sp, id, content));
-			open(sp, box, rows, bag.getHoverName());
+			boolean sort = active(bag, Module.TRI);
+			OPEN.add(id);
+			Box box = new Box(r * 9, items, content -> {
+				OPEN.remove(id);
+				close(sp, id, sort ? sorted(content) : content);
+			});
+			open(sp, box, r, bag.getHoverName());
 			return InteractionResult.SUCCESS;
 		}
 	}
 
-	public static String idOfForTest(ItemStack bag) {
-		return idOf(bag);
+	/** Sacs ouverts en ce moment (la collecte ne les touche pas). */
+	private static final java.util.Set<String> OPEN = new java.util.HashSet<>();
+
+	static List<ItemStack> sorted(List<ItemStack> in) {
+		List<ItemStack> merged = new ArrayList<>();
+		for (ItemStack st : in) {
+			if (st.isEmpty()) continue;
+			ItemStack rest = st.copy();
+			for (ItemStack m : merged) {
+				if (rest.isEmpty()) break;
+				if (ItemStack.isSameItemSameComponents(m, rest) && m.getCount() < m.getMaxStackSize()) {
+					int t = Math.min(rest.getCount(), m.getMaxStackSize() - m.getCount());
+					m.grow(t);
+					rest.shrink(t);
+				}
+			}
+			if (!rest.isEmpty()) merged.add(rest);
+		}
+		merged.sort(java.util.Comparator.comparing((ItemStack st) -> BuiltInRegistries.ITEM.getKey(st.getItem()).toString()).thenComparing(st -> -st.getCount()));
+		List<ItemStack> out = new ArrayList<>(merged);
+		while (out.size() < in.size()) out.add(ItemStack.EMPTY);
+		return out;
 	}
 
-	public static void closeForTest(ServerPlayer p, String id, List<ItemStack> content) {
-		close(p, id, content);
+	/** Collecte : déplace de l'inventaire principal (hors barre rapide) vers le sac les objets qu'il contient déjà. */
+	public static int collect(ServerPlayer p) {
+		int moved = 0;
+		var inv = p.getInventory();
+		for (int b = 0; b < 36; b++) {
+			ItemStack bag = inv.getItem(b);
+			if (!(bag.getItem() instanceof Backpack) || !active(bag, Module.COLLECTE)) continue;
+			if (OPEN.contains(tag(bag).getStringOr("sac_id", "?"))) continue;
+			NonNullList<ItemStack> items = NonNullList.withSize(rows(bag) * 9, ItemStack.EMPTY);
+			bag.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(items);
+			boolean changed = false;
+			for (int i = 9; i < 36; i++) {
+				ItemStack st = inv.getItem(i);
+				if (st.isEmpty() || st.getItem() instanceof Backpack) continue;
+				boolean known = false;
+				for (ItemStack in : items) if (!in.isEmpty() && ItemStack.isSameItemSameComponents(in, st)) known = true;
+				if (!known) continue;
+				for (int k = 0; k < items.size() && !st.isEmpty(); k++) {
+					ItemStack in = items.get(k);
+					if (in.isEmpty()) {
+						items.set(k, st.copy());
+						moved += st.getCount();
+						st.setCount(0);
+					} else if (ItemStack.isSameItemSameComponents(in, st) && in.getCount() < in.getMaxStackSize()) {
+						int t = Math.min(st.getCount(), in.getMaxStackSize() - in.getCount());
+						in.grow(t);
+						st.shrink(t);
+						moved += t;
+					}
+				}
+				changed = true;
+			}
+			if (changed) bag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(items));
+		}
+		return moved;
+	}
+
+	/** Lien d'âme : à la mort, les sacs liés quittent l'inventaire (ils ne tombent pas au sol). */
+	static void keepSoulbound(ServerPlayer p) {
+		List<ItemStack> kept = new ArrayList<>(((AttachmentTarget) p).getAttachedOrCreate(SOULBOUND));
+		var inv = p.getInventory();
+		for (int i = 0; i < inv.getContainerSize(); i++) {
+			ItemStack st = inv.getItem(i);
+			if (st.getItem() instanceof Backpack && active(st, Module.LIEN_D_AME)) {
+				kept.add(st.copy());
+				inv.setItem(i, ItemStack.EMPTY);
+			}
+		}
+		((AttachmentTarget) p).setAttached(SOULBOUND, kept);
+	}
+
+	/** Rend les sacs liés une fois le joueur vivant (réapparition, ou mort annulée). */
+	static void returnSoulbound(ServerPlayer p) {
+		List<ItemStack> kept = ((AttachmentTarget) p).getAttachedOrCreate(SOULBOUND);
+		if (kept.isEmpty()) return;
+		((AttachmentTarget) p).setAttached(SOULBOUND, new ArrayList<>());
+		for (ItemStack st : kept) {
+			ItemStack c = st.copy();
+			if (!p.getInventory().add(c) && !c.isEmpty()) p.spawnAtLocation((ServerLevel) p.level(), c);
+		}
+	}
+
+	public static void keepSoulboundForTest(ServerPlayer p) {
+		keepSoulbound(p);
+	}
+
+	public static void returnSoulboundForTest(ServerPlayer p) {
+		returnSoulbound(p);
 	}
 
 	static String idOf(ItemStack bag) {

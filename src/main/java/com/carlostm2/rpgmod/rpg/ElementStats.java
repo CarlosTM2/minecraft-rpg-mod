@@ -126,32 +126,13 @@ public final class ElementStats {
 		return v;
 	}
 
-	/**
-	 * Élément de prédilection de chaque classe. On reste libre de choisir un autre élément au niveau 50 ; choisir
-	 * celui de sa classe donne l'« harmonie de classe » : +10 % de dégâts dans cet élément.
-	 */
-	public static Element classElement(RpgClass c) {
-		if (c == null) return null;
-		return switch (c) {
-			case GUERRIER -> Element.TERRE;
-			case GARDIEN -> Element.LUMIERE;
-			case VOLEUR -> Element.OMBRE;
-			case MOINE -> Element.VENT;
-			case CHASSEUR -> Element.EAU;
-			case MAGE -> Element.FEU;
-			case LANCIER -> Element.FOUDRE;
-			case FAUCHEUR -> Element.OMBRE;
-			case INVOCATEUR -> Element.LUMIERE;
-			case MECANICIEN -> Element.FOUDRE;
-		};
-	}
+	/** Spécialité : l'élément choisi au niveau 50 renforce tous les coups de cet élément (tes sorts). */
+	public static final float SPECIALTY = 1.15f;
 
-	public static final float CLASS_HARMONY = 1.10f;
-
-	/** Multiplicateur d'harmonie de classe pour un coup de l'élément {@code el}. */
-	public static float harmony(Player p, Element el) {
+	/** Multiplicateur de spécialité pour un coup de l'élément {@code el}. */
+	public static float specialty(Player p, Element el) {
 		Element own = RpgAttachments.element(p).orElse(null);
-		return own != null && own == el && own == classElement(RpgAttachments.get(p).clazz().orElse(null)) ? CLASS_HARMONY : 1f;
+		return own != null && own == el ? SPECIALTY : 1f;
 	}
 
 	/** Les deux éléments actifs d'un joueur : celui de ses sorts et celui de son arme (null si aucun ou identique). */

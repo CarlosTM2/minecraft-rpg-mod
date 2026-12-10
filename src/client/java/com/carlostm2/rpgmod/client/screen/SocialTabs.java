@@ -115,4 +115,35 @@ public final class SocialTabs {
 			g.text(font, (on ? "● " : "○ ") + m.substring(1), left + 18 + (j / 10) * 180, top + 106 + (j % 10) * 12, on ? 0xFF7DCEA0 : 0xFF6B6455, false);
 		}
 	}
+
+	// ------------------------------------------------------------------ Banque
+
+	static void initBank(int left, int top, int w, Consumer<Button> add) {
+		add.accept(Button.builder(Component.literal("Ouvrir mon coffre (54 places)"), b -> ClientPlayNetworking.send(new ActionPayload("bank_open", "")))
+				.bounds(left + 18, top + 120, 170, 20).build());
+		add.accept(Button.builder(Component.literal("Coffre de guilde"), b -> ClientPlayNetworking.send(new ActionPayload("bank_guild", "")))
+				.bounds(left + 196, top + 120, 120, 20).build());
+		String[][] dep = {{"Déposer 1 argent", "100"}, {"Déposer 1 or", "10000"}, {"Tout déposer", "-1"}};
+		String[][] wd = {{"Retirer 1 argent", "100"}, {"Retirer 1 or", "10000"}, {"Tout retirer", "-1"}};
+		for (int i = 0; i < 3; i++) {
+			String[] d = dep[i], r = wd[i];
+			add.accept(Button.builder(Component.literal(d[0]), b -> ClientPlayNetworking.send(new ActionPayload("bank_dep", d[1])))
+					.bounds(left + 18 + i * 118, top + 160, 112, 18).build());
+			add.accept(Button.builder(Component.literal(r[0]), b -> ClientPlayNetworking.send(new ActionPayload("bank_wd", r[1])))
+					.bounds(left + 18 + i * 118, top + 184, 112, 18).build());
+		}
+	}
+
+	static void drawBank(RpgMenuScreen s, GuiGraphicsExtractor g, Font font, int left, int top, int w, int h) {
+		s.panelPublic(g, left + 8, top + 28, left + w - 8, top + h - 8, "Banque");
+		var p = Minecraft.getInstance().player;
+		if (p == null) return;
+		int bank = ((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) p).getAttachedOrElse(com.carlostm2.rpgmod.item.Storage.BANK_COINS, 0);
+		g.text(font, "Bourse : " + Economy.format(Economy.purse(p)), left + 18, top + 52, 0xFFEDE6D6, false);
+		g.text(font, "En banque : " + Economy.format(bank), left + 18, top + 66, 0xFFF4D03F, false);
+		g.text(font, "L'argent et le coffre de banque sont conservés à la mort.", left + 18, top + 86, 0xFF9A9384, false);
+		g.text(font, "Le coffre de guilde s'ouvre pour un membre à la fois.", left + 18, top + 98, 0xFF9A9384, false);
+		g.text(font, "Objets", left + 18, top + 110, 0xFFD4AC0D, false);
+		g.text(font, "Argent", left + 18, top + 148, 0xFFD4AC0D, false);
+	}
 }
