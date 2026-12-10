@@ -123,9 +123,20 @@ public final class RpgNetwork {
 				com.carlostm2.rpgmod.social.AuctionHouse.send(p);
 			}
 			case "guild_open" -> com.carlostm2.rpgmod.social.Guilds.send(p);
-			case "bank_open" -> com.carlostm2.rpgmod.item.Storage.openBank(p);
-			case "bank_guild" -> com.carlostm2.rpgmod.item.Storage.openGuildChest(p);
-			case "bank_dep", "bank_wd" -> {
+			case "bank_open", "bank_guild", "bank_dep", "bank_wd" -> {
+				if (!com.carlostm2.rpgmod.item.Storage.nearBanker(p)) {
+					p.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Il faut être près d'un banquier : dans les capitales ou au Sanctuaire de l'Éveil.")
+							.withStyle(net.minecraft.ChatFormatting.RED));
+					return;
+				}
+				if (kind.equals("bank_open")) {
+					com.carlostm2.rpgmod.item.Storage.openBank(p);
+					return;
+				}
+				if (kind.equals("bank_guild")) {
+					com.carlostm2.rpgmod.item.Storage.openGuildChest(p);
+					return;
+				}
 				int amount;
 				try {
 					amount = Integer.parseInt(arg);

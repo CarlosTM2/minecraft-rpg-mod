@@ -766,6 +766,7 @@ public final class Capital {
 		npc(l, k, "souverain", k.ruler, cx + 0.5, y, cz - 19.5, VillagerProfession.CLERIC, true);
 		npc(l, k, "heraut", "Héraut de " + k.name, cx + 14.5, y, cz + 4.5, VillagerProfession.LIBRARIAN, false);
 		npc(l, k, "marchand", "Marchand de " + k.name, cx - 5.5, y, cz - 6.5, VillagerProfession.CARTOGRAPHER, false);
+		banker(l, k, cx, y, cz);
 		npc(l, k, "forgeron", "Forgeron", cx + 17.5, y, cz - 9.5, VillagerProfession.WEAPONSMITH, false);
 		npc(l, k, "aubergiste", "Aubergiste", cx - 19.5, y, cz - 9.5, VillagerProfession.BUTCHER, false);
 		String one = k.people.substring(0, k.people.length() - 1);
@@ -775,6 +776,22 @@ public final class Capital {
 		for (int[] g : new int[][]{{-3, -HALF + 4}, {3, -HALF + 4}, {-3, HALF - 4}, {3, HALF - 4}, {-HALF + 4, 3}, {HALF - 4, -3}}) {
 			guard(l, k, cx + g[0] + 0.5, y, cz + g[1] + 0.5);
 		}
+	}
+
+	/** Banquier de la capitale, face au marchand. */
+	private static void banker(ServerLevel l, Kingdom k, int cx, int y, int cz) {
+		Villager v = npc(l, k, "banquier", "Banquier de " + k.name, cx + 5.5, y, cz - 6.5, VillagerProfession.LIBRARIAN, false);
+		if (v != null) v.addTag(com.carlostm2.rpgmod.item.Storage.BANKER_TAG);
+	}
+
+	/** Capitales bâties avant l'arrivée des banquiers : en ajoute un s'il manque (zone chargée). */
+	public static boolean ensureBanker(ServerLevel l, Kingdom k, BlockPos c) {
+		if (!l.hasChunk((c.getX() + 5) >> 4, (c.getZ() - 6) >> 4)) return false;
+		var box = new net.minecraft.world.phys.AABB(c).inflate(40);
+		if (!l.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, box, e -> e.entityTags().contains(com.carlostm2.rpgmod.item.Storage.BANKER_TAG)).isEmpty())
+			return false;
+		banker(l, k, c.getX(), c.getY(), c.getZ());
+		return true;
 	}
 
 	static Villager npc(ServerLevel l, Kingdom k, String role, String name, double x, double y, double z, ResourceKey<VillagerProfession> prof, boolean bold) {

@@ -1282,6 +1282,14 @@ public final class SelfTest {
 			RpgMod.LOGGER.info("SELFTEST capitale {} construite en {} avec {} PNJ ; capitales placées : {}", capK.name, cap, npcs,
 					com.carlostm2.rpgmod.kingdom.Kingdoms.capitals(level).size());
 			if (npcs < 8) error("capitale sans habitants", new IllegalStateException());
+			{
+				var capBox = new net.minecraft.world.phys.AABB(cap).inflate(30);
+				int capBankers = level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, capBox,
+						e -> e.entityTags().contains(com.carlostm2.rpgmod.item.Storage.BANKER_TAG)).size();
+				boolean addedAgain = com.carlostm2.rpgmod.kingdom.Capital.ensureBanker(level, capK, cap);
+				RpgMod.LOGGER.info("SELFTEST banquier de capitale : {} (doublon ajouté : {})", capBankers, addedAgain);
+				if (capBankers != 1 || addedAgain) error("banquier de capitale", new IllegalStateException(capBankers + "/" + addedAgain));
+			}
 			// Croissance : 3 parcelles bâties autour de cette capitale, étape comptée.
 			{
 				int before = com.carlostm2.rpgmod.kingdom.Growth.stage(level, capK);

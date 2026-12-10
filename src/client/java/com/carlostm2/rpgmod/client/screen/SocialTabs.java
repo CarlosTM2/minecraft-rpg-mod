@@ -141,8 +141,8 @@ public final class SocialTabs {
 		int bank = ((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) p).getAttachedOrElse(com.carlostm2.rpgmod.item.Storage.BANK_COINS, 0);
 		g.text(font, "Bourse : " + Economy.format(Economy.purse(p)), left + 18, top + 52, 0xFFEDE6D6, false);
 		g.text(font, "En banque : " + Economy.format(bank), left + 18, top + 66, 0xFFF4D03F, false);
-		g.text(font, "L'argent et le coffre de banque sont conservés à la mort.", left + 18, top + 86, 0xFF9A9384, false);
-		g.text(font, "Le coffre de guilde s'ouvre pour un membre à la fois.", left + 18, top + 98, 0xFF9A9384, false);
+		g.text(font, "Guichet : à utiliser près d'un banquier (capitales, Sanctuaire de l'Éveil).", left + 18, top + 86, 0xFFE8A33D, false);
+		g.text(font, "L'argent et le coffre de banque sont conservés à la mort.", left + 18, top + 98, 0xFF9A9384, false);
 		g.text(font, "Objets", left + 18, top + 110, 0xFFD4AC0D, false);
 		g.text(font, "Argent", left + 18, top + 148, 0xFFD4AC0D, false);
 	}

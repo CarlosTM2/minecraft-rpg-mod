@@ -82,6 +82,14 @@ public final class Storage {
 		MODULE_LIEN_D_AME = reg("module_lien_d_ame", Item::new, new Item.Properties().stacksTo(16));
 		MODULE_TRI = reg("module_tri", Item::new, new Item.Properties().stacksTo(16));
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(srv -> {
+			if (srv.getTickCount() % 200 == 0) {
+				ServerLevel ow = srv.overworld();
+				for (com.carlostm2.rpgmod.kingdom.Kingdom k : com.carlostm2.rpgmod.kingdom.Kingdom.values()) {
+					var c = com.carlostm2.rpgmod.kingdom.Kingdoms.capital(ow, k);
+					if (c != null && ow.getNearestPlayer(c.getX(), c.getY(), c.getZ(), 64, false) != null)
+						com.carlostm2.rpgmod.kingdom.Capital.ensureBanker(ow, k, c);
+				}
+			}
 			if (srv.getTickCount() % 40 != 0) return;
 			for (ServerPlayer p : srv.getPlayerList().getPlayers()) {
 				if (!p.isAlive()) continue;

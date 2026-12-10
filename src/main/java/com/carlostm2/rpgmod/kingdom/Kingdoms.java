@@ -365,6 +365,7 @@ public final class Kingdoms {
 					"Les champions lâchent plus que les autres. Méfie-toi des explosifs.").get(p.getRandom().nextInt(3))));
 			case "aubergiste" -> p.sendSystemMessage(says(npc, rumor(p, k)));
 			case "garde" -> p.sendSystemMessage(says(npc, "Circule, Éveillé. Et si tu vois un portail rouge, préviens tout le monde."));
+			case "banquier" -> p.sendSystemMessage(says(npc, "Ton or est en sûreté chez nous. Clic droit : ton coffre. Accroupi : le coffre de guilde."));
 			default -> p.sendSystemMessage(says(npc, List.of("Belle journée, n'est-ce pas ?", "On dit que les portails s'ouvrent plus souvent ces temps-ci.",
 					"Le souverain reçoit au palais, au nord de la place.", "Ne t'éloigne pas trop de la route la nuit.").get(p.getRandom().nextInt(4))));
 		}
