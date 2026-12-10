@@ -314,8 +314,26 @@ public final class ClientSelfTest {
 				var l = (net.minecraft.server.level.ServerLevel) sp.level();
 				for (var e : l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(30))) e.discard();
 			});
+			// Menu Personnage : panneau Éléments (élément choisi encadré, ★ sur l'élément de prédilection de la classe).
+			case 110 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.PERSONNAGE));
+			case 117 -> shot(mc, "14_elements_etoile");
+			case 118 -> mc.gui.setScreen(new HoldScreen());
+			// Titan des Éléments sur son autel.
+			case 119 -> server(mc, sp -> {
+				var l = (net.minecraft.server.level.ServerLevel) sp.level();
+				var a = com.carlostm2.rpgmod.event.WorldBoss.altar(l);
+				sp.teleportTo(l, a.getX() + 0.5, a.getY() + 3, a.getZ() - 13.5, java.util.Set.of(), 0f, 12f, false);
+				var m = com.carlostm2.rpgmod.event.WorldBoss.spawn(l);
+				if (m != null) m.setNoAi(true);
+				RpgMod.LOGGER.info("CLIENTTEST titan : autel {}, titan {}", a.toShortString(), m != null);
+			});
+			case 140 -> shot(mc, "15_titan");
+			case 142 -> server(mc, sp -> {
+				var m = com.carlostm2.rpgmod.event.WorldBoss.active();
+				if (m != null) m.discard();
+			});
 			default -> {
-				if (REGION_ONLY && t >= 120) {
+				if (REGION_ONLY && t >= 150) {
 					// Passage « région » : seulement la région de 500 × 500 et ses vues.
 					if (!regionShown) regionStep(mc);
 					else if (!done) {
@@ -327,8 +345,8 @@ public final class ClientSelfTest {
 					}
 					return;
 				}
-				if (t >= 120 && t < 120 + SHOW) showStep(mc, t - 120);
-				int d0 = 120 + SHOW;
+				if (t >= 150 && t < 150 + SHOW) showStep(mc, t - 150);
+				int d0 = 150 + SHOW;
 				if (t >= d0 && t < d0 + DUNGEON_SHOTS.length * 260) dungeonStep(mc, t - d0);
 				int rEnd = d0 + DUNGEON_SHOTS.length * 260 + 5;
 				if (t == rEnd) {
