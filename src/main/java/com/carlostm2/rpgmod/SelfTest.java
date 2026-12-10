@@ -511,10 +511,18 @@ public final class SelfTest {
 				com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, com.carlostm2.rpgmod.rpg.Element.EAU);
 				float specOwn = com.carlostm2.rpgmod.rpg.ElementStats.specialty(fp, com.carlostm2.rpgmod.rpg.Element.EAU);
 				float specOther = com.carlostm2.rpgmod.rpg.ElementStats.specialty(fp, com.carlostm2.rpgmod.rpg.Element.FEU);
+				com.carlostm2.rpgmod.rpg.RpgAttachments.setElement2(fp, com.carlostm2.rpgmod.rpg.Element.OMBRE);
+				float specSecond = com.carlostm2.rpgmod.rpg.ElementStats.specialty(fp, com.carlostm2.rpgmod.rpg.Element.OMBRE);
+				boolean bothEls = com.carlostm2.rpgmod.rpg.RpgAttachments.hasElement(fp, com.carlostm2.rpgmod.rpg.Element.EAU)
+						&& com.carlostm2.rpgmod.rpg.RpgAttachments.hasElement(fp, com.carlostm2.rpgmod.rpg.Element.OMBRE)
+						&& !com.carlostm2.rpgmod.rpg.RpgAttachments.hasElement(fp, com.carlostm2.rpgmod.rpg.Element.FEU);
 				com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, null);
+				boolean secondCleared = com.carlostm2.rpgmod.rpg.RpgAttachments.element2(fp).isEmpty();
 				com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, hSaved);
-				RpgMod.LOGGER.info("SELFTEST spécialité : élément choisi x{}, autre élément x{}", specOwn, specOther);
-				if (specOwn != 1.15f || specOther != 1f) error("spécialité", new IllegalStateException(specOwn + "/" + specOther));
+				RpgMod.LOGGER.info("SELFTEST spécialité : élément choisi x{}, autre élément x{}, 2e élément x{}, deux éléments {}, 2e effacé avec le 1er {}",
+						specOwn, specOther, specSecond, bothEls, secondCleared);
+				if (specOwn != 1.15f || specOther != 1f || specSecond != 1.08f || !bothEls || !secondCleared)
+					error("spécialité", new IllegalStateException(specOwn + "/" + specOther + "/" + specSecond + "/" + bothEls + "/" + secondCleared));
 				RpgMod.LOGGER.info("SELFTEST résistances : élément Feu -> feu {} %, eau {} % ; {} malus sur 400 armes, {} mal placés", resFeu, resEau, malus, wrong);
 				if (resFeu != 15 || resEau != -10 || malus < 80 || malus > 260 || wrong > 3)
 					error("résistances élémentaires", new IllegalStateException(resFeu + "/" + resEau + "/" + malus + "/" + wrong));

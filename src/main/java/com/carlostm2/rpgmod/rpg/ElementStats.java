@@ -127,12 +127,14 @@ public final class ElementStats {
 	}
 
 	/** Spécialité : l'élément choisi au niveau 50 renforce tous les coups de cet élément (tes sorts). */
-	public static final float SPECIALTY = 1.15f;
+	public static final float SPECIALTY = 1.15f, SECOND_SPECIALTY = 1.08f;
 
 	/** Multiplicateur de spécialité pour un coup de l'élément {@code el}. */
 	public static float specialty(Player p, Element el) {
 		Element own = RpgAttachments.element(p).orElse(null);
-		return own != null && own == el ? SPECIALTY : 1f;
+		if (own != null && own == el) return SPECIALTY;
+		Element second = RpgAttachments.element2(p).orElse(null);
+		return second != null && second == el ? SECOND_SPECIALTY : 1f;
 	}
 
 	/** Les deux éléments actifs d'un joueur : celui de ses sorts et celui de son arme (null si aucun ou identique). */

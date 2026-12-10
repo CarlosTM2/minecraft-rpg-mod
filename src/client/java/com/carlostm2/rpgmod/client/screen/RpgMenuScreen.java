@@ -450,22 +450,40 @@ public class RpgMenuScreen extends Screen {
 	/** Titre du panneau : tes deux éléments actifs (sorts, arme) et la réaction qu'ils déclenchent. */
 	private String elementsTitle() {
 		var act = com.carlostm2.rpgmod.rpg.ElementStats.active(player());
+		var second = RpgAttachments.element2(player()).orElse(null);
+		if (act[0] != null && second != null) return "Éléments : " + act[0].displayName + " + " + second.displayName;
 		if (act[0] == null && act[1] == null) return "Éléments";
 		if (act[0] == null || act[1] == null) return "Élément : " + (act[0] != null ? act[0] : act[1]).displayName;
 		return "Sorts : " + act[0].displayName + " · Arme : " + act[1].displayName;
 	}
 
+	private static String elementState(RpgData d, com.carlostm2.rpgmod.rpg.Element chosen, com.carlostm2.rpgmod.rpg.Element chosen2, boolean isChosen, boolean isSecond) {
+		if (isChosen) return "Ton élément principal";
+		if (isSecond) return "Ton deuxième élément";
+		if (d.level() < com.carlostm2.rpgmod.rpg.Element.UNLOCK_LEVEL) return "Se débloque au niveau 50";
+		if (chosen == null) return "Clique pour en faire ton élément principal (définitif)";
+		if (chosen2 == null) return d.level() >= com.carlostm2.rpgmod.rpg.Element.SECOND_LEVEL
+				? "Clique pour en faire ton deuxième élément (définitif)" : "Deuxième élément au niveau 150";
+		return "Change avec une Pierre de réharmonisation";
+	}
+
 	private void drawElements(GuiGraphicsExtractor g, int x, int y, RpgData d, int mx, int my) {
 		boolean open = d.level() >= 50;
 		com.carlostm2.rpgmod.rpg.Element chosen = RpgAttachments.element(player()).orElse(null);
+		com.carlostm2.rpgmod.rpg.Element chosen2 = RpgAttachments.element2(player()).orElse(null);
 		for (int i = 0; i < ELEMENTS.length; i++) {
 			int ex = x + i * 26;
 			int color = (int) ELEMENTS[i][1];
+			boolean isSecond = chosen2 != null && chosen2.ordinal() == i;
 			boolean isChosen = chosen != null && chosen.ordinal() == i;
 			g.fill(ex, y, ex + 22, y + 22, 0xFF1A1612);
 			g.fill(ex + 1, y + 1, ex + 21, y + 21, open ? (color & 0x00FFFFFF) | (isChosen ? 0xDD000000 : 0x66000000) : 0x55333333);
 			g.outline(ex, y, 22, 22, isChosen ? 0xFFFFD700 : open ? color : 0xFF555555);
 			if (isChosen) g.outline(ex - 2, y - 2, 26, 26, 0xFFFFD700);
+			if (isSecond) {
+				g.fill(ex + 1, y + 1, ex + 21, y + 21, (color & 0x00FFFFFF) | 0xAA000000);
+				g.outline(ex - 2, y - 2, 26, 26, 0xFFC0C8D0);
+			}
 			g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,
 					com.carlostm2.rpgmod.RpgMod.id("spell/" + ELEMENT_ICONS[i]), ex + 3, y + 3, 16, 16);
 			if (!open) g.fill(ex + 1, y + 1, ex + 21, y + 21, 0x99101010);
@@ -477,11 +495,12 @@ public class RpgMenuScreen extends Screen {
 				List<Component> tip = new java.util.ArrayList<>(List.of(
 						Component.literal((String) ELEMENTS[i][0]).withStyle(s -> s.withColor(color & 0xFFFFFF)),
 						Component.literal((String) ELEMENTS[i][2]).withStyle(ChatFormatting.GRAY),
-						Component.literal(isChosen ? "Ton élément actuel" : open ? (chosen == null ? "Clique pour le choisir (définitif)" : "Change avec une Pierre de réharmonisation") : "Se débloque au niveau 50")
-								.withStyle(isChosen ? ChatFormatting.GOLD : open ? ChatFormatting.GREEN : ChatFormatting.RED),
+						Component.literal(elementState(d, chosen, chosen2, isChosen, isSecond))
+								.withStyle(isChosen ? ChatFormatting.GOLD : isSecond ? ChatFormatting.WHITE : open ? ChatFormatting.GREEN : ChatFormatting.RED),
 						Component.literal("S'ajoute à tous tes sorts, et à 1 attaque de base sur 4.").withStyle(ChatFormatting.DARK_GRAY),
 						Component.literal("Effet : " + com.carlostm2.rpgmod.rpg.Element.values()[i].effect).withStyle(ChatFormatting.GRAY),
-						Component.literal("Spécialité : choisi, il donne +15 % de dégâts à tous tes sorts.").withStyle(ChatFormatting.GOLD),
+						Component.literal("Élément principal (niv. 50) : +15 % de dégâts à tous tes sorts.").withStyle(ChatFormatting.GOLD),
+						Component.literal("2e élément (niv. 150) : +8 % sur ses coups ; il compte pour les Éveils cachés et les fusions.").withStyle(ChatFormatting.GRAY),
 						Component.literal("Tes sorts frappent avec ton élément. Une arme à ligne élémentaire ajoute son élément à tes coups d'arme.")
 								.withStyle(ChatFormatting.DARK_AQUA),
 						Component.literal(elementWheelLine(com.carlostm2.rpgmod.rpg.Element.values()[i])).withStyle(ChatFormatting.YELLOW),
@@ -547,7 +566,8 @@ public class RpgMenuScreen extends Screen {
 		panel(g, x, top + 172, left + W - 4, top + H - 8, "Puissance");
 		g.text(font, "Force " + Stats.total(p, Stat.FORCE) + "  ·  Intel. " + Stats.total(p, Stat.INTELLIGENCE), x + 6, top + 188, TEXT, false);
 		g.text(font, String.format("Niveau x%.2f · Classe x%.2f", SpellMath.levelScale(p), SpellMath.classScale(c)), x + 6, top + 200, MUTED, false);
-		String el = RpgAttachments.element(p).map(e -> e.displayName).orElse(d.level() >= 50 ? "à choisir (menu Personnage)" : "au niveau 50");
+		String el = RpgAttachments.element(p).map(e -> e.displayName).orElse(d.level() >= 50 ? "à choisir (menu Personnage)" : "au niveau 50")
+				+ RpgAttachments.element2(p).map(e -> " + " + e.displayName).orElse("");
 		g.text(font, "Élément : " + el, x + 6, top + 212, MUTED, false);
 		WeaponKind wk = Gear.classWeapon(p);
 		g.text(font, "Arme : " + (wk == null ? "aucune !" : wk.displayName), x + 6, top + 224, wk == null ? 0xFFE74C3C : MUTED, false);

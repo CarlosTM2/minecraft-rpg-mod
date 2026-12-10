@@ -58,7 +58,22 @@ public final class RpgNetwork {
 		com.carlostm2.rpgmod.rpg.Element e = com.carlostm2.rpgmod.rpg.Element.byId(id).orElse(null);
 		if (e == null || !d.hasClass() || d.level() < com.carlostm2.rpgmod.rpg.Element.UNLOCK_LEVEL) return;
 		if (RpgAttachments.element(player).orElse(null) == e) return;
+		if (RpgAttachments.element(player).isPresent() && RpgAttachments.element2(player).isEmpty() && d.level() >= com.carlostm2.rpgmod.rpg.Element.SECOND_LEVEL) {
+			RpgAttachments.setElement2(player, e);
+			player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Deuxième élément choisi : ")
+					.append(net.minecraft.network.chat.Component.literal(e.displayName).withStyle(st -> st.withColor(e.color)))
+					.append(net.minecraft.network.chat.Component.literal(" (+8 % sur ses coups ; il compte pour les Éveils cachés et les fusions).").withStyle(ChatFormatting.GRAY)));
+			player.level().sendParticles(net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1, player.getZ(), 40, 0.5, 0.8, 0.5, 0.3);
+			com.carlostm2.rpgmod.rpg.Ascension.hint(player);
+			com.carlostm2.rpgmod.rpg.Ascension.checkHidden(player);
+			com.carlostm2.rpgmod.rpg.Fusion.offer(player);
+			return;
+		}
 		if (RpgAttachments.element(player).isPresent()) {
+			if (RpgAttachments.element2(player).isEmpty()) {
+				player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Ton deuxième élément se débloque au niveau 150.").withStyle(ChatFormatting.RED));
+				return;
+			}
 			player.sendOverlayMessage(net.minecraft.network.chat.Component.literal(
 					"Ton élément est fixé. Utilise une Pierre de réharmonisation (marchand) pour en changer.").withStyle(ChatFormatting.RED));
 			return;

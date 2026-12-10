@@ -22,6 +22,13 @@ public final class RpgAttachments {
 			.copyOnDeath()
 			.syncWith(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8, AttachmentSyncPredicate.targetOnly()));
 
+	/** Deuxième élément, choisi à partir du niveau 150 ("" = aucun). */
+	public static final AttachmentType<String> ELEMENT2 = AttachmentRegistry.create(RpgMod.id("element2"), b -> b
+			.persistent(com.mojang.serialization.Codec.STRING)
+			.initializer(() -> "")
+			.copyOnDeath()
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8, AttachmentSyncPredicate.targetOnly()));
+
 	/** Deuxième classe, choisie au niveau 150 ("" = aucune). */
 	public static final AttachmentType<String> SECOND_CLASS = AttachmentRegistry.create(RpgMod.id("classe2"), b -> b
 			.persistent(com.mojang.serialization.Codec.STRING)
@@ -81,6 +88,20 @@ public final class RpgAttachments {
 
 	public static void setElement(Player player, Element e) {
 		((AttachmentTarget) player).setAttached(ELEMENT, e == null ? "" : e.id);
+		if (e == null) setElement2(player, null);
+	}
+
+	public static java.util.Optional<Element> element2(Player player) {
+		return Element.byId(((AttachmentTarget) player).getAttachedOrElse(ELEMENT2, ""));
+	}
+
+	public static void setElement2(Player player, Element e) {
+		((AttachmentTarget) player).setAttached(ELEMENT2, e == null ? "" : e.id);
+	}
+
+	/** L'élément est l'un des deux du joueur (principal ou deuxième). */
+	public static boolean hasElement(Player player, Element e) {
+		return e != null && (element(player).orElse(null) == e || element2(player).orElse(null) == e);
 	}
 
 	private RpgAttachments() {

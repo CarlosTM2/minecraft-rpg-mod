@@ -132,12 +132,12 @@ public final class Ascension {
 		if (main == RpgClass.MAGE && fu == Fusion.Kind.VIDE) return java.util.Optional.of(Awakening.MAGE_DU_VIDE);
 		if (main == RpgClass.INVOCATEUR && fu == Fusion.Kind.VIDE) return java.util.Optional.of(Awakening.INVOCATEUR_DU_VIDE);
 		if (main == RpgClass.GARDIEN && fu == Fusion.Kind.ABIME) return java.util.Optional.of(Awakening.GARDIEN_DE_L_ABIME);
-		if (main == RpgClass.VOLEUR && e == Element.FOUDRE && Fusion.has(p, Fusion.Hidden.TEMPS)) return java.util.Optional.of(Awakening.CHRONOMANCIEN);
+		if (main == RpgClass.VOLEUR && RpgAttachments.hasElement(p, Element.FOUDRE) && Fusion.has(p, Fusion.Hidden.TEMPS)) return java.util.Optional.of(Awakening.CHRONOMANCIEN);
 		for (Quest q : QUESTS)
 			if (q.awakening != null && main == q.awakening.clazz && q.done.test(p, t)) return java.util.Optional.of(q.awakening);
-		if (main == RpgClass.CHASSEUR && second == RpgClass.MOINE && e == Element.LUMIERE && t.counter("wither_arc_jour") >= 1)
+		if (main == RpgClass.CHASSEUR && second == RpgClass.MOINE && RpgAttachments.hasElement(p, Element.LUMIERE) && t.counter("wither_arc_jour") >= 1)
 			return java.util.Optional.of(Awakening.ELU_D_APOLLON);
-		if (main == RpgClass.LANCIER && second == RpgClass.MAGE && e == Element.EAU && t.counter("gardiens_anciens") >= 3
+		if (main == RpgClass.LANCIER && second == RpgClass.MAGE && RpgAttachments.hasElement(p, Element.EAU) && t.counter("gardiens_anciens") >= 3
 				&& p.getInventory().contains(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TRIDENT)))
 			return java.util.Optional.of(Awakening.ELU_DE_POSEIDON);
 		return java.util.Optional.empty();
@@ -170,7 +170,7 @@ public final class Ascension {
 	}
 
 	static boolean is(ServerPlayer p, RpgClass main, Element e) {
-		return RpgAttachments.get(p).clazz().orElse(null) == main && RpgAttachments.element(p).orElse(null) == e;
+		return RpgAttachments.get(p).clazz().orElse(null) == main && RpgAttachments.hasElement(p, e);
 	}
 
 	/** Les six Éveils cachés « à défi » (les autres dépendent d'une fusion ou d'un élément caché). */
@@ -201,9 +201,9 @@ public final class Ascension {
 		RpgClass second = RpgAttachments.secondClass(p).orElse(null);
 		Element e = RpgAttachments.element(p).orElse(null);
 		String msg = null;
-		if (main == RpgClass.CHASSEUR && second == RpgClass.MOINE && e == Element.LUMIERE)
+		if (main == RpgClass.CHASSEUR && second == RpgClass.MOINE && RpgAttachments.hasElement(p, Element.LUMIERE))
 			msg = "Quête cachée — Élu d'Apollon : abats le Wither avec tes flèches, en plein jour.";
-		else if (main == RpgClass.LANCIER && second == RpgClass.MAGE && e == Element.EAU)
+		else if (main == RpgClass.LANCIER && second == RpgClass.MAGE && RpgAttachments.hasElement(p, Element.EAU))
 			msg = "Quête cachée — Élu de Poséidon : vaincs les trois Gardiens anciens d'un monument océanique et garde un trident sur toi.";
 		if (msg == null)
 			for (Quest q : QUESTS) if (q.start.test(p)) msg = "Quête cachée — " + q.hint;

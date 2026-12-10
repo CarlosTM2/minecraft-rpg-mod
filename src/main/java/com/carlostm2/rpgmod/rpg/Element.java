@@ -17,7 +17,7 @@ public enum Element {
 	/** % de dégâts élémentaires par point de la stat liée à l'élément (façon Dofus : Terre = Force…). */
 	public static final float PER_STAT = 0.5f;
 
-	public static final int UNLOCK_LEVEL = 50;
+	public static final int UNLOCK_LEVEL = 50, SECOND_LEVEL = 150;
 
 	public final String id;
 	public final String displayName;

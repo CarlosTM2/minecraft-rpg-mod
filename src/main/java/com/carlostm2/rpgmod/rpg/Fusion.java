@@ -47,7 +47,7 @@ public final class Fusion {
 	}
 
 	public enum Kind {
-		VIDE("vide", "Vide", 0xB070FF, Element.LUMIERE, Element.OMBRE, null, "Lumière + ombre, 12 cristaux élémentaires"),
+		VIDE("vide", "Vide", 0xB070FF, Element.LUMIERE, Element.OMBRE, null, "Lumière + ombre (tes deux éléments), 12 cristaux élémentaires"),
 		ETERNITE("eternite", "Éternité", 0xFFE9A8, Element.LUMIERE, null, Hidden.TEMPS, "Lumière + Temps (vaincre le Gardien du Temps)"),
 		ABIME("abime", "Abîme", 0x2B1747, Element.OMBRE, null, Hidden.ESPACE, "Ombre + Espace (vaincre le Gardien de l'Espace) — unique sur le serveur");
 		public final String id, displayName, recipe;
@@ -127,7 +127,7 @@ public final class Fusion {
 		Element e = RpgAttachments.element(p).orElse(null);
 		if (e == null || RpgAttachments.get(p).level() < LEVEL || fusion(p).isPresent()) return out;
 		for (Kind k : Kind.values()) {
-			boolean base = e == k.a || (k.b != null && e == k.b);
+			boolean base = k.b != null ? RpgAttachments.hasElement(p, k.a) && RpgAttachments.hasElement(p, k.b) : RpgAttachments.hasElement(p, k.a);
 			if (!base) continue;
 			if (k.hidden != null && !has(p, k.hidden)) continue;
 			out.add(k);
