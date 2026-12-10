@@ -177,10 +177,18 @@ public final class MobLevels {
 		if (level.dimension() == Level.OVERWORLD) {
 			BlockPos spawn = level.getRespawnData().pos();
 			double dx = pos.getX() - spawn.getX(), dz = pos.getZ() - spawn.getZ();
-			if (dx * dx + dz * dz < SPAWN_SAFE_RADIUS * SPAWN_SAFE_RADIUS) lvl = Math.min(lvl, range[0] + 3);
+			// Le danger monte avec la distance au point d'apparition, quel que soit le biome : 1 à 4 dans les
+			// 150 premiers blocs, puis +1 niveau tous les 40 blocs (≈ 15 à 600 blocs, 25 à 1 000, 50 à 2 000).
+			lvl = Math.min(lvl, distanceCap(Math.sqrt(dx * dx + dz * dz)));
 		}
 		lvl += level.getRandom().nextInt(3) - 1;
 		return Math.max(1, Math.min(V1_MAX_LEVEL, lvl));
+	}
+
+	/** Niveau maximum des monstres à cette distance du point d'apparition. */
+	public static int distanceCap(double dist) {
+		if (dist < 150) return 1 + (int) (dist / 50);
+		return 4 + (int) ((dist - 150) / 40);
 	}
 
 	/** Bruit doux entre 0 et 1, en cellules de 384 blocs. */

@@ -45,6 +45,11 @@ public final class RpgCommands {
 								.then(Commands.literal("rejoindre").then(Commands.argument("nom", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(ctx ->
 										guildResult(ctx.getSource().getPlayerOrException(), com.carlostm2.rpgmod.social.Guilds.join(ctx.getSource().getPlayerOrException(),
 												com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "nom"))))))
+								.then(Commands.literal("coffre").executes(ctx -> {
+									var sp = ctx.getSource().getPlayerOrException();
+									if (!com.carlostm2.rpgmod.item.Storage.nearBanker(sp)) return guildResult(sp, "Le coffre de guilde s'ouvre près d'un banquier.");
+									return guildResult(sp, com.carlostm2.rpgmod.item.Storage.openGuildChest(sp));
+								}))
 								.then(Commands.literal("quitter").executes(ctx ->
 										guildResult(ctx.getSource().getPlayerOrException(), com.carlostm2.rpgmod.social.Guilds.leave(ctx.getSource().getPlayerOrException()))))
 								.then(Commands.literal("exclure").then(Commands.argument("nom", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx ->
@@ -60,6 +65,33 @@ public final class RpgCommands {
 							com.carlostm2.rpgmod.social.Guilds.chat(ctx.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "message"));
 							return 1;
 						})))
+						.then(Commands.literal("sanctuaire")
+								.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+								.executes(ctx -> {
+									var pos = ctx.getSource().getPlayerOrException().blockPosition();
+									int y = com.carlostm2.rpgmod.world.SpawnSanctuary.build(ctx.getSource().getLevel(), pos.getX(), pos.getZ());
+									ctx.getSource().sendSuccess(() -> Component.literal("Sanctuaire de l'Éveil bâti ici (sol " + y + ")."), true);
+									return 1;
+								}))
+						.then(Commands.literal("banque")
+								.executes(ctx -> {
+									var sp = ctx.getSource().getPlayerOrException();
+									if (!com.carlostm2.rpgmod.item.Storage.nearBanker(sp))
+										return guildResult(sp, "Il faut être près d'un banquier (bâtiment du point d'apparition). Solde : "
+												+ com.carlostm2.rpgmod.item.Economy.format(com.carlostm2.rpgmod.item.Storage.coins(sp)));
+									com.carlostm2.rpgmod.item.Storage.openBank(sp);
+									return 1;
+								})
+								.then(Commands.literal("deposer").then(Commands.argument("montant", IntegerArgumentType.integer(1)).executes(ctx -> {
+									var sp = ctx.getSource().getPlayerOrException();
+									if (!com.carlostm2.rpgmod.item.Storage.nearBanker(sp)) return guildResult(sp, "Il faut être près d'un banquier.");
+									return guildResult(sp, com.carlostm2.rpgmod.item.Storage.deposit(sp, IntegerArgumentType.getInteger(ctx, "montant")));
+								})))
+								.then(Commands.literal("retirer").then(Commands.argument("montant", IntegerArgumentType.integer(1)).executes(ctx -> {
+									var sp = ctx.getSource().getPlayerOrException();
+									if (!com.carlostm2.rpgmod.item.Storage.nearBanker(sp)) return guildResult(sp, "Il faut être près d'un banquier.");
+									return guildResult(sp, com.carlostm2.rpgmod.item.Storage.withdraw(sp, IntegerArgumentType.getInteger(ctx, "montant")));
+								}))))
 						.then(Commands.literal("reactions")
 								.executes(ctx -> {
 									boolean solo = com.carlostm2.rpgmod.rpg.Reactions.solo(ctx.getSource().getLevel());

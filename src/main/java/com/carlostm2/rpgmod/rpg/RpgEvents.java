@@ -65,6 +65,10 @@ public final class RpgEvents {
 				}
 				int mobLevel = com.carlostm2.rpgmod.world.MobLevels.get(entity);
 				int xp = xpFor(entity);
+				// Monstres bien plus forts que soi : l'XP est celle d'un monstre de son niveau + 5, pour ne pas
+				// sauter dix niveaux en quelques coups au début.
+				int pl = RpgAttachments.get(killer).level();
+				if (mobLevel > pl + 5) xp = (int) Math.max(1, Math.round(xp * baseXp(pl + 5) / baseXp(mobLevel)));
 				// Peu d'XP sur les monstres bien plus faibles que soi.
 				if (mobLevel > 0 && mobLevel < RpgAttachments.get(killer).level() - 10) xp = Math.max(1, xp / 4);
 				com.carlostm2.rpgmod.mob.Sizes.Size size = com.carlostm2.rpgmod.mob.Sizes.of(entity);
@@ -157,6 +161,10 @@ public final class RpgEvents {
 	 * XP selon le niveau du monstre (≈ 10 à 25 monstres de son niveau par niveau gagné), multipliée pour les
 	 * monstres plus solides que la normale (élites, boss : jusqu'à ×30).
 	 */
+	public static double baseXp(int l) {
+		return 10 + 3 * l + l * l / 10.0;
+	}
+
 	public static int xpFor(LivingEntity entity) {
 		int l = Math.max(1, com.carlostm2.rpgmod.world.MobLevels.get(entity));
 		double base = 10 + 3 * l + l * l / 10.0;

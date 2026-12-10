@@ -107,6 +107,8 @@ public final class Shop {
 				{Treasure.FIOLE_D_ETOILE, "Fiole d'étoile", "Rend tout le mana et donne Vision nocturne 3 min.", 300},
 				{Treasure.LONGUE_VUE, "Longue-vue", "Fait luire les monstres à 64 blocs dans la direction visée.", 1800},
 				{Treasure.BAGUETTE_DE_SOURCIER, "Baguette de sourcier", "Révèle les minerais à 8 blocs autour de toi. Recharge 15 s.", 1400},
+				{Storage.SAC_DE_VOYAGEUR, "Sac de voyageur", "Sac à dos de 27 places : clic droit pour l'ouvrir.", 2500},
+				{Storage.SAC_D_AVENTURIER, "Sac d'aventurier", "Grand sac à dos de 54 places : clic droit pour l'ouvrir.", 15000},
 				{Pets.OEUF_MYSTERE, "Œuf mystère", "Éclot en un familier au hasard (commun à légendaire) qui flotte à ton épaule et donne des caractéristiques.", 8000}}) {
 			Item it = (Item) c[0];
 			int price = (int) c[3];

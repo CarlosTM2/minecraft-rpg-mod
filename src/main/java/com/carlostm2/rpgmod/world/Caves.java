@@ -377,7 +377,7 @@ public final class Caves {
 		Ruins.markChest(l, p);
 		String[] roman = {"I", "II", "III", "IV"};
 		ChatFormatting col = tier >= 4 ? ChatFormatting.LIGHT_PURPLE : tier == 3 ? ChatFormatting.GOLD : tier == 2 ? ChatFormatting.YELLOW : ChatFormatting.WHITE;
-		label(l, p.getX() + 0.5, p.getY() + 1.1, p.getZ() + 0.5, Component.literal("✦ Coffre de butin " + roman[Math.max(0, Math.min(3, tier - 1))] + " ✦").withStyle(col, ChatFormatting.BOLD), null);
+		label(l, p.getX() + 0.5, p.getY() + 1.1, p.getZ() + 0.5, Component.literal("✦ Coffre de butin " + roman[Math.max(0, Math.min(3, tier - 1))] + " ✦").withStyle(col, ChatFormatting.BOLD), ChestLabels.TAG);
 	}
 
 	/** Étiquette flottante : porte-armure invisible, sans gravité, invulnérable, au nom toujours visible. */

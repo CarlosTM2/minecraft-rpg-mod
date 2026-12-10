@@ -106,6 +106,7 @@ public final class Ruins {
 				first = true;
 			}
 			// Premier coffre ouvert : son contenu passe par la machine à sous, puis le coffre reste vide.
+			if (first) ChestLabels.onOpened(sl, hit.getBlockPos());
 			if (first && level.getBlockEntity(hit.getBlockPos()) instanceof Container c) {
 				List<ItemStack> loot = new ArrayList<>();
 				for (int i = 0; i < c.getContainerSize(); i++) {

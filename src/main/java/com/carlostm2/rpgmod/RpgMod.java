@@ -24,6 +24,7 @@ public class RpgMod implements ModInitializer {
 		com.carlostm2.rpgmod.item.Relics.init();
 		com.carlostm2.rpgmod.item.Curios.init();
 		com.carlostm2.rpgmod.item.Treasure.init();
+		com.carlostm2.rpgmod.item.Storage.init();
 		com.carlostm2.rpgmod.item.Pets.init();
 		com.carlostm2.rpgmod.rpg.Talents.init();
 		com.carlostm2.rpgmod.event.WorldBoss.init();
@@ -31,6 +32,8 @@ public class RpgMod implements ModInitializer {
 		com.carlostm2.rpgmod.kingdom.Upgrades.init();
 		com.carlostm2.rpgmod.social.Guilds.init();
 		com.carlostm2.rpgmod.social.AuctionHouse.init();
+		com.carlostm2.rpgmod.world.ChestLabels.init();
+		com.carlostm2.rpgmod.world.SpawnSanctuary.init();
 		com.carlostm2.rpgmod.social.Duels.init();
 		com.carlostm2.rpgmod.mob.Mimics.init();
 		com.carlostm2.rpgmod.world.Pantheon.init();

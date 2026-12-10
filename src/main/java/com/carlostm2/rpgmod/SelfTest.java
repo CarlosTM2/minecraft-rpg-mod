@@ -742,6 +742,48 @@ public final class SelfTest {
 				if (!sand || before || !frozen || !opp || r1 != r0 + 16 || rr != 1000 - 16 || after)
 					error("duels", new IllegalStateException(sand + "/" + before + "/" + frozen + "/" + opp + "/" + r0 + "/" + r1 + "/" + rr));
 			}
+			// Spawn et rangement : niveaux près du point d'apparition, XP plafonnée, sanctuaire, banque, sac à dos, coffres de butin.
+			{
+				int cap0 = com.carlostm2.rpgmod.world.MobLevels.distanceCap(0), cap600 = com.carlostm2.rpgmod.world.MobLevels.distanceCap(600);
+				double xpRatio = com.carlostm2.rpgmod.rpg.RpgEvents.baseXp(6) / com.carlostm2.rpgmod.rpg.RpgEvents.baseXp(20);
+				var sc = fp.blockPosition().offset(260, 0, -260);
+				int sy = com.carlostm2.rpgmod.world.SpawnSanctuary.build(level, sc.getX(), sc.getZ());
+				var bankers = level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new net.minecraft.world.phys.AABB(sc.atY(sy)).inflate(25, 10, 25),
+						e -> e.entityTags().contains(com.carlostm2.rpgmod.item.Storage.BANKER_TAG));
+				boolean fountain = level.getBlockState(sc.atY(sy + 4)).is(net.minecraft.world.level.block.Blocks.SEA_LANTERN);
+				int purseS = com.carlostm2.rpgmod.item.Economy.purse(fp);
+				com.carlostm2.rpgmod.item.Economy.setPurse(fp, 5000);
+				String dep = com.carlostm2.rpgmod.item.Storage.deposit(fp, 3000);
+				String tooMuch = com.carlostm2.rpgmod.item.Storage.withdraw(fp, 999999);
+				String wd = com.carlostm2.rpgmod.item.Storage.withdraw(fp, 1000);
+				int bankLeft = com.carlostm2.rpgmod.item.Storage.coins(fp), purseAfter = com.carlostm2.rpgmod.item.Economy.purse(fp);
+				com.carlostm2.rpgmod.item.Storage.withdraw(fp, bankLeft);
+				com.carlostm2.rpgmod.item.Economy.setPurse(fp, purseS);
+				// Sac à dos : contenu rangé à la fermeture, un sac glissé dedans ressort.
+				fp.getInventory().clearContent();
+				var bag = new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Storage.SAC_DE_VOYAGEUR);
+				fp.getInventory().add(bag);
+				String bagId = com.carlostm2.rpgmod.item.Storage.idOfForTest(fp.getInventory().getItem(0));
+				com.carlostm2.rpgmod.item.Storage.closeForTest(fp, bagId, java.util.List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 7),
+						new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Storage.SAC_D_AVENTURIER)));
+				var inBag = fp.getInventory().getItem(0).getOrDefault(net.minecraft.core.component.DataComponents.CONTAINER,
+						net.minecraft.world.item.component.ItemContainerContents.EMPTY).nonEmptyItemCopyStream().toList();
+				int ejected = fp.getInventory().countItem(com.carlostm2.rpgmod.item.Storage.SAC_D_AVENTURIER);
+				fp.getInventory().clearContent();
+				// Coffre de butin : texte reconnu et retiré quand le coffre est ouvert.
+				var cpos = fp.blockPosition().offset(-5, 0, 5);
+				com.carlostm2.rpgmod.world.Caves.lootChest(level, cpos, 2, net.minecraft.core.Direction.NORTH, level.getRandom());
+				int labelsBefore = com.carlostm2.rpgmod.world.ChestLabels.labels(level, cpos).size();
+				com.carlostm2.rpgmod.world.ChestLabels.onOpened(level, cpos);
+				int labelsAfter = com.carlostm2.rpgmod.world.ChestLabels.labels(level, cpos).size();
+				level.setBlock(cpos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+				RpgMod.LOGGER.info("SELFTEST spawn et rangement : niveaux spawn {} / 600 blocs {}, XP d'un niv. 20 pour un niv. 1 x{}, sanctuaire sol {} banquier {} fontaine {}, banque [{}] [{}] [{}] solde {} bourse {}, sac {} objet(s) (sac imbriqué sorti {}), texte de coffre {} -> {}",
+						cap0, cap600, String.format("%.2f", xpRatio), sy, bankers.size(), fountain, dep, tooMuch != null, wd, bankLeft, purseAfter,
+						inBag.size(), ejected, labelsBefore, labelsAfter);
+				if (cap0 > 2 || cap600 != 15 || bankers.isEmpty() || !fountain || dep != null || tooMuch == null || wd != null || bankLeft != 2000
+						|| purseAfter != 3000 || inBag.size() != 1 || ejected != 1 || labelsBefore != 1 || labelsAfter != 0)
+					error("spawn et rangement", new IllegalStateException(cap0 + "/" + cap600 + "/" + bankers.size() + "/" + fountain + "/" + bankLeft + "/" + inBag.size() + "/" + ejected + "/" + labelsBefore + "/" + labelsAfter));
+			}
 			// Faille : ouverture (terrain modifié), 3 vagues + gardien, coffre, puis restauration du terrain.
 			{
 				var at = fp.blockPosition().offset(60, 0, 60);

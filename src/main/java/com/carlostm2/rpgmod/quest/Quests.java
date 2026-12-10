@@ -107,7 +107,7 @@ public final class Quests {
 						+ "repousse les monstres qui rôdent autour du village. »",
 				"« Bien. Tu as la force… Il te faudra aussi de la patience. Reviens me voir quand tu seras prêt. »",
 				List.of(Quest.Objective.kill("Tuer des monstres", 5, anyMonster(0))),
-				150, 50, () -> new ItemStack(Recipes.POTIONS.get(0), 3), "3 Potions de soin mineures");
+				90, 50, () -> new ItemStack(Recipes.POTIONS.get(0), 3), "3 Potions de soin mineures");
 		q("main_2", "La Flétrissure", true, 1, 5, "main_1", "Maëlis, l'Ancienne du village",
 				"« Les morts ne restent plus dans leurs tombes, et les araignées tissent des toiles noires. C'est la Flétrissure. "
 						+ "Rapporte-moi de leur soie : je veux comprendre ce qui les ronge. »",

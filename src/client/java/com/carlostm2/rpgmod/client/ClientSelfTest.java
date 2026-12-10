@@ -333,8 +333,16 @@ public final class ClientSelfTest {
 				var m = com.carlostm2.rpgmod.event.WorldBoss.active();
 				if (m != null) m.discard();
 			});
+			// Sanctuaire de l'Éveil, bâti au point d'apparition à l'arrivée du joueur : vue plongeante.
+			case 143 -> server(mc, sp -> {
+				var l = (net.minecraft.server.level.ServerLevel) sp.level();
+				var sp0 = l.getRespawnData().pos();
+				int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sp0.getX(), sp0.getZ());
+				sp.teleportTo(l, sp0.getX() + 0.5, y + 14, sp0.getZ() - 30.5, java.util.Set.of(), 0f, 28f, false);
+			});
+			case 149 -> shot(mc, "16_sanctuaire_eveil");
 			default -> {
-				if (REGION_ONLY && t >= 150) {
+				if (REGION_ONLY && t >= 160) {
 					// Passage « région » : seulement la région de 500 × 500 et ses vues.
 					if (!regionShown) regionStep(mc);
 					else if (!done) {
@@ -346,8 +354,8 @@ public final class ClientSelfTest {
 					}
 					return;
 				}
-				if (t >= 150 && t < 150 + SHOW) showStep(mc, t - 150);
-				int d0 = 150 + SHOW;
+				if (t >= 160 && t < 160 + SHOW) showStep(mc, t - 160);
+				int d0 = 160 + SHOW;
 				if (t >= d0 && t < d0 + DUNGEON_SHOTS.length * 260) dungeonStep(mc, t - d0);
 				int rEnd = d0 + DUNGEON_SHOTS.length * 260 + 5;
 				if (t == rEnd) {
