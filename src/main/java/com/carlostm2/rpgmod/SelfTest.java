@@ -145,10 +145,12 @@ public final class SelfTest {
 			run.apply("mage", com.carlostm2.rpgmod.rpg.Element.LUMIERE);
 			fp.getInventory().clearContent();
 			fp.getInventory().add(new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Materials.item(com.carlostm2.rpgmod.item.Material.CRISTAL_ELEMENTAIRE), 12));
+			boolean videAlone = com.carlostm2.rpgmod.rpg.Fusion.available(fp).stream().anyMatch(k -> k.id.equals("vide"));
+			com.carlostm2.rpgmod.rpg.RpgAttachments.setElement2(fp, com.carlostm2.rpgmod.rpg.Element.OMBRE);
 			com.carlostm2.rpgmod.rpg.Fusion.fuse(fp, "vide");
 			String vide = com.carlostm2.rpgmod.rpg.RpgAttachments.awakeningId(fp);
 			String fusion = com.carlostm2.rpgmod.rpg.Fusion.fusion(fp).map(k -> k.id).orElse("-");
-			RpgMod.LOGGER.info("SELFTEST éveils cachés : {} / {} / {} (fusion {})", chrono, ombre, vide, fusion);
+			RpgMod.LOGGER.info("SELFTEST éveils cachés : {} / {} / {} (fusion {}, Vide avec un seul élément {})", chrono, ombre, vide, fusion, videAlone);
 			at.setAttached(com.carlostm2.rpgmod.rpg.Fusion.FUSION, "");
 			com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, saved);
 			com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, null);
@@ -156,8 +158,8 @@ public final class SelfTest {
 			com.carlostm2.rpgmod.rpg.RpgAttachments.setAwakening(fp, "");
 			com.carlostm2.rpgmod.rpg.StatEffects.apply(fp);
 			if (!chrono.equals(com.carlostm2.rpgmod.rpg.Awakening.CHRONOMANCIEN.id()) || !ombre.equals(com.carlostm2.rpgmod.rpg.Awakening.OMBRELAME.id())
-					|| !vide.equals(com.carlostm2.rpgmod.rpg.Awakening.MAGE_DU_VIDE.id()) || !fusion.equals("vide"))
-				error("éveils cachés", new IllegalStateException(chrono + " " + ombre + " " + vide + " " + fusion));
+					|| !vide.equals(com.carlostm2.rpgmod.rpg.Awakening.MAGE_DU_VIDE.id()) || !fusion.equals("vide") || videAlone)
+				error("éveils cachés", new IllegalStateException(chrono + " " + ombre + " " + vide + " " + fusion + " " + videAlone));
 		} catch (RuntimeException e) {
 			error("éveils cachés", e);
 		}
