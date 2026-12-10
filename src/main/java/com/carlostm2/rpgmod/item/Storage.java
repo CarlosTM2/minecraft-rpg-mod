@@ -437,6 +437,14 @@ public final class Storage {
 		returnSoulbound(p);
 	}
 
+	public static String idOfForTest(ItemStack bag) {
+		return idOf(bag);
+	}
+
+	public static void closeForTest(ServerPlayer p, String id, List<ItemStack> content) {
+		close(p, id, content);
+	}
+
 	static String idOf(ItemStack bag) {
 		CompoundTag t = bag.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
 		String id = t.getStringOr("sac_id", "");
