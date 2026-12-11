@@ -21,6 +21,8 @@ public final class RpgHud {
 	static final Identifier HEALTH = RpgMod.id("hud/fill_health");
 	static final Identifier MANA = RpgMod.id("hud/fill_mana");
 	static final Identifier XP = RpgMod.id("hud/fill_xp");
+	static final Identifier XP_BG = Identifier.withDefaultNamespace("hud/experience_bar_background");
+	static final Identifier XP_PROGRESS = Identifier.withDefaultNamespace("hud/experience_bar_progress");
 	static final Identifier FOOD = RpgMod.id("hud/fill_food");
 	static final Identifier SHIELD = RpgMod.id("hud/fill_shield");
 	static final Identifier PANEL = RpgMod.id("menu/panel");
@@ -82,9 +84,14 @@ public final class RpgHud {
 		boolean maxed = d.level() >= Progression.MAX_LEVEL;
 		float xpRatio = maxed ? 1f : (float) d.xp() / Math.max(1, Progression.xpToNext(d.level()));
 		int xx = cx - 91, xy = sh - 29;
-		g.fill(xx, xy, xx + 182, xy + 5, 0xFF101010);
-		fillSprite(g, XP, xx + 1, xy + 1, 180, 3, xpRatio);
-		for (int i = 1; i < 10; i++) g.fill(xx + i * 18, xy + 1, xx + i * 18 + 1, xy + 4, 0x66000000);
+		// Sprites de la barre vanilla : un pack de textures qui les change s'applique aussi à l'XP RPG.
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, XP_BG, xx, xy, 182, 5);
+		int fw = Math.round(182 * Math.max(0f, Math.min(1f, xpRatio)));
+		if (fw > 0) {
+			g.enableScissor(xx, xy, xx + fw, xy + 5);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, XP_PROGRESS, xx, xy, 182, 5);
+			g.disableScissor();
+		}
 
 		if (!survival(mc)) return;
 		int y = sh - 42;
