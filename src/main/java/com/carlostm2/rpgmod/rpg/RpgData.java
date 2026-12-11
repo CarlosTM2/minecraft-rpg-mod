@@ -97,6 +97,17 @@ public record RpgData(
 		return new RpgData(rpgClass, newLevel, newXp, newPoints, force, agilite, intelligence, vitalite, sagesse, chance, mana);
 	}
 
+	/** Rend tous les points de stats (réattribution gratuite). */
+	public RpgData withStatsRefunded() {
+		int spent = 0;
+		RpgData d = this;
+		for (Stat s : Stat.values()) {
+			spent += stat(s);
+			d = d.withStat(s, 0);
+		}
+		return d.withPoints(points() + spent);
+	}
+
 	public RpgData withPoints(int newPoints) {
 		return new RpgData(rpgClass, level, xp, newPoints, force, agilite, intelligence, vitalite, sagesse, chance, mana);
 	}

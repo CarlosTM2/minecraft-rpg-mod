@@ -20,9 +20,20 @@ public final class SpellMath {
 		return 1f + 0.03f * (RpgAttachments.get(p).level() - 1);
 	}
 
-	/** Bonus de la stat principale du sort : +1 % par point de Force (physique) ou d'Intelligence (magie). */
+	/**
+	 * Stat qui renforce les sorts, comme sur Dofus et Wynncraft : celle de ton élément principal (Terre = Force,
+	 * Feu = Intelligence, Eau = Chance, Vent et Foudre = Agilité, Lumière = Sagesse, Ombre = Vitalité). Sans élément
+	 * (avant le niveau 50) : Force pour les sorts physiques, Intelligence pour la magie.
+	 */
+	public static Stat spellStat(Player p, Spell s) {
+		var el = com.carlostm2.rpgmod.rpg.RpgAttachments.element(p);
+		if (el.isPresent()) return el.get().affinity;
+		return s == null || s.magic() ? Stat.INTELLIGENCE : Stat.FORCE;
+	}
+
+	/** +1 % de dégâts des sorts par point de la stat de l'élément. */
 	public static float statScale(Player p, Spell s) {
-		return 1f + 0.01f * Stats.total(p, s.magic() ? Stat.INTELLIGENCE : Stat.FORCE);
+		return 1f + 0.01f * Stats.total(p, spellStat(p, s));
 	}
 
 	/**

@@ -40,7 +40,7 @@ public final class BasicAttacks {
 		NEXT.put(p.getUUID(), now + Math.max(6, Math.round(20 / speed)));
 
 		// Dégâts = dégâts de l'arme, renforcés par l'Intelligence.
-		float dmg = (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE) * (1f + 0.01f * Stats.total(p, Stat.INTELLIGENCE));
+		float dmg = (float) p.getAttributeValue(Attributes.ATTACK_DAMAGE) * (1f + 0.01f * Stats.total(p, SpellMath.spellStat(p, null)));
 		Caster c = new Caster(p, BOLT);
 		Constructs.Projectile bolt = new Constructs.Projectile(c, c.eye().subtract(0, 0.2, 0), c.look().scale(2.2), 24, ARCANE,
 				(cc, self, e) -> {

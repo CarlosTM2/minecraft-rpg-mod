@@ -52,8 +52,9 @@ final class CarnetTab {
 					"   Frapper un monstre que ton élément bat : +25 % (« FAIBLE ! »).",
 					"   Frapper un monstre qui bat ton élément : -20 % (« résiste »).",
 					"4. L'icône à côté du nom d'un monstre montre son élément (▲ bon choix, ▼ mauvais).",
-					"5. Chaque élément est lié à une stat (Feu = Intelligence, Terre = Force…) :",
-					"   +0,5 % de dégâts élémentaires par point.",
+					"5. Chaque élément a SA stat, comme sur Dofus : Terre = Force, Feu = Intelligence,",
+					"   Eau = Chance, Vent et Foudre = Agilité, Lumière = Sagesse, Ombre = Vitalité.",
+					"   Tes sorts : +1 % par point de cette stat. Au choix, tes points sont rendus.",
 					"6. Niveau 150 : 2e emplacement, facultatif. Un 2e élément (+8 %) OU",
 					"   un élément caché (Temps, Espace) gagné sur un Gardien. Pris ? Tu reçois sa rune.",
 					"   Pierre de réharmonisation accroupi : vide le 2e emplacement (la rune revient)."},
@@ -123,7 +124,8 @@ final class CarnetTab {
 			case 3 -> {
 				String[] pg = GUIDE[Math.min(page, GUIDE.length - 1)];
 				s.panelPublic(g, left + 8, top + 48, left + w - 8, top + h - 8, "Guide — " + pg[0] + " (" + (page + 1) + "/" + GUIDE.length + ")");
-				for (int i = 1; i < pg.length; i++) g.text(font, pg[i], left + 18, top + 56 + i * 15, 0xFFEDE6D6, false);
+				int gap = Math.min(15, (h - 76) / pg.length);
+				for (int i = 1; i < pg.length; i++) g.text(font, pg[i], left + 18, top + 56 + i * gap, 0xFFEDE6D6, false);
 			}
 			default -> {
 				var cs = Weekly.current();

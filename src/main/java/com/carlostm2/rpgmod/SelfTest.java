@@ -509,6 +509,23 @@ public final class SelfTest {
 				if (gone + halved + failed != 200 || gone < 40 || halved < 60 || failed < 15 || !noTarget)
 					error("rune de purification", new IllegalStateException(gone + "/" + halved + "/" + failed + "/" + noTarget));
 				var hSaved = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp);
+				{
+					com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, com.carlostm2.rpgmod.rpg.RpgData.DEFAULT.withClass("mage").withProgress(60, 0, 5)
+							.withStat(com.carlostm2.rpgmod.rpg.Stat.CHANCE, 30).withStat(com.carlostm2.rpgmod.rpg.Stat.INTELLIGENCE, 10));
+					com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, null);
+					var statNone = com.carlostm2.rpgmod.spell.SpellMath.spellStat(fp, null);
+					com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, com.carlostm2.rpgmod.rpg.Element.EAU);
+					var statEau = com.carlostm2.rpgmod.spell.SpellMath.spellStat(fp, null);
+					com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, com.carlostm2.rpgmod.rpg.Element.TERRE);
+					var statTerre = com.carlostm2.rpgmod.spell.SpellMath.spellStat(fp, null);
+					var refunded = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp).withStatsRefunded();
+					com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, null);
+					RpgMod.LOGGER.info("SELFTEST stat de l'élément : sans élément {}, Eau {}, Terre {} ; points rendus {} (Chance {})",
+							statNone, statEau, statTerre, refunded.points(), refunded.stat(com.carlostm2.rpgmod.rpg.Stat.CHANCE));
+					if (statNone != com.carlostm2.rpgmod.rpg.Stat.INTELLIGENCE || statEau != com.carlostm2.rpgmod.rpg.Stat.CHANCE
+							|| statTerre != com.carlostm2.rpgmod.rpg.Stat.FORCE || refunded.points() != 45 || refunded.stat(com.carlostm2.rpgmod.rpg.Stat.CHANCE) != 0)
+						error("stat de l'élément", new IllegalStateException(statNone + "/" + statEau + "/" + statTerre + "/" + refunded.points()));
+				}
 				com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, com.carlostm2.rpgmod.rpg.RpgData.DEFAULT.withClass("mage").withProgress(60, 0, 0));
 				com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, com.carlostm2.rpgmod.rpg.Element.EAU);
 				float specOwn = com.carlostm2.rpgmod.rpg.ElementStats.specialty(fp, com.carlostm2.rpgmod.rpg.Element.EAU);

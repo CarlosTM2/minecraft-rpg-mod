@@ -428,7 +428,8 @@ public class RpgMenuScreen extends Screen {
 				{"Mana max", String.format("%.0f", maxMana)},
 				{"Régén. mana", String.format("%.1f / s", Stats.manaRegen(p))},
 				{"Dégâts physiques", String.format("+%d %%", Stats.total(p, Stat.FORCE))},
-				{"Puissance des sorts", String.format("+%d %%", Stats.total(p, Stat.INTELLIGENCE))},
+				{"Sorts (" + com.carlostm2.rpgmod.spell.SpellMath.spellStat(p, null).displayName + ")",
+						String.format("+%d %%", Stats.total(p, com.carlostm2.rpgmod.spell.SpellMath.spellStat(p, null)))},
 				{"Vitesse d'attaque", String.format("+%.1f %%", 0.5 * Stats.total(p, Stat.AGILITE))},
 				{"Critique", String.format("%.1f %%", 0.2 * Stats.total(p, Stat.CHANCE))},
 				{"Ascension", com.carlostm2.rpgmod.rpg.RpgAttachments.mastery(p) ? "Maîtrise"
@@ -508,9 +509,11 @@ public class RpgMenuScreen extends Screen {
 						Component.literal("Tes sorts frappent avec ton élément. Une arme à ligne élémentaire ajoute son élément à tes coups d'arme.")
 								.withStyle(ChatFormatting.DARK_AQUA),
 						Component.literal(elementWheelLine(com.carlostm2.rpgmod.rpg.Element.values()[i])).withStyle(ChatFormatting.YELLOW),
-						Component.literal("Stat liée : " + com.carlostm2.rpgmod.rpg.Element.values()[i].affinity.displayName
-								+ " (+0,5 % par point, max +75 %) → +" + com.carlostm2.rpgmod.rpg.ElementStats.affinity(player(), com.carlostm2.rpgmod.rpg.Element.values()[i]) + " %")
-								.withStyle(ChatFormatting.LIGHT_PURPLE),
+						Component.literal("Stat de l'élément : " + com.carlostm2.rpgmod.rpg.Element.values()[i].affinity.displayName
+								+ " → +1 % aux sorts par point si c'est ton élément principal (+"
+								+ Stats.total(player(), com.carlostm2.rpgmod.rpg.Element.values()[i].affinity) + " %)").withStyle(ChatFormatting.LIGHT_PURPLE),
+						Component.literal("Sur une arme de cet élément : +0,5 % par point (max +75 %) → +"
+								+ com.carlostm2.rpgmod.rpg.ElementStats.affinity(player(), com.carlostm2.rpgmod.rpg.Element.values()[i]) + " %").withStyle(ChatFormatting.DARK_PURPLE),
 						Component.literal("Résistance totale : " + com.carlostm2.rpgmod.rpg.ElementStats.resist(player(), com.carlostm2.rpgmod.rpg.Element.values()[i])
 								+ " % (élément choisi : " + com.carlostm2.rpgmod.rpg.ElementStats.innate(player(), com.carlostm2.rpgmod.rpg.Element.values()[i])
 								+ " %). Choisir cet élément : +15 % contre lui-même, -10 % contre " + com.carlostm2.rpgmod.rpg.Element.values()[i].counter().displayName + ".")

@@ -84,8 +84,16 @@ public final class RpgNetwork {
 			return;
 		}
 		RpgAttachments.setElement(player, e);
+		// La stat qui renforce les sorts devient celle de l'élément : les points de stats sont rendus pour se réorganiser.
+		RpgAttachments.set(player, RpgAttachments.get(player).withStatsRefunded());
+		com.carlostm2.rpgmod.rpg.StatEffects.apply(player);
 		player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Élément choisi : ")
 				.append(net.minecraft.network.chat.Component.literal(e.displayName).withStyle(st -> st.withColor(e.color))));
+		player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Tes sorts sont maintenant renforcés par la stat ")
+				.withStyle(ChatFormatting.GRAY)
+				.append(net.minecraft.network.chat.Component.literal(e.affinity.displayName).withStyle(ChatFormatting.GOLD))
+				.append(net.minecraft.network.chat.Component.literal(" (+1 % par point). Tes points de stats te sont rendus : place-les dans le menu Personnage.")
+						.withStyle(ChatFormatting.GRAY)));
 		player.level().sendParticles(net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1, player.getZ(), 40, 0.5, 0.8, 0.5, 0.3);
 		com.carlostm2.rpgmod.rpg.Ascension.hint(player);
 		com.carlostm2.rpgmod.rpg.Fusion.offer(player);
