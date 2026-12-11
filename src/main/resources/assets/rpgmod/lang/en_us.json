@@ -845,6 +845,8 @@
   "item.rpgmod.module_collecte": "Backpack module: Pickup",
   "item.rpgmod.module_lien_d_ame": "Backpack module: Soulbound",
   "item.rpgmod.module_tri": "Backpack module: Sorting",
+  "item.rpgmod.rune_du_temps": "Rune of Time",
+  "item.rpgmod.rune_de_l_espace": "Rune of Space",
   "item.rpgmod.longue_vue": "Spyglass",
   "entity.rpgmod.mimique": "Mimic",
   "item.rpgmod.baguette_de_sourcier": "Dowsing rod",

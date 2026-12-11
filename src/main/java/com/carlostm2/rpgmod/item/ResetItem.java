@@ -41,6 +41,21 @@ public class ResetItem extends Item {
 				p.sendOverlayMessage(Component.literal("Tu n'as pas encore d'élément.").withStyle(ChatFormatting.RED));
 				return InteractionResult.FAIL;
 			}
+			if (p.isShiftKeyDown()) {
+				if (com.carlostm2.rpgmod.rpg.Fusion.slot2Free(p)) {
+					p.sendOverlayMessage(Component.literal("Ton 2e emplacement d'élément est déjà vide.").withStyle(ChatFormatting.RED));
+					return InteractionResult.FAIL;
+				}
+				com.carlostm2.rpgmod.rpg.Fusion.clearSlot2(p);
+				StatEffects.apply(p);
+				p.sendSystemMessage(Component.literal("Ton 2e emplacement d'élément est libre : choisis un élément (menu Personnage) ou utilise une rune.")
+						.withStyle(ChatFormatting.AQUA));
+				sl.sendParticles(ParticleTypes.ENCHANT, p.getX(), p.getY() + 1, p.getZ(), 60, 0.6, 0.8, 0.6, 0.6);
+				sl.playSound(null, p.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1f, 1.2f);
+				if (!p.isCreative()) player.getItemInHand(hand).shrink(1);
+				return InteractionResult.SUCCESS;
+			}
+			com.carlostm2.rpgmod.rpg.Fusion.clearSlot2(p);
 			RpgAttachments.setElement(p, null);
 			// L'Éveil suit l'élément : il se réoriente quand le nouvel élément est choisi (la Maîtrise reste).
 			if (!RpgAttachments.mastery(p)) RpgAttachments.setAwakening(p, "");

@@ -525,6 +525,38 @@ public final class SelfTest {
 						specOwn, specOther, specSecond, bothEls, secondCleared);
 				if (specOwn != 1.15f || specOther != 1f || specSecond != 1.08f || !bothEls || !secondCleared)
 					error("spécialité", new IllegalStateException(specOwn + "/" + specOther + "/" + specSecond + "/" + bothEls + "/" + secondCleared));
+				{
+					var at2 = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) fp;
+					var slotSaved = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp);
+					com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, com.carlostm2.rpgmod.rpg.RpgData.DEFAULT.withClass("mage").withProgress(160, 0, 0));
+					com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, com.carlostm2.rpgmod.rpg.Element.EAU);
+					at2.setAttached(com.carlostm2.rpgmod.rpg.Fusion.HIDDEN, "");
+					fp.getInventory().clearContent();
+					com.carlostm2.rpgmod.rpg.Fusion.rewardForTest(fp, com.carlostm2.rpgmod.rpg.Fusion.Hidden.TEMPS);
+					boolean tempsInSlot = com.carlostm2.rpgmod.rpg.Fusion.has(fp, com.carlostm2.rpgmod.rpg.Fusion.Hidden.TEMPS)
+							&& fp.getInventory().countItem(com.carlostm2.rpgmod.rpg.Fusion.RUNE_DU_TEMPS) == 0;
+					com.carlostm2.rpgmod.rpg.Fusion.rewardForTest(fp, com.carlostm2.rpgmod.rpg.Fusion.Hidden.ESPACE);
+					boolean espaceAsRune = !com.carlostm2.rpgmod.rpg.Fusion.has(fp, com.carlostm2.rpgmod.rpg.Fusion.Hidden.ESPACE)
+							&& fp.getInventory().countItem(com.carlostm2.rpgmod.rpg.Fusion.RUNE_DE_L_ESPACE) == 1;
+					com.carlostm2.rpgmod.rpg.Fusion.clearSlot2(fp);
+					boolean tempsBack = com.carlostm2.rpgmod.rpg.Fusion.slot2Free(fp) && fp.getInventory().countItem(com.carlostm2.rpgmod.rpg.Fusion.RUNE_DU_TEMPS) == 1;
+					fp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.rpg.Fusion.RUNE_DE_L_ESPACE));
+					com.carlostm2.rpgmod.rpg.Fusion.RUNE_DE_L_ESPACE.use(level, fp, net.minecraft.world.InteractionHand.MAIN_HAND);
+					boolean runeUsed = com.carlostm2.rpgmod.rpg.Fusion.has(fp, com.carlostm2.rpgmod.rpg.Fusion.Hidden.ESPACE);
+					com.carlostm2.rpgmod.rpg.Fusion.clearSlot2(fp);
+					com.carlostm2.rpgmod.rpg.RpgAttachments.setElement2(fp, com.carlostm2.rpgmod.rpg.Element.FEU);
+					fp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.rpg.Fusion.RUNE_DU_TEMPS));
+					com.carlostm2.rpgmod.rpg.Fusion.RUNE_DU_TEMPS.use(level, fp, net.minecraft.world.InteractionHand.MAIN_HAND);
+					boolean runeRefused = !com.carlostm2.rpgmod.rpg.Fusion.has(fp, com.carlostm2.rpgmod.rpg.Fusion.Hidden.TEMPS);
+					com.carlostm2.rpgmod.rpg.Fusion.clearSlot2(fp);
+					com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, null);
+					fp.getInventory().clearContent();
+					com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, slotSaved);
+					RpgMod.LOGGER.info("SELFTEST 2e emplacement : Temps posé {}, Espace en rune {}, rune rendue {}, rune utilisée {}, rune refusée si pris {}",
+							tempsInSlot, espaceAsRune, tempsBack, runeUsed, runeRefused);
+					if (!tempsInSlot || !espaceAsRune || !tempsBack || !runeUsed || !runeRefused)
+						error("2e emplacement d'élément", new IllegalStateException(tempsInSlot + "/" + espaceAsRune + "/" + tempsBack + "/" + runeUsed + "/" + runeRefused));
+				}
 				RpgMod.LOGGER.info("SELFTEST résistances : élément Feu -> feu {} %, eau {} % ; {} malus sur 400 armes, {} mal placés", resFeu, resEau, malus, wrong);
 				if (resFeu != 15 || resEau != -10 || malus < 80 || malus > 260 || wrong > 3)
 					error("résistances élémentaires", new IllegalStateException(resFeu + "/" + resEau + "/" + malus + "/" + wrong));

@@ -452,6 +452,8 @@ public class RpgMenuScreen extends Screen {
 		var act = com.carlostm2.rpgmod.rpg.ElementStats.active(player());
 		var second = RpgAttachments.element2(player()).orElse(null);
 		if (act[0] != null && second != null) return "Éléments : " + act[0].displayName + " + " + second.displayName;
+		var hid = com.carlostm2.rpgmod.rpg.Fusion.hidden(player());
+		if (act[0] != null && !hid.isEmpty()) return "Éléments : " + act[0].displayName + " + " + hid.iterator().next().displayName;
 		if (act[0] == null && act[1] == null) return "Éléments";
 		if (act[0] == null || act[1] == null) return "Élément : " + (act[0] != null ? act[0] : act[1]).displayName;
 		return "Sorts : " + act[0].displayName + " · Arme : " + act[1].displayName;
@@ -462,6 +464,8 @@ public class RpgMenuScreen extends Screen {
 		if (isSecond) return "Ton deuxième élément";
 		if (d.level() < com.carlostm2.rpgmod.rpg.Element.UNLOCK_LEVEL) return "Se débloque au niveau 50";
 		if (chosen == null) return "Clique pour en faire ton élément principal (définitif)";
+		var hid = com.carlostm2.rpgmod.rpg.Fusion.hidden(net.minecraft.client.Minecraft.getInstance().player);
+		if (!hid.isEmpty()) return "2e emplacement : " + hid.iterator().next().displayName + " (élément caché)";
 		if (chosen2 == null) return d.level() >= com.carlostm2.rpgmod.rpg.Element.SECOND_LEVEL
 				? "Clique pour en faire ton deuxième élément (définitif)" : "Deuxième élément au niveau 150";
 		return "Change avec une Pierre de réharmonisation";
@@ -500,7 +504,7 @@ public class RpgMenuScreen extends Screen {
 						Component.literal("S'ajoute à tous tes sorts, et à 1 attaque de base sur 4.").withStyle(ChatFormatting.DARK_GRAY),
 						Component.literal("Effet : " + com.carlostm2.rpgmod.rpg.Element.values()[i].effect).withStyle(ChatFormatting.GRAY),
 						Component.literal("Élément principal (niv. 50) : +15 % de dégâts à tous tes sorts.").withStyle(ChatFormatting.GOLD),
-						Component.literal("2e élément (niv. 150) : +8 % sur ses coups ; il compte pour les Éveils cachés et les fusions.").withStyle(ChatFormatting.GRAY),
+						Component.literal("2e emplacement (niv. 150, facultatif) : un 2e élément (+8 % sur ses coups) OU un élément caché (Temps, Espace).").withStyle(ChatFormatting.GRAY),
 						Component.literal("Tes sorts frappent avec ton élément. Une arme à ligne élémentaire ajoute son élément à tes coups d'arme.")
 								.withStyle(ChatFormatting.DARK_AQUA),
 						Component.literal(elementWheelLine(com.carlostm2.rpgmod.rpg.Element.values()[i])).withStyle(ChatFormatting.YELLOW),
@@ -567,7 +571,8 @@ public class RpgMenuScreen extends Screen {
 		g.text(font, "Force " + Stats.total(p, Stat.FORCE) + "  ·  Intel. " + Stats.total(p, Stat.INTELLIGENCE), x + 6, top + 188, TEXT, false);
 		g.text(font, String.format("Niveau x%.2f · Classe x%.2f", SpellMath.levelScale(p), SpellMath.classScale(c)), x + 6, top + 200, MUTED, false);
 		String el = RpgAttachments.element(p).map(e -> e.displayName).orElse(d.level() >= 50 ? "à choisir (menu Personnage)" : "au niveau 50")
-				+ RpgAttachments.element2(p).map(e -> " + " + e.displayName).orElse("");
+				+ RpgAttachments.element2(p).map(e -> " + " + e.displayName)
+						.orElse(com.carlostm2.rpgmod.rpg.Fusion.hidden(p).stream().findFirst().map(h -> " + " + h.displayName).orElse(""));
 		g.text(font, "Élément : " + el, x + 6, top + 212, MUTED, false);
 		WeaponKind wk = Gear.classWeapon(p);
 		g.text(font, "Arme : " + (wk == null ? "aucune !" : wk.displayName), x + 6, top + 224, wk == null ? 0xFFE74C3C : MUTED, false);

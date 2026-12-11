@@ -58,6 +58,11 @@ public final class RpgNetwork {
 		com.carlostm2.rpgmod.rpg.Element e = com.carlostm2.rpgmod.rpg.Element.byId(id).orElse(null);
 		if (e == null || !d.hasClass() || d.level() < com.carlostm2.rpgmod.rpg.Element.UNLOCK_LEVEL) return;
 		if (RpgAttachments.element(player).orElse(null) == e) return;
+		if (RpgAttachments.element(player).isPresent() && !com.carlostm2.rpgmod.rpg.Fusion.hidden(player).isEmpty()) {
+			player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Ton 2e emplacement contient un élément caché : vide-le d'abord (Pierre de réharmonisation, accroupi).")
+					.withStyle(ChatFormatting.RED));
+			return;
+		}
 		if (RpgAttachments.element(player).isPresent() && RpgAttachments.element2(player).isEmpty() && d.level() >= com.carlostm2.rpgmod.rpg.Element.SECOND_LEVEL) {
 			RpgAttachments.setElement2(player, e);
 			player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Deuxième élément choisi : ")

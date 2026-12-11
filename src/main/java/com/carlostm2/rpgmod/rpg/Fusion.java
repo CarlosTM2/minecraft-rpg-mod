@@ -1,5 +1,7 @@
 package com.carlostm2.rpgmod.rpg;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
 import com.carlostm2.rpgmod.RpgMod;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -87,6 +89,8 @@ public final class Fusion {
 	}
 
 	public static void init() {
+		RUNE_DU_TEMPS = regRune("rune_du_temps", Hidden.TEMPS);
+		RUNE_DE_L_ESPACE = regRune("rune_de_l_espace", Hidden.ESPACE);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(Fusion::tick);
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((e, src) -> onBossDeath(e));
 	}
@@ -102,17 +106,99 @@ public final class Fusion {
 		return hidden(p).contains(h);
 	}
 
+	/**
+	 * Le 2e emplacement d'élément est partagé : un 2e élément choisi OU un élément caché (Temps, Espace). Il est libre
+	 * quand aucun des deux n'y est.
+	 */
+	public static boolean slot2Free(net.minecraft.world.entity.player.Player p) {
+		return RpgAttachments.element2(p).isEmpty() && hidden(p).isEmpty();
+	}
+
+	public static Item RUNE_DU_TEMPS, RUNE_DE_L_ESPACE;
+
+	public static Item rune(Hidden h) {
+		return h == Hidden.TEMPS ? RUNE_DU_TEMPS : RUNE_DE_L_ESPACE;
+	}
+
+	/** Rune d'élément caché : la poser dans le 2e emplacement d'élément quand il est libre. */
+	public static class HiddenRune extends Item {
+		final Hidden h;
+
+		public HiddenRune(Properties p, Hidden h) {
+			super(p);
+			this.h = h;
+		}
+
+		@Override
+		public net.minecraft.world.InteractionResult use(Level level, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
+			if (!(player instanceof ServerPlayer p)) return net.minecraft.world.InteractionResult.SUCCESS;
+			if (has(p, h)) {
+				p.sendOverlayMessage(Component.literal("Tu possèdes déjà l'élément " + h.displayName + ".").withStyle(ChatFormatting.RED));
+				return net.minecraft.world.InteractionResult.FAIL;
+			}
+			if (RpgAttachments.element(p).isEmpty() || RpgAttachments.get(p).level() < Element.SECOND_LEVEL) {
+				p.sendOverlayMessage(Component.literal("Il faut un élément principal et le niveau 150 pour ouvrir le 2e emplacement.").withStyle(ChatFormatting.RED));
+				return net.minecraft.world.InteractionResult.FAIL;
+			}
+			if (!slot2Free(p)) {
+				p.sendOverlayMessage(Component.literal("Ton 2e emplacement d'élément est pris : vide-le avec une Pierre de réharmonisation (accroupi).")
+						.withStyle(ChatFormatting.RED));
+				return net.minecraft.world.InteractionResult.FAIL;
+			}
+			player.getItemInHand(hand).shrink(1);
+			unlock(p, h);
+			((ServerLevel) level).sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 50, 0.5, 0.8, 0.5, 0.1);
+			return net.minecraft.world.InteractionResult.SUCCESS;
+		}
+	}
+
+	private static Item regRune(String id, Hidden h) {
+		var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, RpgMod.id(id));
+		return net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.ITEM, key,
+				new HiddenRune(new Item.Properties().setId(key).stacksTo(1)
+						.component(net.minecraft.core.component.DataComponents.TOOLTIP_STYLE, com.carlostm2.rpgmod.item.ItemRarity.MYTHIQUE.tooltipStyle()), h));
+	}
+
+	/** Vide le 2e emplacement ; l'élément caché qui s'y trouvait revient sous forme de rune. */
+	public static void clearSlot2(ServerPlayer p) {
+		for (Hidden h : hidden(p)) {
+			ItemStack r = new ItemStack(rune(h));
+			if (!p.getInventory().add(r)) p.spawnAtLocation((ServerLevel) p.level(), r);
+			p.sendSystemMessage(Component.literal("L'élément " + h.displayName + " se replie dans une rune : réutilise-la quand tu veux.").withStyle(ChatFormatting.LIGHT_PURPLE));
+		}
+		((AttachmentTarget) p).setAttached(HIDDEN, "");
+		RpgAttachments.setElement2(p, null);
+		Optional<Kind> f = fusion(p);
+		if (f.isPresent() && f.get() != Kind.ABIME) ((AttachmentTarget) p).setAttached(FUSION, "");
+	}
+
+	/** Boss caché vaincu : l'élément va dans le 2e emplacement s'il est libre, sinon le joueur reçoit sa rune. */
+	static void reward(ServerPlayer p, Hidden h) {
+		if (has(p, h)) return;
+		if (slot2Free(p) && RpgAttachments.element(p).isPresent() && RpgAttachments.get(p).level() >= Element.SECOND_LEVEL) {
+			unlock(p, h);
+			return;
+		}
+		ItemStack r = new ItemStack(rune(h));
+		if (!p.getInventory().add(r)) p.spawnAtLocation((ServerLevel) p.level(), r);
+		p.sendSystemMessage(Component.literal("✦ Tu obtiens la ").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD)
+				.append(Component.literal(r.getHoverName().getString()).withStyle(st -> st.withColor(h.color)))
+				.append(Component.literal(" : ton 2e emplacement d'élément n'est pas libre (ou pas encore ouvert au niveau 150). Utilise la rune quand il le sera.")
+						.withStyle(ChatFormatting.GRAY)));
+	}
+
+	public static void rewardForTest(ServerPlayer p, Hidden h) {
+		reward(p, h);
+	}
+
 	static void unlock(ServerPlayer p, Hidden h) {
-		Set<Hidden> s = hidden(p);
-		if (!s.add(h)) return;
-		StringBuilder b = new StringBuilder();
-		for (Hidden x : s) b.append(b.length() == 0 ? "" : ",").append(x.id);
-		((AttachmentTarget) p).setAttached(HIDDEN, b.toString());
+		if (has(p, h)) return;
+		((AttachmentTarget) p).setAttached(HIDDEN, h.id);
 		p.sendSystemMessage(Component.literal("✦ Élément caché débloqué : ").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD)
 				.append(Component.literal(h.displayName).withStyle(st -> st.withColor(h.color))));
 		p.sendSystemMessage(Component.literal(h == Hidden.TEMPS
-				? "Au niveau 100, avec l'élément lumière : fusion Éternité. Voleur + foudre : Éveil caché du Chronomancien."
-				: "Au niveau 100, avec l'élément ombre : fusion Abîme (une seule sur tout le serveur).").withStyle(ChatFormatting.GRAY));
+				? "Il occupe ton 2e emplacement d'élément. Avec la lumière : fusion Éternité. Voleur + foudre : Éveil caché du Chronomancien."
+				: "Il occupe ton 2e emplacement d'élément. Avec l'ombre : fusion Abîme (une seule sur tout le serveur).").withStyle(ChatFormatting.GRAY));
 		com.carlostm2.rpgmod.title.Titles.count(p, "element_" + h.id, 1);
 		Ascension.checkHidden(p);
 	}
@@ -248,7 +334,7 @@ public final class Fusion {
 		Hidden h = e.getType() == com.carlostm2.rpgmod.mob.Monsters.GARDIEN_DU_TEMPS ? Hidden.TEMPS
 				: e.getType() == com.carlostm2.rpgmod.mob.Monsters.GARDIEN_DE_L_ESPACE ? Hidden.ESPACE : null;
 		if (h == null) return;
-		for (ServerPlayer p : l.players()) if (p.distanceToSqr(e) < 40 * 40 && p.isAlive()) unlock(p, h);
+		for (ServerPlayer p : l.players()) if (p.distanceToSqr(e) < 40 * 40 && p.isAlive()) reward(p, h);
 	}
 
 	/** Pour /rpg ascension. */
