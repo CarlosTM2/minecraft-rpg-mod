@@ -133,13 +133,17 @@ public final class ItemTooltips {
 			WeaponKind kind = RpgItems.kindOf(stack);
 			RpgItemData data = stack.get(RpgItems.DATA);
 			if (kind == null && data == null && com.carlostm2.rpgmod.item.Equipment.setOf(stack) == null) return;
+			// Les lignes vanilla « Aux pieds : +4 Armure… » doublent les nôtres : on les retire.
+			lines.removeIf(c -> c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+					&& (t.getKey().startsWith("item.modifiers.") || t.getKey().startsWith("attribute.modifier.")));
+			for (int k = lines.size() - 1; k >= 1; k--) if (lines.get(k).getString().isEmpty()) lines.remove(k);
 			int at = Math.min(1, lines.size());
 			var player = Minecraft.getInstance().player;
 			if (data != null) {
 				ItemRarity r = data.rarityEnum();
 				boolean tooHigh = player != null && data.level() > RpgAttachments.get(player).level();
 				lines.add(at++, Component.literal(r.displayName).withStyle(s -> s.withColor(r.color))
-						.append(Component.literal(" — Niveau " + data.level()).withStyle(tooHigh ? ChatFormatting.RED : ChatFormatting.GRAY)));
+						.append(Component.literal(" · Niv. " + data.level() + (tooHigh ? " (trop haut)" : "")).withStyle(tooHigh ? ChatFormatting.RED : ChatFormatting.GRAY)));
 			}
 			if (kind != null) {
 				boolean wrongClass = player != null && RpgAttachments.get(player).clazz().orElse(null) != kind.clazz;
@@ -155,12 +159,25 @@ public final class ItemTooltips {
 				// Lignes naturelles (panoplie, arme, bijou) avec leur fourchette de jet, à la Dofus ; les autres sont exotiques.
 				var nat = com.carlostm2.rpgmod.item.ItemProfiles.natural(stack);
 				int piece = nat.isEmpty() ? -1 : 0;
+				net.minecraft.network.chat.MutableComponent row = null;
+				int inRow = 0;
 				for (Map.Entry<Stat, Integer> e : data.ordered().entrySet()) {
 					int[] rg = nat.get(e.getKey().name());
 					if (rg != null) {
-						boolean max = e.getValue() >= rg[1];
-						lines.add(at++, Component.literal("+" + e.getValue() + " " + e.getKey().displayName).withStyle(ChatFormatting.BLUE)
-								.append(Component.literal(" (" + rg[0] + " à " + rg[1] + ")").withStyle(max ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY)));
+						// Deux caractéristiques par ligne ; en bleu clair si le jet est au maximum.
+						var part = Component.literal("+" + e.getValue() + " " + e.getKey().displayName)
+								.withStyle(e.getValue() >= rg[1] ? ChatFormatting.AQUA : ChatFormatting.BLUE);
+						if (row == null) {
+							row = part;
+							inRow = 1;
+						} else {
+							row.append(Component.literal("  ·  ").withStyle(ChatFormatting.DARK_GRAY)).append(part);
+							inRow++;
+						}
+						if (inRow == 2) {
+							lines.add(at++, row);
+							row = null;
+						}
 						continue;
 					}
 					int pct = rollPercent(e.getValue(), data);
@@ -168,6 +185,7 @@ public final class ItemTooltips {
 					lines.add(at++, Component.literal((piece >= 0 ? "✧ +" : "+") + e.getValue() + " " + e.getKey().displayName).withStyle(piece >= 0 ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.BLUE)
 							.append(Component.literal(" [" + pct + "%]").withStyle(q)));
 				}
+				if (row != null) lines.add(at++, row);
 				for (String sk : new String[]{com.carlostm2.rpgmod.item.ItemProfiles.CRITIQUE, com.carlostm2.rpgmod.item.ItemProfiles.RENVOI, com.carlostm2.rpgmod.item.ItemProfiles.PROSPECTION}) {
 					int v = data.affixes().getOrDefault(sk, 0);
 					if (v == 0) continue;
@@ -191,9 +209,10 @@ public final class ItemTooltips {
 				for (com.carlostm2.rpgmod.rpg.Element el : com.carlostm2.rpgmod.rpg.Element.values()) {
 					int dmg = data.affixes().getOrDefault(com.carlostm2.rpgmod.rpg.ElementStats.dmgKey(el), 0);
 					int res = data.affixes().getOrDefault(com.carlostm2.rpgmod.rpg.ElementStats.resKey(el), 0);
-					if (dmg != 0) lines.add(at++, Component.literal("✦ " + el.displayName + " : " + (dmg > 0 ? "+" : "") + dmg + " % de dégâts").withStyle(st -> st.withColor(el.color)));
-					if (res > 0) lines.add(at++, Component.literal("✚ " + el.displayName + " : +" + res + " % de résistance").withStyle(st -> st.withColor(el.color)));
-					if (res < 0) lines.add(at++, Component.literal("✖ " + el.displayName + " : " + res + " % de résistance (malus)").withStyle(ChatFormatting.RED));
+					if (dmg == 0 && res == 0) continue;
+					String txt = "✦ " + el.displayName + " :" + (dmg != 0 ? " " + (dmg > 0 ? "+" : "") + dmg + " % dégâts" : "")
+							+ (dmg != 0 && res != 0 ? " ·" : "") + (res != 0 ? " " + (res > 0 ? "+" : "") + res + " % rés." : "");
+					lines.add(at++, Component.literal(txt).withStyle(res < 0 ? net.minecraft.network.chat.Style.EMPTY.withColor(ChatFormatting.RED) : net.minecraft.network.chat.Style.EMPTY.withColor(el.color)));
 				}
 				if (kind != null && player != null && !Gear.usable(player, stack) && !data.affixes().isEmpty()) {
 					lines.add(at++, Component.literal("Bonus inactifs (classe ou niveau)").withStyle(ChatFormatting.DARK_RED));
@@ -202,18 +221,19 @@ public final class ItemTooltips {
 			com.carlostm2.rpgmod.item.ArmorSet set = com.carlostm2.rpgmod.item.Equipment.setOf(stack);
 			if (set != null) {
 				int n = player == null ? 0 : com.carlostm2.rpgmod.item.Equipment.pieces(player, set);
-				lines.add(at++, Component.literal("Panoplie " + set.of() + " (" + n + "/" + set.size() + ")").withStyle(st -> st.withColor(set.color)));
+				lines.add(at++, Component.literal("Panoplie " + set.of() + " " + n + "/" + set.size()).withStyle(st -> st.withColor(set.color)));
+				// Seulement le palier suivant (les autres sont dans le menu Personnage).
 				for (Object[] t : set.tiers()) {
 					int need = (int) t[0];
-					lines.add(at++, Component.literal("  " + need + " pièces : " + t[1])
-							.withStyle(n >= need ? (need == set.size() && set.hasComplete() ? ChatFormatting.GOLD : ChatFormatting.GREEN) : ChatFormatting.DARK_GRAY));
+					if (n >= need) continue;
+					lines.add(at++, Component.literal("  " + need + " pièces : " + t[1]).withStyle(ChatFormatting.DARK_GRAY));
+					break;
 				}
-				lines.add(at++, Component.literal("  Pièces : " + set.composition()).withStyle(ChatFormatting.DARK_GRAY));
 			}
 			if (data != null && player != null) at = compare(lines, at, stack, data, kind, player);
 			int price = com.carlostm2.rpgmod.item.Economy.value(stack);
 			if (price > 0) {
-				lines.add(at++, Component.literal("Valeur : " + com.carlostm2.rpgmod.item.Economy.format(price) + " (/rpg vendre)").withStyle(ChatFormatting.GOLD));
+				lines.add(at++, Component.literal("Vente : " + com.carlostm2.rpgmod.item.Economy.format(price)).withStyle(ChatFormatting.GOLD));
 			}
 			if (com.carlostm2.rpgmod.item.Equipment.jewelType(stack) != null) {
 				lines.add(at, Component.literal("Clic droit pour l'équiper (menu K > Équipement pour le retirer)").withStyle(ChatFormatting.DARK_AQUA));
@@ -259,12 +279,15 @@ public final class ItemTooltips {
 			if (label == null) continue;
 			diff.add(Component.literal((dv > 0 ? "+" : "") + dv + " " + label).withStyle(dv > 0 ? ChatFormatting.GREEN : ChatFormatting.RED));
 		}
-		lines.add(at++, Component.literal(other.isEmpty() ? "Comparé à : rien d'équipé" : "Comparé à : ").withStyle(ChatFormatting.DARK_GRAY)
-				.append(other.isEmpty() ? Component.empty() : other.getHoverName().copy().withStyle(ChatFormatting.GRAY)));
-		if (diff.isEmpty()) lines.add(at++, Component.literal("  Mêmes caractéristiques").withStyle(ChatFormatting.DARK_GRAY));
-		for (int k = 0; k < Math.min(8, diff.size()); k++) lines.add(at++, Component.literal("  ").append(diff.get(k)));
-		int lvl = RpgAttachments.get(p).level();
-		if (data.level() > lvl) lines.add(at++, Component.literal("  Niveau " + data.level() + " requis (tu es niveau " + lvl + ")").withStyle(ChatFormatting.RED));
+		if (other.isEmpty()) return at; // rien d'équipé : les lignes du dessus suffisent
+		var line = Component.literal("vs équipé : ").withStyle(ChatFormatting.DARK_GRAY);
+		if (diff.isEmpty()) line.append(Component.literal("identique").withStyle(ChatFormatting.GRAY));
+		for (int k = 0; k < Math.min(4, diff.size()); k++) {
+			if (k > 0) line.append(Component.literal(", ").withStyle(ChatFormatting.DARK_GRAY));
+			line.append(diff.get(k));
+		}
+		if (diff.size() > 4) line.append(Component.literal(" …").withStyle(ChatFormatting.DARK_GRAY));
+		lines.add(at++, line);
 		return at;
 	}
 
