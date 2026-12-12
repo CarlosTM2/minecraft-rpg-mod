@@ -44,9 +44,14 @@ public final class SpawnSanctuary {
 			if (built.getOrDefault(FLAG, false)) return;
 			Map<String, Boolean> nb = new HashMap<>(built);
 			nb.put(FLAG, true);
-			((AttachmentTarget) ow).setAttached(Kingdoms.BUILT, nb);
+			// Monde déjà joué (plus de 10 min) : on ne terrasse rien sans l'accord de l'admin (/rpg sanctuaire).
+			if (ow.getGameTime() > 12000) {
+				((AttachmentTarget) ow).setAttached(Kingdoms.BUILT, nb);
+				return;
+			}
 			BlockPos sp = ow.getRespawnData().pos();
 			build(ow, sp.getX(), sp.getZ());
+			((AttachmentTarget) ow).setAttached(Kingdoms.BUILT, nb);
 		}));
 		UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
 			if (world.isClientSide() || hand != InteractionHand.MAIN_HAND || !entity.entityTags().contains(GUIDE_TAG)

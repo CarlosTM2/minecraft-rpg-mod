@@ -53,6 +53,8 @@ public final class Rifts {
 		final ServerLevel level;
 		public final BlockPos centre;
 		final Map<BlockPos, BlockState> saved = new LinkedHashMap<>();
+		/** État posé par la faille : on ne restaure que les blocs restés tels quels. */
+		final Map<BlockPos, BlockState> placed = new java.util.HashMap<>();
 		final List<Mob> alive = new ArrayList<>();
 		final Set<UUID> fighters = new HashSet<>();
 		final ServerBossEvent bar;
@@ -96,15 +98,14 @@ public final class Rifts {
 	public static Rift openNear(ServerPlayer p) {
 		ServerLevel l = (ServerLevel) p.level();
 		var r = p.getRandom();
-		int x = 0, z = 0;
 		for (int tries = 0; tries < 12; tries++) {
 			double a = r.nextDouble() * Math.PI * 2;
 			int d = 40 + r.nextInt(31);
-			x = p.getBlockX() + (int) Math.round(Math.cos(a) * d);
-			z = p.getBlockZ() + (int) Math.round(Math.sin(a) * d);
-			if (!nearTown(l, x, z)) break;
+			int x = p.getBlockX() + (int) Math.round(Math.cos(a) * d);
+			int z = p.getBlockZ() + (int) Math.round(Math.sin(a) * d);
+			if (!nearTown(l, x, z)) return open(l, x, z);
 		}
-		return open(l, x, z);
+		return null; // 12 refus : pas de faille cette fois
 	}
 
 	/** Jamais dans la capitale et ses abords (bâtiments de la région) : à moins de 230 blocs du centre. */
@@ -148,8 +149,11 @@ public final class Rifts {
 	}
 
 	private static void put(Rift r, BlockPos p, BlockState st) {
+		// Jamais sur un bloc à données (coffre, four, panneau…) : son contenu ne serait pas restauré.
+		if (r.level.getBlockEntity(p) != null) return;
 		if (!r.saved.containsKey(p)) r.saved.put(p.immutable(), r.level.getBlockState(p));
 		r.level.setBlock(p, st, 3);
+		r.placed.put(p.immutable(), r.level.getBlockState(p));
 	}
 
 	/** Cercle de pierre fissurée, quatre aiguilles d'obsidienne pleureuse, sol corrompu. */
@@ -350,7 +354,11 @@ public final class Rifts {
 		for (Mob m : r.alive) if (m.isAlive()) m.discard();
 		var list = new ArrayList<>(r.saved.entrySet());
 		java.util.Collections.reverse(list);
-		for (var e : list) r.level.setBlock(e.getKey(), e.getValue(), 3);
+		for (var e : list) {
+			BlockState mine = r.placed.get(e.getKey());
+			if (mine == null || r.level.getBlockState(e.getKey()) == mine) r.level.setBlock(e.getKey(), e.getValue(), 3);
+		}
 		r.saved.clear();
+		r.placed.clear();
 	}
 }

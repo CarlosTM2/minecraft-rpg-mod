@@ -387,6 +387,10 @@ public final class RpgCommands {
 								.executes(ctx -> {
 									var sp = ctx.getSource().getPlayerOrException();
 									var r = com.carlostm2.rpgmod.dungeon.Rifts.openNear(sp);
+									if (r == null) {
+										ctx.getSource().sendFailure(Component.literal("Aucun emplacement libre (trop près d'une ville)."));
+										return 0;
+									}
 									ctx.getSource().sendSuccess(() -> Component.literal("Faille ouverte en " + r.centre.toShortString() + "."), true);
 									return 1;
 								}))

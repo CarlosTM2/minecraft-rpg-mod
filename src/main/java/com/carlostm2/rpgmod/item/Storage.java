@@ -132,7 +132,20 @@ public final class Storage {
 	}
 
 	private static void open(ServerPlayer p, Box box, int rows, Component title) {
-		p.openMenu(new SimpleMenuProvider((id, inv, pl) -> rows == 6 ? ChestMenu.sixRows(id, inv, box) : ChestMenu.threeRows(id, inv, box), title));
+		// Un menu de exactement autant de rangées que le contenant (2 à 6).
+		var type = switch (rows) {
+			case 1 -> net.minecraft.world.inventory.MenuType.GENERIC_9x1;
+			case 2 -> net.minecraft.world.inventory.MenuType.GENERIC_9x2;
+			case 3 -> net.minecraft.world.inventory.MenuType.GENERIC_9x3;
+			case 4 -> net.minecraft.world.inventory.MenuType.GENERIC_9x4;
+			case 5 -> net.minecraft.world.inventory.MenuType.GENERIC_9x5;
+			default -> net.minecraft.world.inventory.MenuType.GENERIC_9x6;
+		};
+		var opened = p.openMenu(new SimpleMenuProvider((id, inv, pl) -> new ChestMenu(type, id, inv, box, rows), title));
+		if (opened.isEmpty()) {
+			box.stopOpen(p); // l'ouverture a échoué : on rend le contenu tout de suite
+			return;
+		}
 		p.level().playSound(null, p.blockPosition(), SoundEvents.BARREL_OPEN, SoundSource.PLAYERS, 0.8f, 1.1f);
 	}
 

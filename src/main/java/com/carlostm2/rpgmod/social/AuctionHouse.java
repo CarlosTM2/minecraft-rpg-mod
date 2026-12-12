@@ -104,7 +104,7 @@ public final class AuctionHouse {
 		save(srv, all);
 		ItemStack it = l.item().copy();
 		if (!p.getInventory().add(it) && !it.isEmpty()) p.spawnAtLocation(p.level(), it);
-		int gain = l.price() - l.price() * TAX_PERCENT / 100;
+		int gain = (int) (l.price() - (long) l.price() * TAX_PERCENT / 100);
 		ServerPlayer seller = srv.getPlayerList().getPlayer(l.seller());
 		if (seller != null) {
 			Economy.give(seller, gain);

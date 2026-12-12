@@ -186,12 +186,13 @@ public final class MobLevels {
 
 	/** Niveau maximum des monstres à cette distance du point d'apparition (aucun plafond hors de la zone de départ). */
 	public static int distanceCap(double dist) {
-		if (dist < SPAWN_ZONE) return 1 + (int) (dist / 11);
+		if (dist < 80) return 1 + (int) (dist / 20); // niveaux 1 à 4
+		if (dist < SPAWN_ZONE) return 5 + (int) ((dist - 80) / 30); // puis 5 à 10
 		return Integer.MAX_VALUE;
 	}
 
 	/** Rayon de la zone de départ (niveaux 1 à 10). */
-	public static final int SPAWN_ZONE = 100;
+	public static final int SPAWN_ZONE = 250;
 	/** Bruit doux entre 0 et 1, en cellules de 384 blocs. */
 	static double noise(long seed, int x, int z) {
 		double fx = x / 384.0, fz = z / 384.0;

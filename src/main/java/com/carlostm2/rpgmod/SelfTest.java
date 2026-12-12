@@ -34,13 +34,19 @@ import java.util.List;
  */
 public final class SelfTest {
 	public static int errors;
-	public static final boolean ACTIVE = System.getenv("RPGMOD_SELFTEST") != null;
+	public static final boolean ACTIVE = enabled();
+
+	/** Seulement sur demande explicite (1 ou true) : ces tests modifient le monde et arrêtent le serveur. */
+	private static boolean enabled() {
+		String v = System.getenv("RPGMOD_SELFTEST");
+		return v != null && (v.equals("1") || v.equalsIgnoreCase("true"));
+	}
 
 	private SelfTest() {
 	}
 
 	public static void init() {
-		if (System.getenv("RPGMOD_SELFTEST") == null) return;
+		if (!ACTIVE) return;
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> Tasks.later(100, () -> start(server)));
 	}
 
@@ -778,8 +784,8 @@ public final class SelfTest {
 			}
 			// Spawn et rangement : niveaux près du point d'apparition, XP plafonnée, sanctuaire, banque, sac à dos, coffres de butin.
 			{
-				int cap0 = com.carlostm2.rpgmod.world.MobLevels.distanceCap(0), cap600 = com.carlostm2.rpgmod.world.MobLevels.distanceCap(99),
-						capOut = com.carlostm2.rpgmod.world.MobLevels.distanceCap(150);
+				int cap0 = com.carlostm2.rpgmod.world.MobLevels.distanceCap(0), cap600 = com.carlostm2.rpgmod.world.MobLevels.distanceCap(249),
+						capOut = com.carlostm2.rpgmod.world.MobLevels.distanceCap(260), cap79 = com.carlostm2.rpgmod.world.MobLevels.distanceCap(79);
 				double xpRatio = com.carlostm2.rpgmod.rpg.RpgEvents.baseXp(6) / com.carlostm2.rpgmod.rpg.RpgEvents.baseXp(20);
 				var sc = fp.blockPosition().offset(260, 0, -260);
 				int sy = com.carlostm2.rpgmod.world.SpawnSanctuary.build(level, sc.getX(), sc.getZ());
@@ -839,7 +845,7 @@ public final class SelfTest {
 				RpgMod.LOGGER.info("SELFTEST spawn et rangement : niveaux spawn {} / 99 blocs {} (au-delà : biome, {}), XP d'un niv. 20 pour un niv. 1 x{}, sanctuaire sol {} banquier {} fontaine {}, banque [{}] [{}] [{}] solde {} bourse {}, sac {} objet(s) (sac imbriqué sorti {}), texte de coffre {} -> {}",
 						cap0, cap600, capOut == Integer.MAX_VALUE, String.format("%.2f", xpRatio), sy, bankers.size(), fountain, dep, tooMuch != null, wd, bankLeft, purseAfter,
 						inBag.size(), ejected, labelsBefore, labelsAfter);
-				if (cap0 != 1 || cap600 != 10 || capOut != Integer.MAX_VALUE || bankers.isEmpty() || !fountain || dep != null || tooMuch == null || wd != null || bankLeft != 2000
+				if (cap79 != 4 || cap0 != 1 || cap600 != 10 || capOut != Integer.MAX_VALUE || bankers.isEmpty() || !fountain || dep != null || tooMuch == null || wd != null || bankLeft != 2000
 						|| purseAfter != 3000 || inBag.size() != 1 || ejected != 1 || labelsBefore != 1 || labelsAfter != 0)
 					error("spawn et rangement", new IllegalStateException(cap0 + "/" + cap600 + "/" + bankers.size() + "/" + fountain + "/" + bankLeft + "/" + inBag.size() + "/" + ejected + "/" + labelsBefore + "/" + labelsAfter));
 			}

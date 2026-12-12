@@ -122,7 +122,9 @@ public final class RpgEvents {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			var ow = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) server.overworld();
 			if (!Boolean.TRUE.equals(ow.getAttached(RULES_SET))) {
-				server.overworld().getGameRules().set(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY, true, server);
+				// Seulement pour un monde neuf : une ancienne partie garde son réglage.
+				if (server.overworld().getGameTime() < 12000)
+					server.overworld().getGameRules().set(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY, true, server);
 				ow.setAttached(RULES_SET, true);
 			}
 		});
