@@ -134,6 +134,7 @@ public final class Ruins {
 			if (!level.hasChunk(cx, cz)) continue;
 			try {
 				tryBuild(level, cx, cz, RandomSource.create(q[2]));
+				DropSweep.zone(level, cx * 16 + 8, cz * 16 + 8, 40);
 			} catch (RuntimeException ex) {
 				RpgMod.LOGGER.warn("Bâtiment non construit en {} {} : {}", cx, cz, ex.toString());
 			}

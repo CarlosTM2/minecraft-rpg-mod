@@ -67,6 +67,13 @@ public final class BuildQueue {
 	}
 
 	public static void submit(ServerLevel level, Ops ops, Runnable done) {
+		if (!ops.pos.isEmpty()) {
+			int x0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z1 = Integer.MIN_VALUE;
+			for (var p : ops.pos) {
+				x0 = Math.min(x0, p.getX()); z0 = Math.min(z0, p.getZ()); x1 = Math.max(x1, p.getX()); z1 = Math.max(z1, p.getZ());
+			}
+			DropSweep.zone(level, new net.minecraft.world.phys.AABB(x0, level.getMinY(), z0, x1 + 1, level.getMaxY(), z1 + 1));
+		}
 		JOBS.add(new Job(level, ops, done));
 	}
 

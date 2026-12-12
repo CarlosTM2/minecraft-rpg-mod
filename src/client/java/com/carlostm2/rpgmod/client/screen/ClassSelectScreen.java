@@ -54,14 +54,14 @@ public class ClassSelectScreen extends Screen {
 						onClose();
 					}
 				})
-				.bounds(width / 2 - 50, startY + 5 * (bh + 4) + 40, 100, 20)
+				.bounds(width / 2 - 50, Math.min(height - 48, startY + 5 * (bh + 4) + 60), 100, 20)
 				.build());
 		confirm.active = false;
 		if (second && main != null) addRenderableWidget(Button.builder(Component.literal("Rester " + main.displayName + " (Maîtrise)"), b -> {
 					net.minecraft.client.Minecraft.getInstance().player.connection.sendCommand("rpg classe2 aucune");
 					onClose();
 				})
-				.bounds(width / 2 - 80, startY + 5 * (bh + 4) + 64, 160, 20)
+				.bounds(width / 2 - 80, Math.min(height - 24, startY + 5 * (bh + 4) + 84), 160, 20)
 				.build());
 	}
 
