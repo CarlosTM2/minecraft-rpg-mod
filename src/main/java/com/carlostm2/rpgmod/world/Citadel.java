@@ -129,7 +129,7 @@ public final class Citadel {
 				if (rh == Integer.MIN_VALUE) continue;
 				int x = cx + dx, z = cz + dz;
 				l.getChunk(x >> 4, z >> 4);
-				int ground = l.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
+				int ground = Terrain.ground(l, x, z);
 				int top = Math.max(gy + rh, Math.min(ground, gy));
 				for (int y = top + 1; y <= T + 70; y++) {
 					BlockPos p = new BlockPos(x, y, z);

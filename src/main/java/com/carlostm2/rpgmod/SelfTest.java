@@ -866,6 +866,20 @@ public final class SelfTest {
 				com.carlostm2.rpgmod.dungeon.Rifts.remove(rift);
 				boolean restored = !level.getBlockState(spike).is(net.minecraft.world.level.block.Blocks.CRYING_OBSIDIAN);
 				boolean chestKept = level.getBlockState(rift.centre).is(net.minecraft.world.level.block.Blocks.CHEST);
+				{
+					// Terrain : un trou de 6 blocs caché sous du feuillage naturel, sous l'emprise d'une base.
+					var tc = fp.blockPosition().offset(-60, 0, 60);
+					int tg = com.carlostm2.rpgmod.world.Terrain.ground(level, tc.getX(), tc.getZ());
+					for (int tx = -2; tx <= 2; tx++)
+						for (int tz = -2; tz <= 2; tz++) {
+							for (int ty = tg - 6; ty <= tg; ty++) level.setBlock(new net.minecraft.core.BlockPos(tc.getX() + tx, ty, tc.getZ() + tz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+							level.setBlock(new net.minecraft.core.BlockPos(tc.getX() + tx, tg, tc.getZ() + tz), net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState(), 2);
+						}
+					com.carlostm2.rpgmod.world.BuildKit.skirt(level, tc.getX() - 4, tc.getZ() - 4, tc.getX() + 4, tc.getZ() + 4, tg, 3);
+					int[] ta = com.carlostm2.rpgmod.world.Terrain.audit(level, tc.getX() - 4, tc.getZ() - 4, tc.getX() + 4, tc.getZ() + 4, tg);
+					RpgMod.LOGGER.info("SELFTEST terrain : vides sous la base {}, marches > 3 blocs {}", ta[0], ta[1]);
+					if (ta[0] != 0 || ta[1] != 0) error("terrain", new IllegalStateException(ta[0] + "/" + ta[1]));
+				}
 				RpgMod.LOGGER.info("SELFTEST faille : construite {}, vague {}, {} monstres max, coffre {}, terrain restauré {}, coffre gardé {}",
 						built, rift.wave(), seen, chest, restored, chestKept);
 				if (!built || rift.wave() < 4 || seen < 6 || !chest || !restored || !chestKept) error("faille", new IllegalStateException(rift.wave() + "/" + seen));

@@ -69,18 +69,23 @@ public final class BuildKit {
 	 * de terre posé sur l'eau ou sur la pente.
 	 */
 	public static void skirt(net.minecraft.server.level.ServerLevel l, int x0, int z0, int x1, int z1, int topY, int width) {
+		// Arbres retirés, fondations sous toute l'emprise, puis talus assez large pour rejoindre le vrai sol.
+		Terrain.clearTrees(l, x0 - width - 2, z0 - width - 2, x1 + width + 2, z1 + width + 2);
+		Terrain.foundation(l, x0, z0, x1, z1, topY);
+		int low = Terrain.survey(l, x0 - width, z0 - width, x1 + width, z1 + width).min();
+		width = Math.max(width, Math.min(16, (int) Math.ceil((topY - low) * 1.5) + 1));
 		for (int x = x0 - width; x <= x1 + width; x++)
 			for (int z = z0 - width; z <= z1 + width; z++) {
 				int dx = Math.max(0, Math.max(x0 - x, x - x1)), dz = Math.max(0, Math.max(z0 - z, z - z1));
 				if (dx == 0 && dz == 0) continue;
 				double d = Math.sqrt(dx * dx + dz * dz) + (noise(x, 11, z) - 0.5) * 1.5;
 				int target = topY - (int) Math.ceil(d / 1.5);
-				int ground = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
+				int ground = Terrain.ground(l, x, z);
 				if (ground >= target) continue;
 				for (int y = ground + 1; y <= target; y++) {
 					var p = new net.minecraft.core.BlockPos(x, y, z);
 					var st = l.getBlockState(p);
-					if (!st.canBeReplaced()) continue;
+					if (!Terrain.fillable(st)) continue;
 					l.setBlock(p, (y == target ? (noise(x, y, z) < 0.15 ? net.minecraft.world.level.block.Blocks.COARSE_DIRT : net.minecraft.world.level.block.Blocks.GRASS_BLOCK)
 							: y > target - 3 ? net.minecraft.world.level.block.Blocks.DIRT : net.minecraft.world.level.block.Blocks.STONE).defaultBlockState(), 2);
 				}

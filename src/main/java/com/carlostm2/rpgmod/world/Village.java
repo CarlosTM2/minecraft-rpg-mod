@@ -279,9 +279,9 @@ public final class Village {
 					if (!f.l.getBlockState(p).isAir()) f.l.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
 				}
 				boolean foot = Math.abs(x) <= s.hw + 1 && z >= -1 && z <= s.d;
-				for (int y = -2; y > -14; y--) {
+				for (int y = -2; y > -40; y--) {
 					BlockState st = f.get(x, y, z);
-					if (!(st.isAir() || st.canBeReplaced() || st.is(Blocks.WATER))) break;
+					if (!Terrain.fillable(st)) break; // jusqu'au sol solide, à travers feuillage et eau
 					f.set(x, y, z, foot ? grad(s.style.base, f.wx(x, z), y, f.wz(x, z), 0.3) : (y < -4 ? Blocks.STONE : Blocks.DIRT).defaultBlockState());
 				}
 				double n = BuildKit.noise(f.wx(x, z), 11, f.wz(x, z));

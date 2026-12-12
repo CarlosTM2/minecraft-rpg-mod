@@ -299,11 +299,11 @@ public final class Growth {
 		building = p;
 		for (int gx = (cx - 10) >> 4; gx <= (cx + 10) >> 4; gx++)
 			for (int gz = (cz - 10) >> 4; gz <= (cz + 10) >> 4; gz++) l.getChunk(gx, gz);
-		y = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz);
+		y = (com.carlostm2.rpgmod.world.Terrain.ground(l, cx, cz) + 1);
 		for (int a = -4; a <= 4; a += 4)
 			for (int b = -4; b <= 4; b += 4) {
-				int h = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx + a, cz + b);
-				if (l.getBlockState(new BlockPos(cx + a, h - 1, cz + b)).is(Blocks.WATER) || Math.abs(h - y) > 6) return false;
+				int h = (com.carlostm2.rpgmod.world.Terrain.ground(l, cx + a, cz + b) + 1);
+				if (com.carlostm2.rpgmod.world.Terrain.water(l, cx + a, cz + b) || Math.abs(h - y) > 6) return false;
 			}
 		// parcelle aplanie ; le soubassement descend dans la pente (fondation de pierre)
 		for (int a = -5; a <= 5; a++)
@@ -366,7 +366,7 @@ public final class Growth {
 		for (int k2 = 5; k2 <= 26; k2++) {
 			int px = cx + f.getStepX() * k2, pz = cz + f.getStepZ() * k2;
 			if ((px - capital.getX()) * (px - capital.getX()) + (pz - capital.getZ()) * (pz - capital.getZ()) < 40 * 40) break;
-			int py = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, px, pz) - 1;
+			int py = (com.carlostm2.rpgmod.world.Terrain.ground(l, px, pz) + 1) - 1;
 			BlockPos q = new BlockPos(px, py, pz);
 			var st = l.getBlockState(q);
 			if (st.is(Blocks.GRASS_BLOCK) || st.is(Blocks.DIRT) || st.is(Blocks.SAND) || st.is(Blocks.SNOW_BLOCK) || st.is(Blocks.RED_SAND) || st.is(Blocks.PODZOL))
@@ -390,7 +390,7 @@ public final class Growth {
 		for (int i = 0; i < 12; i++) {
 			double a = i * Math.PI / 6;
 			int x = capital.getX() + (int) Math.round(Math.cos(a) * (Suburbs.RING + 2)), z = capital.getZ() + (int) Math.round(Math.sin(a) * (Suburbs.RING + 2));
-			int yy = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+			int yy = (com.carlostm2.rpgmod.world.Terrain.ground(l, x, z) + 1);
 			if (l.getBlockState(new BlockPos(x, yy - 1, z)).is(Blocks.WATER)) continue;
 			com.carlostm2.rpgmod.world.Village.lamp(l, x, yy, z);
 		}

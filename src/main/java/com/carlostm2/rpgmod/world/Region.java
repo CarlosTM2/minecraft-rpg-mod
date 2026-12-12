@@ -50,7 +50,7 @@ public final class Region {
 	public static void start(ServerLevel l, int x, int z) {
 		done = false;
 		l.getChunk(x >> 4, z >> 4);
-		int b = Math.max(64, Math.min(85, l.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z)));
+		int b = Math.max(64, Math.min(85, (Terrain.ground(l, x, z) + 1)));
 		Region r = new Region(l, x, z, b);
 		center = new BlockPos(x, b + 12, z);
 		r.plan();
@@ -160,7 +160,7 @@ public final class Region {
 		for (int dz = -HALF; dz < HALF; dz++) {
 			int z = cz + dz;
 			l.getChunk(x >> 4, z >> 4);
-			int natural = l.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
+			int natural = Terrain.ground(l, x, z);
 			int top = l.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1;
 			int target = h(dx, dz);
 			// raccord avec le terrain naturel sur les 24 derniers blocs
@@ -670,7 +670,7 @@ public final class Region {
 		{
 			int ccx = cx, ccz = cz + 330;
 			l.getChunk(ccx >> 4, ccz >> 4);
-			int cgy = Math.max(64, Math.min(90, l.getHeight(Heightmap.Types.OCEAN_FLOOR, ccx, ccz) - 1));
+			int cgy = Math.max(64, Math.min(90, Terrain.ground(l, ccx, ccz)));
 			citadelGround = cgy;
 			steps.addAll(Citadel.steps(l, ccx, cgy, ccz, -Math.PI / 2));
 			steps.add(() -> Citadel.road(l, new int[][]{{cx, cz + 236}, {cx + 20, cz + 262}, {cx + 64, cz + 286}, {cx + 66, cz + 328}}));

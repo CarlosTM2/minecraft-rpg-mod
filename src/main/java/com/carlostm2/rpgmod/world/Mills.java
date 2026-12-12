@@ -38,7 +38,6 @@ public final class Mills {
 		for (int x = -r; x <= r; x++)
 			for (int z = -r; z <= r; z++) {
 				if (x * x + z * z > r * r + r) continue;
-				for (int yy = y - 5; yy < y - 1; yy++) if (l.getBlockState(new BlockPos(cx + x, yy, cz + z)).canBeReplaced()) set(l, cx + x, yy, cz + z, Blocks.DIRT);
 				set(l, cx + x, y - 1, cz + z, Blocks.GRASS_BLOCK);
 				for (int yy = y; yy < y + 25; yy++) {
 					BlockPos p = new BlockPos(cx + x, yy, cz + z);
@@ -49,6 +48,13 @@ public final class Mills {
 
 	/** Moulin à vent centré en (x, z), sol en y (première case d'air). Les ailes regardent vers {@code face}. */
 	public static void windmill(ServerLevel l, int x, int y, int z, Direction face) {
+		// Site lu sur le terrain réel : relief faible, pas dans l'eau ; sinon on s'écarte, ou on renonce.
+		int[] s = Terrain.site(l, x, z, 8, 4, 0.15, 24);
+		if (s == null) return;
+		x = s[0];
+		y = s[1];
+		z = s[2];
+		BuildKit.skirt(l, x - 7, z - 7, x + 7, z + 7, y - 1, 4);
 		pad(l, x, y, z, 7);
 		int H = 16;
 		// Tour ronde effilée : rayon 4 en bas, 2,5 en haut ; soubassement de pierre, puis enduit et pans de bois.
@@ -105,8 +111,8 @@ public final class Mills {
 		az = z + fz * 5;
 		set(l, ax, hy, az, Blocks.DARK_OAK_WOOD);
 		// Quatre ailes en X (diagonales) : longeron en barrière, toile en trappes de bouleau d'un côté du longeron.
-		int L = 9;
-		int[][] dirs = {{1, 1}, {-1, 1}, {-1, -1}, {1, -1}};
+		int L = 8;
+		int[][] dirs = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}}; // ailes en croix : la toile touche le longeron sur toute sa longueur
 		for (int[] d : dirs) {
 			for (int k = 1; k <= L; k++) {
 				int u = d[0] * k, v = d[1] * k; // u : latéral (side), v : vertical
@@ -137,6 +143,7 @@ public final class Mills {
 	 * est, roue à aubes de rayon 4 sur son axe, à moitié dans l'eau. Sol en y.
 	 */
 	public static void waterMill(ServerLevel l, int x, int y, int z) {
+		BuildKit.skirt(l, x - 10, z - 10, x + 10, z + 10, y - 1, 4);
 		pad(l, x, y, z, 10);
 		int hx = 4, hz = 3;
 		// Bief : canal d'eau de 3 de large le long du mur est (x + hx + 2..4), sur toute la longueur.
@@ -217,13 +224,19 @@ public final class Mills {
 
 	/** Champs : parcelles de blé, carottes, pommes de terre, séparées par des rigoles d'eau, clôture et épouvantail. */
 	public static void fields(ServerLevel l, int x0, int y, int z0, int w, int d, long seed) {
+		int[] s = Terrain.site(l, x0 + w / 2, z0 + d / 2, Math.max(w, d) / 2 + 1, 4, 0.1, 16);
+		if (s == null) return;
+		x0 = s[0] - w / 2;
+		z0 = s[2] - d / 2;
+		y = s[1];
+		BuildKit.skirt(l, x0, z0, x0 + w - 1, z0 + d - 1, y - 1, 4);
+		Terrain.report("champs", Terrain.audit(l, x0, z0, x0 + w - 1, z0 + d - 1, y - 1));
 		java.util.Random r = new java.util.Random(seed);
 		Block[] crops = {Blocks.WHEAT, Blocks.CARROTS, Blocks.POTATOES, Blocks.BEETROOTS};
 		for (int x = 0; x < w; x++)
 			for (int z = 0; z < d; z++) {
 				int ax = x0 + x, az = z0 + z;
 				for (int yy = y; yy < y + 8; yy++) if (!l.getBlockState(new BlockPos(ax, yy, az)).isAir()) set(l, ax, yy, az, Blocks.AIR);
-				for (int yy = y - 4; yy < y - 1; yy++) if (l.getBlockState(new BlockPos(ax, yy, az)).canBeReplaced()) set(l, ax, yy, az, Blocks.DIRT);
 				boolean border = x == 0 || z == 0 || x == w - 1 || z == d - 1;
 				if (border) {
 					set(l, ax, y - 1, az, Blocks.COARSE_DIRT);
