@@ -32,7 +32,7 @@ import java.util.Deque;
 public final class Wilds {
 	public enum Kind { AUBERGE, TOUR_DE_GUET, CHAPELLE }
 
-	private static final int CHANCE = 230;
+	private static final int CHANCE = 420;
 	private static final Deque<long[]> QUEUE = new ArrayDeque<>();
 
 	private final ServerLevel l;

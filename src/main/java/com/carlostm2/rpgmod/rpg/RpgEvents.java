@@ -170,7 +170,7 @@ public final class RpgEvents {
 	public static int xpFor(LivingEntity entity) {
 		int l = Math.max(1, com.carlostm2.rpgmod.world.MobLevels.get(entity));
 		double base = 10 + 3 * l + l * l / 10.0;
-		double expected = 20 * com.carlostm2.rpgmod.world.MobLevels.healthMult(l);
+		double expected = 20 * com.carlostm2.rpgmod.world.MobLevels.HP_SCALE * com.carlostm2.rpgmod.world.MobLevels.healthMult(l);
 		double tough = Math.max(0.5, Math.min(30, entity.getMaxHealth() / expected));
 		return (int) Math.max(1, Math.round(base * tough));
 	}

@@ -142,15 +142,18 @@ public final class MobLevels {
 		int l = Math.max(0, level - 1);
 		// Courbes légèrement quadratiques : 3 coups pour tuer au début, 8-9 vers le niveau 90 (au lieu d'un plateau à 4-5),
 		// et un danger qui monte avec les zones. Voir la bible, « Équilibrage ».
-		set(mob, Attributes.MAX_HEALTH, HEALTH, healthMult(l) - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		set(mob, Attributes.MAX_HEALTH, HEALTH, HP_SCALE * healthMult(l) - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		// Au-delà de 100, les dégâts ne gardent que leur part linéaire : le joueur gagne surtout de l'armure et des PV
 		// par l'équipement et l'Éveil, il ne faut pas que les monstres le tuent en deux coups.
 		int q = Math.min(l, 99);
-		set(mob, Attributes.ATTACK_DAMAGE, DAMAGE, 0.03 * l + 0.0002 * q * q, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		set(mob, Attributes.ATTACK_DAMAGE, DAMAGE, DMG_SCALE * (1 + 0.03 * l + 0.0002 * q * q) - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		set(mob, Attributes.ARMOR, ARMOR, 0.10 * l, AttributeModifier.Operation.ADD_VALUE);
 	}
 
 	/** Multiplicateur de PV d'un monstre de niveau l (1 au niveau 0, ≈ 8 au niveau 50, ≈ 20 au niveau 100). */
+	/** Difficulté générale : les monstres ont 85 % de leurs PV et 75 % de leurs dégâts calculés. */
+	public static final double HP_SCALE = 0.85, DMG_SCALE = 0.75;
+
 	public static double healthMult(int l) {
 		return 1 + 0.08 * l + 0.0012 * l * l;
 	}

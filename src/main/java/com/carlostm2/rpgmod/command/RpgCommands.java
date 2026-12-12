@@ -136,6 +136,10 @@ public final class RpgCommands {
 									ctx.getSource().sendSuccess(() -> Component.literal("Cercle des Duellistes construit ici."), true);
 									return 1;
 								})))
+						.then(Commands.literal("eveil").executes(ctx -> {
+							com.carlostm2.rpgmod.quest.Quests.startFirst(ctx.getSource().getPlayerOrException());
+							return 1;
+						}))
 						.then(Commands.literal("hdv")
 								.then(Commands.literal("vendre").then(Commands.argument("prix", IntegerArgumentType.integer(1)).executes(ctx ->
 										guildResult(ctx.getSource().getPlayerOrException(), com.carlostm2.rpgmod.social.AuctionHouse.sell(ctx.getSource().getPlayerOrException(),

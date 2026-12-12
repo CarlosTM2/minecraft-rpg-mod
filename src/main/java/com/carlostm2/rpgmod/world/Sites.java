@@ -59,7 +59,7 @@ public final class Sites {
 			.initializer(ArrayList::new));
 	public static final String TAG = "rpgmod_site";
 	private static final Deque<long[]> QUEUE = new ArrayDeque<>();
-	private static final int FORT_CHANCE = 160, CRYPT_CHANCE = 140, CAMP_CHANCE = 190, CAVE_CHANCE = 150;
+	private static final int FORT_CHANCE = 340, CRYPT_CHANCE = 300, CAMP_CHANCE = 380, CAVE_CHANCE = 300;
 	private static final int FLAGS = 2;
 
 	private Sites() {

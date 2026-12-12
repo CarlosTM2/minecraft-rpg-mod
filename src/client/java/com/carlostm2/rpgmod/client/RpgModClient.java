@@ -49,6 +49,7 @@ public class RpgModClient implements ClientModInitializer {
 		HudElementRegistry.removeElement(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.FOOD_BAR);
 		HudElementRegistry.removeElement(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.ARMOR_BAR);
 		HudElementRegistry.removeElement(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.EXPERIENCE_LEVEL);
+		HudElementRegistry.attachElementBefore(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.INFO_BAR, RpgMod.id("xp_sync"), RpgHud::syncXp);
 		HudElementRegistry.attachElementAfter(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.INFO_BAR, RpgMod.id("bars"), RpgHud::extractBars);
 		HudElementRegistry.addLast(RpgMod.id("hud"), RpgHud::extract);
 		HudElementRegistry.addLast(RpgMod.id("spells"), SpellHud::extract);

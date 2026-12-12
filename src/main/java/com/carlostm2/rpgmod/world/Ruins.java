@@ -59,7 +59,7 @@ public final class Ruins {
 			net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(RpgMod.id("coffres_batiments"), b -> b
 					.persistent(com.mojang.serialization.Codec.LONG.listOf())
 					.initializer(java.util.ArrayList::new));
-	private static final int CHANCE = 45;
+	private static final int CHANCE = 120;
 	public static int built;
 
 	private Ruins() {

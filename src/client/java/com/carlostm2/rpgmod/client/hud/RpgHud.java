@@ -33,6 +33,18 @@ public final class RpgHud {
 	static final Identifier ARMOR_FILL = RpgMod.id("hud/fill_armor");
 	public static final int BAR_W = 80, BAR_H = 11;
 
+	/**
+	 * La barre d'XP est celle de Minecraft (donc celle du pack de textures) : on lui donne juste la progression RPG
+	 * juste avant qu'elle se dessine. Côté client seulement ; l'XP vanilla du serveur (enchantements) ne change pas.
+	 */
+	public static void syncXp(GuiGraphicsExtractor g, net.minecraft.client.DeltaTracker t) {
+		var p = Minecraft.getInstance().player;
+		if (p == null) return;
+		RpgData d = RpgAttachments.get(p);
+		float ratio = d.level() >= Progression.MAX_LEVEL ? 1f : (float) d.xp() / Math.max(1, Progression.xpToNext(d.level()));
+		p.setExperienceValues(Math.max(0f, Math.min(0.999f, ratio)), p.totalExperience, d.level());
+	}
+
 	private RpgHud() {
 	}
 
@@ -79,16 +91,6 @@ public final class RpgHud {
 		int sw = mc.getWindow().getGuiScaledWidth();
 		int sh = mc.getWindow().getGuiScaledHeight();
 		int cx = sw / 2;
-
-		// Barre d'XP RPG par-dessus celle de vanilla (182 x 5).
-		boolean maxed = d.level() >= Progression.MAX_LEVEL;
-		float xpRatio = maxed ? 1f : (float) d.xp() / Math.max(1, Progression.xpToNext(d.level()));
-		int xx = cx - 91, xy = sh - 29;
-		// Sprites de la barre vanilla : un pack de textures qui les change s'applique aussi à l'XP RPG.
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, XP_BG, xx, xy, 182, 5);
-		int fw = Math.round(182 * Math.max(0f, Math.min(1f, xpRatio)));
-		// Comme la barre vanilla : on découpe le sprite de progression (pas de ciseaux, qui décalaient l'affichage).
-		if (fw > 0) g.blitSprite(RenderPipelines.GUI_TEXTURED, XP_PROGRESS, 182, 5, 0, 0, xx, xy, fw, 5);
 
 		if (!survival(mc)) return;
 		int y = sh - 42;
