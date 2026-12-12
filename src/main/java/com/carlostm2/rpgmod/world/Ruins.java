@@ -55,6 +55,11 @@ public final class Ruins {
 			net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(RpgMod.id("coffres_scelles"), b -> b
 					.persistent(com.mojang.serialization.Codec.LONG.listOf())
 					.initializer(java.util.ArrayList::new));
+	/** Coffres de butin déjà pillés par ce joueur (position ^ dimension). */
+	public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<java.util.List<Long>> LOOTED =
+			net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(RpgMod.id("coffres_pilles"),
+					b -> b.persistent(com.mojang.serialization.Codec.LONG.listOf()).initializer(java.util.ArrayList::new).copyOnDeath());
+
 	public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<java.util.List<Long>> CHESTS =
 			net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(RpgMod.id("coffres_batiments"), b -> b
 					.persistent(com.mojang.serialization.Codec.LONG.listOf())
@@ -77,6 +82,17 @@ public final class Ruins {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(srv -> {
 			QUEUE.clear();
 		});
+		// Un coffre de butin partagé ne se casse pas en survie (sinon un seul joueur emporterait le butin de tous).
+		net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, be) -> {
+			if (player.isCreative()) return true;
+			var t = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) level;
+			long k = pos.asLong();
+			java.util.List<Long> a = t.getAttached(CHESTS), b = t.getAttached(SEALED);
+			boolean loot = (a != null && a.contains(k)) || (b != null && b.contains(k));
+			if (loot && player instanceof net.minecraft.server.level.ServerPlayer sp)
+				sp.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Coffre de butin : il reste pour les autres joueurs.").withStyle(net.minecraft.ChatFormatting.GRAY));
+			return !loot;
+		});
 		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (level.isClientSide() || !(player instanceof net.minecraft.server.level.ServerPlayer sp) || sp.isSpectator()
 					|| !(level instanceof ServerLevel sl)) {
@@ -87,42 +103,36 @@ public final class Ruins {
 				com.carlostm2.rpgmod.mob.Mimics.awaken(sl, hit.getBlockPos(), sp);
 				return net.minecraft.world.InteractionResult.SUCCESS;
 			}
+			// Coffres de butin façon LootR : chaque joueur a son propre butin ; le coffre garde le modèle et reste plein.
 			var target = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) level;
 			long key = hit.getBlockPos().asLong();
-			boolean first = false;
-			java.util.List<Long> list = target.getAttached(CHESTS);
-			if (list != null && list.contains(key)) {
-				java.util.List<Long> nl = new java.util.ArrayList<>(list);
-				nl.remove(Long.valueOf(key));
-				target.setAttached(CHESTS, nl);
-				com.carlostm2.rpgmod.title.Titles.count(sp, "coffres", 1);
-				first = true;
+			java.util.List<Long> list = target.getAttached(CHESTS), sealed = target.getAttached(SEALED);
+			if (!((list != null && list.contains(key)) || (sealed != null && sealed.contains(key)))) return net.minecraft.world.InteractionResult.PASS;
+			if (!(level.getBlockEntity(hit.getBlockPos()) instanceof Container c)) return net.minecraft.world.InteractionResult.PASS;
+			var pt = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) sp;
+			java.util.List<Long> mine = pt.getAttachedOrCreate(LOOTED);
+			long pk = key ^ ((long) level.dimension().identifier().hashCode() << 1);
+			if (mine.contains(pk)) {
+				sp.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Tu as déjà pillé ce coffre. Les autres joueurs ont leur propre butin.")
+						.withStyle(net.minecraft.ChatFormatting.GRAY));
+				return net.minecraft.world.InteractionResult.SUCCESS;
 			}
-			java.util.List<Long> sealed = target.getAttached(SEALED);
-			if (sealed != null && sealed.contains(key)) {
-				java.util.List<Long> nl = new java.util.ArrayList<>(sealed);
-				nl.remove(Long.valueOf(key));
-				target.setAttached(SEALED, nl);
-				first = true;
+			java.util.List<Long> nm = new java.util.ArrayList<>(mine);
+			nm.add(pk);
+			pt.setAttached(LOOTED, nm);
+			com.carlostm2.rpgmod.title.Titles.count(sp, "coffres", 1);
+			List<ItemStack> loot = new ArrayList<>();
+			for (int i = 0; i < c.getContainerSize(); i++) {
+				ItemStack s = c.getItem(i);
+				if (!s.isEmpty()) loot.add(s.copy());
 			}
-			// Premier coffre ouvert : son contenu passe par la machine à sous, puis le coffre reste vide.
-			if (first) ChestLabels.onOpened(sl, hit.getBlockPos());
-			if (first && level.getBlockEntity(hit.getBlockPos()) instanceof Container c) {
-				List<ItemStack> loot = new ArrayList<>();
-				for (int i = 0; i < c.getContainerSize(); i++) {
-					ItemStack s = c.getItem(i);
-					if (!s.isEmpty()) loot.add(s.copy());
-				}
-				c.clearContent();
-				if (!loot.isEmpty()) {
-					sl.sendParticles(net.minecraft.core.particles.ParticleTypes.WAX_OFF, hit.getBlockPos().getX() + 0.5, hit.getBlockPos().getY() + 1.1,
-							hit.getBlockPos().getZ() + 0.5, 20, 0.3, 0.2, 0.3, 0.05);
-					sl.playSound(null, hit.getBlockPos(), net.minecraft.sounds.SoundEvents.CHEST_OPEN, net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
-					com.carlostm2.rpgmod.item.SlotMachine.play(sp, "Coffre", loot);
-					return net.minecraft.world.InteractionResult.SUCCESS;
-				}
+			sl.playSound(null, hit.getBlockPos(), net.minecraft.sounds.SoundEvents.CHEST_OPEN, net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
+			if (!loot.isEmpty()) {
+				sl.sendParticles(net.minecraft.core.particles.ParticleTypes.WAX_OFF, hit.getBlockPos().getX() + 0.5, hit.getBlockPos().getY() + 1.1,
+						hit.getBlockPos().getZ() + 0.5, 20, 0.3, 0.2, 0.3, 0.05);
+				com.carlostm2.rpgmod.item.SlotMachine.play(sp, "Coffre", loot);
 			}
-			return net.minecraft.world.InteractionResult.PASS;
+			return net.minecraft.world.InteractionResult.SUCCESS;
 		});
 	}
 
