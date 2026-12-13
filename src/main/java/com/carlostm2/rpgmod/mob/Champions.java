@@ -49,7 +49,8 @@ public final class Champions {
 	}
 
 	private static final Set<Mob> LIVE = Collections.newSetFromMap(new WeakHashMap<>());
-	private static final float CHANCE = 0.04f;
+	public static final double NAME_RANGE = 15;
+	private static final float CHANCE = 0.015f; // plus rares (avant 4 %)
 
 	private Champions() {
 	}
@@ -67,6 +68,15 @@ public final class Champions {
 					continue;
 				}
 				tick(m);
+			}
+		});
+		// Nom du champion visible seulement quand un joueur est à 15 blocs ou moins.
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTickCount() % 10 != 5) return;
+			for (Mob m : new ArrayList<>(LIVE)) {
+				if (m.isRemoved()) continue;
+				boolean near = m.level().getNearestPlayer(m, NAME_RANGE) != null;
+				if (m.isCustomNameVisible() != near) m.setCustomNameVisible(near);
 			}
 		});
 		// Pouvoirs au contact.
@@ -128,7 +138,7 @@ public final class Champions {
 		m.setPersistenceRequired();
 		m.setCustomName(Component.literal("Champion " + a.label + " — ").withStyle(a.color, ChatFormatting.BOLD)
 				.append(m.getType().getDescription().copy().withStyle(ChatFormatting.WHITE)));
-		m.setCustomNameVisible(true);
+		m.setCustomNameVisible(m.level().getNearestPlayer(m, NAME_RANGE) != null);
 		LIVE.add(m);
 	}
 
