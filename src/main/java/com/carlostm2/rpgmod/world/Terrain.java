@@ -113,7 +113,8 @@ public final class Terrain {
 				int g = ground(l, x, z);
 				for (int y = g + 1; y <= topY; y++) {
 					BlockState st = l.getBlockState(p.set(x, y, z));
-					if (!fillable(st)) continue;
+					// Sous l'emprise, un reste de tronc est aussi remplacé (la construction l'aurait recouvert).
+					if (!fillable(st) && !st.is(BlockTags.LOGS)) continue;
 					BlockState fill = y == topY ? Blocks.GRASS_BLOCK.defaultBlockState()
 							: y >= topY - 2 ? Blocks.DIRT.defaultBlockState() : BuildKit.noise(x, y, z) < 0.3 ? Blocks.COBBLESTONE.defaultBlockState() : Blocks.STONE.defaultBlockState();
 					l.setBlock(p, fill, 2);
@@ -126,7 +127,8 @@ public final class Terrain {
 		int voids = 0, steps = 0;
 		for (int x = x0; x <= x1; x++)
 			for (int z = z0; z <= z1; z++) {
-				if (soft(l.getBlockState(new BlockPos(x, topY, z)))) voids++;
+				BlockState under = l.getBlockState(new BlockPos(x, topY, z));
+				if (under.isAir() || !under.getFluidState().isEmpty() || under.is(BlockTags.LEAVES)) voids++;
 				boolean edge = x == x0 || x == x1 || z == z0 || z == z1;
 				if (!edge) continue;
 				int ox = x == x0 ? x - 1 : x == x1 ? x + 1 : x, oz = z == z0 ? z - 1 : z == z1 ? z + 1 : z;

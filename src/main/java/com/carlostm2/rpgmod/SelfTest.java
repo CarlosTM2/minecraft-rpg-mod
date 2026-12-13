@@ -877,6 +877,7 @@ public final class SelfTest {
 							for (int ty = tg - 6; ty <= tg; ty++) level.setBlock(new net.minecraft.core.BlockPos(tc.getX() + tx, ty, tc.getZ() + tz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
 							level.setBlock(new net.minecraft.core.BlockPos(tc.getX() + tx, tg, tc.getZ() + tz), net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState(), 2);
 						}
+					com.carlostm2.rpgmod.world.BuildKit.cut(level, tc.getX() - 4, tc.getZ() - 4, tc.getX() + 4, tc.getZ() + 4, tg, 6);
 					com.carlostm2.rpgmod.world.BuildKit.skirt(level, tc.getX() - 4, tc.getZ() - 4, tc.getX() + 4, tc.getZ() + 4, tg, 3);
 					int[] ta = com.carlostm2.rpgmod.world.Terrain.audit(level, tc.getX() - 4, tc.getZ() - 4, tc.getX() + 4, tc.getZ() + 4, tg);
 					RpgMod.LOGGER.info("SELFTEST terrain : vides sous la base {}, marches > 3 blocs {}", ta[0], ta[1]);
