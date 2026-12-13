@@ -46,7 +46,7 @@ public final class StatEffects {
 
 		set(player, Attributes.MAX_HEALTH, HEALTH, classHealth + 0.5 * Stats.total(player, Stat.VITALITE), AttributeModifier.Operation.ADD_VALUE);
 		// Une seule stat de dégâts : celle de l'élément choisi (Force avant le niveau 50), pour l'arme comme pour les sorts.
-		set(player, Attributes.ATTACK_DAMAGE, DAMAGE, classDamage + 0.01 * Stats.total(player, RpgAttachments.element(player).map(e -> e.affinity).orElse(Stat.FORCE)), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		set(player, Attributes.ATTACK_DAMAGE, DAMAGE, classDamage + ElementStats.weaponScale(player) - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		set(player, Attributes.ATTACK_SPEED, ATTACK_SPEED, 0.005 * Stats.total(player, Stat.AGILITE), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		double setSpeed = com.carlostm2.rpgmod.item.Equipment.fullSet(player, com.carlostm2.rpgmod.item.ArmorSet.VAGABOND) ? 0.10 : 0;
 		setSpeed += com.carlostm2.rpgmod.item.Equipment.setEffect(player, com.carlostm2.rpgmod.item.ArmorSet.Effect.VITESSE) / 100.0;

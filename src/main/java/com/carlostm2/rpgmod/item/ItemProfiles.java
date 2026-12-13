@@ -18,6 +18,7 @@ public final class ItemProfiles {
 	private ItemProfiles() {
 	}
 
+	public static final String PUISSANCE = "PUISSANCE";
 	public static final String CRITIQUE = "CRITIQUE", RENVOI = "RENVOI", PROSPECTION = "PROSPECTION";
 	/** Poids d'une ligne selon l'emplacement : casque, plastron, jambières, bottes. */
 	static final double[] PIECE = {0.8, 1.2, 1.0, 0.8};

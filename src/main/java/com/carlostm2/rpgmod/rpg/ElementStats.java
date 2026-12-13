@@ -114,8 +114,32 @@ public final class ElementStats {
 	 * (ex. +10 % Feu avec 50 d'Intelligence = +15 %).
 	 */
 	public static int damage(Player p, Element e) {
-		int gear = sum(p, dmgKey(e)) + setBonus(p, e, true);
-		return gear > 0 ? Math.round(gear * (1f + 0.01f * Stats.total(p, e.affinity))) : gear;
+		return sum(p, dmgKey(e)) + setBonus(p, e, true);
+	}
+
+	/** Puissance (façon Dofus) : points ajoutés à la stat de tous les éléments. Portée par certaines pièces. */
+	public static int puissance(Player p) {
+		return sum(p, com.carlostm2.rpgmod.item.ItemProfiles.PUISSANCE);
+	}
+
+	/**
+	 * Stat effective d'un élément, façon Dofus : les bonus en % (spécialité de l'élément choisi, équipement « +X %
+	 * dégâts Eau », panoplie) s'appliquent aux points de la stat de cet élément et donnent des points invisibles ; la
+	 * Puissance s'ajoute. Ex. 50 Chance, Eau choisie (+10 %) et bottes +10 % Eau : 50 + 5 + 5 = 60 points.
+	 */
+	public static float effStat(Player p, Element e) {
+		int pts = Stats.total(p, e.affinity);
+		return pts * (1f + (damage(p, e) + specialty(p, e)) / 100f) + puissance(p);
+	}
+
+	/** Multiplicateur des dégâts d'un élément : +1 % par point effectif. */
+	public static float scale(Player p, Element e) {
+		return 1f + Math.max(-90f, effStat(p, e)) / 100f;
+	}
+
+	/** Multiplicateur des coups d'arme sans élément propre : élément principal, sinon Force (avant le niveau 50). */
+	public static float weaponScale(Player p) {
+		return RpgAttachments.element(p).map(e -> scale(p, e)).orElse(1f + 0.01f * Stats.total(p, Stat.FORCE));
 	}
 
 	/** Panoplies élémentaires portées (4 pièces) : bonus dans leur élément, malus contre l'élément qui le bat. */
@@ -132,14 +156,15 @@ public final class ElementStats {
 	}
 
 	/** Spécialité : l'élément choisi au niveau 50 renforce tous les coups de cet élément (tes sorts). */
-	public static final float SPECIALTY = 1.15f, SECOND_SPECIALTY = 1.08f;
+	/** Bonus en % sur la stat de l'élément principal (choisi au niveau 50) et du 2e élément. */
+	public static final int SPECIALTY = 10, SECOND_SPECIALTY = 5;
 
-	/** Multiplicateur de spécialité pour un coup de l'élément {@code el}. */
-	public static float specialty(Player p, Element el) {
+	/** Bonus de spécialité en % (appliqué à la stat de l'élément) pour l'élément {@code el}. */
+	public static int specialty(Player p, Element el) {
 		Element own = RpgAttachments.element(p).orElse(null);
 		if (own != null && own == el) return SPECIALTY;
 		Element second = RpgAttachments.element2(p).orElse(null);
-		return second != null && second == el ? SECOND_SPECIALTY : 1f;
+		return second != null && second == el ? SECOND_SPECIALTY : 0;
 	}
 
 	/** Les deux éléments actifs d'un joueur : celui de ses sorts et celui de son arme (null si aucun ou identique). */

@@ -33,6 +33,8 @@ public final class SpellMath {
 
 	/** +1 % de dégâts des sorts par point de la stat de l'élément. */
 	public static float statScale(Player p, Spell s) {
+		var el = com.carlostm2.rpgmod.rpg.RpgAttachments.element(p);
+		if (el.isPresent()) return com.carlostm2.rpgmod.rpg.ElementStats.scale(p, el.get());
 		return 1f + 0.01f * Stats.total(p, spellStat(p, s));
 	}
 

@@ -522,6 +522,9 @@ public final class SelfTest {
 					var statNone = com.carlostm2.rpgmod.spell.SpellMath.spellStat(fp, null);
 					com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, com.carlostm2.rpgmod.rpg.Element.EAU);
 					var statEau = com.carlostm2.rpgmod.spell.SpellMath.spellStat(fp, null);
+					float effEau = com.carlostm2.rpgmod.rpg.ElementStats.effStat(fp, com.carlostm2.rpgmod.rpg.Element.EAU);
+					RpgMod.LOGGER.info("SELFTEST stat effective : 30 Chance + Eau choisie (+10 %) = {}", effEau);
+					if (Math.abs(effEau - 33f) > 0.01f) error("stat effective", new IllegalStateException(String.valueOf(effEau)));
 					com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, com.carlostm2.rpgmod.rpg.Element.TERRE);
 					var statTerre = com.carlostm2.rpgmod.spell.SpellMath.spellStat(fp, null);
 					var refunded = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp).withStatsRefunded();
@@ -546,7 +549,7 @@ public final class SelfTest {
 				com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, hSaved);
 				RpgMod.LOGGER.info("SELFTEST spécialité : élément choisi x{}, autre élément x{}, 2e élément x{}, deux éléments {}, 2e effacé avec le 1er {}",
 						specOwn, specOther, specSecond, bothEls, secondCleared);
-				if (specOwn != 1.15f || specOther != 1f || specSecond != 1.08f || !bothEls || !secondCleared)
+				if (specOwn != 10 || specOther != 0 || specSecond != 5 || !bothEls || !secondCleared)
 					error("spécialité", new IllegalStateException(specOwn + "/" + specOther + "/" + specSecond + "/" + bothEls + "/" + secondCleared));
 				{
 					var at2 = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) fp;

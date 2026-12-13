@@ -133,11 +133,11 @@ public final class DamageHooks {
 			com.carlostm2.rpgmod.rpg.Element el = Caster.SPELL_DAMAGE.get() || weaponEl == null
 					? RpgAttachments.element(sp).orElse(weaponEl) : weaponEl;
 			if (el != null && out > 0) {
-				// La stat de l'élément renforce déjà les sorts (SpellMath) ; elle s'ajoute ici aux coups d'arme élémentaires.
-				int aff = Caster.SPELL_DAMAGE.get() ? 0 : com.carlostm2.rpgmod.rpg.ElementStats.affinity(sp, el);
-				out *= 1f + (com.carlostm2.rpgmod.rpg.ElementStats.damage(sp, el) + aff) / 100f;
+				// Sorts et arme sont déjà multipliés par la stat effective de l'élément principal (SpellMath, attaque).
+				// Une arme d'un autre élément frappe avec la stat effective de SON élément.
+				if (!Caster.SPELL_DAMAGE.get() && weaponEl != null && weaponEl != RpgAttachments.element(sp).orElse(null))
+					out *= com.carlostm2.rpgmod.rpg.ElementStats.scale(sp, weaponEl) / com.carlostm2.rpgmod.rpg.ElementStats.weaponScale(sp);
 				out *= com.carlostm2.rpgmod.rpg.Talents.elemental(sp);
-				out *= com.carlostm2.rpgmod.rpg.ElementStats.specialty(sp, el);
 				// Cycle des éléments : +25 % contre l'élément faible, -20 % contre l'élément fort.
 				float wheel = com.carlostm2.rpgmod.rpg.Element.wheel(el, com.carlostm2.rpgmod.rpg.ElementStats.elementOf(victim));
 				out *= wheel;
