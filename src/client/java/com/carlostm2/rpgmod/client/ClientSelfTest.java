@@ -338,8 +338,7 @@ public final class ClientSelfTest {
 				RpgMod.LOGGER.info("CLIENTTEST titan : autel {}, titan {}", a.toShortString(), m != null);
 			});
 			// Armures 3D (lot Astra 01) portées par le joueur : Dragon + claymore, puis Chevalier (variante selon la classe).
-			case 121 -> {
-				mc.gui.setScreen(null);
+			case 59 -> {
 				mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
 				server(mc, sp -> {
 					var d0 = RpgAttachments.get(sp);
@@ -349,10 +348,10 @@ public final class ClientSelfTest {
 							net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(RpgMod.id("claymore_draconique"))));
 				});
 			}
-			case 128 -> shot(mc, "15b_armure_dragon");
-			case 129 -> server(mc, sp -> equip(sp, "chevalier"));
-			case 134 -> shot(mc, "15c_armure_chevalier");
-			case 135 -> {
+			case 62 -> shot(mc, "05c_armure_dragon");
+			case 63 -> server(mc, sp -> equip(sp, "chevalier"));
+			case 64 -> shot(mc, "05d_armure_chevalier");
+			case 67 -> {
 				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 				server(mc, sp -> {
 					for (var sl : new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
