@@ -340,7 +340,7 @@ public final class ClientSelfTest {
 			// Armures 3D (lot Astra 01) portées par le joueur : Dragon + claymore, puis Chevalier (variante selon la classe).
 			case 59 -> {
 				mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-				mc.options.hideGui = true; // capture nette : sans chat ni interface
+				mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN); // capture nette : sans chat
 				server(mc, sp -> {
 					var d0 = RpgAttachments.get(sp);
 					if (d0.level() < 100) RpgAttachments.set(sp, d0.withProgress(100, 0, d0.points()));
@@ -353,7 +353,7 @@ public final class ClientSelfTest {
 			case 63 -> server(mc, sp -> equip(sp, "chevalier"));
 			case 64 -> shot(mc, "05d_armure_chevalier");
 			case 67 -> {
-				mc.options.hideGui = false;
+				mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.FULL);
 				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 				server(mc, sp -> {
 					for (var sl : new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
