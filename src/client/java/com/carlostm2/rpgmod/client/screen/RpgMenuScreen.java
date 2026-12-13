@@ -193,7 +193,7 @@ public class RpgMenuScreen extends Screen {
 		Stat[] stats = Stat.values();
 		for (int i = 0; i < stats.length; i++) {
 			final int idx = i;
-			int y = top + 76 + i * 22;
+			int y = top + 76 + i * 20;
 			Button b1 = addRenderableWidget(Button.builder(Component.literal("+1"), b -> allocate(idx, 1))
 					.bounds(left + 136, y, 22, 16).build());
 			Button b5 = addRenderableWidget(Button.builder(Component.literal("+5"), b -> allocate(idx, 5))
@@ -406,7 +406,7 @@ public class RpgMenuScreen extends Screen {
 		Stat[] stats = Stat.values();
 		for (int i = 0; i < stats.length; i++) {
 			Stat s = stats[i];
-			int y = top + 76 + i * 22;
+			int y = top + 76 + i * 20;
 			int gear = Gear.bonus(p, s);
 			g.text(font, s.displayName, left + 14, y + 4, TEXT, true);
 			String v = d.stat(s) + (gear > 0 ? " +" + gear : "");

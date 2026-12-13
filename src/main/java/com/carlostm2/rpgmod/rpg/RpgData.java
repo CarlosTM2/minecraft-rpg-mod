@@ -22,9 +22,10 @@ public record RpgData(
 		int vitalite,
 		int sagesse,
 		int chance,
-		float mana
+		float mana,
+		int dexterite
 ) {
-	public static final RpgData DEFAULT = new RpgData("", 1, 0, 0, 0, 0, 0, 0, 0, 0, 100f);
+	public static final RpgData DEFAULT = new RpgData("", 1, 0, 0, 0, 0, 0, 0, 0, 0, 100f, 0);
 
 	public static final Codec<RpgData> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.STRING.optionalFieldOf("class", "").forGetter(RpgData::rpgClass),
@@ -37,7 +38,8 @@ public record RpgData(
 			Codec.INT.optionalFieldOf("vitalite", 0).forGetter(RpgData::vitalite),
 			Codec.INT.optionalFieldOf("sagesse", 0).forGetter(RpgData::sagesse),
 			Codec.INT.optionalFieldOf("chance", 0).forGetter(RpgData::chance),
-			Codec.FLOAT.optionalFieldOf("mana", 100f).forGetter(RpgData::mana)
+			Codec.FLOAT.optionalFieldOf("mana", 100f).forGetter(RpgData::mana),
+			Codec.INT.optionalFieldOf("dexterite", 0).forGetter(RpgData::dexterite)
 	).apply(i, RpgData::new));
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, RpgData> STREAM_CODEC = StreamCodec.of(
@@ -53,10 +55,11 @@ public record RpgData(
 				buf.writeVarInt(d.sagesse);
 				buf.writeVarInt(d.chance);
 				buf.writeFloat(d.mana);
+				buf.writeVarInt(d.dexterite);
 			},
 			buf -> new RpgData(buf.readUtf(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
 					buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
-					buf.readVarInt(), buf.readFloat())
+					buf.readVarInt(), buf.readFloat(), buf.readVarInt())
 	);
 
 	public Optional<RpgClass> clazz() {
@@ -75,6 +78,7 @@ public record RpgData(
 			case VITALITE -> vitalite;
 			case SAGESSE -> sagesse;
 			case CHANCE -> chance;
+			case DEXTERITE -> dexterite;
 		};
 	}
 
@@ -86,15 +90,15 @@ public record RpgData(
 				stat == Stat.VITALITE ? value : vitalite,
 				stat == Stat.SAGESSE ? value : sagesse,
 				stat == Stat.CHANCE ? value : chance,
-				mana);
+				mana, stat == Stat.DEXTERITE ? value : dexterite);
 	}
 
 	public RpgData withClass(String c) {
-		return new RpgData(c, level, xp, points, force, agilite, intelligence, vitalite, sagesse, chance, mana);
+		return new RpgData(c, level, xp, points, force, agilite, intelligence, vitalite, sagesse, chance, mana, dexterite);
 	}
 
 	public RpgData withProgress(int newLevel, int newXp, int newPoints) {
-		return new RpgData(rpgClass, newLevel, newXp, newPoints, force, agilite, intelligence, vitalite, sagesse, chance, mana);
+		return new RpgData(rpgClass, newLevel, newXp, newPoints, force, agilite, intelligence, vitalite, sagesse, chance, mana, dexterite);
 	}
 
 	/** Rend tous les points de stats (réattribution gratuite). */
@@ -109,11 +113,11 @@ public record RpgData(
 	}
 
 	public RpgData withPoints(int newPoints) {
-		return new RpgData(rpgClass, level, xp, newPoints, force, agilite, intelligence, vitalite, sagesse, chance, mana);
+		return new RpgData(rpgClass, level, xp, newPoints, force, agilite, intelligence, vitalite, sagesse, chance, mana, dexterite);
 	}
 
 	public RpgData withMana(float newMana) {
-		return new RpgData(rpgClass, level, xp, points, force, agilite, intelligence, vitalite, sagesse, chance, newMana);
+		return new RpgData(rpgClass, level, xp, points, force, agilite, intelligence, vitalite, sagesse, chance, newMana, dexterite);
 	}
 
 

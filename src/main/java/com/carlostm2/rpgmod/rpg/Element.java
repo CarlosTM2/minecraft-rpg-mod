@@ -8,7 +8,7 @@ public enum Element {
 	EAU("eau", "Eau", 0x3498DB, "drop", Stat.CHANCE, "Ralentit ; au 3e coup, gèle la cible."),
 	VENT("vent", "Vent", 0xA3E4D7, "tornado", Stat.AGILITE, "Repousse la cible et te rend plus rapide."),
 	TERRE("terre", "Terre", 0xA0522D, "rock", Stat.FORCE, "Étourdit un instant et te protège (-10 % de dégâts reçus)."),
-	FOUDRE("foudre", "Foudre", 0xF4D03F, "bolt", Stat.AGILITE, "Rebondit sur 2 ennemis proches."),
+	FOUDRE("foudre", "Foudre", 0xF4D03F, "bolt", Stat.DEXTERITE, "Rebondit sur 2 ennemis proches."),
 	LUMIERE("lumiere", "Lumière", 0xFDFEFE, "crown", Stat.SAGESSE, "Soigne les alliés proches et aveugle."),
 	OMBRE("ombre", "Ombre", 0x6C3483, "swirl", Stat.VITALITE, "Vol de vie et affaiblit la cible.");
 

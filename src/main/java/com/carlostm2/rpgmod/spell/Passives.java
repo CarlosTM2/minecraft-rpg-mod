@@ -78,7 +78,8 @@ public final class Passives {
 		}
 
 		// Critiques : Chance, Œil du faucon, passif du Voleur, critique garanti.
-		double crit = 0.002 * com.carlostm2.rpgmod.rpg.Stats.total(p, com.carlostm2.rpgmod.rpg.Stat.CHANCE) + Effects.value(p, Fx.CRIT_BUFF);
+		double crit = 0.002 * com.carlostm2.rpgmod.rpg.Stats.total(p, com.carlostm2.rpgmod.rpg.Stat.CHANCE)
+				+ 0.003 * com.carlostm2.rpgmod.rpg.Stats.total(p, com.carlostm2.rpgmod.rpg.Stat.DEXTERITE) + Effects.value(p, Fx.CRIT_BUFF);
 		if (c == RpgClass.VOLEUR && Effects.isControlled(victim)) crit += 0.15;
 		if (com.carlostm2.rpgmod.item.Equipment.fullSet(p, com.carlostm2.rpgmod.item.ArmorSet.OMBRE)) crit += 0.10;
 		crit += com.carlostm2.rpgmod.item.Equipment.setEffect(p, com.carlostm2.rpgmod.item.ArmorSet.Effect.CRIT) / 100.0;
@@ -108,7 +109,7 @@ public final class Passives {
 		boolean isCrit = Effects.has(p, Fx.NEXT_CRIT) || p.getRandom().nextDouble() < crit;
 		if (Effects.has(p, Fx.NEXT_CRIT)) Effects.remove(p, Fx.NEXT_CRIT);
 		if (isCrit) {
-			mult *= 1.5f;
+			mult *= 1.5f + 0.005f * com.carlostm2.rpgmod.rpg.Stats.total(p, com.carlostm2.rpgmod.rpg.Stat.DEXTERITE);
 			if (com.carlostm2.rpgmod.item.Relics.has(p, com.carlostm2.rpgmod.item.Relics.Relic.LARME_DU_NEANT)) mult *= 1.25f;
 			p.level().sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY() + victim.getBbHeight() * 0.7, victim.getZ(), 12, 0.3, 0.3, 0.3, 0.2);
 		}

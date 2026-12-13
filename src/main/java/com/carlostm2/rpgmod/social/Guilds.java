@@ -86,14 +86,25 @@ public final class Guilds {
 		p.sendSystemMessage(Component.literal(s).withStyle(f));
 	}
 
+	/** Tous les noms de guilde déjà donnés sur le serveur (en minuscules). */
+	public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<java.util.List<String>> USED_NAMES =
+			net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(com.carlostm2.rpgmod.RpgMod.id("noms_de_guilde"),
+					b -> b.persistent(com.mojang.serialization.Codec.STRING.listOf()).initializer(java.util.ArrayList::new));
+
 	public static String create(ServerPlayer p, String name) {
 		if (!nameOf(p).isEmpty()) return "Tu es déjà dans une guilde.";
 		if (!name.matches("[\\p{L}0-9 '_-]{3,20}")) return "Nom de 3 à 20 lettres ou chiffres.";
 		MinecraftServer s = p.level().getServer();
-		if (all(s).containsKey(name.toLowerCase())) return "Ce nom est déjà pris.";
+		var w = (AttachmentTarget) s.overworld();
+		java.util.List<String> used = w.getAttachedOrCreate(USED_NAMES);
+		// Un nom de guilde est unique pour toujours : une guilde dissoute ne cède ni son nom, ni son coffre, ni ses invitations.
+		if (all(s).containsKey(name.toLowerCase()) || used.contains(name.toLowerCase())) return "Ce nom est déjà pris (ou a déjà servi).";
 		if (Economy.purse(p) < COST) return "Créer une guilde coûte " + Economy.format(COST) + ".";
 		Economy.setPurse(p, Economy.purse(p) - COST);
 		put(s, new Guild(name, p.getUUID(), List.of(p.getUUID()), List.of(p.getName().getString()), 0));
+		java.util.List<String> nu = new java.util.ArrayList<>(used);
+		nu.add(name.toLowerCase());
+		w.setAttached(USED_NAMES, nu);
 		((AttachmentTarget) p).setAttached(MEMBER, name);
 		for (ServerPlayer o : s.getPlayerList().getPlayers())
 			msg(o, "⚑ La guilde « " + name + " » est fondée par " + p.getName().getString() + " !", ChatFormatting.GOLD);
