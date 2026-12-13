@@ -60,6 +60,17 @@ public final class ClientSelfTest {
 
 	private static net.minecraft.world.item.ItemStack[] forgeSaved;
 
+	private static void equip(net.minecraft.server.level.ServerPlayer sp, String set) {
+		String[] pre = {"casque_", "plastron_", "jambieres_", "bottes_"};
+		var slots = new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+				net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
+		for (int i = 0; i < 4; i++) {
+			var it = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(RpgMod.id(pre[i] + set));
+			if (it.isPresent()) sp.setItemSlot(slots[i], new net.minecraft.world.item.ItemStack(it.get()));
+		}
+		RpgMod.LOGGER.info("CLIENTTEST armure {} portée (classe {})", set, RpgAttachments.get(sp).rpgClass());
+	}
+
 	private static void shot(Minecraft mc, String name) {
 		Screenshot.grab(mc, false);
 		RpgMod.LOGGER.info("CLIENTTEST capture {} (écran : {})", name, mc.gui.screen() == null ? "aucun" : mc.gui.screen().getClass().getSimpleName());
@@ -326,6 +337,30 @@ public final class ClientSelfTest {
 				if (m != null) m.setNoAi(true);
 				RpgMod.LOGGER.info("CLIENTTEST titan : autel {}, titan {}", a.toShortString(), m != null);
 			});
+			// Armures 3D (lot Astra 01) portées par le joueur : Dragon + claymore, puis Chevalier (variante selon la classe).
+			case 121 -> {
+				mc.gui.setScreen(null);
+				mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+				server(mc, sp -> {
+					var d0 = RpgAttachments.get(sp);
+					if (d0.level() < 100) RpgAttachments.set(sp, d0.withProgress(100, 0, d0.points()));
+					equip(sp, "dragon");
+					sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(
+							net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(RpgMod.id("claymore_draconique"))));
+				});
+			}
+			case 128 -> shot(mc, "15b_armure_dragon");
+			case 129 -> server(mc, sp -> equip(sp, "chevalier"));
+			case 134 -> shot(mc, "15c_armure_chevalier");
+			case 135 -> {
+				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+				server(mc, sp -> {
+					for (var sl : new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+							net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET})
+						sp.setItemSlot(sl, net.minecraft.world.item.ItemStack.EMPTY);
+					sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+				});
+			}
 			case 140 -> shot(mc, "15_titan");
 			case 142 -> server(mc, sp -> {
 				var m = com.carlostm2.rpgmod.event.WorldBoss.active();
