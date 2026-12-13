@@ -510,7 +510,7 @@ public class RpgMenuScreen extends Screen {
 								.withStyle(ChatFormatting.DARK_AQUA),
 						Component.literal(elementWheelLine(com.carlostm2.rpgmod.rpg.Element.values()[i])).withStyle(ChatFormatting.YELLOW),
 						Component.literal("Stat de l'élément : " + com.carlostm2.rpgmod.rpg.Element.values()[i].affinity.displayName
-								+ " → +1 % aux sorts par point si c'est ton élément principal (+"
+								+ " → +1 % à tous tes dégâts par point si c'est ton élément principal (+"
 								+ Stats.total(player(), com.carlostm2.rpgmod.rpg.Element.values()[i].affinity) + " %)").withStyle(ChatFormatting.LIGHT_PURPLE),
 						Component.literal("Sur une arme de cet élément : +0,5 % par point (max +75 %) → +"
 								+ com.carlostm2.rpgmod.rpg.ElementStats.affinity(player(), com.carlostm2.rpgmod.rpg.Element.values()[i]) + " %").withStyle(ChatFormatting.DARK_PURPLE),

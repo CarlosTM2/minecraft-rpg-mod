@@ -109,8 +109,13 @@ public final class ElementStats {
 		return d.affixes().getOrDefault(key, 0);
 	}
 
+	/**
+	 * Bonus de dégâts élémentaires de l'équipement, renforcé par la stat de cet élément : +1 % du bonus par point
+	 * (ex. +10 % Feu avec 50 d'Intelligence = +15 %).
+	 */
 	public static int damage(Player p, Element e) {
-		return sum(p, dmgKey(e)) + setBonus(p, e, true);
+		int gear = sum(p, dmgKey(e)) + setBonus(p, e, true);
+		return gear > 0 ? Math.round(gear * (1f + 0.01f * Stats.total(p, e.affinity))) : gear;
 	}
 
 	/** Panoplies élémentaires portées (4 pièces) : bonus dans leur élément, malus contre l'élément qui le bat. */
@@ -203,7 +208,10 @@ public final class ElementStats {
 
 	/** Résistance totale : équipement (bonus et malus) + élément choisi (+15 % à soi, -10 % contre son contre). */
 	public static int resist(Player p, Element e) {
-		return sum(p, resKey(e)) + innate(p, e) + setBonus(p, e, false);
+		int gear = sum(p, resKey(e)) + setBonus(p, e, false);
+		// Résistances de l'équipement renforcées par la stat du même élément (+0,5 % du bonus par point).
+		if (gear > 0) gear = Math.round(gear * (1f + 0.005f * Stats.total(p, e.affinity)));
+		return gear + innate(p, e);
 	}
 
 	/** Part de la résistance qui vient de l'élément choisi. */

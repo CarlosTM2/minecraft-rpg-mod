@@ -54,7 +54,7 @@ final class CarnetTab {
 					"4. L'icône à côté du nom d'un monstre montre son élément (▲ bon choix, ▼ mauvais).",
 					"5. Chaque élément a SA stat, comme sur Dofus : Terre = Force, Feu = Intelligence,",
 					"   Eau = Chance, Vent et Foudre = Agilité, Lumière = Sagesse, Ombre = Vitalité.",
-					"   Tes sorts : +1 % par point de cette stat. Au choix, tes points sont rendus.",
+					"   Tous tes dégâts (sorts et arme) : +1 % par point. Équipement du même élément renforcé.",
 					"6. Niveau 150 : 2e emplacement, facultatif. Un 2e élément (+8 %) OU",
 					"   un élément caché (Temps, Espace) gagné sur un Gardien. Pris ? Tu reçois sa rune.",
 					"   Pierre de réharmonisation accroupi : vide le 2e emplacement (la rune revient)."},

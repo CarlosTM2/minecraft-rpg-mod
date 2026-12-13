@@ -89,7 +89,7 @@ public final class RpgNetwork {
 		com.carlostm2.rpgmod.rpg.StatEffects.apply(player);
 		player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Élément choisi : ")
 				.append(net.minecraft.network.chat.Component.literal(e.displayName).withStyle(st -> st.withColor(e.color))));
-		player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Tes sorts sont maintenant renforcés par la stat ")
+		player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Tous tes dégâts (sorts et arme) sont maintenant renforcés par la stat ")
 				.withStyle(ChatFormatting.GRAY)
 				.append(net.minecraft.network.chat.Component.literal(e.affinity.displayName).withStyle(ChatFormatting.GOLD))
 				.append(net.minecraft.network.chat.Component.literal(" (+1 % par point). Tes points de stats te sont rendus : place-les dans le menu Personnage.")
