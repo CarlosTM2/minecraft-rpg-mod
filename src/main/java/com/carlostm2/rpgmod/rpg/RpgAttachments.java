@@ -15,6 +15,11 @@ public final class RpgAttachments {
 			.copyOnDeath()
 			.syncWith(RpgData.STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
 
+	/** Classe visible par tous les clients (choix du visuel d'armure selon la classe du porteur). */
+	public static final AttachmentType<String> PUBLIC_CLASS = AttachmentRegistry.create(RpgMod.id("classe_publique"), b -> b
+			.initializer(() -> "")
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8, AttachmentSyncPredicate.all()));
+
 	/** Élément choisi au niveau 50 ("" = aucun). */
 	public static final AttachmentType<String> ELEMENT = AttachmentRegistry.create(RpgMod.id("element"), b -> b
 			.persistent(com.mojang.serialization.Codec.STRING)

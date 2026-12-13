@@ -1,6 +1,1 @@
-{
-  "model": {
-    "type": "minecraft:model",
-    "model": "rpgmod:item/grimoire_celeste"
-  }
-}
+{"model":{"type":"minecraft:select","property":"minecraft:display_context","cases":[{"when":["gui","fixed"],"model":{"type":"minecraft:model","model":"rpgmod:item/grimoire_celeste_icone"}}],"fallback":{"type":"minecraft:model","model":"rpgmod:item/grimoire_celeste"}}}

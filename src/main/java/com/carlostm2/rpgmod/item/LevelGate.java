@@ -33,7 +33,13 @@ public final class LevelGate {
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(srv -> {
 			if (srv.getTickCount() % 10 != 0) return;
-			for (ServerPlayer p : srv.getPlayerList().getPlayers()) check(p);
+			for (ServerPlayer p : srv.getPlayerList().getPlayers()) {
+				check(p);
+				// Classe publique (visuel des armures pour les autres joueurs).
+				String cls = RpgAttachments.get(p).clazz().map(c -> c.id).orElse("");
+				if (!cls.equals(((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) p).getAttachedOrElse(RpgAttachments.PUBLIC_CLASS, "")))
+					((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) p).setAttached(RpgAttachments.PUBLIC_CLASS, cls);
+			}
 		});
 		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (player.isCreative() || !tooHigh(player, player.getMainHandItem())) return InteractionResult.PASS;
