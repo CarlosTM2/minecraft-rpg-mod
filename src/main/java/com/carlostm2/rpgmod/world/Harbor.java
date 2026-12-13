@@ -185,6 +185,11 @@ public final class Harbor {
 		// cabane de pêcheur (5×5) sur la rive, côté droit du ponton
 		int hx = px - dir.getStepX() * 3 + side.getStepX() * 4, hz = pz - dir.getStepZ() * 3 + side.getStepZ() * 4;
 		int hy = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, hx, hz);
+		// Pilotis aux angles et sous les bords : la cabane repose sur le sol (ou le fond de l'eau), jamais dans le vide.
+		for (int a = -2; a <= 2; a += 2)
+			for (int b = -2; b <= 2; b += 2)
+				for (int yy = Terrain.ground(l, hx + a, hz + b) + 1; yy < hy - 1; yy++)
+					set(l, hx + a, yy, hz + b, Blocks.SPRUCE_LOG);
 		for (int a = -2; a <= 2; a++)
 			for (int b = -2; b <= 2; b++) {
 				int x = hx + a, z = hz + b;

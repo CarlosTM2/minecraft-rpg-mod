@@ -75,10 +75,11 @@ public final class Temple {
 				// gradins : quatre anneaux de 1 bloc, le parvis au sommet
 				int step = d <= PLINTH ? 0 : (int) Math.ceil(d - PLINTH);
 				int top = y - step;
-				for (int yy = y - 14; yy < top; yy++) {
+				// Fondations jusqu'au sol solide (à travers feuillage et eau), plus aucun vide sous les gradins.
+				for (int yy = Math.max(y - 60, Terrain.ground(l, x, z) + 1); yy < top; yy++) {
 					BlockPos p = new BlockPos(x, yy, z);
 					BlockState cur = l.getBlockState(p);
-					if (cur.isAir() || cur.canBeReplaced() || cur.is(Blocks.WATER) || yy >= top - 3) l.setBlock(p, Blocks.STONE_BRICKS.defaultBlockState(), 2);
+					if (Terrain.fillable(cur) || yy >= top - 3) l.setBlock(p, Blocks.STONE_BRICKS.defaultBlockState(), 2);
 				}
 				if (step > 0) {
 					set(l, x, top, z, stair(Blocks.POLISHED_DIORITE_STAIRS, inward(dx, dz), false));

@@ -652,6 +652,13 @@ public final class Capital {
 	/** Campagne autour de la ville : champs en parcelles irriguées à l'est, moulin à vent au-delà, bosquet au nord. */
 	private void outskirts() {
 		try {
+			// Bande de 6 blocs au pied des remparts : on comble les creux jusqu'au niveau de la ville (plus de tranchée
+			// ni de fente au pied des murs). Rien n'est retiré, et l'intérieur de la ville n'est pas touché.
+			int o = HALF + 1, w = HALF + 6;
+			com.carlostm2.rpgmod.world.Terrain.foundation(l, cx - w, cz - w, cx + w, cz - o, y - 1);
+			com.carlostm2.rpgmod.world.Terrain.foundation(l, cx - w, cz + o, cx + w, cz + w, y - 1);
+			com.carlostm2.rpgmod.world.Terrain.foundation(l, cx - w, cz - o, cx - o, cz + o, y - 1);
+			com.carlostm2.rpgmod.world.Terrain.foundation(l, cx + o, cz - o, cx + w, cz + o, y - 1);
 			com.carlostm2.rpgmod.world.Mills.fields(l, cx + HALF + 6, y, cz - 12, 25, 26, cx * 7L + cz);
 			com.carlostm2.rpgmod.world.Mills.windmill(l, cx + HALF + 42, y, cz, Direction.WEST);
 		} catch (RuntimeException e) {
