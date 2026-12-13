@@ -27,6 +27,7 @@ public class RpgModClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		Armor3D.init();
 		com.carlostm2.rpgmod.prof.Forgemagie.OPEN_BENCH = () -> net.minecraft.client.Minecraft.getInstance().gui.setScreen(new com.carlostm2.rpgmod.client.screen.ForgeScreen());
 		// Marchands de la Halle du Carrefour : clic droit = onglet Marchand du menu.
 		net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
