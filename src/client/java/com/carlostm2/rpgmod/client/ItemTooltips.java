@@ -139,6 +139,8 @@ public final class ItemTooltips {
 			for (int k = lines.size() - 1; k >= 1; k--) if (lines.get(k).getString().isEmpty()) lines.remove(k);
 			int at = Math.min(1, lines.size());
 			var player = Minecraft.getInstance().player;
+			// Deux pages : l'essentiel, et les détails en maintenant Maj.
+			boolean details = Minecraft.getInstance().hasShiftDown();
 			if (data != null) {
 				ItemRarity r = data.rarityEnum();
 				boolean tooHigh = player != null && data.level() > RpgAttachments.get(player).level();
@@ -165,8 +167,8 @@ public final class ItemTooltips {
 					int[] rg = nat.get(e.getKey().name());
 					if (rg != null) {
 						// Deux caractéristiques par ligne ; en bleu clair si le jet est au maximum.
-						var part = Component.literal("+" + e.getValue() + " " + e.getKey().displayName)
-								.withStyle(e.getValue() >= rg[1] ? ChatFormatting.AQUA : ChatFormatting.BLUE);
+						var part = Component.literal("+" + e.getValue() + " " + e.getKey().displayName
+								+ (details ? " (" + rg[0] + "–" + rg[1] + ")" : "")).withStyle(e.getValue() >= rg[1] ? ChatFormatting.AQUA : ChatFormatting.BLUE);
 						if (row == null) {
 							row = part;
 							inRow = 1;
@@ -225,16 +227,18 @@ public final class ItemTooltips {
 				// Seulement le palier suivant (les autres sont dans le menu Personnage).
 				for (Object[] t : set.tiers()) {
 					int need = (int) t[0];
-					if (n >= need) continue;
-					lines.add(at++, Component.literal("  " + need + " pièces : " + t[1]).withStyle(ChatFormatting.DARK_GRAY));
-					break;
+					if (!details && n >= need) continue;
+					lines.add(at++, Component.literal("  " + need + " pièces : " + t[1]).withStyle(n >= need ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
+					if (!details) break;
 				}
+				if (details) lines.add(at++, Component.literal("  Pièces : " + set.composition()).withStyle(ChatFormatting.DARK_GRAY));
 			}
 			if (data != null && player != null) at = compare(lines, at, stack, data, kind, player);
 			int price = com.carlostm2.rpgmod.item.Economy.value(stack);
-			if (price > 0) {
+			if (price > 0 && details) {
 				lines.add(at++, Component.literal("Vente : " + com.carlostm2.rpgmod.item.Economy.format(price)).withStyle(ChatFormatting.GOLD));
 			}
+			if (!details) lines.add(at++, Component.literal("Maj : détails").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
 			if (com.carlostm2.rpgmod.item.Equipment.jewelType(stack) != null) {
 				lines.add(at, Component.literal("Clic droit pour l'équiper (menu K > Équipement pour le retirer)").withStyle(ChatFormatting.DARK_AQUA));
 			}
