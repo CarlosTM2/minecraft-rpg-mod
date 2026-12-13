@@ -125,6 +125,7 @@ public final class Forgemagie {
 		for (var s : com.carlostm2.rpgmod.rpg.Stat.values()) if (s.name().equals(key)) return s.displayName;
 		for (var e : com.carlostm2.rpgmod.rpg.Element.values()) {
 			if (key.equals(com.carlostm2.rpgmod.rpg.ElementStats.dmgKey(e))) return "% dégâts " + e.displayName;
+			if (key.equals(com.carlostm2.rpgmod.rpg.ElementStats.ptsKey(e))) return " points " + e.displayName;
 			if (key.equals(com.carlostm2.rpgmod.rpg.ElementStats.resKey(e))) return "% résistance " + e.displayName;
 		}
 		return key;

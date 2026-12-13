@@ -39,6 +39,10 @@ public final class ItemProfiles {
 		return ElementStats.dmgKey(e);
 	}
 
+	private static String pt(Element e) {
+		return ElementStats.ptsKey(e);
+	}
+
 	private static String r(Element e) {
 		return ElementStats.resKey(e);
 	}
@@ -46,12 +50,12 @@ public final class ItemProfiles {
 	static {
 		PROFILES.put(ArmorSet.VAGABOND, p(com.carlostm2.rpgmod.rpg.Stat.AGILITE, 0.5, com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.3, PROSPECTION, 0.4));
 		PROFILES.put(ArmorSet.CHEVALIER, p(com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.5, com.carlostm2.rpgmod.rpg.Stat.FORCE, 0.3, RENVOI, 0.4, r(Element.TERRE), 0.3));
-		PROFILES.put(ArmorSet.OMBRE, p(com.carlostm2.rpgmod.rpg.Stat.CHANCE, 0.4, com.carlostm2.rpgmod.rpg.Stat.AGILITE, 0.3, CRITIQUE, 0.5, d(Element.OMBRE), 0.3));
+		PROFILES.put(ArmorSet.OMBRE, p(com.carlostm2.rpgmod.rpg.Stat.CHANCE, 0.4, com.carlostm2.rpgmod.rpg.Stat.AGILITE, 0.3, CRITIQUE, 0.5, d(Element.OMBRE), 0.3, pt(Element.OMBRE), 0.3));
 		PROFILES.put(ArmorSet.ARCANISTE, p(com.carlostm2.rpgmod.rpg.Stat.INTELLIGENCE, 0.5, com.carlostm2.rpgmod.rpg.Stat.SAGESSE, 0.3, d(Element.FOUDRE), 0.3, r(Element.LUMIERE), 0.3));
 		PROFILES.put(ArmorSet.PELERIN, p(com.carlostm2.rpgmod.rpg.Stat.SAGESSE, 0.5, com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.3, r(Element.FEU), 0.3, PROSPECTION, 0.3));
 		PROFILES.put(ArmorSet.INGENIEUR, p(com.carlostm2.rpgmod.rpg.Stat.FORCE, 0.4, com.carlostm2.rpgmod.rpg.Stat.INTELLIGENCE, 0.3, CRITIQUE, 0.3, d(Element.FOUDRE), 0.3));
-		PROFILES.put(ArmorSet.TEMPETE, p(com.carlostm2.rpgmod.rpg.Stat.AGILITE, 0.4, com.carlostm2.rpgmod.rpg.Stat.INTELLIGENCE, 0.3, d(Element.VENT), 0.4, r(Element.FOUDRE), 0.3));
-		PROFILES.put(ArmorSet.DRAGON, p(com.carlostm2.rpgmod.rpg.Stat.FORCE, 0.5, com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.3, d(Element.FEU), 0.4, r(Element.FEU), 0.3));
+		PROFILES.put(ArmorSet.TEMPETE, p(com.carlostm2.rpgmod.rpg.Stat.AGILITE, 0.4, com.carlostm2.rpgmod.rpg.Stat.INTELLIGENCE, 0.3, d(Element.VENT), 0.4, r(Element.FOUDRE), 0.3, pt(Element.VENT), 0.3));
+		PROFILES.put(ArmorSet.DRAGON, p(com.carlostm2.rpgmod.rpg.Stat.FORCE, 0.5, com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.3, d(Element.FEU), 0.4, r(Element.FEU), 0.3, pt(Element.FEU), 0.3));
 		PROFILES.put(ArmorSet.CELESTE, p(com.carlostm2.rpgmod.rpg.Stat.SAGESSE, 0.4, com.carlostm2.rpgmod.rpg.Stat.INTELLIGENCE, 0.3, d(Element.LUMIERE), 0.4, r(Element.OMBRE), 0.3));
 		PROFILES.put(ArmorSet.ABYSSE, p(com.carlostm2.rpgmod.rpg.Stat.CHANCE, 0.4, com.carlostm2.rpgmod.rpg.Stat.FORCE, 0.3, d(Element.OMBRE), 0.4, RENVOI, 0.3));
 		PROFILES.put(ArmorSet.EVEIL, p(com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.5, com.carlostm2.rpgmod.rpg.Stat.FORCE, 0.3, r(Element.TERRE), 0.3, RENVOI, 0.3));

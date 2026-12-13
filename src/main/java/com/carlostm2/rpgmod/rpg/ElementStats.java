@@ -32,6 +32,11 @@ public final class ElementStats {
 		return "DEG_" + e.name();
 	}
 
+	/** Points bonus fixes dans un élément (ex. +20 points Eau), ajoutés à la stat avant les bonus en %. */
+	public static String ptsKey(Element e) {
+		return "PTS_" + e.name();
+	}
+
 	public static String resKey(Element e) {
 		return "RES_" + e.name();
 	}
@@ -128,7 +133,7 @@ public final class ElementStats {
 	 * Puissance s'ajoute. Ex. 50 Chance, Eau choisie (+10 %) et bottes +10 % Eau : 50 + 5 + 5 = 60 points.
 	 */
 	public static float effStat(Player p, Element e) {
-		int pts = Stats.total(p, e.affinity);
+		int pts = Stats.total(p, e.affinity) + sum(p, ptsKey(e));
 		return pts * (1f + (damage(p, e) + specialty(p, e)) / 100f) + puissance(p);
 	}
 

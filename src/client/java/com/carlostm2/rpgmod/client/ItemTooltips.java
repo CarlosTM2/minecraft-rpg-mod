@@ -211,8 +211,10 @@ public final class ItemTooltips {
 				for (com.carlostm2.rpgmod.rpg.Element el : com.carlostm2.rpgmod.rpg.Element.values()) {
 					int dmg = data.affixes().getOrDefault(com.carlostm2.rpgmod.rpg.ElementStats.dmgKey(el), 0);
 					int res = data.affixes().getOrDefault(com.carlostm2.rpgmod.rpg.ElementStats.resKey(el), 0);
-					if (dmg == 0 && res == 0) continue;
-					String txt = "✦ " + el.displayName + " :" + (dmg != 0 ? " " + (dmg > 0 ? "+" : "") + dmg + " % dégâts" : "")
+					int pts = data.affixes().getOrDefault(com.carlostm2.rpgmod.rpg.ElementStats.ptsKey(el), 0);
+					if (dmg == 0 && res == 0 && pts == 0) continue;
+					String txt = "✦ " + el.displayName + " :" + (pts != 0 ? " +" + pts + " pts" + (dmg != 0 || res != 0 ? " ·" : "") : "")
+							+ (dmg != 0 ? " " + (dmg > 0 ? "+" : "") + dmg + " % dégâts" : "")
 							+ (dmg != 0 && res != 0 ? " ·" : "") + (res != 0 ? " " + (res > 0 ? "+" : "") + res + " % rés." : "");
 					lines.add(at++, Component.literal(txt).withStyle(res < 0 ? net.minecraft.network.chat.Style.EMPTY.withColor(ChatFormatting.RED) : net.minecraft.network.chat.Style.EMPTY.withColor(el.color)));
 				}
@@ -300,6 +302,7 @@ public final class ItemTooltips {
 		if (com.carlostm2.rpgmod.item.ItemProfiles.label(key) != null) return com.carlostm2.rpgmod.item.ItemProfiles.label(key);
 		for (com.carlostm2.rpgmod.rpg.Element el : com.carlostm2.rpgmod.rpg.Element.values()) {
 			if (key.equals(com.carlostm2.rpgmod.rpg.ElementStats.dmgKey(el))) return "% dégâts " + el.displayName;
+			if (key.equals(com.carlostm2.rpgmod.rpg.ElementStats.ptsKey(el))) return " points " + el.displayName;
 			if (key.equals(com.carlostm2.rpgmod.rpg.ElementStats.resKey(el))) return "% résistance " + el.displayName;
 		}
 		return null;
