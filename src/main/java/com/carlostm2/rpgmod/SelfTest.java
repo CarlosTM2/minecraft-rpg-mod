@@ -869,6 +869,8 @@ public final class SelfTest {
 				{
 					// Terrain : un trou de 6 blocs caché sous du feuillage naturel, sous l'emprise d'une base.
 					var tc = fp.blockPosition().offset(-60, 0, 60);
+					for (int cxk = (tc.getX() - 24) >> 4; cxk <= (tc.getX() + 24) >> 4; cxk++)
+						for (int czk = (tc.getZ() - 24) >> 4; czk <= (tc.getZ() + 24) >> 4; czk++) level.getChunk(cxk, czk);
 					int tg = com.carlostm2.rpgmod.world.Terrain.ground(level, tc.getX(), tc.getZ());
 					for (int tx = -2; tx <= 2; tx++)
 						for (int tz = -2; tz <= 2; tz++) {
