@@ -1,0 +1,200 @@
+package com.carlostm2.rpgmod.kingdom;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import com.carlostm2.rpgmod.RpgMod;
+import com.carlostm2.rpgmod.item.Material;
+import com.carlostm2.rpgmod.item.Materials;
+import com.mojang.serialization.Codec;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * Villes évolutives. Chaque capitale couvre une tranche de niveaux selon son éloignement (la plus proche du spawn 1→40,
+ * la suivante 40→80…). Le niveau de la ville monte avec ses parcelles bâties et leurs améliorations ; chaque nouvelle
+ * parcelle se débloque par une commande de matériaux de métiers et de blocs livrée par les joueurs (/rpg ville). Les
+ * livraisons comptent comme contribution (titres Bâtisseur et Architecte de la ville).
+ */
+public final class CityProgress {
+	/** Livraisons en cours par ville : "royaume|objet" -> quantité. */
+	public static final AttachmentType<Map<String, Integer>> DELIVERED = AttachmentRegistry.create(RpgMod.id("ville_livraisons"),
+			b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)).initializer(HashMap::new));
+	/** Contribution totale : "royaume|uuid" -> points. */
+	public static final AttachmentType<Map<String, Integer>> CONTRIB = AttachmentRegistry.create(RpgMod.id("ville_contributions"),
+			b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)).initializer(HashMap::new));
+
+	public record Need(Item item, int count) {
+	}
+
+	private CityProgress() {
+	}
+
+	private static AttachmentTarget at(ServerLevel l) {
+		return (AttachmentTarget) l.getServer().overworld();
+	}
+
+	/** Rang de la ville (0 = la plus proche du spawn). */
+	public static int rank(Kingdom k) {
+		Kingdom[] s = Kingdom.values().clone();
+		Arrays.sort(s, Comparator.comparingInt(x -> x.distance));
+		return Arrays.asList(s).indexOf(k);
+	}
+
+	public static int minLevel(Kingdom k) {
+		return Math.max(1, 40 * rank(k));
+	}
+
+	public static int maxLevel(Kingdom k) {
+		return Math.min(200, 40 * (rank(k) + 1));
+	}
+
+	/** Avancement 0..1 : parcelles bâties + niveaux d'amélioration. */
+	public static double progress(ServerLevel l, Kingdom k) {
+		int stage = Math.min(Growth.ORDER.length, Growth.stage(l, k));
+		int up = 0;
+		for (Growth.Plot p : Growth.Plot.values()) up += Upgrades.level(l, k, p) - 1;
+		int total = Growth.ORDER.length + (Upgrades.MAX - 1) * Growth.Plot.values().length;
+		return Math.min(1.0, (stage + up) / (double) total);
+	}
+
+	public static int level(ServerLevel l, Kingdom k) {
+		return minLevel(k) + (int) Math.round((maxLevel(k) - minLevel(k)) * progress(l, k));
+	}
+
+	public static String status(ServerLevel l, Kingdom k) {
+		double p = progress(l, k);
+		return p >= 1 ? "Cité" : p >= 0.75 ? "Grande ville" : p >= 0.5 ? "Ville" : p >= 0.25 ? "Bourg" : "Village";
+	}
+
+	/** Commande pour la prochaine parcelle : blocs du style de la ville + matériaux de métiers du niveau de la ville. */
+	public static List<Need> order(ServerLevel l, Kingdom k) {
+		int stage = Growth.stage(l, k);
+		if (stage >= Growth.ORDER.length) return List.of();
+		int lvl = level(l, k);
+		List<Need> out = new ArrayList<>();
+		var st = k.style;
+		Item[] blocks = {st.base().asItem(), st.planks().asItem(), st.log().asItem(), st.floor().asItem()};
+		out.add(new Need(blocks[stage % blocks.length], 64 + 16 * (stage % 3)));
+		out.add(new Need(blocks[(stage + 1) % blocks.length], 32));
+		List<Material> mats = new ArrayList<>();
+		for (Material m : Material.values())
+			if (m.level <= Math.max(5, lvl) && (m.source.startsWith("Pêche") || m.source.startsWith("Récolte") || m.source.startsWith("Bûcheron")
+					|| m.source.startsWith("Mina") || m.source.startsWith("Animaux"))) mats.add(m);
+		mats.sort(Comparator.comparingInt(m -> -m.level));
+		if (!mats.isEmpty()) {
+			Material a = mats.get(stage % Math.min(3, mats.size()));
+			out.add(new Need(Materials.item(a), 8 + 4 * rank(k)));
+			if (mats.size() > 1) out.add(new Need(Materials.item(mats.get((stage + 1) % mats.size())), 4 + 2 * rank(k)));
+		}
+		return out;
+	}
+
+	private static String key(Kingdom k, Item it) {
+		return k.id + "|" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(it);
+	}
+
+	public static int delivered(ServerLevel l, Kingdom k, Item it) {
+		return at(l).getAttachedOrCreate(DELIVERED).getOrDefault(key(k, it), 0);
+	}
+
+	public static boolean complete(ServerLevel l, Kingdom k) {
+		List<Need> o = order(l, k);
+		if (o.isEmpty()) return false;
+		for (Need n : o) if (delivered(l, k, n.item()) < n.count()) return false;
+		return true;
+	}
+
+	/** Remet à zéro les livraisons de la ville (la parcelle commandée vient d'être bâtie). */
+	public static void reset(ServerLevel l, Kingdom k) {
+		Map<String, Integer> m = new HashMap<>(at(l).getAttachedOrCreate(DELIVERED));
+		m.keySet().removeIf(s -> s.startsWith(k.id + "|"));
+		at(l).setAttached(DELIVERED, m);
+	}
+
+	public static int contribution(ServerLevel l, Kingdom k, UUID id) {
+		return at(l).getAttachedOrCreate(CONTRIB).getOrDefault(k.id + "|" + id, 0);
+	}
+
+	/** La ville la plus proche du joueur (à 160 blocs au plus de sa capitale). */
+	public static Kingdom near(ServerPlayer p) {
+		ServerLevel ow = p.level().getServer().overworld();
+		if (p.level() != ow) return null;
+		for (Kingdom k : Kingdom.values()) {
+			BlockPos c = Kingdoms.capital(ow, k);
+			if (c != null && Math.abs(c.getX() - p.getX()) < 160 && Math.abs(c.getZ() - p.getZ()) < 160) return k;
+		}
+		return null;
+	}
+
+	/** Livre depuis l'inventaire tout ce qui manque à la commande. Renvoie un message d'erreur ou null. */
+	public static String deliver(ServerPlayer p) {
+		Kingdom k = near(p);
+		if (k == null) return "Il faut être dans une capitale ou à ses abords.";
+		ServerLevel l = (ServerLevel) p.level();
+		List<Need> o = order(l, k);
+		if (o.isEmpty()) return k.name + " est déjà une Cité : toutes ses parcelles sont bâties.";
+		Map<String, Integer> m = new HashMap<>(at(l).getAttachedOrCreate(DELIVERED));
+		int given = 0;
+		for (Need n : o) {
+			int missing = n.count() - m.getOrDefault(key(k, n.item()), 0);
+			var inv = p.getInventory();
+			for (int i = 0; i < inv.getContainerSize() && missing > 0; i++) {
+				ItemStack st = inv.getItem(i);
+				if (!st.is(n.item())) continue;
+				int t = Math.min(missing, st.getCount());
+				st.shrink(t);
+				missing -= t;
+				given += t;
+				m.merge(key(k, n.item()), t, Integer::sum);
+			}
+		}
+		if (given == 0) return "Tu n'as rien de ce que la ville demande.";
+		at(l).setAttached(DELIVERED, m);
+		Map<String, Integer> c = new HashMap<>(at(l).getAttachedOrCreate(CONTRIB));
+		c.merge(k.id + "|" + p.getUUID(), given, Integer::sum);
+		at(l).setAttached(CONTRIB, c);
+		com.carlostm2.rpgmod.title.Titles.count(p, "contrib_" + k.id, given);
+		p.sendSystemMessage(Component.literal("✦ Tu livres " + given + " ressource(s) à " + k.name + ".").withStyle(ChatFormatting.GOLD));
+		return null;
+	}
+
+	/** Fiche de la ville dans le chat. */
+	public static void show(ServerPlayer p) {
+		Kingdom k = near(p);
+		if (k == null) {
+			p.sendSystemMessage(Component.literal("Approche-toi d'une capitale pour voir son avancement.").withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		ServerLevel l = (ServerLevel) p.level();
+		p.sendSystemMessage(Component.literal("✦ " + k.name + " — " + status(l, k) + " (niveau " + level(l, k) + ", tranche " + minLevel(k) + "→" + maxLevel(k)
+				+ ", " + Math.round(progress(l, k) * 100) + " %)").withStyle(ChatFormatting.GOLD));
+		List<Need> o = order(l, k);
+		if (o.isEmpty()) p.sendSystemMessage(Component.literal("  Toutes les parcelles sont bâties : améliore-les auprès de leurs artisans.").withStyle(ChatFormatting.GRAY));
+		else {
+			p.sendSystemMessage(Component.literal("  Prochaine parcelle : " + Growth.ORDER[Growth.stage(l, k)].label + ". Il faut :").withStyle(ChatFormatting.GRAY));
+			for (Need n : o) {
+				int d = Math.min(n.count(), delivered(l, k, n.item()));
+				p.sendSystemMessage(Component.literal("   " + (d >= n.count() ? "✔ " : "□ ") + new ItemStack(n.item()).getHoverName().getString() + " " + d + "/" + n.count())
+						.withStyle(d >= n.count() ? ChatFormatting.GREEN : ChatFormatting.WHITE));
+			}
+			p.sendSystemMessage(Component.literal("  [Livrer depuis mon inventaire]").withStyle(s -> s.withColor(ChatFormatting.AQUA)
+					.withClickEvent(new ClickEvent.RunCommand("/rpg ville livrer"))));
+		}
+		p.sendSystemMessage(Component.literal("  Ta contribution : " + contribution(l, k, p.getUUID()) + " (Bâtisseur à 300, Architecte à 2 000)").withStyle(ChatFormatting.DARK_GRAY));
+	}
+}

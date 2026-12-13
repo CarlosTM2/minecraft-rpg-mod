@@ -136,6 +136,16 @@ public final class RpgCommands {
 									ctx.getSource().sendSuccess(() -> Component.literal("Cercle des Duellistes construit ici."), true);
 									return 1;
 								})))
+						.then(Commands.literal("ville").executes(ctx -> {
+							com.carlostm2.rpgmod.kingdom.CityProgress.show(ctx.getSource().getPlayerOrException());
+							return 1;
+						}).then(Commands.literal("livrer").executes(ctx -> {
+							var sp = ctx.getSource().getPlayerOrException();
+							String err = com.carlostm2.rpgmod.kingdom.CityProgress.deliver(sp);
+							if (err != null) sp.sendSystemMessage(Component.literal(err).withStyle(net.minecraft.ChatFormatting.RED));
+							com.carlostm2.rpgmod.kingdom.CityProgress.show(sp);
+							return 1;
+						})))
 						.then(Commands.literal("eveil").executes(ctx -> {
 							com.carlostm2.rpgmod.quest.Quests.startFirst(ctx.getSource().getPlayerOrException());
 							return 1;

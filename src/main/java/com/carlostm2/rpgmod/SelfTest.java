@@ -523,6 +523,14 @@ public final class SelfTest {
 					com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, com.carlostm2.rpgmod.rpg.Element.EAU);
 					var statEau = com.carlostm2.rpgmod.spell.SpellMath.spellStat(fp, null);
 					float effEau = com.carlostm2.rpgmod.rpg.ElementStats.effStat(fp, com.carlostm2.rpgmod.rpg.Element.EAU);
+				{
+					var kA = com.carlostm2.rpgmod.kingdom.Kingdom.ALDORIA;
+					int cMin = com.carlostm2.rpgmod.kingdom.CityProgress.minLevel(kA), cMax = com.carlostm2.rpgmod.kingdom.CityProgress.maxLevel(kA);
+					var cOrder = com.carlostm2.rpgmod.kingdom.CityProgress.order(level, kA);
+					RpgMod.LOGGER.info("SELFTEST ville : {} tranche {}→{}, niveau {}, {} ; commande {}", kA.name, cMin, cMax,
+							com.carlostm2.rpgmod.kingdom.CityProgress.level(level, kA), com.carlostm2.rpgmod.kingdom.CityProgress.status(level, kA), cOrder);
+					if (cMin != 1 || cMax != 40) error("ville évolutive", new IllegalStateException(cMin + "/" + cMax));
+				}
 					RpgMod.LOGGER.info("SELFTEST stat effective : 30 Chance + Eau choisie (+10 %) = {}", effEau);
 					if (Math.abs(effEau - 33f) > 0.01f) error("stat effective", new IllegalStateException(String.valueOf(effEau)));
 					com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, com.carlostm2.rpgmod.rpg.Element.TERRE);

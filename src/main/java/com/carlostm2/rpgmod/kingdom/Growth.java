@@ -96,14 +96,10 @@ public final class Growth {
 			boolean near = false;
 			for (ServerPlayer p : ow.players()) if (p.blockPosition().distSqr(c.atY(p.getBlockY())) < 220 * 220) near = true;
 			if (!near) continue;
-			long last = at(ow).getAttachedOrCreate(LAST).getOrDefault(k.id, 0L);
-			if (last == 0L) {
-				setLast(ow, k, now);
-				continue;
-			}
-			if (now - last < PERIOD) continue;
+			// Une parcelle se bâtit quand la commande de la ville est livrée (/rpg ville).
+			if (!CityProgress.complete(ow, k)) continue;
 			setLast(ow, k, now);
-			next(ow, k, c, true);
+			if (next(ow, k, c, true)) CityProgress.reset(ow, k);
 		}
 	}
 

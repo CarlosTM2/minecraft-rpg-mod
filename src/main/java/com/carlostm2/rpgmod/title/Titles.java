@@ -100,6 +100,12 @@ public final class Titles {
 	public static void init() {
 		ItemRarity C = ItemRarity.COMMUN, R = ItemRarity.RARE, E = ItemRarity.EPIQUE, L = ItemRarity.LEGENDAIRE, M = ItemRarity.MYTHIQUE;
 		// Communs
+		for (com.carlostm2.rpgmod.kingdom.Kingdom k : com.carlostm2.rpgmod.kingdom.Kingdom.values()) {
+			String kid = k.id;
+			t("batisseur_" + kid, "Bâtisseur de " + k.name, R, false, "Livrer 300 ressources à " + k.name, b(Stat.VITALITE, 2), p -> c(p, "contrib_" + kid) >= 300);
+			t("architecte_" + kid, "Architecte de " + k.name, E, false, "Livrer 2 000 ressources à " + k.name, b(Stat.VITALITE, 3, Stat.SAGESSE, 3),
+					p -> c(p, "contrib_" + kid) >= 2000);
+		}
 		t("novice", "Novice", C, false, "Atteindre le niveau 5", b(Stat.VITALITE, 1), p -> lvl(p) >= 5);
 		t("chasseur_de_vermine", "Chasseur de vermine", C, false, "Vaincre 50 monstres", b(Stat.FORCE, 1), p -> c(p, "kills") >= 50);
 		t("apprenti", "Apprenti artisan", C, false, "Fabriquer 10 objets", b(Stat.SAGESSE, 1), p -> c(p, "crafts") >= 10);
