@@ -262,6 +262,11 @@ public enum ArmorSet {
 			case CHRONOS -> "de Chronos";
 			case ECLIPSE -> "d'Éclipse";
 			case SERAPHIN -> "du Séraphin";
+			case GLACIER -> "du Glacier";
+			case TITAN -> "du Titan";
+			case SPECTRE -> "du Spectre";
+			case TONNERRE -> "du Tonnerre";
+			case ASCENDANT -> "de l'Ascendant";
 			case BRASIER -> "du Brasier";
 			case SANG_NOIR -> "de Sang noir";
 			case NEANT -> "du Néant";
