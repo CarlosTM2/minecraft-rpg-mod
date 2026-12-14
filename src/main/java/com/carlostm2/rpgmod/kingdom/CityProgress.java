@@ -76,6 +76,22 @@ public final class CityProgress {
 		return minLevel(k) + (int) Math.round((maxLevel(k) - minLevel(k)) * progress(l, k));
 	}
 
+	/**
+	 * Niveau maximal des objets et fabrications débloqués par cette ville : au moins 9 niveaux au-dessus du début de
+	 * sa tranche (une ville neuve donne déjà accès au niveau 10), puis son niveau.
+	 */
+	public static int cap(ServerLevel l, Kingdom k) {
+		return Math.max(minLevel(k) + 9, level(l, k));
+	}
+
+	/** Niveau d'objets débloqué sur le serveur : le plus haut atteint par une ville bâtie. */
+	public static int unlocked(net.minecraft.server.MinecraftServer s) {
+		ServerLevel ow = s.overworld();
+		int best = 10;
+		for (Kingdom k : Kingdom.values()) if (Kingdoms.capital(ow, k) != null) best = Math.max(best, cap(ow, k));
+		return best;
+	}
+
 	public static String status(ServerLevel l, Kingdom k) {
 		double p = progress(l, k);
 		return p >= 1 ? "Cité" : p >= 0.75 ? "Grande ville" : p >= 0.5 ? "Ville" : p >= 0.25 ? "Bourg" : "Village";
@@ -85,6 +101,11 @@ public final class CityProgress {
 	public static List<Need> order(ServerLevel l, Kingdom k) {
 		int stage = Growth.stage(l, k);
 		if (stage >= Growth.ORDER.length) return List.of();
+		return order(l, k, stage);
+	}
+
+	/** Commande pour l'étape {@code stage} (sert aussi aux améliorations, avec une étape décalée). */
+	static List<Need> order(ServerLevel l, Kingdom k, int stage) {
 		int lvl = level(l, k);
 		List<Need> out = new ArrayList<>();
 		var st = k.style;
@@ -173,6 +194,44 @@ public final class CityProgress {
 		return null;
 	}
 
+	/**
+	 * Nouveau rempart extérieur (rayon 100) quand la ville devient une « Ville » : il entoure les parcelles bâties
+	 * dehors. Il suit le relief (posé sur le vrai sol) et ne remplace que du vide, de l'herbe ou du feuillage : rien de
+	 * bâti n'est détruit. Quatre portes. Sylvaëlle n'a pas de rempart (les elfes vivent ouverts sur la forêt).
+	 */
+	public static void outerWall(ServerLevel l, Kingdom k, BlockPos c) {
+		if (k == Kingdom.SYLVAELLE) return;
+		var built = new HashMap<>(((AttachmentTarget) l).getAttachedOrCreate(Kingdoms.BUILT));
+		if (built.getOrDefault("rempart_ext_" + k.id, false) || progress(l, k) < 0.5) return;
+		built.put("rempart_ext_" + k.id, true);
+		((AttachmentTarget) l).setAttached(Kingdoms.BUILT, built);
+		int r = 100;
+		var wall = k.style.base().defaultBlockState();
+		var post = k.style.log().defaultBlockState();
+		var light = k.style.light().defaultBlockState();
+		java.util.Set<Long> done = new java.util.HashSet<>();
+		for (int i = 0; i < 2 * Math.PI * r * 2; i++) {
+			double a = i / (2.0 * r);
+			int x = c.getX() + (int) Math.round(Math.cos(a) * r), z = c.getZ() + (int) Math.round(Math.sin(a) * r);
+			if (!done.add(BlockPos.asLong(x, 0, z)) || !l.hasChunk(x >> 4, z >> 4)) continue;
+			double deg = Math.toDegrees(a) % 90;
+			if (deg < 2.0 || deg > 88.0) continue; // portes
+			int g = com.carlostm2.rpgmod.world.Terrain.ground(l, x, z);
+			boolean isPost = done.size() % 9 == 0;
+			for (int y = g + 1; y <= g + 4; y++) {
+				BlockPos p = new BlockPos(x, y, z);
+				if (com.carlostm2.rpgmod.world.Terrain.fillable(l.getBlockState(p))) l.setBlock(p, isPost ? post : wall, 2);
+			}
+			if (isPost) {
+				BlockPos top = new BlockPos(x, g + 5, z);
+				if (l.getBlockState(top).isAir()) l.setBlock(top, light, 2);
+			}
+		}
+		for (ServerPlayer p : l.players())
+			if (p.blockPosition().distSqr(c) < 300 * 300)
+				p.sendSystemMessage(Component.literal("✦ " + k.name + " devient une Ville : un nouveau rempart entoure ses faubourgs !").withStyle(ChatFormatting.GOLD));
+	}
+
 	/** Fiche de la ville dans le chat. */
 	public static void show(ServerPlayer p) {
 		Kingdom k = near(p);
@@ -183,6 +242,7 @@ public final class CityProgress {
 		ServerLevel l = (ServerLevel) p.level();
 		p.sendSystemMessage(Component.literal("✦ " + k.name + " — " + status(l, k) + " (niveau " + level(l, k) + ", tranche " + minLevel(k) + "→" + maxLevel(k)
 				+ ", " + Math.round(progress(l, k) * 100) + " %)").withStyle(ChatFormatting.GOLD));
+		p.sendSystemMessage(Component.literal("  Objets et fabrications débloqués jusqu'au niveau " + cap(l, k) + ".").withStyle(ChatFormatting.AQUA));
 		List<Need> o = order(l, k);
 		if (o.isEmpty()) p.sendSystemMessage(Component.literal("  Toutes les parcelles sont bâties : améliore-les auprès de leurs artisans.").withStyle(ChatFormatting.GRAY));
 		else {

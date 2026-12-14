@@ -40,6 +40,17 @@ public final class Upgrades {
 	private Upgrades() {
 	}
 
+	/** Ajoute aux blocs une part de matériaux de métiers du niveau de la ville. */
+	static List<Cost> withMaterials(ServerLevel l, Kingdom k, List<Cost> base, int to) {
+		List<Cost> out = new java.util.ArrayList<>(base);
+		for (CityProgress.Need n : CityProgress.order(l, k, to + 7))
+			if (!(n.item() instanceof net.minecraft.world.item.BlockItem)) {
+				out.add(new Cost(n.item(), Math.max(4, n.count() / 2 * (to - 1))));
+				break;
+			}
+		return out;
+	}
+
 	/** Coût pour passer au niveau {@code to} (2 ou 3). */
 	public static List<Cost> cost(Growth.Plot p, int to) {
 		boolean three = to >= 3;
@@ -175,7 +186,7 @@ public final class Upgrades {
 	/** Clic droit sur un habitant : détail, amélioration, ou récolte du jour. */
 	public static void interact(ServerPlayer sp, ServerLevel l, Entity worker, Kingdom k, Growth.Plot plot) {
 		int lvl = level(l, k, plot);
-		List<Cost> next = lvl < MAX ? cost(plot, lvl + 1) : List.of();
+		List<Cost> next = lvl < MAX ? withMaterials(l, k, cost(plot, lvl + 1), lvl + 1) : List.of();
 		boolean canPay = !next.isEmpty();
 		for (Cost c : next) if (count(sp, c.item()) < c.count()) canPay = false;
 		if (sp.isShiftKeyDown()) {

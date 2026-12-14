@@ -100,6 +100,7 @@ public final class Growth {
 			if (!CityProgress.complete(ow, k)) continue;
 			setLast(ow, k, now);
 			if (next(ow, k, c, true)) CityProgress.reset(ow, k);
+			CityProgress.outerWall(ow, k, c);
 		}
 	}
 

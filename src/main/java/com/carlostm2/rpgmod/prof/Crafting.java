@@ -60,6 +60,11 @@ public final class Crafting {
 			fail(p, "Plan requis : termine la Mine abandonnée pour l'apprendre.");
 			return;
 		}
+		int cap = com.carlostm2.rpgmod.kingdom.CityProgress.unlocked(p.level().getServer());
+		if (r.itemLevel() > cap) {
+			fail(p, "Les villes n'ont débloqué que les fabrications jusqu'au niveau " + cap + " : faites-les grandir (/rpg ville).");
+			return;
+		}
 		if (!nearStation(p, r.profession())) {
 			fail(p, "Il faut être près de l'atelier : " + r.profession().hint + ".");
 			return;
