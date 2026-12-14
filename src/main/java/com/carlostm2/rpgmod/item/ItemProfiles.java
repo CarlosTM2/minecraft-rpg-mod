@@ -234,6 +234,7 @@ public final class ItemProfiles {
 			case AMBRE -> RENVOI;
 			case AMETHYSTE -> ElementStats.resKey(Element.OMBRE);
 			case TOPAZE -> PROSPECTION;
+			case JASPE -> ElementStats.dmgKey(Element.FOUDRE);
 		};
 	}
 
