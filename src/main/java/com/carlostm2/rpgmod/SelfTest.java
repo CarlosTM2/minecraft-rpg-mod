@@ -714,7 +714,8 @@ public final class SelfTest {
 				var plotOf = com.carlostm2.rpgmod.kingdom.Upgrades.plotOf(worker);
 				int lvl0 = com.carlostm2.rpgmod.kingdom.Upgrades.level(level, com.carlostm2.rpgmod.kingdom.Kingdom.KHAZ_DURIM, plotOf);
 				fp.getInventory().clearContent();
-				fp.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 16));
+				for (var cst : com.carlostm2.rpgmod.kingdom.Upgrades.fullCost(level, com.carlostm2.rpgmod.kingdom.Kingdom.KHAZ_DURIM, plotOf, lvl0 + 1))
+					fp.getInventory().add(new net.minecraft.world.item.ItemStack(cst.item(), cst.count()));
 				com.carlostm2.rpgmod.kingdom.Upgrades.resetCollected();
 				com.carlostm2.rpgmod.kingdom.Upgrades.interact(fp, level, worker, com.carlostm2.rpgmod.kingdom.Kingdom.KHAZ_DURIM, plotOf);
 				int lvl1 = com.carlostm2.rpgmod.kingdom.Upgrades.level(level, com.carlostm2.rpgmod.kingdom.Kingdom.KHAZ_DURIM, plotOf);

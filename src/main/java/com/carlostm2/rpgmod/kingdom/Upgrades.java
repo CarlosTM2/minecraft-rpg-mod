@@ -40,6 +40,11 @@ public final class Upgrades {
 	private Upgrades() {
 	}
 
+	/** Coût complet (blocs + matériaux de métiers) pour passer au niveau {@code to}. */
+	public static List<Cost> fullCost(ServerLevel l, Kingdom k, Growth.Plot p, int to) {
+		return withMaterials(l, k, cost(p, to), to);
+	}
+
 	/** Ajoute aux blocs une part de matériaux de métiers du niveau de la ville. */
 	static List<Cost> withMaterials(ServerLevel l, Kingdom k, List<Cost> base, int to) {
 		List<Cost> out = new java.util.ArrayList<>(base);
