@@ -87,6 +87,12 @@ public final class Passives {
 		com.carlostm2.rpgmod.item.WeaponKind weapon = com.carlostm2.rpgmod.item.Gear.mainKind(p);
 		if (weapon == com.carlostm2.rpgmod.item.WeaponKind.KATANA && melee) crit += 0.10;
 		if (weapon == com.carlostm2.rpgmod.item.WeaponKind.RAPIERE && melee) crit += 0.12;
+		if (weapon == com.carlostm2.rpgmod.item.WeaponKind.CIMETERRE && melee) crit += 0.08;
+		// Trident : critique plus fréquent contre une cible mouillée (eau ou pluie).
+		if (weapon == com.carlostm2.rpgmod.item.WeaponKind.TRIDENT && melee && victim.isInWaterOrRain()) crit += 0.15;
+		// Fléau : chaque coup ralentit la cible 2 s.
+		if (weapon == com.carlostm2.rpgmod.item.WeaponKind.FLEAU && melee)
+			victim.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 40, 0));
 		// Hache : chaque coup réduit un peu l'armure (la cible prend 10 % de plus pendant 3 s).
 		if (weapon == com.carlostm2.rpgmod.item.WeaponKind.HACHE && melee) Effects.apply(victim, Fx.VULNERABLE, 60, 0.10, p);
 		// Hallebarde : frappe en zone (50 % des dégâts autour de la cible).

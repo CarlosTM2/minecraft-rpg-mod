@@ -121,6 +121,10 @@ public final class ItemProfiles {
 		WEAPONS.put(WeaponKind.RAPIERE, p(A, 0.4, C, 0.2, CRITIQUE, 0.4));
 		WEAPONS.put(WeaponKind.SCEPTRE, p(I, 0.5, W, 0.2, d(Element.LUMIERE), 0.3));
 		WEAPONS.put(WeaponKind.MARTEAU, p(V, 0.4, F, 0.3, RENVOI, 0.3));
+		WEAPONS.put(WeaponKind.TRIDENT, p(F, 0.4, C, 0.3, d(Element.EAU), 0.3, pt(Element.EAU), 0.3));
+		WEAPONS.put(WeaponKind.FLEAU, p(V, 0.4, F, 0.4, RENVOI, 0.2));
+		WEAPONS.put(WeaponKind.CIMETERRE, p(A, 0.5, C, 0.3, PROSPECTION, 0.3));
+		WEAPONS.put(WeaponKind.KUSARIGAMA, p(F, 0.3, com.carlostm2.rpgmod.rpg.Stat.DEXTERITE, 0.4, CRITIQUE, 0.3, pt(Element.FOUDRE), 0.2));
 	}
 
 	/** Lignes fixes d'un type d'arme (comme les armes de Dofus : chaque arme a ses caractéristiques propres). */
