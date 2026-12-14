@@ -10,9 +10,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.FishingRodItem;
-import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ToolMaterial;
@@ -56,8 +54,8 @@ public final class Tools {
 	public static void init() {
 		for (Tier t : Tier.values()) {
 			ALL.add(new Tool(reg("pioche_de_mineur" + t.suffix, p -> new Item(p.pickaxe(t.material, 1, -2.8f))), Profession.MINEUR, t));
-			ALL.add(new Tool(reg("hache_de_bucheron" + t.suffix, p -> new AxeItem(t.material, 5, -3.0f, p)), Profession.BUCHERON, t));
-			ALL.add(new Tool(reg("faucille" + t.suffix, p -> new HoeItem(t.material, -2, -1.0f, p)), Profession.FERMIER, t));
+			ALL.add(new Tool(reg("hache_de_bucheron" + t.suffix, p -> new Item(p.tool(t.material, net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE, 5, -3.0f, 0))), Profession.BUCHERON, t));
+			ALL.add(new Tool(reg("faucille" + t.suffix, p -> new Item(p.tool(t.material, net.minecraft.tags.BlockTags.MINEABLE_WITH_HOE, -2, -1.0f, 0))), Profession.FERMIER, t));
 			ALL.add(new Tool(reg("canne_a_peche" + t.suffix, p -> new FishingRodItem(p.durability(64 + t.ordinal() * 200))), Profession.PECHEUR, t));
 		}
 	}
