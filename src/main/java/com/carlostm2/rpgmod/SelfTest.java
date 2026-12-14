@@ -555,6 +555,11 @@ public final class SelfTest {
 				com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, null);
 				boolean secondCleared = com.carlostm2.rpgmod.rpg.RpgAttachments.element2(fp).isEmpty();
 				com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, hSaved);
+				int nouveauxOutils = com.carlostm2.rpgmod.prof.Tools.ALL.size();
+				boolean nouveauxSets = com.carlostm2.rpgmod.item.ItemProfiles.of(com.carlostm2.rpgmod.item.ArmorSet.TONNERRE) != null
+						&& com.carlostm2.rpgmod.item.Jewel.Gem.JASPE.stat == com.carlostm2.rpgmod.rpg.Stat.DEXTERITE;
+				RpgMod.LOGGER.info("SELFTEST nouveaux objets : {} outils de métier, panoplies et jaspe {}", nouveauxOutils, nouveauxSets);
+				if (nouveauxOutils != 24 || !nouveauxSets) RpgMod.LOGGER.error("SELFTEST ERREUR nouveaux objets");
 				RpgMod.LOGGER.info("SELFTEST spécialité : élément choisi x{}, autre élément x{}, 2e élément x{}, deux éléments {}, 2e effacé avec le 1er {}",
 						specOwn, specOther, specSecond, bothEls, secondCleared);
 				if (specOwn != 10 || specOther != 0 || specSecond != 5 || !bothEls || !secondCleared)

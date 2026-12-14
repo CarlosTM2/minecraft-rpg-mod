@@ -55,6 +55,11 @@ public final class ItemProfiles {
 		PROFILES.put(ArmorSet.PELERIN, p(com.carlostm2.rpgmod.rpg.Stat.SAGESSE, 0.5, com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.3, r(Element.FEU), 0.3, PROSPECTION, 0.3));
 		PROFILES.put(ArmorSet.INGENIEUR, p(com.carlostm2.rpgmod.rpg.Stat.FORCE, 0.4, com.carlostm2.rpgmod.rpg.Stat.INTELLIGENCE, 0.3, CRITIQUE, 0.3, d(Element.FOUDRE), 0.3));
 		PROFILES.put(ArmorSet.TEMPETE, p(com.carlostm2.rpgmod.rpg.Stat.AGILITE, 0.4, com.carlostm2.rpgmod.rpg.Stat.INTELLIGENCE, 0.3, d(Element.VENT), 0.4, r(Element.FOUDRE), 0.3, pt(Element.VENT), 0.3));
+		PROFILES.put(ArmorSet.GLACIER, p(com.carlostm2.rpgmod.rpg.Stat.CHANCE, 0.5, com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.3, d(Element.EAU), 0.4, pt(Element.EAU), 0.4, r(Element.EAU), 0.3));
+		PROFILES.put(ArmorSet.TITAN, p(com.carlostm2.rpgmod.rpg.Stat.FORCE, 0.5, com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.4, pt(Element.TERRE), 0.4, PUISSANCE, 0.3, r(Element.TERRE), 0.3));
+		PROFILES.put(ArmorSet.SPECTRE, p(com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.5, com.carlostm2.rpgmod.rpg.Stat.SAGESSE, 0.3, d(Element.OMBRE), 0.4, pt(Element.OMBRE), 0.4));
+		PROFILES.put(ArmorSet.TONNERRE, p(com.carlostm2.rpgmod.rpg.Stat.DEXTERITE, 0.5, com.carlostm2.rpgmod.rpg.Stat.AGILITE, 0.3, d(Element.FOUDRE), 0.4, pt(Element.FOUDRE), 0.4, CRITIQUE, 0.3));
+		PROFILES.put(ArmorSet.ASCENDANT, p(com.carlostm2.rpgmod.rpg.Stat.SAGESSE, 0.4, com.carlostm2.rpgmod.rpg.Stat.INTELLIGENCE, 0.4, PUISSANCE, 0.5, r(Element.LUMIERE), 0.3));
 		PROFILES.put(ArmorSet.DRAGON, p(com.carlostm2.rpgmod.rpg.Stat.FORCE, 0.5, com.carlostm2.rpgmod.rpg.Stat.VITALITE, 0.3, d(Element.FEU), 0.4, r(Element.FEU), 0.3, pt(Element.FEU), 0.3));
 		PROFILES.put(ArmorSet.CELESTE, p(com.carlostm2.rpgmod.rpg.Stat.SAGESSE, 0.4, com.carlostm2.rpgmod.rpg.Stat.INTELLIGENCE, 0.3, d(Element.LUMIERE), 0.4, r(Element.OMBRE), 0.3));
 		PROFILES.put(ArmorSet.ABYSSE, p(com.carlostm2.rpgmod.rpg.Stat.CHANCE, 0.4, com.carlostm2.rpgmod.rpg.Stat.FORCE, 0.3, d(Element.OMBRE), 0.4, RENVOI, 0.3));
@@ -301,6 +306,7 @@ public final class ItemProfiles {
 			case CRITIQUE -> "% de critique";
 			case RENVOI -> "% de renvoi de dégâts";
 			case PROSPECTION -> "Prospection";
+			case PUISSANCE -> "Puissance (tous les éléments)";
 			default -> null;
 		};
 	}

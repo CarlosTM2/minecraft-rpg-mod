@@ -49,6 +49,18 @@ public final class Shop {
 				(p, r) -> new ItemStack(item, count)));
 	}
 
+	private static com.carlostm2.rpgmod.prof.Tools.Tool toolFor(Player p, com.carlostm2.rpgmod.prof.Profession prof) {
+		int lv = com.carlostm2.rpgmod.rpg.RpgAttachments.get(p).level();
+		com.carlostm2.rpgmod.prof.Tools.Tool best = null;
+		for (var t : com.carlostm2.rpgmod.prof.Tools.ALL)
+			if (t.prof() == prof && (best == null || t.tier().level <= lv && t.tier().level > best.tier().level)) best = t;
+		return best;
+	}
+
+	private static int toolPrice(com.carlostm2.rpgmod.prof.Tools.Tier t) {
+		return new int[]{250, 2500, 9000, 30000, 90000, 220000}[t.ordinal()];
+	}
+
 	private static void build() {
 		List<Item> pot = Recipes.POTIONS;
 		// Ordre de Recipes : soin mineure, mana mineure, force, vitesse, soin, mana, soin majeure, mana majeure.
@@ -62,6 +74,13 @@ public final class Shop {
 		simple("soie", "Soie tisseuse", Materials.item(Material.SOIE_TISSEUSE), 2, 40);
 		simple("fer", "Lingot de fer", Items.IRON_INGOT, 3, 60);
 		simple("or", "Lingot d'or", Items.GOLD_INGOT, 2, 150);
+		// Outils de métier : on reçoit le meilleur palier accessible à son niveau (prix selon le palier).
+		for (com.carlostm2.rpgmod.prof.Profession prof : new com.carlostm2.rpgmod.prof.Profession[]{com.carlostm2.rpgmod.prof.Profession.MINEUR,
+				com.carlostm2.rpgmod.prof.Profession.BUCHERON, com.carlostm2.rpgmod.prof.Profession.FERMIER, com.carlostm2.rpgmod.prof.Profession.PECHEUR}) {
+			OFFERS.add(new Offer("outil_" + prof.name().toLowerCase(), "Outil de " + prof.displayName.toLowerCase(),
+					"Meilleur palier pour ton niveau : plus de matériaux de métier récoltés.", p -> toolPrice(toolFor(p, prof).tier()),
+					p -> new ItemStack(toolFor(p, prof).item()), (p, r) -> new ItemStack(toolFor(p, prof).item())));
+		}
 		String[] bosses = {"Sceau : Roi des goules", "Sceau : Colosse de la forêt", "Sceau : Yéti alpha", "Sceau : Roi ogre"};
 		// Prix calés sur ≈ 20 min de chasse au niveau du boss (voir la bible, « Économie »).
 		int[] bossPrice = {900, 8000, 25000, 2500};

@@ -188,7 +188,8 @@ public final class ItemTooltips {
 							.append(Component.literal(" [" + pct + "%]").withStyle(q)));
 				}
 				if (row != null) lines.add(at++, row);
-				for (String sk : new String[]{com.carlostm2.rpgmod.item.ItemProfiles.CRITIQUE, com.carlostm2.rpgmod.item.ItemProfiles.RENVOI, com.carlostm2.rpgmod.item.ItemProfiles.PROSPECTION}) {
+				for (String sk : new String[]{com.carlostm2.rpgmod.item.ItemProfiles.PUISSANCE, com.carlostm2.rpgmod.item.ItemProfiles.CRITIQUE,
+						com.carlostm2.rpgmod.item.ItemProfiles.RENVOI, com.carlostm2.rpgmod.item.ItemProfiles.PROSPECTION}) {
 					int v = data.affixes().getOrDefault(sk, 0);
 					if (v == 0) continue;
 					String lab = com.carlostm2.rpgmod.item.ItemProfiles.label(sk);

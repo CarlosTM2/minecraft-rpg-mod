@@ -28,6 +28,12 @@ public enum ArmorSet {
 	CHRONOS("chronos", "Chronos", 0xD8B04A, new int[]{4, 8, 7, 4}, Stat.AGILITE, 18, null, 153, FULL(), Effect.VITESSE, 18),
 	ECLIPSE("eclipse", "Éclipse", 0xCF5B1C, new int[]{5, 9, 8, 4}, Stat.FORCE, 22, null, 174, FULL(), Effect.DEGATS, 18),
 	SERAPHIN("seraphin", "Séraphin", 0xF2DEA0, new int[]{5, 10, 8, 5}, Stat.SAGESSE, 24, null, 193, FULL(), Effect.VOL_DE_VIE, 7),
+	// Panoplies qui comblent les trous de la progression (98, 140, 165, 186, 197).
+	GLACIER("glacier", "Glacier", 0x5AA8D4, new int[]{4, 8, 7, 4}, Stat.CHANCE, 14, null, 98, FULL(), Effect.DEFENSE, 12),
+	TITAN("titan", "Titan", 0x9A7038, new int[]{5, 9, 8, 4}, Stat.FORCE, 18, null, 140, FULL(), Effect.DEGATS, 16),
+	SPECTRE("spectre", "Spectre", 0x8C74B4, new int[]{4, 8, 7, 4}, Stat.VITALITE, 20, null, 165, FULL(), Effect.VOL_DE_VIE, 5),
+	TONNERRE("tonnerre", "Tonnerre", 0xB09A22, new int[]{4, 9, 7, 4}, Stat.DEXTERITE, 22, null, 186, FULL(), Effect.CRIT, 14),
+	ASCENDANT("ascendant", "Ascendant", 0xE0BC5C, new int[]{5, 10, 8, 5}, Stat.SAGESSE, 26, null, 197, FULL(), Effect.SORTS, 20),
 	// Nether et End : panoplies des nouveaux minerais.
 	BRASIER("brasier", "Brasier", 0xE8631C, new int[]{4, 8, 7, 4}, Stat.FORCE, 18, null, 105, FULL(), Effect.DEGATS, 14),
 	SANG_NOIR("sang_noir", "Sang noir", 0xA01830, new int[]{4, 8, 7, 4}, Stat.VITALITE, 18, null, 120, FULL(), Effect.VOL_DE_VIE, 5),

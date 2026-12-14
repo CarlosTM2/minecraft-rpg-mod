@@ -22,7 +22,8 @@ public final class Jewel {
 		SAPHIR("saphir", "de saphir", Stat.INTELLIGENCE, 0x326EE6),
 		AMBRE("ambre", "d'ambre", Stat.VITALITE, 0xF0961E),
 		AMETHYSTE("amethyste", "d'améthyste", Stat.SAGESSE, 0xA050D2),
-		TOPAZE("topaze", "de topaze", Stat.CHANCE, 0xF5D73C);
+		TOPAZE("topaze", "de topaze", Stat.CHANCE, 0xF5D73C),
+		JASPE("jaspe", "de jaspe", Stat.DEXTERITE, 0xE8B020);
 
 		public final String id;
 		public final String suffix;

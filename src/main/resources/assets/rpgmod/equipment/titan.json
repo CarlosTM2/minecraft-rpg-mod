@@ -1,0 +1,14 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "rpgmod:titan"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "rpgmod:titan"
+   }
+  ]
+ }
+}

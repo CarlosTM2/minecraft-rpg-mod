@@ -234,19 +234,20 @@ public final class Materials {
 			int n = 1 + (r.nextDouble() < (lv - newOre.level()) / 60.0 ? 1 : 0);
 			spawn(level, x, y, z, newOre.material(), n);
 			announce(p, newOre.material());
-			if (r.nextDouble() < 0.015) gather(p, level, x, y, z, Material.GEMME_BRUTE, Profession.MINEUR);
+			if (r.nextDouble() < 0.015 * (1 + com.carlostm2.rpgmod.prof.Tools.bonus(p, Profession.MINEUR))) gather(p, level, x, y, z, Material.GEMME_BRUTE, Profession.MINEUR);
+			if (r.nextDouble() < com.carlostm2.rpgmod.prof.Tools.bonus(p, Profession.MINEUR) * 0.5) spawn(level, x, y, z, newOre.material(), 1);
 			return;
 		}
 		var newWood = com.carlostm2.rpgmod.world.RpgBlocks.WOODS.get(state.getBlock());
 		if (newWood != null) {
 			Professions.addXp(p, Profession.BUCHERON, newWood.xp());
-			double bonus = 1 + Professions.level(p, Profession.BUCHERON) / 50.0;
+			double bonus = 1 + Professions.level(p, Profession.BUCHERON) / 50.0 + com.carlostm2.rpgmod.prof.Tools.bonus(p, Profession.BUCHERON);
 			if (r.nextDouble() < 0.04 * bonus) gather(p, level, x, y, z, Material.SEVE_DOREE, Profession.BUCHERON);
 			if (r.nextDouble() < 0.03 * bonus) gather(p, level, x, y, z, Material.RESINE_AMBREE, Profession.BUCHERON);
 			return;
 		}
 		if (state.is(BlockTags.LOGS)) {
-			double bonus = 1 + Professions.level(p, Profession.BUCHERON) / 50.0;
+			double bonus = 1 + Professions.level(p, Profession.BUCHERON) / 50.0 + com.carlostm2.rpgmod.prof.Tools.bonus(p, Profession.BUCHERON);
 			Professions.addXp(p, Profession.BUCHERON, 3);
 			if (r.nextDouble() < 0.06 * bonus) gather(p, level, x, y, z, Material.BOIS_ANCIEN, Profession.BUCHERON);
 			if (r.nextDouble() < 0.01 * bonus) gather(p, level, x, y, z, Material.SEVE_DOREE, Profession.BUCHERON);
@@ -304,7 +305,7 @@ public final class Materials {
 		boolean melon = state.is(Blocks.MELON) || state.is(Blocks.PUMPKIN);
 		if (crop || wart || melon) {
 			int lv = Professions.level(p, Profession.FERMIER);
-			double bonus = 1 + lv / 50.0;
+			double bonus = 1 + lv / 50.0 + com.carlostm2.rpgmod.prof.Tools.bonus(p, Profession.FERMIER);
 			Professions.addXp(p, Profession.FERMIER, melon ? 3 : 2);
 			if (r.nextDouble() < 0.10 * bonus) gather(p, level, x, y, z, Material.BLE_DORE, Profession.FERMIER);
 			if (lv >= 16 && r.nextDouble() < 0.025 * bonus) gather(p, level, x, y, z, Material.EPICE_SOLAIRE, Profession.FERMIER);
@@ -327,7 +328,7 @@ public final class Materials {
 		if (!(p.level() instanceof ServerLevel level)) return;
 		RandomSource r = p.getRandom();
 		int lv = Professions.level(p, Profession.PECHEUR);
-		double bonus = 1 + lv / 50.0 + (p.hasEffect(net.minecraft.world.effect.MobEffects.LUCK) ? 0.3 : 0);
+		double bonus = 1 + lv / 50.0 + (p.hasEffect(net.minecraft.world.effect.MobEffects.LUCK) ? 0.3 : 0) + com.carlostm2.rpgmod.prof.Tools.bonus(p, Profession.PECHEUR);
 		Professions.addXp(p, Profession.PECHEUR, 6);
 		com.carlostm2.rpgmod.title.Titles.count(p, "poissons", 1);
 		boolean night = level.isDarkOutside();
