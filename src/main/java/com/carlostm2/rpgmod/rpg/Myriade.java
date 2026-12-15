@@ -44,14 +44,20 @@ public final class Myriade {
 	public static final String WEAPON_NAME = "Arme de Myriade";
 	public static final int SPELL_CAP = 60, ECLATS = 4, FORGERON_LEVEL = 30;
 	public static final List<Element> BASE = List.of(Element.FEU, Element.EAU, Element.VENT, Element.TERRE, Element.FOUDRE, Element.LUMIERE, Element.OMBRE);
-	public static final List<WeaponKind> DEFAULT_FORMS = List.of(WeaponKind.EPEE, WeaponKind.LANCE, WeaponKind.FAUX, WeaponKind.BATON_MAGE);
-
+	
 	/** 1 = joueur Myriade. */
 	public static final AttachmentType<Boolean> IS = AttachmentRegistry.create(RpgMod.id("myriade"),
 			b -> b.persistent(Codec.BOOL).initializer(() -> false).copyOnDeath());
 	/** Étape de la quête (0 = aucune, 1 = éclats, 2 = forge). */
 	public static final AttachmentType<Integer> STAGE = AttachmentRegistry.create(RpgMod.id("myriade_quete"),
 			b -> b.persistent(Codec.INT).initializer(() -> 0).copyOnDeath());
+	/** Formes choisies (noms de WeaponKind), 4 au maximum ; la première est la forme de base (Épée ou Katana). */
+	public static final AttachmentType<List<String>> FORMS = AttachmentRegistry.create(RpgMod.id("myriade_formes"),
+			b -> b.persistent(Codec.STRING.listOf()).initializer(ArrayList::new).copyOnDeath());
+	/** Début de la quête (millisecondes) : passé {@link #QUEST_HOURS} h, elle disparaît sans bruit. */
+	public static final AttachmentType<Long> STARTED = AttachmentRegistry.create(RpgMod.id("myriade_debut"),
+			b -> b.persistent(Codec.LONG).initializer(() -> 0L).copyOnDeath());
+	public static final int QUEST_HOURS = 72;
 	public static final AttachmentType<Integer> SHARDS = AttachmentRegistry.create(RpgMod.id("myriade_eclats"),
 			b -> b.persistent(Codec.INT).initializer(() -> 0).copyOnDeath());
 	/** Éléments essayés avec un fragment (bits dans l'ordre de BASE). */
@@ -111,6 +117,8 @@ public final class Myriade {
 				boolean o = eligible(p);
 				if (o != ((AttachmentTarget) p).getAttachedOrElse(OFFER, false)) ((AttachmentTarget) p).setAttached(OFFER, o);
 				if (is(p)) grow(p);
+				if (stage(p) > 0 && (!owner(p).isEmpty()
+						|| System.currentTimeMillis() - ((AttachmentTarget) p).getAttachedOrElse(STARTED, 0L) > QUEST_HOURS * 3_600_000L)) cancel(p);
 			}
 		});
 	}
@@ -155,6 +163,7 @@ public final class Myriade {
 	public static void refuse(ServerPlayer p) {
 		if (!eligible(p)) return;
 		((AttachmentTarget) p).setAttached(STAGE, 1);
+		((AttachmentTarget) p).setAttached(STARTED, System.currentTimeMillis());
 		((AttachmentTarget) p).setAttached(OFFER, false);
 		p.sendSystemMessage(Component.literal("Tu refuses tous les éléments. Une voix murmure : « Celui qui ne choisit rien peut tout devenir. "
 				+ "Rapporte-moi " + ECLATS + " Éclats de forme, arrachés aux champions et aux boss. »").withStyle(ChatFormatting.LIGHT_PURPLE));
@@ -167,10 +176,6 @@ public final class Myriade {
 		// Fragments élémentaires : pour essayer les éléments avant de choisir (niveaux 1 à 60).
 		if (lv <= 60 && r.nextDouble() < 0.012)
 			e.spawnAtLocation((net.minecraft.server.level.ServerLevel) e.level(), new ItemStack(FRAGMENTS.get(r.nextInt(FRAGMENTS.size()))));
-		if (stage(p) == 1 && !owner(p).isEmpty()) {
-			cancel(p);
-			return;
-		}
 		boolean strong = com.carlostm2.rpgmod.mob.Champions.is(e) || e.getMaxHealth() >= 300;
 		if (stage(p) == 1 && strong && r.nextDouble() < 0.35) {
 			int n = ((AttachmentTarget) p).getAttachedOrElse(SHARDS, 0) + 1;
@@ -184,13 +189,10 @@ public final class Myriade {
 		}
 	}
 
-	/** Course : si un autre joueur a déjà forgé le noyau, la quête s'arrête (lot de consolation). */
+	/** Quête prise par un autre ou pas finie à temps : elle disparaît sans bruit. */
 	private static void cancel(ServerPlayer p) {
 		((AttachmentTarget) p).setAttached(STAGE, 0);
 		((AttachmentTarget) p).setAttached(SHARDS, 0);
-		com.carlostm2.rpgmod.item.Economy.give(p, 20000);
-		p.sendSystemMessage(Component.literal("Quelqu'un a forgé le Noyau de Myriade avant toi. La quête s'éteint ; tu peux de nouveau choisir un élément.")
-				.withStyle(ChatFormatting.GRAY));
 	}
 
 	/** Forge du noyau (visible et possible pour le seul joueur de la quête) : changement total de classe. */
@@ -207,15 +209,11 @@ public final class Myriade {
 		t.setAttached(SHARDS, 0);
 		t.setAttached(IS, true);
 		RpgData d = RpgAttachments.get(p).withStatsRefunded();
-		RpgAttachments.set(p, d.withClass(DEFAULT_FORMS.get(0).clazz.id));
-		ItemStack w0 = weapon(p, DEFAULT_FORMS, 0);
-		if (!p.getInventory().add(w0)) p.spawnAtLocation(p.level(), w0);
-		StatEffects.apply(p);
-		com.carlostm2.rpgmod.spell.SpellEngine.autofill(p);
+		RpgAttachments.set(p, d);
+		t.setAttached(FORMS, new ArrayList<>());
 		p.level().sendParticles(net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING, p.getX(), p.getY() + 1, p.getZ(), 60, 0.6, 1, 0.6, 0.4);
-		p.level().getServer().getPlayerList().broadcastSystemMessage(Component.literal(p.getName().getString()
-				+ " a forgé le Noyau de Myriade. Il n'y aura pas d'autre Myriade sur ce monde.").withStyle(ChatFormatting.LIGHT_PURPLE), false);
-		p.sendSystemMessage(Component.literal("Tu es Myriade. Accroupi + clic droit avec ton arme : changer de forme.").withStyle(ChatFormatting.GOLD));
+		p.sendSystemMessage(Component.literal("Le Noyau s'éveille entre tes mains. Tu es Myriade.").withStyle(ChatFormatting.GOLD));
+		offerForms(p);
 		return true;
 	}
 
@@ -230,11 +228,10 @@ public final class Myriade {
 		CompoundTag tag = new CompoundTag();
 		tag.putInt("myriade_forme", i);
 		tag.putInt("myriade_niveau", lv);
-		StringBuilder sb = new StringBuilder();
-		for (WeaponKind k : forms) sb.append(sb.length() == 0 ? "" : ",").append(k.name());
-		tag.putString("myriade_formes", sb.toString());
 		st.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-		st.set(DataComponents.CUSTOM_NAME, Component.literal(WEAPON_NAME + " — " + forms.get(i).displayName).withStyle(ChatFormatting.LIGHT_PURPLE));
+		String stade = lv >= 200 ? " ✦ Stade final" : lv >= 160 ? " · Stade III" : lv >= 100 ? " · Stade II" : " · Stade I";
+		st.set(DataComponents.CUSTOM_NAME, Component.literal(WEAPON_NAME + " — " + forms.get(i).displayName + stade)
+				.withStyle(lv >= 200 ? ChatFormatting.GOLD : ChatFormatting.LIGHT_PURPLE));
 		return st;
 	}
 
@@ -246,14 +243,54 @@ public final class Myriade {
 		return st.isEmpty() ? -1 : tag(st).getIntOr("myriade_forme", -1);
 	}
 
-	private static List<WeaponKind> forms(ItemStack st) {
+	public static List<WeaponKind> forms(Player p) {
 		List<WeaponKind> out = new ArrayList<>();
-		for (String s : tag(st).getStringOr("myriade_formes", "").split(","))
+		for (String s : ((AttachmentTarget) p).getAttachedOrElse(FORMS, List.of()))
 			try {
 				out.add(WeaponKind.valueOf(s));
 			} catch (IllegalArgumentException ignored) {
 			}
-		return out.isEmpty() ? DEFAULT_FORMS : out;
+		return out;
+	}
+
+	/** Choix des formes : d'abord la base (Épée ou Katana), puis 3 autres armes. */
+	public static void offerForms(ServerPlayer p) {
+		List<WeaponKind> f = forms(p);
+		if (f.size() >= 4) return;
+		net.minecraft.network.chat.MutableComponent line = Component.literal(f.isEmpty() ? "Forme de base : " : "Forme " + (f.size() + 1) + "/4 : ")
+				.withStyle(ChatFormatting.YELLOW);
+		for (WeaponKind k : WeaponKind.values()) {
+			if (!k.modItem || f.contains(k) || (f.isEmpty() && k != WeaponKind.EPEE && k != WeaponKind.KATANA)) continue;
+			line.append(Component.literal("[" + k.displayName + "] ").withStyle(st -> st.withColor(ChatFormatting.LIGHT_PURPLE)
+					.withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/rpg myriade forme " + k.name()))
+					.withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(Component.literal(k.clazz.displayName + " : sorts et ultime de cette classe")))));
+		}
+		p.sendSystemMessage(line);
+	}
+
+	public static void chooseForm(ServerPlayer p, String id) {
+		if (!is(p)) return;
+		List<WeaponKind> f = forms(p);
+		WeaponKind k;
+		try {
+			k = WeaponKind.valueOf(id);
+		} catch (IllegalArgumentException e) {
+			return;
+		}
+		if (f.size() >= 4 || !k.modItem || f.contains(k) || (f.isEmpty() && k != WeaponKind.EPEE && k != WeaponKind.KATANA)) return;
+		List<String> nu = new ArrayList<>(((AttachmentTarget) p).getAttachedOrElse(FORMS, List.of()));
+		nu.add(k.name());
+		((AttachmentTarget) p).setAttached(FORMS, nu);
+		if (nu.size() == 1) {
+			RpgAttachments.set(p, RpgAttachments.get(p).withClass(k.clazz.id));
+			ItemStack w0 = weapon(p, forms(p), 0);
+			if (!p.getInventory().add(w0)) p.spawnAtLocation(p.level(), w0);
+			StatEffects.apply(p);
+			com.carlostm2.rpgmod.spell.SpellEngine.autofill(p);
+		}
+		p.sendSystemMessage(Component.literal("Forme ajoutée : " + k.displayName + ". Accroupi + clic droit avec l'arme : forme suivante.")
+				.withStyle(ChatFormatting.GOLD));
+		offerForms(p);
 	}
 
 	private static void switchForm(ServerPlayer p, net.minecraft.world.InteractionHand hand) {
@@ -262,7 +299,8 @@ public final class Myriade {
 		if (now - LAST_SWITCH.getOrDefault(p.getUUID(), -100L) < 20) return;
 		LAST_SWITCH.put(p.getUUID(), now);
 		ItemStack st = p.getItemInHand(hand);
-		List<WeaponKind> f = forms(st);
+		List<WeaponKind> f = forms(p);
+		if (f.isEmpty()) return;
 		int next = (formIndex(st) + 1) % f.size();
 		p.setItemInHand(hand, weapon(p, f, next));
 		RpgAttachments.set(p, RpgAttachments.get(p).withClass(f.get(next).clazz.id));
@@ -295,9 +333,12 @@ public final class Myriade {
 		return STATE.remove(p.getUUID());
 	}
 
-	/** Sorts accessibles : ceux de la classe de la forme tenue, sans ultime, jusqu'au niveau 60. */
-	public static boolean spellAllowed(RpgData d, com.carlostm2.rpgmod.spell.Spell s) {
-		return !s.ultimate() && d.clazz().orElse(null) == s.clazz() && s.level() <= Math.min(SPELL_CAP, d.level());
+	/** Sorts au choix parmi les classes des 4 formes (jusqu'au niveau 60) ; ultime : celui de la forme tenue. */
+	public static boolean spellAllowed(Player p, RpgData d, com.carlostm2.rpgmod.spell.Spell s) {
+		if (s.ultimate()) return d.clazz().orElse(null) == s.clazz() && d.level() >= s.level();
+		if (s.level() > Math.min(SPELL_CAP, d.level())) return false;
+		for (WeaponKind k : forms(p)) if (k.clazz == s.clazz()) return true;
+		return false;
 	}
 
 	/** L'arme suit le niveau du joueur. */
@@ -306,6 +347,7 @@ public final class Myriade {
 		int i = formIndex(st);
 		if (i < 0) return;
 		int lv = RpgAttachments.get(p).level();
-		if (tag(st).getIntOr("myriade_niveau", lv) < lv) p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, weapon(p, forms(st), i));
+		if (tag(st).getIntOr("myriade_niveau", lv) < lv && i < forms(p).size())
+			p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, weapon(p, forms(p), i));
 	}
 }

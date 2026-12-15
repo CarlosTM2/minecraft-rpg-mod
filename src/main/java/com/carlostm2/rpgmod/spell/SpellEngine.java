@@ -45,7 +45,7 @@ public final class SpellEngine {
 	/** Comme {@link #unlocked(RpgData, Spell)}, plus les sorts de la deuxième classe (jusqu'au niveau 60, sans ultime). */
 	public static boolean unlocked(Player p, Spell s) {
 		RpgData d = RpgAttachments.get(p);
-		if (com.carlostm2.rpgmod.rpg.Myriade.is(p)) return com.carlostm2.rpgmod.rpg.Myriade.spellAllowed(d, s);
+		if (com.carlostm2.rpgmod.rpg.Myriade.is(p)) return com.carlostm2.rpgmod.rpg.Myriade.spellAllowed(p, d, s);
 		if (unlocked(d, s)) return true;
 		return !s.ultimate() && s.level() <= com.carlostm2.rpgmod.rpg.Ascension.SECOND_SPELL_LEVEL
 				&& RpgAttachments.secondClass(p).orElse(null) == s.clazz();
@@ -170,16 +170,16 @@ public final class SpellEngine {
 		SpellData sd = spells(p);
 		boolean myr = com.carlostm2.rpgmod.rpg.Myriade.is(p);
 		for (Spell s : Spells.of(c)) {
-			if (!(myr ? com.carlostm2.rpgmod.rpg.Myriade.spellAllowed(d, s) : unlocked(d, s)) || sd.slots().contains(s.id())) continue;
+			if (!(myr ? com.carlostm2.rpgmod.rpg.Myriade.spellAllowed(p, d, s) : unlocked(d, s)) || sd.slots().contains(s.id())) continue;
 			for (int i = 0; i < SpellData.ULT_SLOT; i++) {
 				Spell current = Spells.get(sd.slot(i));
-				if (current == null || !(myr ? com.carlostm2.rpgmod.rpg.Myriade.spellAllowed(d, current) : unlocked(d, current))) {
+				if (current == null || !(myr ? com.carlostm2.rpgmod.rpg.Myriade.spellAllowed(p, d, current) : unlocked(d, current))) {
 					sd = sd.withSlot(i, s.id());
 					break;
 				}
 			}
 		}
-		Spell ult = myr ? null : Spells.ultimateOf(c);
+		Spell ult = Spells.ultimateOf(c);
 		if (ult != null && unlocked(d, ult) && !ult.id().equals(sd.slot(SpellData.ULT_SLOT))) {
 			sd = sd.withSlot(SpellData.ULT_SLOT, ult.id());
 		}

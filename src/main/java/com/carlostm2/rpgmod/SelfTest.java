@@ -576,18 +576,23 @@ public final class SelfTest {
 					boolean myBlocks = com.carlostm2.rpgmod.rpg.Myriade.blocksElement(fp);
 					myT.setAttached(com.carlostm2.rpgmod.rpg.Myriade.STAGE, 2);
 					boolean myForged = com.carlostm2.rpgmod.rpg.Myriade.forge(fp) && com.carlostm2.rpgmod.rpg.Myriade.is(fp);
+					com.carlostm2.rpgmod.rpg.Myriade.chooseForm(fp, "KATANA");
+					com.carlostm2.rpgmod.rpg.Myriade.chooseForm(fp, "LANCE");
+					int myForms = com.carlostm2.rpgmod.rpg.Myriade.forms(fp).size();
 					int myForm = -1;
 					for (int k = 0; k < fp.getInventory().getContainerSize(); k++)
 						myForm = Math.max(myForm, com.carlostm2.rpgmod.rpg.Myriade.formIndex(fp.getInventory().getItem(k)));
 					var myD = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp);
-					boolean myUlt = com.carlostm2.rpgmod.spell.Spells.ultimateOf(com.carlostm2.rpgmod.rpg.RpgClass.GUERRIER) != null
-							&& com.carlostm2.rpgmod.spell.SpellEngine.unlocked(fp, com.carlostm2.rpgmod.spell.Spells.ultimateOf(com.carlostm2.rpgmod.rpg.RpgClass.GUERRIER));
-					RpgMod.LOGGER.info("SELFTEST myriade : éligible avant {} / après {}, quête {}, élément bloqué {}, forgé {}, forme {}, classe {}, ultime {}",
-							myBefore, myElig, myStage, myBlocks, myForged, myForm, myD.clazz().map(c -> c.id).orElse("-"), myUlt);
-					if (myBefore || !myElig || myStage != 1 || !myBlocks || !myForged || myForm != 0 || myUlt)
+					// Ultime d'une forme non tenue (Lancier alors qu'on tient le Katana) : refusé.
+					boolean myUlt = com.carlostm2.rpgmod.spell.Spells.ultimateOf(com.carlostm2.rpgmod.rpg.RpgClass.LANCIER) != null
+							&& com.carlostm2.rpgmod.spell.SpellEngine.unlocked(fp, com.carlostm2.rpgmod.spell.Spells.ultimateOf(com.carlostm2.rpgmod.rpg.RpgClass.LANCIER));
+					RpgMod.LOGGER.info("SELFTEST myriade : éligible avant {} / après {}, quête {}, élément bloqué {}, forgé {}, forme {} ({} formes), classe {}, ultime d'une autre forme {}",
+							myBefore, myElig, myStage, myBlocks, myForged, myForm, myForms, myD.clazz().map(c -> c.id).orElse("-"), myUlt);
+					if (myBefore || !myElig || myStage != 1 || !myBlocks || !myForged || myForm != 0 || myUlt || myForms != 2)
 						RpgMod.LOGGER.error("SELFTEST ERREUR myriade");
 					myT.setAttached(com.carlostm2.rpgmod.rpg.Myriade.IS, false);
 					myT.setAttached(com.carlostm2.rpgmod.rpg.Myriade.TESTED, 0);
+					myT.setAttached(com.carlostm2.rpgmod.rpg.Myriade.FORMS, new java.util.ArrayList<>());
 					myW.setAttached(com.carlostm2.rpgmod.rpg.Myriade.OWNER, "");
 					myT.setAttached(com.carlostm2.rpgmod.prof.Professions.DATA, myProf);
 					fp.getInventory().clearContent();
