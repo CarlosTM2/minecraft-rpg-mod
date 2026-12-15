@@ -38,6 +38,7 @@ public final class Spells {
 		MecanicienSpells.register();
 		com.carlostm2.rpgmod.spell.kit.HighSpells.register();
 		com.carlostm2.rpgmod.spell.kit.UtilitySpells.register();
+		com.carlostm2.rpgmod.spell.kit.HiddenSpells.register();
 	}
 
 	/**
@@ -65,7 +66,8 @@ public final class Spells {
 	/** Sorts de base de la classe (sans l'ultime), par niveau. */
 	public static List<Spell> of(RpgClass clazz) {
 		List<Spell> out = new ArrayList<>();
-		for (Spell s : ALL.values()) if (s.clazz() == clazz && !s.ultimate()) out.add(s);
+		for (Spell s : ALL.values())
+			if (s.clazz() == clazz && !s.ultimate() && !com.carlostm2.rpgmod.spell.kit.HiddenSpells.is(s.id())) out.add(s);
 		out.sort(Comparator.comparingInt(Spell::level));
 		return out;
 	}

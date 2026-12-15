@@ -590,6 +590,18 @@ public final class SelfTest {
 							myBefore, myElig, myStage, myBlocks, myForged, myForm, myForms, myD.clazz().map(c -> c.id).orElse("-"), myUlt);
 					if (myBefore || !myElig || myStage != 1 || !myBlocks || !myForged || myForm != 0 || myUlt || myForms != 2)
 						RpgMod.LOGGER.error("SELFTEST ERREUR myriade");
+					var hidS = com.carlostm2.rpgmod.spell.Spells.get("guerrier/fente_dimensionnelle");
+					boolean hidMyr = hidS != null && !com.carlostm2.rpgmod.spell.SpellEngine.unlocked(fp, hidS);
+					myT.setAttached(com.carlostm2.rpgmod.rpg.Myriade.IS, false);
+					com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp).withClass("guerrier").withProgress(200, 0, 0));
+					boolean hidNo = hidS != null && !com.carlostm2.rpgmod.spell.SpellEngine.unlocked(fp, hidS);
+					com.carlostm2.rpgmod.rpg.RpgAttachments.setAwakening(fp, com.carlostm2.rpgmod.rpg.Awakening.BRETTEUR_DIMENSIONNEL.id());
+					boolean hidYes = hidS != null && com.carlostm2.rpgmod.spell.SpellEngine.unlocked(fp, hidS);
+					com.carlostm2.rpgmod.rpg.RpgAttachments.setAwakening(fp, null);
+					int hidN = com.carlostm2.rpgmod.spell.kit.HiddenSpells.OWNER.size();
+					boolean hidTree = com.carlostm2.rpgmod.spell.Spells.of(com.carlostm2.rpgmod.rpg.RpgClass.GUERRIER).contains(hidS);
+					RpgMod.LOGGER.info("SELFTEST sorts cachés : {} sorts, Myriade niv 55 bloqué {}, sans Éveil bloqué {}, avec Éveil {}, dans l'arbre {}", hidN, hidMyr, hidNo, hidYes, hidTree);
+					if (hidN != 24 || !hidMyr || !hidNo || !hidYes || hidTree) RpgMod.LOGGER.error("SELFTEST ERREUR sorts cachés");
 					myT.setAttached(com.carlostm2.rpgmod.rpg.Myriade.IS, false);
 					myT.setAttached(com.carlostm2.rpgmod.rpg.Myriade.TESTED, 0);
 					myT.setAttached(com.carlostm2.rpgmod.rpg.Myriade.FORMS, new java.util.ArrayList<>());

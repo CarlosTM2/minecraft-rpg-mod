@@ -273,6 +273,16 @@ public class RpgMenuScreen extends Screen {
 			}).bounds(pos[0], pos[1], 30, 30).build());
 			nodes.add(new Node(s.level(), s, null, b));
 		}
+		// Sorts d'Éveil caché : visibles seulement pour leur porteur (ou Myriade).
+		int hj = utils.size();
+		for (Spell s : com.carlostm2.rpgmod.spell.kit.HiddenSpells.of(c)) {
+			if (!myr && !com.carlostm2.rpgmod.spell.kit.HiddenSpells.owns(p, s)) continue;
+			int[] pos = utilPos(hj++);
+			Button b = addRenderableWidget(Button.builder(Component.empty(), btn -> {
+				if (SpellEngine.unlocked(p, s)) selected = s;
+			}).bounds(pos[0], pos[1], 30, 30).build());
+			nodes.add(new Node(s.level(), s, null, b));
+		}
 		for (int i = 0; i < SpellData.ULT_SLOT; i++) {
 			final int slot = i;
 			Button b = addRenderableWidget(Button.builder(Component.empty(), btn -> {
