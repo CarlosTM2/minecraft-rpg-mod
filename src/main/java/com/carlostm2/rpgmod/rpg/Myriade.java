@@ -41,23 +41,20 @@ import net.minecraft.world.level.block.AnvilBlock;
  * en 15 s = état Myriade (prochain sort sans recharge), recharge 30 s.
  */
 public final class Myriade {
-	public static final String WEAPON_NAME = "Arme de Myriade";
-	public static final int SPELL_CAP = 60, ECLATS = 4, FORGERON_LEVEL = 30;
+	public static final String WEAPON_NAME = "Shinra Tengen";
+	public static final int ECLATS = 4, FORGERON_LEVEL = 30;
 	public static final List<Element> BASE = List.of(Element.FEU, Element.EAU, Element.VENT, Element.TERRE, Element.FOUDRE, Element.LUMIERE, Element.OMBRE);
 	
 	/** 1 = joueur Myriade. */
 	public static final AttachmentType<Boolean> IS = AttachmentRegistry.create(RpgMod.id("myriade"),
-			b -> b.persistent(Codec.BOOL).initializer(() -> false).copyOnDeath());
+			b -> b.persistent(Codec.BOOL).initializer(() -> false).copyOnDeath()
+					.syncWith(net.minecraft.network.codec.ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
 	/** Étape de la quête (0 = aucune, 1 = éclats, 2 = forge). */
 	public static final AttachmentType<Integer> STAGE = AttachmentRegistry.create(RpgMod.id("myriade_quete"),
 			b -> b.persistent(Codec.INT).initializer(() -> 0).copyOnDeath());
 	/** Formes choisies (noms de WeaponKind), 4 au maximum ; la première est la forme de base (Épée ou Katana). */
 	public static final AttachmentType<List<String>> FORMS = AttachmentRegistry.create(RpgMod.id("myriade_formes"),
 			b -> b.persistent(Codec.STRING.listOf()).initializer(ArrayList::new).copyOnDeath());
-	/** Début de la quête (millisecondes) : passé {@link #QUEST_HOURS} h, elle disparaît sans bruit. */
-	public static final AttachmentType<Long> STARTED = AttachmentRegistry.create(RpgMod.id("myriade_debut"),
-			b -> b.persistent(Codec.LONG).initializer(() -> 0L).copyOnDeath());
-	public static final int QUEST_HOURS = 72;
 	public static final AttachmentType<Integer> SHARDS = AttachmentRegistry.create(RpgMod.id("myriade_eclats"),
 			b -> b.persistent(Codec.INT).initializer(() -> 0).copyOnDeath());
 	/** Éléments essayés avec un fragment (bits dans l'ordre de BASE). */
@@ -117,8 +114,7 @@ public final class Myriade {
 				boolean o = eligible(p);
 				if (o != ((AttachmentTarget) p).getAttachedOrElse(OFFER, false)) ((AttachmentTarget) p).setAttached(OFFER, o);
 				if (is(p)) grow(p);
-				if (stage(p) > 0 && (!owner(p).isEmpty()
-						|| System.currentTimeMillis() - ((AttachmentTarget) p).getAttachedOrElse(STARTED, 0L) > QUEST_HOURS * 3_600_000L)) cancel(p);
+				if (stage(p) > 0 && !owner(p).isEmpty()) cancel(p);
 			}
 		});
 	}
@@ -163,7 +159,6 @@ public final class Myriade {
 	public static void refuse(ServerPlayer p) {
 		if (!eligible(p)) return;
 		((AttachmentTarget) p).setAttached(STAGE, 1);
-		((AttachmentTarget) p).setAttached(STARTED, System.currentTimeMillis());
 		((AttachmentTarget) p).setAttached(OFFER, false);
 		p.sendSystemMessage(Component.literal("Tu refuses tous les éléments. Une voix murmure : « Celui qui ne choisit rien peut tout devenir. "
 				+ "Rapporte-moi " + ECLATS + " Éclats de forme, arrachés aux champions et aux boss. »").withStyle(ChatFormatting.LIGHT_PURPLE));
@@ -189,7 +184,7 @@ public final class Myriade {
 		}
 	}
 
-	/** Quête prise par un autre ou pas finie à temps : elle disparaît sans bruit. */
+	/** Quête prise par un autre joueur : elle disparaît sans bruit (pas de limite de temps). */
 	private static void cancel(ServerPlayer p) {
 		((AttachmentTarget) p).setAttached(STAGE, 0);
 		((AttachmentTarget) p).setAttached(SHARDS, 0);
@@ -333,12 +328,10 @@ public final class Myriade {
 		return STATE.remove(p.getUUID());
 	}
 
-	/** Sorts au choix parmi les classes des 4 formes (jusqu'au niveau 60) ; ultime : celui de la forme tenue. */
+	/** Sorts au choix dans toutes les classes, débloqués au fil des niveaux ; ultime : celui de la forme tenue. */
 	public static boolean spellAllowed(Player p, RpgData d, com.carlostm2.rpgmod.spell.Spell s) {
 		if (s.ultimate()) return d.clazz().orElse(null) == s.clazz() && d.level() >= s.level();
-		if (s.level() > Math.min(SPELL_CAP, d.level())) return false;
-		for (WeaponKind k : forms(p)) if (k.clazz == s.clazz()) return true;
-		return false;
+		return s.level() <= d.level();
 	}
 
 	/** L'arme suit le niveau du joueur. */

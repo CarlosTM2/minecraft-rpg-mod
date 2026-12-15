@@ -228,9 +228,22 @@ public class RpgMenuScreen extends Screen {
 		ClientPlayNetworking.send(new AllocateStatPayload(stat, amount));
 	}
 
+	/** Myriade : classe dont on parcourt l'arbre de sorts (tous les sorts du jeu sont au choix). */
+	private static RpgClass myriadeView;
+
 	private void initSpells(Player p, RpgData d) {
 		RpgClass c = d.clazz().orElse(null);
 		if (c == null) return;
+		boolean myr = com.carlostm2.rpgmod.rpg.Myriade.is(p);
+		if (myr) {
+			if (myriadeView == null) myriadeView = c;
+			c = myriadeView;
+			addRenderableWidget(Button.builder(Component.literal("◀ " + c.displayName + " ▶").withStyle(ChatFormatting.LIGHT_PURPLE), btn -> {
+				RpgClass[] all = RpgClass.values();
+				myriadeView = all[(myriadeView.ordinal() + 1) % all.length];
+				rebuildWidgets();
+			}).bounds(left + 268, top + 26, 124, 16).build());
+		}
 		List<Spell> spells = Spells.of(c);
 		List<FutureSpells.Entry> future = FutureSpells.of(c);
 		for (int i = 0; i < TREE_LEVELS.length; i++) {
@@ -239,7 +252,7 @@ public class RpgMenuScreen extends Screen {
 			FutureSpells.Entry f = s != null ? null : future.stream().filter(x -> x.level() == level).findFirst().orElse(null);
 			int[] pos = nodePos(i);
 			Button b = addRenderableWidget(Button.builder(Component.empty(), btn -> {
-				if (s != null && !s.ultimate() && SpellEngine.unlocked(d, s)) selected = s;
+				if (s != null && !s.ultimate() && (myr ? SpellEngine.unlocked(p, s) : SpellEngine.unlocked(d, s))) selected = s;
 			}).bounds(pos[0], pos[1], 30, 30).build());
 			nodes.add(new Node(level, s, f, b));
 		}
@@ -256,7 +269,7 @@ public class RpgMenuScreen extends Screen {
 			Spell s = utils.get(j);
 			int[] pos = utilPos(j);
 			Button b = addRenderableWidget(Button.builder(Component.empty(), btn -> {
-				if (SpellEngine.unlocked(d, s)) selected = s;
+				if (myr ? SpellEngine.unlocked(p, s) : SpellEngine.unlocked(d, s)) selected = s;
 			}).bounds(pos[0], pos[1], 30, 30).build());
 			nodes.add(new Node(s.level(), s, null, b));
 		}
