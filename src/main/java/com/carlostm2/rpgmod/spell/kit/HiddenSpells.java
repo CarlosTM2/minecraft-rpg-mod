@@ -229,7 +229,7 @@ public final class HiddenSpells {
 						c.damage(e, 1f);
 						Effects.apply(e, Fx.VULNERABLE, 120, 0.2, c.p);
 					}
-					c.line(ParticleTypes.DRAGON_BREATH, c.eye(), c.eye().add(c.look().scale(18)), 0.3);
+					c.line(ParticleTypes.WITCH, c.eye(), c.eye().add(c.look().scale(18)), 0.3);
 					c.sound(SoundEvents.BEACON_ACTIVATE, 1f, 0.5f);
 					return line.isEmpty() ? Spell.Result.FAIL : Spell.Result.CAST;
 				});
