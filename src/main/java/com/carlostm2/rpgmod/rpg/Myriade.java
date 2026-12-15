@@ -209,7 +209,7 @@ public final class Myriade {
 		RpgData d = RpgAttachments.get(p).withStatsRefunded();
 		RpgAttachments.set(p, d.withClass(DEFAULT_FORMS.get(0).clazz.id));
 		ItemStack w0 = weapon(p, DEFAULT_FORMS, 0);
-		if (!p.getInventory().add(w0)) p.drop(w0, false);
+		if (!p.getInventory().add(w0)) p.spawnAtLocation(p.level(), w0);
 		StatEffects.apply(p);
 		com.carlostm2.rpgmod.spell.SpellEngine.autofill(p);
 		p.level().sendParticles(net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING, p.getX(), p.getY() + 1, p.getZ(), 60, 0.6, 1, 0.6, 0.4);
