@@ -10,6 +10,8 @@ public enum Fx {
 	DAMAGE_BUFF,
 	/** Une 2e source de bonus de dégâts (Concentration). */
 	DAMAGE_BUFF_2,
+	/** Myriade : bonus de dégâts de Mille Techniques. */
+	MILLE_TECHNIQUES,
 	/** Reçoit +valeur de dégâts (Brise-armure). */
 	VULNERABLE,
 	/** Dégâts reçus de face réduits de moitié. */

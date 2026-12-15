@@ -980,5 +980,14 @@
   "item.rpgmod.kusarigama_stellaire": "Stellar Kusarigama",
   "item.rpgmod.kusarigama_temporel": "Temporal Kusarigama",
   "item.rpgmod.kusarigama_eclipse": "Eclipse Kusarigama",
-  "item.rpgmod.kusarigama_divin": "Divine Kusarigama"
+  "item.rpgmod.kusarigama_divin": "Divine Kusarigama",
+  "item.rpgmod.fragment_feu": "Elemental Fragment: Fire",
+  "item.rpgmod.fragment_eau": "Elemental Fragment: Water",
+  "item.rpgmod.fragment_vent": "Elemental Fragment: Wind",
+  "item.rpgmod.fragment_terre": "Elemental Fragment: Earth",
+  "item.rpgmod.fragment_foudre": "Elemental Fragment: Lightning",
+  "item.rpgmod.fragment_lumiere": "Elemental Fragment: Light",
+  "item.rpgmod.fragment_ombre": "Elemental Fragment: Shadow",
+  "item.rpgmod.eclat_de_forme": "Shard of Form",
+  "item.rpgmod.noyau_de_myriade": "Myriad Core"
 }

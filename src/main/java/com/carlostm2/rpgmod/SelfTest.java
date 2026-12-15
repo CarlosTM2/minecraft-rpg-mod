@@ -560,6 +560,39 @@ public final class SelfTest {
 						&& com.carlostm2.rpgmod.item.Jewel.Gem.JASPE.stat == com.carlostm2.rpgmod.rpg.Stat.DEXTERITE;
 				RpgMod.LOGGER.info("SELFTEST nouveaux objets : {} outils de métier, panoplies et jaspe {}", nouveauxOutils, nouveauxSets);
 				if (nouveauxOutils != 24 || !nouveauxSets) RpgMod.LOGGER.error("SELFTEST ERREUR nouveaux objets");
+				{
+					var myT = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) fp;
+					var myW = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) level.getServer().overworld();
+					var myProf = com.carlostm2.rpgmod.prof.Professions.get(fp);
+					var myData = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp);
+					com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, myData.withClass("guerrier").withProgress(55, 0, 0));
+					com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, null);
+					boolean myBefore = com.carlostm2.rpgmod.rpg.Myriade.eligible(fp);
+					com.carlostm2.rpgmod.prof.Professions.addXp(fp, com.carlostm2.rpgmod.prof.Profession.FORGERON, 50_000_000);
+					myT.setAttached(com.carlostm2.rpgmod.rpg.Myriade.TESTED, 127);
+					boolean myElig = com.carlostm2.rpgmod.rpg.Myriade.eligible(fp);
+					com.carlostm2.rpgmod.rpg.Myriade.refuse(fp);
+					int myStage = com.carlostm2.rpgmod.rpg.Myriade.stage(fp);
+					boolean myBlocks = com.carlostm2.rpgmod.rpg.Myriade.blocksElement(fp);
+					myT.setAttached(com.carlostm2.rpgmod.rpg.Myriade.STAGE, 2);
+					boolean myForged = com.carlostm2.rpgmod.rpg.Myriade.forge(fp) && com.carlostm2.rpgmod.rpg.Myriade.is(fp);
+					int myForm = -1;
+					for (int k = 0; k < fp.getInventory().getContainerSize(); k++)
+						myForm = Math.max(myForm, com.carlostm2.rpgmod.rpg.Myriade.formIndex(fp.getInventory().getItem(k)));
+					var myD = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp);
+					boolean myUlt = com.carlostm2.rpgmod.spell.Spells.ultimateOf(com.carlostm2.rpgmod.rpg.RpgClass.GUERRIER) != null
+							&& com.carlostm2.rpgmod.spell.SpellEngine.unlocked(fp, com.carlostm2.rpgmod.spell.Spells.ultimateOf(com.carlostm2.rpgmod.rpg.RpgClass.GUERRIER));
+					RpgMod.LOGGER.info("SELFTEST myriade : éligible avant {} / après {}, quête {}, élément bloqué {}, forgé {}, forme {}, classe {}, ultime {}",
+							myBefore, myElig, myStage, myBlocks, myForged, myForm, myD.clazz().map(c -> c.id).orElse("-"), myUlt);
+					if (myBefore || !myElig || myStage != 1 || !myBlocks || !myForged || myForm != 0 || myUlt)
+						RpgMod.LOGGER.error("SELFTEST ERREUR myriade");
+					myT.setAttached(com.carlostm2.rpgmod.rpg.Myriade.IS, false);
+					myT.setAttached(com.carlostm2.rpgmod.rpg.Myriade.TESTED, 0);
+					myW.setAttached(com.carlostm2.rpgmod.rpg.Myriade.OWNER, "");
+					myT.setAttached(com.carlostm2.rpgmod.prof.Professions.DATA, myProf);
+					fp.getInventory().clearContent();
+					com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, hSaved);
+				}
 				RpgMod.LOGGER.info("SELFTEST spécialité : élément choisi x{}, autre élément x{}, 2e élément x{}, deux éléments {}, 2e effacé avec le 1er {}",
 						specOwn, specOther, specSecond, bothEls, secondCleared);
 				if (specOwn != 10 || specOther != 0 || specSecond != 5 || !bothEls || !secondCleared)

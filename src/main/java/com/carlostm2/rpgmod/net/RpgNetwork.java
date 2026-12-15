@@ -55,6 +55,10 @@ public final class RpgNetwork {
 
 	private static void chooseElement(ServerPlayer player, String id) {
 		RpgData d = RpgAttachments.get(player);
+		if (com.carlostm2.rpgmod.rpg.Myriade.blocksElement(player)) {
+			player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Tu as refusé tous les éléments.").withStyle(ChatFormatting.RED));
+			return;
+		}
 		com.carlostm2.rpgmod.rpg.Element e = com.carlostm2.rpgmod.rpg.Element.byId(id).orElse(null);
 		if (e == null || !d.hasClass() || d.level() < com.carlostm2.rpgmod.rpg.Element.UNLOCK_LEVEL) return;
 		if (RpgAttachments.element(player).orElse(null) == e) return;
@@ -144,6 +148,7 @@ public final class RpgNetwork {
 				if (err != null) p.sendOverlayMessage(net.minecraft.network.chat.Component.literal(err).withStyle(net.minecraft.ChatFormatting.RED));
 			}
 			case "talent_reset" -> com.carlostm2.rpgmod.rpg.Talents.reset(p);
+			case "myriade_refuse" -> com.carlostm2.rpgmod.rpg.Myriade.refuse(p);
 			case "ah_open" -> com.carlostm2.rpgmod.social.AuctionHouse.send(p);
 			case "ah_buy", "ah_cancel" -> {
 				String err = kind.equals("ah_buy") ? com.carlostm2.rpgmod.social.AuctionHouse.buy(p, arg) : com.carlostm2.rpgmod.social.AuctionHouse.cancel(p, arg);

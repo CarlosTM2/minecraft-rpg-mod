@@ -214,6 +214,12 @@ public class RpgMenuScreen extends Screen {
 			b.active = d.level() >= com.carlostm2.rpgmod.rpg.Element.UNLOCK_LEVEL;
 			elementButtons.add(b);
 		}
+		// Bouton caché : seulement pour qui remplit les conditions de Myriade (le serveur revérifie).
+		if (((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) player()).getAttachedOrElse(com.carlostm2.rpgmod.rpg.Myriade.OFFER, false))
+			addRenderableWidget(Button.builder(Component.literal("Refuser tous les éléments").withStyle(ChatFormatting.LIGHT_PURPLE), btn -> {
+				net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.carlostm2.rpgmod.net.ActionPayload("myriade_refuse", ""));
+				onClose();
+			}).bounds(left + 204, top + 234, 7 * 26 - 4, 16).build());
 	}
 
 	private final List<Button> elementButtons = new ArrayList<>();

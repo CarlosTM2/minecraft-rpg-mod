@@ -41,7 +41,8 @@ public final class Passives {
 		boolean spell = Caster.SPELL_DAMAGE.get();
 		boolean melee = !spell && src.getDirectEntity() == p;
 
-		float mult = 1f + (float) (Effects.value(p, Fx.DAMAGE_BUFF) + Effects.value(p, Fx.DAMAGE_BUFF_2));
+		float mult = 1f + (float) (Effects.value(p, Fx.DAMAGE_BUFF) + Effects.value(p, Fx.DAMAGE_BUFF_2)
+				+ Effects.value(p, Fx.MILLE_TECHNIQUES));
 
 		if (c == RpgClass.FAUCHEUR) mult += 0.02f * SpellEngine.spells(p).resource();
 
