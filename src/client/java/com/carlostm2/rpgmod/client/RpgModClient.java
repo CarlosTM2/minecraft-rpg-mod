@@ -21,6 +21,7 @@ public class RpgModClient implements ClientModInitializer {
 	private static int attackTimer = 3;
 	/** Sorts 1 à 5 puis ultime : R, G, V, B, N, H (modifiables dans les options). */
 	public static final KeyMapping[] SPELL_KEYS = new KeyMapping[6];
+	private static KeyMapping myriadeKey;
 	private static final int[] DEFAULT_KEYS = {InputConstants.KEY_R, InputConstants.KEY_G, InputConstants.KEY_V,
 			InputConstants.KEY_B, InputConstants.KEY_N, InputConstants.KEY_H};
 	private static final String[] DEFAULT_LABELS = {"R", "G", "V", "B", "N", "H"};
@@ -40,6 +41,7 @@ public class RpgModClient implements ClientModInitializer {
 			return net.minecraft.world.InteractionResult.SUCCESS;
 		});
 		statsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.rpgmod.stats", InputConstants.KEY_K, CATEGORY));
+		myriadeKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.rpgmod.myriade_ult", InputConstants.KEY_J, CATEGORY));
 		for (int i = 0; i < SPELL_KEYS.length; i++) {
 			String name = i == 5 ? "key.rpgmod.ultimate" : "key.rpgmod.spell" + (i + 1);
 			SPELL_KEYS[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping(name, DEFAULT_KEYS[i], CATEGORY));
@@ -82,6 +84,9 @@ public class RpgModClient implements ClientModInitializer {
 				attackTimer = 0;
 				ClientPlayNetworking.send(new com.carlostm2.rpgmod.net.BasicAttackPayload());
 			}
+			while (myriadeKey.consumeClick())
+				if (mc.player != null && com.carlostm2.rpgmod.rpg.Myriade.is(mc.player))
+					ClientPlayNetworking.send(new com.carlostm2.rpgmod.net.ActionPayload("myriade_ult", ""));
 			for (int i = 0; i < SPELL_KEYS.length; i++) {
 				while (SPELL_KEYS[i].consumeClick()) {
 					if (mc.player != null && RpgAttachments.get(mc.player).hasClass()) {

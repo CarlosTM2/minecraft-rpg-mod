@@ -39,6 +39,7 @@ public final class Spells {
 		com.carlostm2.rpgmod.spell.kit.HighSpells.register();
 		com.carlostm2.rpgmod.spell.kit.UtilitySpells.register();
 		com.carlostm2.rpgmod.spell.kit.HiddenSpells.register();
+		com.carlostm2.rpgmod.rpg.Myriade.registerUltimate();
 	}
 
 	/**

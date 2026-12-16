@@ -323,6 +323,71 @@ public final class Myriade {
 		}
 	}
 
+	/** Ultime de Myriade : « Mille Coups » (recharge 120 s). */
+	public static final int ULT_COOLDOWN = 20 * 120;
+	private static final java.util.Map<java.util.UUID, Long> ULT_READY = new java.util.HashMap<>();
+	public static com.carlostm2.rpgmod.spell.Spell MILLE_COUPS;
+
+	/** Déclaré avec les sorts (classe support : Guerrier, niveau 999 : jamais dans un arbre ni au choix). */
+	public static void registerUltimate() {
+		MILLE_COUPS = com.carlostm2.rpgmod.spell.Spells.add(RpgClass.GUERRIER, 999, "myriade_mille_coups", "Mille Coups", 0, 120, 40, false,
+				"Tu disparais : des dizaines d'entailles frappent la cible de tous côtés, puis un dernier coup géant.", c -> {
+					net.minecraft.world.entity.LivingEntity t = c.lookTarget(20);
+					if (t == null) {
+						var f = c.enemiesInFront(20, 0.5);
+						t = f.isEmpty() ? null : f.get(0);
+					}
+					if (t == null) return com.carlostm2.rpgmod.spell.Spell.Result.FAIL;
+					final net.minecraft.world.entity.LivingEntity target = t;
+					boolean state = consumeState(c.p);
+					float mult = state ? 1.5f : 1f;
+					c.p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.INVISIBILITY, 34, 0, false, false));
+					c.p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 34, 4, false, false));
+					c.burst(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, c.center(c.p), 30, 0.4, 0.05);
+					c.sound(net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT, 1f, 1.5f);
+					var rnd = c.p.getRandom();
+					// 15 entailles en 1,5 s, de tous les côtés.
+					com.carlostm2.rpgmod.spell.Tasks.repeat(2, 15, i -> {
+						if (!target.isAlive()) return false;
+						var mid = c.center(target);
+						var dir = new net.minecraft.world.phys.Vec3(rnd.nextGaussian(), rnd.nextGaussian() * 0.6, rnd.nextGaussian()).normalize().scale(1.6);
+						c.line(net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK, mid.add(dir), mid.subtract(dir), 0.8);
+						c.line(net.minecraft.core.particles.ParticleTypes.END_ROD, mid.add(dir), mid.subtract(dir), 0.3);
+						c.damage(target, 0.12f * mult);
+						c.soundAt(mid, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.2f + rnd.nextFloat() * 0.6f);
+						return true;
+					});
+					// Le dernier coup : derrière la cible.
+					com.carlostm2.rpgmod.spell.Tasks.later(32, () -> {
+						if (!c.p.isAlive()) return;
+						var behind = target.position().subtract(target.getLookAngle().multiply(1.6, 0, 1.6));
+						c.moveTo(behind);
+						if (target.isAlive()) c.damage(target, 1.6f * mult);
+						var mid = c.center(target);
+						c.line(net.minecraft.core.particles.ParticleTypes.END_ROD, mid.add(-3, 2, -3), mid.add(3, -1, 3), 0.15);
+						c.burst(net.minecraft.core.particles.ParticleTypes.EXPLOSION_EMITTER, mid, 1, 0, 0);
+						c.burst(net.minecraft.core.particles.ParticleTypes.EXPLOSION, mid, 4, 0.8, 0);
+						c.soundAt(mid, net.minecraft.sounds.SoundEvents.TRIDENT_THUNDER.value(), 1f, 1.4f);
+					});
+					return com.carlostm2.rpgmod.spell.Spell.Result.CAST;
+				});
+		com.carlostm2.rpgmod.spell.kit.HiddenSpells.EXCLUDED.add(MILLE_COUPS.id());
+	}
+
+	public static void ultimate(ServerPlayer p) {
+		if (!is(p) || MILLE_COUPS == null || forms(p).isEmpty()) return;
+		long now = p.level().getGameTime();
+		long ready = ULT_READY.getOrDefault(p.getUUID(), 0L);
+		if (now < ready) {
+			p.sendOverlayMessage(Component.literal("Mille Coups : encore " + (ready - now) / 20 + " s").withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		if (MILLE_COUPS.action().cast(new com.carlostm2.rpgmod.spell.Caster(p, MILLE_COUPS)) == com.carlostm2.rpgmod.spell.Spell.Result.CAST) {
+			ULT_READY.put(p.getUUID(), now + ULT_COOLDOWN);
+			p.sendOverlayMessage(Component.literal("Mille Coups !").withStyle(ChatFormatting.LIGHT_PURPLE));
+		} else p.sendOverlayMessage(Component.literal("Aucune cible.").withStyle(ChatFormatting.GRAY));
+	}
+
 	/** Consommé par le lancement d'un sort : vrai si l'état Myriade annule la recharge. */
 	public static boolean consumeState(ServerPlayer p) {
 		return STATE.remove(p.getUUID());

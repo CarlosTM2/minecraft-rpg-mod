@@ -149,6 +149,7 @@ public final class RpgNetwork {
 			}
 			case "talent_reset" -> com.carlostm2.rpgmod.rpg.Talents.reset(p);
 			case "myriade_refuse" -> com.carlostm2.rpgmod.rpg.Myriade.refuse(p);
+			case "myriade_ult" -> com.carlostm2.rpgmod.rpg.Myriade.ultimate(p);
 			case "ah_open" -> com.carlostm2.rpgmod.social.AuctionHouse.send(p);
 			case "ah_buy", "ah_cancel" -> {
 				String err = kind.equals("ah_buy") ? com.carlostm2.rpgmod.social.AuctionHouse.buy(p, arg) : com.carlostm2.rpgmod.social.AuctionHouse.cancel(p, arg);

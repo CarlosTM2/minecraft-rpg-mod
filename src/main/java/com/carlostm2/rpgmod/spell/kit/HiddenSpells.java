@@ -32,8 +32,11 @@ public final class HiddenSpells {
 	private HiddenSpells() {
 	}
 
+	/** Sorts jamais listés dans un arbre (ex. ultime de Myriade). */
+	public static final java.util.Set<String> EXCLUDED = new java.util.HashSet<>();
+
 	public static boolean is(String id) {
-		return OWNER.containsKey(id);
+		return OWNER.containsKey(id) || EXCLUDED.contains(id);
 	}
 
 	/** Le joueur a-t-il l'Éveil caché qui donne ce sort ? */
