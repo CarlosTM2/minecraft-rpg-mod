@@ -51,9 +51,72 @@ public final class InventoryShortcuts {
 				Screens.getWidgets(screen).add(b);
 			}
 			place(inv, buttons, side);
+			// Colonne d'actions à gauche (inventaire de survie) et fiche du personnage à droite.
+			List<Button> actions = new ArrayList<>();
+			List<net.minecraft.client.gui.components.StringWidget> info = new ArrayList<>();
+			if (!side) {
+				String[][] acts = {
+						{"⇅ Trier", "!trier", "Range ton inventaire (hors barre d'action) : regroupe et trie les objets"},
+						{"♟ Groupe", "rpg groupe", "Membres, inviter un joueur proche, exclure, quitter"},
+						{"⌂ Ville", "rpg ville", "Avancement de la ville proche et livraison"},
+						{"☀ Du jour", "rpg quotidien", "Tes 3 quêtes du jour"},
+						{"★ Semaine", "rpg hebdo", "Défis de la semaine"},
+						{"✚ Effets", "rpg effets", "Bonus et effets actifs"},
+						{"✉ Messages", "!notifs", "Les 50 dernières notifications (touche N)"}};
+				for (String[] a : acts) {
+					Button b = Button.builder(Component.literal(a[0]), btn -> {
+						if (a[1].equals("!notifs")) mc.gui.setScreen(new HistoryScreen());
+						else if (a[1].equals("!trier"))
+							net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.carlostm2.rpgmod.net.ActionPayload("trier_inventaire", ""));
+						else if (mc.player != null) {
+							mc.gui.setScreen(null);
+							mc.player.connection.sendCommand(a[1]);
+						}
+					}).bounds(0, 0, 70, H).tooltip(Tooltip.create(Component.literal(a[2]))).build();
+					actions.add(b);
+					Screens.getWidgets(screen).add(b);
+				}
+				for (int i = 0; i < 6; i++) {
+					var w = new net.minecraft.client.gui.components.StringWidget(0, 0, 100, 10, Component.empty(), mc.font);
+					info.add(w);
+					Screens.getWidgets(screen).add(w);
+				}
+			}
+			placeSides(mc, inv, actions, info);
 			// Le livre de recettes décale l'inventaire : on suit sa position.
-			ScreenEvents.afterTick(screen).register(s -> place(inv, buttons, side));
+			ScreenEvents.afterTick(screen).register(s -> {
+				place(inv, buttons, side);
+				placeSides(mc, inv, actions, info);
+			});
 		});
+	}
+
+	/** Actions à gauche de l'inventaire, fiche du personnage à droite (masquées si l'écran est trop étroit). */
+	private static void placeSides(Minecraft mc, AbstractContainerScreen<?> inv, List<Button> actions, List<net.minecraft.client.gui.components.StringWidget> info) {
+		if (actions.isEmpty()) return;
+		ContainerScreenAccessor a = (ContainerScreenAccessor) inv;
+		boolean room = a.rpgmod$left() >= 74;
+		for (int i = 0; i < actions.size(); i++) {
+			actions.get(i).setPosition(a.rpgmod$left() - 72, a.rpgmod$top() + i * (H + 2));
+			actions.get(i).visible = room;
+		}
+		var p = mc.player;
+		boolean right = room && mc.getWindow().getGuiScaledWidth() - (a.rpgmod$left() + 176) >= 104;
+		if (p == null) return;
+		var d = com.carlostm2.rpgmod.rpg.RpgAttachments.get(p);
+		String[] lines = {
+				"§6" + d.clazz().map(c -> c.displayName).orElse("Sans classe") + (com.carlostm2.rpgmod.rpg.Myriade.is(p) ? " §d(Myriade)" : ""),
+				"§fNiveau §e" + d.level(),
+				"§fÉlément §b" + com.carlostm2.rpgmod.rpg.RpgAttachments.element(p).map(e -> e.displayName).orElse("aucun"),
+				"§fPoints de stats §a" + d.points(),
+				"§fBourse §6" + com.carlostm2.rpgmod.item.Economy.format(com.carlostm2.rpgmod.item.Economy.purse(p)),
+				"§7Menu RPG : touche K"};
+		for (int i = 0; i < info.size(); i++) {
+			var w = info.get(i);
+			w.setMessage(Component.literal(lines[i]));
+			w.setPosition(a.rpgmod$left() + 176 + 4, a.rpgmod$top() + 4 + i * 12);
+			w.visible = right;
+		}
 	}
 
 	private static void place(AbstractContainerScreen<?> inv, List<Button> buttons, boolean side) {
