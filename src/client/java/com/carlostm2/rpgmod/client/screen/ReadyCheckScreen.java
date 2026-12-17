@@ -21,7 +21,7 @@ public class ReadyCheckScreen extends Screen {
 		super(Component.literal("Préparation du groupe"));
 	}
 
-	public static void init(){
+	public static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(ReadyCheckPayload.TYPE, (payload, ctx) -> ctx.client().execute(() -> {
 			Minecraft mc = Minecraft.getInstance();
 			if (payload.closed()) {
