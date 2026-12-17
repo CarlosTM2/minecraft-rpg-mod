@@ -77,8 +77,7 @@ public final class Quests {
 
 	// ------------------------------------------------------------------ filtres de victimes
 
-	@SafeVarargs
-	/** Donjons dont une clé de quête a été donnée et pas encore utilisée. */
+		/** Donjons dont une clé de quête a été donnée et pas encore utilisée. */
 	public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<java.util.List<String>> QUEST_KEYS =
 			net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(com.carlostm2.rpgmod.RpgMod.id("cles_de_quete"),
 					b -> b.persistent(com.mojang.serialization.Codec.STRING.listOf()).initializer(java.util.ArrayList::new).copyOnDeath());
@@ -93,6 +92,7 @@ public final class Quests {
 		if (k.remove(dungeon)) ((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) p).setAttached(QUEST_KEYS, k);
 	}
 
+	@SafeVarargs
 	private static Predicate<LivingEntity> types(EntityType<?>... types) {
 		Set<EntityType<?>> s = Set.of(types);
 		return e -> s.contains(e.getType());
