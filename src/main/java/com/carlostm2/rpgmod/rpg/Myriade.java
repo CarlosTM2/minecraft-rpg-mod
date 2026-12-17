@@ -58,6 +58,10 @@ public final class Myriade {
 	/** Élément gravé sur chaque forme (même ordre que FORMS ; "" = aucun). */
 	public static final AttachmentType<List<String>> FORM_ELEMENTS = AttachmentRegistry.create(RpgMod.id("myriade_runes"),
 			b -> b.persistent(Codec.STRING.listOf()).initializer(ArrayList::new).copyOnDeath());
+	/** Essai d'un élément avec un fragment : fin de l'essai (temps de jeu), 0 = aucun. */
+	public static final AttachmentType<Long> TRIAL = AttachmentRegistry.create(RpgMod.id("essai_element"),
+			b -> b.persistent(Codec.LONG).initializer(() -> 0L).copyOnDeath());
+	public static final int TRIAL_TICKS = 20 * 180;
 	public static final AttachmentType<Integer> SHARDS = AttachmentRegistry.create(RpgMod.id("myriade_eclats"),
 			b -> b.persistent(Codec.INT).initializer(() -> 0).copyOnDeath());
 	/** Éléments essayés avec un fragment (bits dans l'ordre de BASE). */
@@ -124,6 +128,7 @@ public final class Myriade {
 				boolean o = eligible(p);
 				if (o != ((AttachmentTarget) p).getAttachedOrElse(OFFER, false)) ((AttachmentTarget) p).setAttached(OFFER, o);
 				if (is(p)) grow(p);
+				endTrial(p, false);
 				if (stage(p) > 0 && !owner(p).isEmpty()) cancel(p);
 			}
 		});
@@ -148,7 +153,18 @@ public final class Myriade {
 	/** Conditions du bouton caché : niveau 50+, sans élément, Forgeron 30, 7 fragments essayés, Myriade libre. */
 	public static boolean eligible(ServerPlayer p) {
 		return !is(p) && stage(p) == 0 && owner(p).isEmpty() && RpgAttachments.get(p).level() >= Element.UNLOCK_LEVEL
-				&& RpgAttachments.element(p).isEmpty() && Professions.level(p, Profession.FORGERON) >= FORGERON_LEVEL && tested(p) >= BASE.size();
+				&& (RpgAttachments.element(p).isEmpty() || ((AttachmentTarget) p).getAttachedOrElse(TRIAL, 0L) > 0) && Professions.level(p, Profession.FORGERON) >= FORGERON_LEVEL && tested(p) >= BASE.size();
+	}
+
+	/** Termine l'essai d'élément quand il expire (ou tout de suite si {@code now}). */
+	public static void endTrial(ServerPlayer p, boolean now) {
+		var at = (AttachmentTarget) p;
+		long end = at.getAttachedOrElse(TRIAL, 0L);
+		if (end <= 0 || (!now && p.level().getGameTime() < end)) return;
+		at.setAttached(TRIAL, 0L);
+		RpgAttachments.setElement(p, null);
+		StatEffects.apply(p);
+		if (!now) p.sendSystemMessage(Component.literal("L'essai d'élément est terminé.").withStyle(ChatFormatting.GRAY));
 	}
 
 	/** Un joueur en quête (ou Myriade) ne peut plus choisir d'élément. */
@@ -160,14 +176,22 @@ public final class Myriade {
 		Element e = BASE.get(i);
 		var t = (AttachmentTarget) p;
 		t.setAttached(TESTED, t.getAttachedOrElse(TESTED, 0) | (1 << i));
-		Effects.apply(p, Fx.DAMAGE_BUFF_2, 20 * 60, 0.05, p);
-		p.sendSystemMessage(Component.literal("Tu goûtes à l'élément " + e.displayName + " : " + e.effect).withStyle(ChatFormatting.AQUA)
+		// Essai réel : sans élément choisi, on porte cet élément 3 minutes (sorts, bonus, spécialité).
+		var at = (AttachmentTarget) p;
+		boolean trial = at.getAttachedOrElse(TRIAL, 0L) > 0;
+		if (!is(p) && (RpgAttachments.element(p).isEmpty() || trial)) {
+			RpgAttachments.setElement(p, e);
+			at.setAttached(TRIAL, p.level().getGameTime() + TRIAL_TICKS);
+			StatEffects.apply(p);
+		} else Effects.apply(p, Fx.DAMAGE_BUFF_2, 20 * 60, 0.05, p);
+		p.sendSystemMessage(Component.literal("Tu essaies l'élément " + e.displayName + " pendant 3 min : " + e.effect).withStyle(ChatFormatting.AQUA)
 				.append(Component.literal(" (" + tested(p) + "/7 éléments essayés)").withStyle(ChatFormatting.GRAY)));
 	}
 
 	/** Action du bouton caché : on renonce à tous les éléments, la quête commence. */
 	public static void refuse(ServerPlayer p) {
 		if (!eligible(p)) return;
+		endTrial(p, true);
 		((AttachmentTarget) p).setAttached(STAGE, 1);
 		((AttachmentTarget) p).setAttached(OFFER, false);
 		p.sendSystemMessage(Component.literal("Tu refuses tous les éléments. Une voix murmure : « Celui qui ne choisit rien peut tout devenir. "

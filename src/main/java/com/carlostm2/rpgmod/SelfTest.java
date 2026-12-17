@@ -590,6 +590,16 @@ public final class SelfTest {
 							myBefore, myElig, myStage, myBlocks, myForged, myForm, myForms, myD.clazz().map(c -> c.id).orElse("-"), myUlt);
 					if (myBefore || !myElig || myStage != 1 || !myBlocks || !myForged || myForm != 0 || myUlt || myForms != 2)
 						RpgMod.LOGGER.error("SELFTEST ERREUR myriade");
+					com.carlostm2.rpgmod.rpg.RpgAttachments.setElement(fp, null);
+					fp.getInventory().add(new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.rpg.Myriade.FRAGMENTS.get(0)));
+					myT.setAttached(com.carlostm2.rpgmod.rpg.Myriade.IS, false);
+					fp.getInventory().getItem(fp.getInventory().findSlotMatchingItem(new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.rpg.Myriade.FRAGMENTS.get(0))))
+							.use(level, fp, net.minecraft.world.InteractionHand.MAIN_HAND);
+					boolean trialOn = com.carlostm2.rpgmod.rpg.RpgAttachments.element(fp).isPresent();
+					com.carlostm2.rpgmod.rpg.Myriade.endTrial(fp, true);
+					boolean trialOff = com.carlostm2.rpgmod.rpg.RpgAttachments.element(fp).isEmpty();
+					RpgMod.LOGGER.info("SELFTEST essai d'élément : actif {}, fini {}", trialOn, trialOff);
+					myT.setAttached(com.carlostm2.rpgmod.rpg.Myriade.IS, true);
 					var hidS = com.carlostm2.rpgmod.spell.Spells.get("guerrier/fente_dimensionnelle");
 					boolean hidMyr = hidS != null && !com.carlostm2.rpgmod.spell.SpellEngine.unlocked(fp, hidS);
 					myT.setAttached(com.carlostm2.rpgmod.rpg.Myriade.IS, false);

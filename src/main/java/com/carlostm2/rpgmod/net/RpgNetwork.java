@@ -55,6 +55,9 @@ public final class RpgNetwork {
 
 	private static void chooseElement(ServerPlayer player, String id) {
 		RpgData d = RpgAttachments.get(player);
+		// Un essai d'élément (fragment) en cours ne bloque pas le vrai choix.
+		com.carlostm2.rpgmod.rpg.Myriade.endTrial(player, true);
+		d = RpgAttachments.get(player);
 		if (com.carlostm2.rpgmod.rpg.Myriade.blocksElement(player)) {
 			player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Tu as refusé tous les éléments.").withStyle(ChatFormatting.RED));
 			return;

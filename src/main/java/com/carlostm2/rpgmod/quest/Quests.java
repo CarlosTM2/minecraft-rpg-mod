@@ -78,6 +78,21 @@ public final class Quests {
 	// ------------------------------------------------------------------ filtres de victimes
 
 	@SafeVarargs
+	/** Donjons dont une clé de quête a été donnée et pas encore utilisée. */
+	public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<java.util.List<String>> QUEST_KEYS =
+			net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(com.carlostm2.rpgmod.RpgMod.id("cles_de_quete"),
+					b -> b.persistent(com.mojang.serialization.Codec.STRING.listOf()).initializer(java.util.ArrayList::new).copyOnDeath());
+
+	public static java.util.List<String> questKeys(Player p) {
+		return ((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) p).getAttachedOrElse(QUEST_KEYS, java.util.List.of());
+	}
+
+	/** Une clé de ce donjon vient d'être utilisée : la quête pourra en redonner une. */
+	public static void keyUsed(Player p, String dungeon) {
+		java.util.List<String> k = new java.util.ArrayList<>(questKeys(p));
+		if (k.remove(dungeon)) ((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) p).setAttached(QUEST_KEYS, k);
+	}
+
 	private static Predicate<LivingEntity> types(EntityType<?>... types) {
 		Set<EntityType<?>> s = Set.of(types);
 		return e -> s.contains(e.getType());
@@ -381,8 +396,14 @@ public final class Quests {
 				say(p, q.giver() + " : " + q.intro(), ChatFormatting.YELLOW);
 				// Les quêtes de donjon donnent leur clé tout de suite.
 				for (Quest.Objective o : q.objectives()) {
-					if (o.type() == Quest.Type.DUNGEON && Crafting.count(p, Dungeons.keyStack(o.dungeon()).getItem()) == 0) {
+					// Une seule clé de quête à la fois : rangée dans un coffre ou après un abandon, elle n'est pas redonnée.
+					// Elle redevient disponible une fois utilisée (échec réel : on peut retenter).
+					if (o.type() == Quest.Type.DUNGEON && Crafting.count(p, Dungeons.keyStack(o.dungeon()).getItem()) == 0
+							&& !questKeys(p).contains(o.dungeon())) {
 						give(p, Dungeons.keyStack(o.dungeon()));
+						java.util.List<String> k = new java.util.ArrayList<>(questKeys(p));
+						k.add(o.dungeon());
+						((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) p).setAttached(QUEST_KEYS, k);
 					}
 				}
 				p.level().playSound(null, p.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1f, 1f);
