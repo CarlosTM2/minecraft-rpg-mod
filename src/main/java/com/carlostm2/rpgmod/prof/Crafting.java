@@ -57,7 +57,7 @@ public final class Crafting {
 			return;
 		}
 		if ("lanterne_de_mineur".equals(r.id()) && com.carlostm2.rpgmod.title.Titles.data(p).counter("plan_lanterne") == 0) {
-			fail(p, "Plan requis : termine la Mine abandonnée pour l'apprendre.");
+			fail(p, "Plan verrouillé. Provenance : coffre du boss de la Mine abandonnée (donjon). Termine-la pour l'apprendre.");
 			return;
 		}
 		int cap = com.carlostm2.rpgmod.kingdom.CityProgress.unlocked(p.level().getServer());
@@ -70,7 +70,17 @@ public final class Crafting {
 			return;
 		}
 		if (!hasAll(p, r)) {
-			fail(p, "Il manque des ingrédients.");
+			// Liste précise : quoi, combien (pour pouvoir le récolter soi-même ou l'acheter à un autre artisan).
+			StringBuilder sb = new StringBuilder("Il manque : ");
+			boolean first = true;
+			for (Recipe.Ingredient in : r.ingredients()) {
+				int have = count(p, in.item());
+				if (have >= in.count()) continue;
+				sb.append(first ? "" : ", ").append(in.count() - have).append(" × ")
+						.append(net.minecraft.network.chat.Component.translatable(in.item().getDescriptionId()).getString());
+				first = false;
+			}
+			fail(p, sb.append(".").toString());
 			return;
 		}
 		Inventory inv = p.getInventory();
