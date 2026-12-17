@@ -232,6 +232,10 @@ public final class RpgCommands {
 													IntegerArgumentType.getInteger(ctx, "forme"), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "element"));
 											return 1;
 										}))))
+								.then(Commands.literal("formes").executes(ctx -> {
+									com.carlostm2.rpgmod.rpg.Myriade.offerForms(ctx.getSource().getPlayerOrException());
+									return 1;
+								}))
 								.then(Commands.literal("runes").executes(ctx -> {
 									com.carlostm2.rpgmod.rpg.Myriade.offerRunes(ctx.getSource().getPlayerOrException());
 									return 1;

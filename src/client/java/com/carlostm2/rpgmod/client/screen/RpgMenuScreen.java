@@ -38,7 +38,7 @@ import java.util.List;
 public class RpgMenuScreen extends Screen {
 	public enum Tab {
 		PERSONNAGE("Personnage", 0), SORTS("Sorts", 0), TALENTS("Talents", 0), EQUIPEMENT("Équipement", 0), TITRES("Titres", 0), CARTES("Cartes", 0), CARNET("Carnet", 0),
-		METIERS("Métiers", 1), MARCHAND("Marchand", 1), QUETES("Quêtes", 1), ROYAUMES("Royaumes", 1), GUILDE("Guilde", 1), VENTES("Ventes", 1), BANQUE("Banque", 1);
+		METIERS("Métiers", 1), MARCHAND("Marchand", 1), QUETES("Quêtes", 1), ROYAUMES("Royaumes", 1), GUILDE("Guilde", 1), VENTES("Ventes", 1), BANQUE("Banque", 1), RACCOURCIS("Raccourcis", 1);
 
 		final String label;
 		/** 0 = onglets au-dessus du panneau (le personnage), 1 = en dessous (le monde). */
@@ -164,6 +164,7 @@ public class RpgMenuScreen extends Screen {
 			case CARNET -> carnet.init(left, top, W, this::addRenderableWidget, this::rebuildWidgets);
 			case GUILDE -> SocialTabs.initGuild();
 			case BANQUE -> SocialTabs.initBank(left, top, W, this::addRenderableWidget);
+			case RACCOURCIS -> initShortcuts(p);
 			case VENTES -> SocialTabs.initAuctions(left, top, W, this::addRenderableWidget, this::rebuildWidgets);
 			case EQUIPEMENT -> initEquipment();
 			case METIERS -> professions.init(left, top, W, p, this::addRenderableWidget, this::rebuildWidgets);
@@ -177,6 +178,35 @@ public class RpgMenuScreen extends Screen {
 	}
 
 	private final List<Button> jewelButtons = new ArrayList<>();
+
+	/** Raccourcis : tout ce qui passait par des commandes, en boutons (la réponse s'affiche à l'écran). */
+	private void initShortcuts(Player p) {
+		java.util.List<String[]> b = new java.util.ArrayList<>(java.util.List.of(
+				new String[]{"⌂ Ma ville", "rpg ville", "Niveau, commandes et paliers de la ville proche"},
+				new String[]{"⇪ Livrer à la ville", "rpg ville livrer", "Donne tes matériaux et blocs pour la construction en cours"},
+				new String[]{"☀ Quêtes du jour", "rpg quotidien", "Tes 3 tâches du jour"},
+				new String[]{"★ Défis de la semaine", "rpg hebdo", "Défis hebdomadaires et récompenses"},
+				new String[]{"≡ Classement", "rpg classement", "Les meilleurs joueurs du serveur"},
+				new String[]{"✚ Mes effets", "rpg effets", "Bonus et effets actifs"},
+				new String[]{"⚔ Titan", "rpg titan", "Prochain Titan et ta participation"},
+				new String[]{"⇦ Quitter le donjon", "rpg quitter", "Sortir du donjon, du raid ou de la Tour"}));
+		if (com.carlostm2.rpgmod.rpg.Myriade.is(p)) {
+			b.add(new String[]{"✦ Formes de Myriade", "rpg myriade formes", "Choisir tes formes"});
+			b.add(new String[]{"✦ Runes d'élément", "rpg myriade runes", "Graver un élément sur chaque forme"});
+		}
+		int bw = (W - 40) / 2;
+		for (int i = 0; i < b.size(); i++) {
+			String[] it = b.get(i);
+			Button btn = Button.builder(Component.literal(it[0]), x -> {
+				onClose();
+				if (minecraft != null && minecraft.player != null) minecraft.player.connection.sendCommand(it[1]);
+			}).bounds(left + 14 + (i % 2) * (bw + 12), top + 30 + (i / 2) * 26, bw, 20).build();
+			btn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(it[2])));
+			addRenderableWidget(btn);
+		}
+		addRenderableWidget(Button.builder(Component.literal("✉ Notifications récentes (N)"), x -> minecraft.gui.setScreen(new HistoryScreen()))
+				.bounds(left + 14, top + 30 + ((b.size() + 1) / 2) * 26 + 6, W - 28, 20).build());
+	}
 
 	private void initEquipment() {
 		jewelButtons.clear();
