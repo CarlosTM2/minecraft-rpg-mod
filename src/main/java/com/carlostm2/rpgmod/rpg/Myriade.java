@@ -299,7 +299,9 @@ public final class Myriade {
 		if (!e.entityTags().contains(MASTER_TAG)) return;
 		for (String t : e.entityTags())
 			if (t.startsWith("owner:")) {
-				ServerPlayer p = e.level().getServer().getPlayerList().getPlayer(java.util.UUID.fromString(t.substring(6)));
+				java.util.UUID id = java.util.UUID.fromString(t.substring(6));
+				ServerPlayer p = e.level().getServer().getPlayerList().getPlayer(id);
+				if (p == null && e.level().getPlayerByUUID(id) instanceof ServerPlayer sp) p = sp;
 				if (p != null && stage(p) == 2) {
 					((AttachmentTarget) p).setAttached(STAGE, 3);
 					p.sendSystemMessage(Component.literal("« Tu as tenu face à mes quatre formes. Forge ton Noyau. » "
