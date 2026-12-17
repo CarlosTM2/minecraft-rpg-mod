@@ -182,6 +182,7 @@ public class RpgMenuScreen extends Screen {
 	/** Raccourcis : tout ce qui passait par des commandes, en boutons (la réponse s'affiche à l'écran). */
 	private void initShortcuts(Player p) {
 		java.util.List<String[]> b = new java.util.ArrayList<>(java.util.List.of(
+				new String[]{"♟ Mon groupe", "rpg groupe", "Membres, inviter un joueur proche, exclure, quitter"},
 				new String[]{"⌂ Ma ville", "rpg ville", "Niveau, commandes et paliers de la ville proche"},
 				new String[]{"⇪ Livrer à la ville", "rpg ville livrer", "Donne tes matériaux et blocs pour la construction en cours"},
 				new String[]{"☀ Quêtes du jour", "rpg quotidien", "Tes 3 tâches du jour"},

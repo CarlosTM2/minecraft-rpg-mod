@@ -31,7 +31,23 @@ public final class Ui {
 					b -> b.initializer(() -> 0L).syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG,
 							net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.targetOnly()));
 
+	private record Pending(MutableComponent body, List<UiPayload.Option> options, int[] color) {
+	}
+
+	private static final java.util.Map<ServerPlayer, Pending> PENDING = new java.util.LinkedHashMap<>();
+
+	/** Envoie les messages regroupés du tick. */
+	private static void flush() {
+		if (PENDING.isEmpty()) return;
+		for (var e : PENDING.entrySet())
+			if (!e.getKey().hasDisconnected())
+				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(e.getKey(), new UiPayload(e.getValue().body(), e.getValue().color()[0], e.getValue().options()));
+		PENDING.clear();
+	}
+
 	public static void init() {
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> flush());
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> PENDING.clear());
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (entity instanceof ServerPlayer p && taken > 0 && (source.getEntity() instanceof net.minecraft.world.entity.Mob
 					|| source.getEntity() instanceof net.minecraft.world.entity.player.Player && source.getEntity() != p))
@@ -51,11 +67,10 @@ public final class Ui {
 	/** Remplace {@code x.sendSystemMessage(c)} : un joueur reçoit une notification (ou une fenêtre s'il y a des choix). */
 	public static void say(Object to, Component c) {
 		if (to instanceof ServerPlayer p) {
-			List<UiPayload.Option> opts = new ArrayList<>();
-			MutableComponent body = Component.empty();
-			split(c, Style.EMPTY, opts, body);
-			int color = firstColor(c);
-			net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new UiPayload(opts.isEmpty() ? c : body, color, opts));
+			// Les messages envoyés au même joueur pendant le même tick sont regroupés en un seul panneau / une seule fenêtre.
+			Pending pd = PENDING.computeIfAbsent(p, k -> new Pending(Component.empty(), new ArrayList<>(), new int[]{firstColor(c)}));
+			if (!pd.body().getSiblings().isEmpty()) pd.body().append("\n");
+			split(c, Style.EMPTY, pd.options(), pd.body());
 			return;
 		}
 		if (to instanceof CommandSource cs) cs.sendSystemMessage(c);

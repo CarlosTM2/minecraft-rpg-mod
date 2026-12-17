@@ -182,19 +182,35 @@ public final class Parties {
 		leave(target);
 	}
 
+	/** Menu du groupe (fenêtre) : membres, niveaux, et boutons inviter / exclure / quitter. */
 	public static void list(ServerPlayer p) {
+		var server = p.level().getServer();
 		Party party = BY_PLAYER.get(p.getUUID());
-		if (party == null) {
-			msg(p, "Tu joues seul. Invite quelqu'un : accroupi + clic droit sur lui, ou /rpg groupe inviter <joueur>.", ChatFormatting.GRAY);
-			return;
+		List<com.carlostm2.rpgmod.net.UiPayload.Option> opts = new ArrayList<>();
+		net.minecraft.network.chat.MutableComponent text;
+		boolean leader = party == null || p.getUUID().equals(party.leader);
+		if (party == null) text = Component.literal("Tu joues seul.\nInvite un joueur proche avec les boutons ci-dessous.").withStyle(ChatFormatting.GRAY);
+		else {
+			text = Component.literal("Groupe (" + party.members.size() + "/" + MAX + ")\n").withStyle(ChatFormatting.GOLD);
+			for (UUID id : party.members) {
+				ServerPlayer m = server.getPlayerList().getPlayer(id);
+				text.append(Component.literal("• " + name(server, id) + (id.equals(party.leader) ? " (chef)" : "")
+						+ (m == null ? " — hors ligne" : " — niveau " + RpgAttachments.get(m).level()) + "\n")
+						.withStyle(m == null ? ChatFormatting.DARK_GRAY : ChatFormatting.WHITE));
+				if (leader && m != null && m != p) opts.add(new com.carlostm2.rpgmod.net.UiPayload.Option("Exclure " + m.getName().getString(),
+						"/rpg groupe exclure " + m.getName().getString(), "Retirer ce joueur du groupe"));
+			}
 		}
-		msg(p, "Membres (" + party.members.size() + "/" + MAX + ") :", ChatFormatting.WHITE);
-		for (UUID id : party.members) {
-			ServerPlayer m = p.level().getServer().getPlayerList().getPlayer(id);
-			String line = " • " + name(p.level().getServer(), id) + (id.equals(party.leader) ? " (chef)" : "")
-					+ (m == null ? "" : " — niveau " + RpgAttachments.get(m).level());
-			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(line).withStyle(m == null ? ChatFormatting.DARK_GRAY : ChatFormatting.GRAY));
-		}
+		if (leader && (party == null || party.members.size() < MAX))
+			for (ServerPlayer o : server.getPlayerList().getPlayers()) {
+				if (o == p || BY_PLAYER.containsKey(o.getUUID()) || o.level() != p.level() || o.distanceToSqr(p) > 64 * 64) continue;
+				opts.add(new com.carlostm2.rpgmod.net.UiPayload.Option("Inviter " + o.getName().getString(), "/rpg groupe inviter " + o.getName().getString(),
+						"Niveau " + RpgAttachments.get(o).level() + " · " + (int) Math.sqrt(o.distanceToSqr(p)) + " blocs"));
+				if (opts.size() >= 10) break;
+			}
+		if (party != null) opts.add(new com.carlostm2.rpgmod.net.UiPayload.Option("Quitter le groupe", "/rpg groupe quitter", ""));
+		opts.add(new com.carlostm2.rpgmod.net.UiPayload.Option("Fermer", "", ""));
+		com.carlostm2.rpgmod.net.Ui.dialog(p, text, opts);
 	}
 
 	/**
