@@ -575,6 +575,15 @@ public final class SelfTest {
 					int myStage = com.carlostm2.rpgmod.rpg.Myriade.stage(fp);
 					boolean myBlocks = com.carlostm2.rpgmod.rpg.Myriade.blocksElement(fp);
 					myT.setAttached(com.carlostm2.rpgmod.rpg.Myriade.STAGE, 2);
+					com.carlostm2.rpgmod.rpg.Myriade.forge(fp);
+					var myMaster = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, fp.getBoundingBox().inflate(16),
+							m -> m.getTags().contains(com.carlostm2.rpgmod.rpg.Myriade.MASTER_TAG));
+					boolean myMasterOk = !myMaster.isEmpty();
+					for (var mm : myMaster) mm.kill(level);
+					int myStage3 = com.carlostm2.rpgmod.rpg.Myriade.stage(fp);
+					RpgMod.LOGGER.info("SELFTEST Maître d'armes : appelé {}, étape après sa mort {}", myMasterOk, myStage3);
+					if (!myMasterOk || myStage3 != 3) RpgMod.LOGGER.error("SELFTEST ERREUR Maître d'armes");
+					myT.setAttached(com.carlostm2.rpgmod.rpg.Myriade.STAGE, 3);
 					boolean myForged = com.carlostm2.rpgmod.rpg.Myriade.forge(fp) && com.carlostm2.rpgmod.rpg.Myriade.is(fp);
 					com.carlostm2.rpgmod.rpg.Myriade.chooseForm(fp, "KATANA");
 					com.carlostm2.rpgmod.rpg.Myriade.chooseForm(fp, "LANCE");

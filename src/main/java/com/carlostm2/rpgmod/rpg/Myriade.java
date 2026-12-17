@@ -113,6 +113,7 @@ public final class Myriade {
 			return forge(sp) ? InteractionResult.SUCCESS : InteractionResult.PASS;
 		});
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((e, src) -> {
+			onMasterDeath(e);
 			if (src.getEntity() instanceof ServerPlayer p) onKill(p, e);
 		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
@@ -121,8 +122,10 @@ public final class Myriade {
 			STATE_READY.clear();
 			LAST_SWITCH.clear();
 			ULT_READY.clear();
+			MASTERS.clear();
 		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
+			if (s.getTickCount() % 10 == 0) tickMasters();
 			if (s.getTickCount() % 40 != 0) return;
 			for (ServerPlayer p : s.getPlayerList().getPlayers()) {
 				boolean o = eligible(p);
@@ -212,7 +215,7 @@ public final class Myriade {
 			p.sendSystemMessage(Component.literal("Quête « Myriade » : " + n + "/" + ECLATS + " Éclats de forme.").withStyle(ChatFormatting.GOLD));
 			if (n >= ECLATS) {
 				((AttachmentTarget) p).setAttached(STAGE, 2);
-				p.sendSystemMessage(Component.literal("Les éclats vibrent. Accroupis-toi et frappe une enclume (clic droit) pour forger le Noyau de Myriade.")
+				p.sendSystemMessage(Component.literal("Les éclats vibrent. Accroupis-toi et frappe une enclume (clic droit) : le Maître d'armes viendra te juger.")
 						.withStyle(ChatFormatting.LIGHT_PURPLE));
 			}
 		}
@@ -224,9 +227,94 @@ public final class Myriade {
 		((AttachmentTarget) p).setAttached(SHARDS, 0);
 	}
 
+	// ------------------------------------------------------------------ Maître d'armes (étape 2 de la quête)
+
+	public static final String MASTER_TAG = "rpg_maitre_armes";
+	private static final java.util.Map<net.minecraft.world.entity.Mob, int[]> MASTERS = new java.util.HashMap<>();
+	private static final net.minecraft.world.item.Item[] MASTER_WEAPONS = {net.minecraft.world.item.Items.NETHERITE_SWORD,
+			net.minecraft.world.item.Items.TRIDENT, net.minecraft.world.item.Items.NETHERITE_AXE, net.minecraft.world.item.Items.MACE};
+	private static final String[] MASTER_FORMS = {"l'Épée", "la Lance", "la Hache", "la Masse"};
+
+	/** Appelle le Maître d'armes (un seul à la fois par joueur) ; il change d'arme tous les 25 % de PV. */
+	private static void summonMaster(ServerPlayer p) {
+		for (var m : MASTERS.keySet())
+			if (m.isAlive() && m.getTags().contains("owner:" + p.getUUID())) {
+				p.sendSystemMessage(Component.literal("Le Maître d'armes t'attend déjà.").withStyle(ChatFormatting.GRAY));
+				return;
+			}
+		var l = p.level();
+		var m = net.minecraft.world.entity.EntityType.WITHER_SKELETON.create(l, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+		if (m == null) return;
+		var look = p.getLookAngle().multiply(1, 0, 1).normalize().scale(6);
+		m.snapTo(p.getX() + look.x, p.getY(), p.getZ() + look.z, p.getYRot() + 180, 0);
+		m.addTag(MASTER_TAG);
+		m.addTag("owner:" + p.getUUID());
+		m.setCustomName(Component.literal("Maître d'armes").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
+		m.setCustomNameVisible(true);
+		m.setPersistenceRequired();
+		m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(MASTER_WEAPONS[0]));
+		m.setDropChance(net.minecraft.world.entity.EquipmentSlot.MAINHAND, 0);
+		com.carlostm2.rpgmod.world.MobLevels.apply(m, Math.max(50, RpgAttachments.get(p).level() + 3));
+		var hp = m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+		if (hp != null) {
+			hp.setBaseValue(hp.getBaseValue() * 6);
+			m.setHealth(m.getMaxHealth());
+		}
+		m.setTarget(p);
+		l.addFreshEntity(m);
+		MASTERS.put(m, new int[]{0});
+		l.sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, m.getX(), m.getY() + 1, m.getZ(), 80, 0.6, 1, 0.6, 0.2);
+		p.sendSystemMessage(Component.literal("« Tu veux toutes les formes ? Alors survis à toutes les miennes. »").withStyle(ChatFormatting.LIGHT_PURPLE));
+	}
+
+	private static void tickMasters() {
+		MASTERS.entrySet().removeIf(en -> {
+			var m = en.getKey();
+			if (!m.isAlive() || m.isRemoved()) return true;
+			int phase = Math.min(3, (int) ((1 - m.getHealth() / m.getMaxHealth()) * 4));
+			if (phase > en.getValue()[0]) {
+				en.getValue()[0] = phase;
+				m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(MASTER_WEAPONS[phase]));
+				var fx = switch (phase) {
+					case 1 -> net.minecraft.world.effect.MobEffects.SPEED;
+					case 2 -> net.minecraft.world.effect.MobEffects.STRENGTH;
+					default -> net.minecraft.world.effect.MobEffects.RESISTANCE;
+				};
+				m.addEffect(new net.minecraft.world.effect.MobEffectInstance(fx, 20 * 600, 1));
+				((net.minecraft.server.level.ServerLevel) m.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK,
+						m.getX(), m.getY() + 1, m.getZ(), 12, 1, 0.5, 1, 0);
+				for (ServerPlayer pl : ((net.minecraft.server.level.ServerLevel) m.level()).players())
+					if (pl.distanceToSqr(m) < 40 * 40)
+						pl.sendOverlayMessage(Component.literal("Le Maître d'armes prend " + MASTER_FORMS[phase] + " !").withStyle(ChatFormatting.LIGHT_PURPLE));
+			}
+			return false;
+		});
+	}
+
+	private static void onMasterDeath(LivingEntity e) {
+		if (!e.getTags().contains(MASTER_TAG)) return;
+		for (String t : e.getTags())
+			if (t.startsWith("owner:")) {
+				ServerPlayer p = e.level().getServer().getPlayerList().getPlayer(java.util.UUID.fromString(t.substring(6)));
+				if (p != null && stage(p) == 2) {
+					((AttachmentTarget) p).setAttached(STAGE, 3);
+					p.sendSystemMessage(Component.literal("« Tu as tenu face à mes quatre formes. Forge ton Noyau. » "
+							+ "Accroupis-toi et frappe une enclume.").withStyle(ChatFormatting.LIGHT_PURPLE));
+				}
+			}
+	}
+
 	/** Forge du noyau (visible et possible pour le seul joueur de la quête) : changement total de classe. */
 	public static boolean forge(ServerPlayer p) {
-		if (stage(p) != 2) return false;
+		if (stage(p) == 2) {
+			if (!owner(p).isEmpty()) {
+				cancel(p);
+				return true;
+			}
+			summonMaster(p);
+			return true;
+		}
+		if (stage(p) != 3) return false;
 		if (!owner(p).isEmpty()) {
 			cancel(p);
 			return true;
