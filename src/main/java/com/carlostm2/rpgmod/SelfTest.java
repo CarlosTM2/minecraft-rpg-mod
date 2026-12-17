@@ -1284,6 +1284,10 @@ public final class SelfTest {
 			fp.setHealth(fp.getMaxHealth());
 			com.carlostm2.rpgmod.spell.Effects.apply(fp, com.carlostm2.rpgmod.spell.Fx.INVULNERABLE, 3000);
 			RpgMod.LOGGER.info("SELFTEST donjon {} ({}/{})", ZONES[idx], idx + 1, ZONES.length);
+			if (com.carlostm2.rpgmod.tower.Towers.instanceOf(fp) != null) {
+				RpgMod.LOGGER.info("SELFTEST donjon : le joueur était encore dans la Tour, il en sort");
+				com.carlostm2.rpgmod.tower.Towers.leave(fp);
+			}
 			boolean ok = com.carlostm2.rpgmod.dungeon.Dungeons.start(fp, ZONES[idx]);
 			// La salle se construit sur quelques ticks : on attend l'entrée.
 			Tasks.repeat(2, 200, w -> {
