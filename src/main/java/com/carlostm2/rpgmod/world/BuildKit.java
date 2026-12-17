@@ -73,6 +73,11 @@ public final class BuildKit {
 		Terrain.clearTrees(l, x0 - width - 2, z0 - width - 2, x1 + width + 2, z1 + width + 2);
 		Terrain.foundation(l, x0, z0, x1, z1, topY);
 		int low = Terrain.survey(l, x0 - width, z0 - width, x1 + width, z1 + width).min();
+		// Pente forte (plus de 6 blocs de dénivelé) : terrasses à murets de pierre plutôt qu'un talus interminable.
+		if (topY - low > 6) {
+			terraces(l, x0, z0, x1, z1, topY, Math.min(28, (int) Math.ceil((topY - low) / 3.0) * 4 + 2));
+			return;
+		}
 		width = Math.max(width, Math.min(16, (int) Math.ceil((topY - low) * 1.5) + 1));
 		for (int x = x0 - width; x <= x1 + width; x++)
 			for (int z = z0 - width; z <= z1 + width; z++) {
@@ -88,6 +93,31 @@ public final class BuildKit {
 					if (!Terrain.fillable(st)) continue;
 					l.setBlock(p, (y == target ? (noise(x, y, z) < 0.15 ? net.minecraft.world.level.block.Blocks.COARSE_DIRT : net.minecraft.world.level.block.Blocks.GRASS_BLOCK)
 							: y > target - 3 ? net.minecraft.world.level.block.Blocks.DIRT : net.minecraft.world.level.block.Blocks.STONE).defaultBlockState(), 2);
+				}
+			}
+	}
+
+	/** Terrasses : marches de 3 blocs tous les 4 blocs, bord de chaque marche en muret de pierre, dessus en herbe. */
+	private static void terraces(net.minecraft.server.level.ServerLevel l, int x0, int z0, int x1, int z1, int topY, int width) {
+		for (int x = x0 - width; x <= x1 + width; x++)
+			for (int z = z0 - width; z <= z1 + width; z++) {
+				int dx = Math.max(0, Math.max(x0 - x, x - x1)), dz = Math.max(0, Math.max(z0 - z, z - z1));
+				if (dx == 0 && dz == 0) continue;
+				double d = Math.max(dx, dz) + (noise(x, 13, z) - 0.5) * 0.6;
+				int step = (int) Math.floor((d - 1) / 4);
+				int target = topY - 3 * step;
+				boolean edge = (d - 1) % 4 >= 3;
+				int ground = Terrain.ground(l, x, z);
+				if (ground >= target) continue;
+				for (int y = ground + 1; y <= target; y++) {
+					var p = new net.minecraft.core.BlockPos(x, y, z);
+					if (!Terrain.fillable(l.getBlockState(p))) continue;
+					net.minecraft.world.level.block.Block b;
+					if (edge) b = y == target ? net.minecraft.world.level.block.Blocks.MOSSY_STONE_BRICKS
+							: noise(x, y, z) < 0.3 ? net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE : net.minecraft.world.level.block.Blocks.STONE_BRICKS;
+					else b = y == target ? (noise(x, y, z) < 0.15 ? net.minecraft.world.level.block.Blocks.COARSE_DIRT : net.minecraft.world.level.block.Blocks.GRASS_BLOCK)
+							: y > target - 3 ? net.minecraft.world.level.block.Blocks.DIRT : net.minecraft.world.level.block.Blocks.STONE;
+					l.setBlock(p, b.defaultBlockState(), 2);
 				}
 			}
 	}
