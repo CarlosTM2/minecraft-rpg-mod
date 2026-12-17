@@ -53,7 +53,10 @@ public final class ReadyCheck {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
 			if (s.getTickCount() % 20 != 0 || BY_LEADER.isEmpty()) return;
 			long now = s.overworld().getGameTime();
-			for (Check c : List.copyOf(BY_LEADER.values())) if (now >= c.deadline) launch(s, c);
+			for (Check c : List.copyOf(BY_LEADER.values())) {
+				if (now >= c.deadline) launch(s, c);
+				else board(s, c);
+			}
 		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			BY_LEADER.clear();
@@ -96,21 +99,7 @@ public final class ReadyCheck {
 		Check c = new Check(leader.getUUID(), d, onWin, s.overworld().getGameTime() + SECONDS * 20L);
 		c.answers.put(leader.getUUID(), true);
 		BY_LEADER.put(leader.getUUID(), c);
-		for (UUID id : Parties.memberIds(leader)) {
-			ServerPlayer m = s.getPlayerList().getPlayer(id);
-			if (m == null || m == leader) continue;
-			m.sendSystemMessage(Component.literal("⚔ " + leader.getName().getString() + " lance « " + d.name() + " » (niv. " + d.level() + "). ")
-					.withStyle(ChatFormatting.GOLD)
-					.append(button("[Prêt]", "/rpg groupe pret", ChatFormatting.GREEN, "Je pars avec le groupe"))
-					.append(Component.literal(" "))
-					.append(button("[Je passe]", "/rpg groupe passe", ChatFormatting.RED, "Je reste sur place")));
-		}
 		board(s, c);
-	}
-
-	private static MutableComponent button(String label, String cmd, ChatFormatting color, String hover) {
-		return Component.literal(label).withStyle(st -> st.withColor(color).withBold(true)
-				.withClickEvent(new ClickEvent.RunCommand(cmd)).withHoverEvent(new HoverEvent.ShowText(Component.literal(hover))));
 	}
 
 	private static Check checkOf(ServerPlayer p) {
@@ -133,31 +122,42 @@ public final class ReadyCheck {
 		if (all) launch(s, c);
 	}
 
-	/** Tableau du chef : réponse, distance, niveau. */
+	/** Envoie l'état à chaque membre : l'écran de préparation s'ouvre ou se met à jour. */
 	private static void board(MinecraftServer s, Check c) {
 		ServerPlayer leader = s.getPlayerList().getPlayer(c.leader);
 		if (leader == null) return;
 		int min = c.dungeon.level() - 5;
-		MutableComponent out = Component.literal("— Préparation : " + c.dungeon.name() + " —").withStyle(ChatFormatting.GOLD);
+		List<com.carlostm2.rpgmod.net.ReadyCheckPayload.Row> rows = new java.util.ArrayList<>();
 		for (UUID id : Parties.memberIds(leader)) {
 			ServerPlayer m = s.getPlayerList().getPlayer(id);
-			String name = m != null ? m.getName().getString() : "(hors ligne)";
 			Boolean a = c.answers.get(id);
-			String state = m == null ? "✖ hors ligne" : a == null ? "… en attente" : a ? "✔ prêt" : "✖ passe";
-			ChatFormatting col = m == null || Boolean.FALSE.equals(a) ? ChatFormatting.RED : a == null ? ChatFormatting.YELLOW : ChatFormatting.GREEN;
-			String extra = "";
+			int state = m == null ? 3 : a == null ? 0 : a ? 1 : 2;
+			String info = "";
+			boolean lvOk = true;
 			if (m != null) {
-				if (m.level() != leader.level()) extra += " · autre dimension";
-				else extra += " · " + (int) Math.sqrt(m.distanceToSqr(leader)) + " blocs";
+				info = m.level() != leader.level() ? "autre dimension" : m == leader ? "chef" : (int) Math.sqrt(m.distanceToSqr(leader)) + " blocs";
 				int lv = RpgAttachments.get(m).level();
-				if (lv < min) extra += " · niveau " + min + " requis (" + lv + ")";
+				lvOk = lv >= min;
+				if (!lvOk) info += " · niveau " + min + " requis";
 			}
-			out.append(Component.literal("\n " + name + " : ").withStyle(ChatFormatting.WHITE))
-					.append(Component.literal(state).withStyle(col)).append(Component.literal(extra).withStyle(ChatFormatting.GRAY));
+			rows.add(new com.carlostm2.rpgmod.net.ReadyCheckPayload.Row(m != null ? m.getName().getString() : "Hors ligne", state, info, lvOk));
 		}
-		out.append(Component.literal("\n ")).append(button("[Lancer maintenant]", "/rpg groupe lancer", ChatFormatting.GREEN, "Partir avec ceux qui sont prêts"))
-				.append(Component.literal(" ")).append(button("[Annuler]", "/rpg groupe annuler", ChatFormatting.RED, "Annuler le départ (clé rendue)"));
-		leader.sendSystemMessage(out);
+		int secs = (int) Math.max(0, (c.deadline - s.overworld().getGameTime()) / 20);
+		for (UUID id : Parties.memberIds(leader)) {
+			ServerPlayer m = s.getPlayerList().getPlayer(id);
+			if (m != null) net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(m,
+					new com.carlostm2.rpgmod.net.ReadyCheckPayload(c.dungeon.name(), c.dungeon.level(), secs, m == leader, false, "", rows));
+		}
+	}
+
+	private static void close(MinecraftServer s, UUID leaderId, String note) {
+		ServerPlayer leader = s.getPlayerList().getPlayer(leaderId);
+		if (leader == null) return;
+		for (UUID id : Parties.memberIds(leader)) {
+			ServerPlayer m = s.getPlayerList().getPlayer(id);
+			if (m != null) net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(m,
+					new com.carlostm2.rpgmod.net.ReadyCheckPayload("", 0, 0, false, true, note, List.of()));
+		}
 	}
 
 	public static void launchNow(ServerPlayer leader) {
@@ -169,10 +169,7 @@ public final class ReadyCheck {
 		Check c = BY_LEADER.remove(leader.getUUID());
 		if (c == null) return;
 		refund(leader, c);
-		for (UUID id : Parties.memberIds(leader)) {
-			ServerPlayer m = leader.level().getServer().getPlayerList().getPlayer(id);
-			if (m != null) m.sendSystemMessage(Component.literal("Départ annulé par le chef.").withStyle(ChatFormatting.GRAY));
-		}
+		close(leader.level().getServer(), c.leader, "Départ annulé par le chef.");
 	}
 
 	private static void refund(ServerPlayer leader, Check c) {
@@ -183,6 +180,7 @@ public final class ReadyCheck {
 
 	private static void launch(MinecraftServer s, Check c) {
 		BY_LEADER.remove(c.leader);
+		close(s, c.leader, "");
 		ServerPlayer leader = s.getPlayerList().getPlayer(c.leader);
 		if (leader == null) return;
 		DECLINED.clear();

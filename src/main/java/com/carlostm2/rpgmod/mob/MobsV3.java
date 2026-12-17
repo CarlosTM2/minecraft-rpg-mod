@@ -138,6 +138,21 @@ public final class MobsV3 {
 
 	/** Roi ogre : boss des camps d'ogres. Frappe le sol, appelle ses gobelins, et lance des rochers. */
 	public static class RoiOgre extends Bosses.Boss {
+		@Override
+		protected java.util.Set<Bosses.Boss.Pattern> patterns() {
+			return java.util.EnumSet.of(Bosses.Boss.Pattern.LEAP, Bosses.Boss.Pattern.WAVE);
+		}
+
+		@Override
+		protected net.minecraft.core.particles.ParticleOptions waveFx() {
+			return net.minecraft.core.particles.ParticleTypes.CLOUD;
+		}
+
+		@Override
+		protected void onLastStand() {
+			summonAdds(2, net.minecraft.world.entity.EntityTypes.ZOMBIE);
+		}
+
 		public RoiOgre(EntityType<? extends Zombie> type, Level level) {
 			super(type, level, BossEvent.BossBarColor.YELLOW);
 		}
@@ -185,6 +200,21 @@ public final class MobsV3 {
 
 	/** Seigneur des tempêtes : boss de l'Archipel céleste. Foudre sur les joueurs, rafales qui projettent en l'air. */
 	public static class SeigneurDesTempetes extends Bosses.Boss {
+		@Override
+		protected java.util.Set<Bosses.Boss.Pattern> patterns() {
+			return java.util.EnumSet.of(Bosses.Boss.Pattern.BLINK, Bosses.Boss.Pattern.WAVE);
+		}
+
+		@Override
+		protected net.minecraft.core.particles.ParticleOptions waveFx() {
+			return net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK;
+		}
+
+		@Override
+		protected void onLastStand() {
+			affectPlayers(16, p -> p.hurtServer(sl(), damageSources().lightningBolt(), Math.max(4f, p.getMaxHealth() * 0.1f)));
+		}
+
 		public SeigneurDesTempetes(EntityType<? extends Zombie> type, Level level) {
 			super(type, level, BossEvent.BossBarColor.BLUE);
 		}

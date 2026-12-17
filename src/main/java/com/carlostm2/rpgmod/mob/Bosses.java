@@ -47,7 +47,27 @@ public final class Bosses {
 		private final ServerBossEvent bar;
 		protected int timerA = 80, timerB = 200;
 		protected boolean enraged;
-		/** Motifs communs : annonce (cercle rouge) avant chaque pouvoir, dernière phase, bond anti-fuite, onde de choc. */
+		/** Motifs propres à chaque boss (chacun choisit les siens). */
+		public enum Pattern {
+			/** Onde de choc : anneau qui grandit, sauter pour l'éviter. */
+			WAVE,
+			/** Bond sur un fuyard, zone d'impact annoncée. */
+			LEAP,
+			/** Clignement derrière un fuyard (téléportation), zone annoncée. */
+			BLINK,
+			/** Se retourne contre celui qui le frappe le plus. */
+			THREAT
+		}
+
+		protected java.util.Set<Pattern> patterns() {
+			return java.util.EnumSet.noneOf(Pattern.class);
+		}
+
+		protected net.minecraft.core.particles.ParticleOptions waveFx() {
+			return ParticleTypes.CRIT;
+		}
+
+		/** Annonce (cercle rouge) avant chaque pouvoir, dernière phase propre au boss, motifs choisis. */
 		private int warnA = -1, warnB = -1, farTicks, leapIn = -1, waveTimer = 240, waveR = -1, retarget = 160;
 		private boolean lastStand;
 		private final java.util.Set<java.util.UUID> waveHit = new java.util.HashSet<>();
@@ -125,18 +145,18 @@ public final class Bosses {
 				sl().sendParticles(ParticleTypes.ANGRY_VILLAGER, getX(), getY() + 2, getZ(), 20, 1, 1, 1, 0);
 			}
 			if (!patternsAllowed()) return;
-			// Dernière phase (sous 25 %) : renforts, onde immédiate, rythme encore plus rapide.
+			// Dernière phase (sous 25 %) : effet propre au boss, rythme plus rapide.
 			if (!lastStand && getHealth() < getMaxHealth() * 0.25f) {
 				lastStand = true;
 				onLastStand();
-				waveTimer = 0;
+				if (patterns().contains(Pattern.WAVE)) waveTimer = 0;
 				for (ServerPlayer p : bar.getPlayers())
 					p.sendSystemMessage(Component.literal(getDisplayName().getString() + " jette ses dernières forces !").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
 			}
 			LivingEntity t = getTarget();
 			if (t == null || !t.isAlive()) return;
 			// Menace : toutes les 8 s, il se tourne vers le joueur proche qui lui a fait le plus de mal récemment.
-			if (--retarget <= 0) {
+			if (patterns().contains(Pattern.THREAT) && --retarget <= 0) {
 				retarget = 160;
 				if (getLastHurtByMob() instanceof Player lh && lh.isAlive() && lh.distanceToSqr(this) < 24 * 24 && random.nextFloat() < 0.6f) {
 					setTarget(lh);
@@ -177,11 +197,11 @@ public final class Bosses {
 			if (waveR >= 0) {
 				waveR++;
 				double r = 1 + waveR * 0.33;
-				com.carlostm2.rpgmod.mob.Tactics.ring(sl(), position(), r, ParticleTypes.CRIT);
+				com.carlostm2.rpgmod.mob.Tactics.ring(sl(), position(), r, waveFx());
 				for (Player p : playersAround(r + 1))
 					if (p.onGround() && Math.abs(Math.sqrt(p.distanceToSqr(this)) - r) < 0.9 && waveHit.add(p.getUUID())) hit(p, dmg(0.9f), 0.5, 0.5);
 				if (r >= 10) waveR = -1;
-			} else if (--waveTimer <= 0) {
+			} else if (patterns().contains(Pattern.WAVE) && --waveTimer <= 0) {
 				waveTimer = lastStand ? 160 : enraged ? 240 : 320;
 				waveR = 0;
 				waveHit.clear();
@@ -191,6 +211,8 @@ public final class Bosses {
 			if (leapIn >= 0) {
 				com.carlostm2.rpgmod.mob.Tactics.ring(sl(), leapAt, 3, com.carlostm2.rpgmod.mob.Tactics.WARN);
 				if (--leapIn < 0) {
+					if (patterns().contains(Pattern.BLINK))
+						sl().sendParticles(ParticleTypes.REVERSE_PORTAL, getX(), getY() + 1, getZ(), 40, 0.5, 1, 0.5, 0.1);
 					teleportTo(leapAt.x, leapAt.y, leapAt.z);
 					sl().sendParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 5, 1.5, 0.1, 1.5, 0);
 					sl().playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.2f, 0.7f);
@@ -200,31 +222,46 @@ public final class Bosses {
 			}
 			if (distanceToSqr(t) > 14 * 14) farTicks++;
 			else farTicks = 0;
-			if (farTicks > 60 && t.distanceToSqr(this) < 40 * 40) {
+			boolean blink = patterns().contains(Pattern.BLINK);
+			if ((blink || patterns().contains(Pattern.LEAP)) && farTicks > (blink ? 40 : 60) && t.distanceToSqr(this) < 40 * 40) {
 				farTicks = 0;
-				leapIn = 20;
-				leapAt = t.position();
+				leapIn = blink ? 15 : 20;
+				// Clignement : derrière la cible ; bond : sur elle.
+				leapAt = blink ? t.position().subtract(t.getLookAngle().multiply(2, 0, 2)) : t.position();
 				sl().playSound(null, getX(), getY(), getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 1.5f, 1.2f);
 				return true;
 			}
 			return false;
 		}
 
-		/** Dernière phase : par défaut, deux renforts du même type que les sbires du jeu. */
+		/** Dernière phase : chaque boss a la sienne (par défaut, il accélère seulement). */
 		protected void onLastStand() {
-			for (int i = 0; i < 2; i++) {
-				var z = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(sl(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+		}
+
+		/** Renforts (pour les boss qui en appellent). */
+		protected void summonAdds(int n, net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type) {
+			for (int i = 0; i < n; i++) {
+				var z = type.create(sl(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
 				if (z == null) continue;
 				z.setPos(getX() + random.nextInt(5) - 2, getY(), getZ() + random.nextInt(5) - 2);
 				z.addTag("rpgmod_sbire");
-				int lvl = MobLevels.get(this);
-				MobLevels.apply(z, Math.max(1, lvl - 2));
+				MobLevels.apply(z, Math.max(1, MobLevels.get(this) - 2));
 				z.setHealth(z.getMaxHealth());
 				z.setTarget(getTarget());
 				sl().addFreshEntity(z);
 				sl().sendParticles(ParticleTypes.LARGE_SMOKE, z.getX(), z.getY() + 0.5, z.getZ(), 10, 0.3, 0.4, 0.3, 0.02);
 			}
 		}
+
+		/** Effet sur tous les joueurs proches. */
+		protected void affectPlayers(double r, java.util.function.Consumer<Player> f) {
+			for (Player p : playersAround(r)) f.accept(p);
+		}
+
+		protected static net.minecraft.world.effect.MobEffectInstance fx(net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> e, int ticks, int amp) {
+			return new net.minecraft.world.effect.MobEffectInstance(e, ticks, amp);
+		}
+
 
 		/** PV effectifs au-delà du plafond de 1024 (tous les boss, PV de base réglés pour ≈ 100 coups d'un joueur de leur niveau). */
 		public boolean usesEndurance() {
@@ -306,6 +343,16 @@ public final class Bosses {
 	// ------------------------------------------------------------------ Roi des goules (marais)
 
 	public static class RoiDesGoules extends Boss {
+		@Override
+		protected java.util.Set<Pattern> patterns() {
+			return java.util.EnumSet.of(Pattern.LEAP, Pattern.THREAT);
+		}
+
+		@Override
+		protected void onLastStand() {
+			summonAdds(3, net.minecraft.world.entity.EntityTypes.ZOMBIE);
+		}
+
 		public RoiDesGoules(EntityType<? extends Zombie> type, Level level) {
 			super(type, level, BossEvent.BossBarColor.GREEN);
 		}
@@ -351,6 +398,22 @@ public final class Bosses {
 	// ------------------------------------------------------------------ Colosse de la forêt (forêt sombre)
 
 	public static class ColosseDeLaForet extends Boss {
+		@Override
+		protected java.util.Set<Pattern> patterns() {
+			return java.util.EnumSet.of(Pattern.WAVE);
+		}
+
+		@Override
+		protected net.minecraft.core.particles.ParticleOptions waveFx() {
+			return ParticleTypes.CLOUD;
+		}
+
+		@Override
+		protected void onLastStand() {
+			addEffect(fx(net.minecraft.world.effect.MobEffects.RESISTANCE, 20 * 30, 1));
+			affectPlayers(10, p -> p.addEffect(fx(net.minecraft.world.effect.MobEffects.SLOWNESS, 100, 2)));
+		}
+
 		public ColosseDeLaForet(EntityType<? extends Zombie> type, Level level) {
 			super(type, level, BossEvent.BossBarColor.YELLOW);
 		}
@@ -392,6 +455,24 @@ public final class Bosses {
 	// ------------------------------------------------------------------ Yéti alpha (montagnes)
 
 	public static class YetiAlpha extends Boss {
+		@Override
+		protected java.util.Set<Pattern> patterns() {
+			return java.util.EnumSet.of(Pattern.LEAP, Pattern.WAVE);
+		}
+
+		@Override
+		protected net.minecraft.core.particles.ParticleOptions waveFx() {
+			return ParticleTypes.SNOWFLAKE;
+		}
+
+		@Override
+		protected void onLastStand() {
+			affectPlayers(14, p -> {
+				p.addEffect(fx(net.minecraft.world.effect.MobEffects.SLOWNESS, 200, 1));
+				p.addEffect(fx(net.minecraft.world.effect.MobEffects.MINING_FATIGUE, 200, 1));
+			});
+		}
+
 		public YetiAlpha(EntityType<? extends Zombie> type, Level level) {
 			super(type, level, BossEvent.BossBarColor.BLUE);
 		}
@@ -445,6 +526,21 @@ public final class Bosses {
 	// ------------------------------------------------------------------ Gardien des sables (tombeau)
 
 	public static class GardienDesSables extends Boss {
+		@Override
+		protected java.util.Set<Pattern> patterns() {
+			return java.util.EnumSet.of(Pattern.WAVE);
+		}
+
+		@Override
+		protected net.minecraft.core.particles.ParticleOptions waveFx() {
+			return ParticleTypes.WHITE_ASH;
+		}
+
+		@Override
+		protected void onLastStand() {
+			affectPlayers(12, p -> p.addEffect(fx(net.minecraft.world.effect.MobEffects.BLINDNESS, 80, 0)));
+		}
+
 		public GardienDesSables(EntityType<? extends Zombie> type, Level level) {
 			super(type, level, BossEvent.BossBarColor.YELLOW);
 		}
@@ -490,6 +586,16 @@ public final class Bosses {
 	// ------------------------------------------------------------------ Héraut du Néant (boss final)
 
 	public static class HerautDuNeant extends Boss {
+		@Override
+		protected java.util.Set<Pattern> patterns() {
+			return java.util.EnumSet.of(Pattern.BLINK, Pattern.THREAT);
+		}
+
+		@Override
+		protected void onLastStand() {
+			summonAdds(2, net.minecraft.world.entity.EntityTypes.ENDERMITE);
+		}
+
 		public HerautDuNeant(EntityType<? extends Zombie> type, Level level) {
 			super(type, level, BossEvent.BossBarColor.PURPLE);
 		}
@@ -556,6 +662,17 @@ public final class Bosses {
 
 	/** Gardien du Temps : ralentit le temps autour de lui, rembobine ses blessures une fois, aiguilles qui balaient l'arène. */
 	public static class GardienDuTemps extends Boss {
+		@Override
+		protected java.util.Set<Pattern> patterns() {
+			return java.util.EnumSet.of(Pattern.BLINK);
+		}
+
+		@Override
+		protected void onLastStand() {
+			addEffect(fx(net.minecraft.world.effect.MobEffects.SPEED, 20 * 30, 1));
+			affectPlayers(16, p -> p.addEffect(fx(net.minecraft.world.effect.MobEffects.SLOWNESS, 160, 1)));
+		}
+
 		private boolean rewound;
 		private final java.util.ArrayDeque<Float> history = new java.util.ArrayDeque<>();
 
@@ -633,6 +750,21 @@ public final class Bosses {
 
 	/** Gardien de l'Espace : puits de gravité, téléportations, pluie d'étoiles. */
 	public static class GardienDeLEspace extends Boss {
+		@Override
+		protected java.util.Set<Pattern> patterns() {
+			return java.util.EnumSet.of(Pattern.BLINK, Pattern.WAVE);
+		}
+
+		@Override
+		protected net.minecraft.core.particles.ParticleOptions waveFx() {
+			return ParticleTypes.REVERSE_PORTAL;
+		}
+
+		@Override
+		protected void onLastStand() {
+			affectPlayers(18, p -> com.carlostm2.rpgmod.mob.Tactics.push(p, position().subtract(p.position()), 1.2, 0.3));
+		}
+
 		public GardienDeLEspace(EntityType<? extends Zombie> type, Level level) {
 			super(type, level, BossEvent.BossBarColor.BLUE);
 		}
@@ -708,6 +840,22 @@ public final class Bosses {
 	 * l'élément du moment. Son attaque secondaire appelle deux serviteurs de cet élément.
 	 */
 	public static class AvatarDesElements extends Boss {
+		@Override
+		protected java.util.Set<Pattern> patterns() {
+			return java.util.EnumSet.of(Pattern.WAVE, Pattern.LEAP, Pattern.THREAT);
+		}
+
+		@Override
+		protected net.minecraft.core.particles.ParticleOptions waveFx() {
+			return ParticleTypes.FLAME;
+		}
+
+		@Override
+		protected void onLastStand() {
+			addEffect(fx(net.minecraft.world.effect.MobEffects.STRENGTH, 20 * 30, 0));
+			affectPlayers(8, p -> p.igniteForSeconds(5));
+		}
+
 		@Override
 		public boolean usesEndurance() {
 			return true;
@@ -999,6 +1147,16 @@ public final class Bosses {
 
 	/** Le Roi du Crépuscule : lame solaire en ligne, saut et onde de choc ; ses coups enflamment. */
 	public static class RoiDuCrepuscule extends Twin {
+		@Override
+		protected java.util.Set<Pattern> patterns() {
+			return java.util.EnumSet.of(Pattern.LEAP, Pattern.THREAT);
+		}
+
+		@Override
+		protected void onLastStand() {
+			addEffect(fx(net.minecraft.world.effect.MobEffects.STRENGTH, 20 * 30, 1));
+		}
+
 		public RoiDuCrepuscule(EntityType<? extends Zombie> type, Level level) {
 			super(type, level, BossEvent.BossBarColor.YELLOW);
 		}
@@ -1057,6 +1215,17 @@ public final class Bosses {
 
 	/** La Dame de la Nuit : marques d'ombre sous les joueurs, reflets et téléportation ; ses coups aveuglent. */
 	public static class DameDeLaNuit extends Twin {
+		@Override
+		protected java.util.Set<Pattern> patterns() {
+			return java.util.EnumSet.of(Pattern.BLINK);
+		}
+
+		@Override
+		protected void onLastStand() {
+			addEffect(fx(net.minecraft.world.effect.MobEffects.INVISIBILITY, 60, 0));
+			affectPlayers(14, p -> p.addEffect(fx(net.minecraft.world.effect.MobEffects.DARKNESS, 120, 0)));
+		}
+
 		public DameDeLaNuit(EntityType<? extends Zombie> type, Level level) {
 			super(type, level, BossEvent.BossBarColor.BLUE);
 		}
@@ -1120,6 +1289,22 @@ public final class Bosses {
 
 	/** Souverain des Braises (Nether, niveau 120) : pluie de cendres annoncée au sol, geysers de lave en couronne. */
 	public static class SouverainDesBraises extends Boss {
+		@Override
+		protected java.util.Set<Pattern> patterns() {
+			return java.util.EnumSet.of(Pattern.WAVE);
+		}
+
+		@Override
+		protected net.minecraft.core.particles.ParticleOptions waveFx() {
+			return ParticleTypes.FLAME;
+		}
+
+		@Override
+		protected void onLastStand() {
+			addEffect(fx(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 20 * 60, 0));
+			affectPlayers(10, p -> p.igniteForSeconds(6));
+		}
+
 		public SouverainDesBraises(EntityType<? extends Zombie> type, Level level) {
 			super(type, level, BossEvent.BossBarColor.RED);
 		}
@@ -1179,6 +1364,21 @@ public final class Bosses {
 
 	/** Archonte du Vide (End, niveau 175) : rayon du néant annoncé, effondrement qui attire puis explose. */
 	public static class ArchonteDuVide extends Boss {
+		@Override
+		protected java.util.Set<Pattern> patterns() {
+			return java.util.EnumSet.of(Pattern.BLINK, Pattern.WAVE);
+		}
+
+		@Override
+		protected net.minecraft.core.particles.ParticleOptions waveFx() {
+			return ParticleTypes.SQUID_INK;
+		}
+
+		@Override
+		protected void onLastStand() {
+			affectPlayers(12, p -> p.addEffect(fx(net.minecraft.world.effect.MobEffects.WITHER, 120, 1)));
+		}
+
 		public ArchonteDuVide(EntityType<? extends Zombie> type, Level level) {
 			super(type, level, BossEvent.BossBarColor.PURPLE);
 		}

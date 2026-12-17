@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Intelligence des élites : champions et colosses (mini-boss). Les champions esquivent, contournent, bondissent sur
- * les fuyards, ciblent le joueur le plus fragile, appellent à l'aide et se replient blessés. Les colosses ajoutent des
+ * les fuyards, ciblent le joueur le plus fragile et se replient blessés. Les colosses ajoutent des
  * attaques annoncées (cercle rouge avant la frappe au sol, ligne avant la charge) : on peut les lire et les éviter.
  */
 public final class Tactics {
@@ -69,12 +69,6 @@ public final class Tactics {
 		double d = Math.sqrt(m.distanceToSqr(t));
 		boolean colosse = Sizes.of(m) == Sizes.Size.COLOSSE;
 
-		// Appel à l'aide : la meute voisine prend la même cible.
-		if (!st.called) {
-			st.called = true;
-			for (Mob o : l.getEntitiesOfClass(Mob.class, m.getBoundingBox().inflate(12), o -> o != m && o instanceof Enemy && o.getTarget() == null))
-				o.setTarget(t);
-		}
 		// Cible le joueur le plus fragile à portée (toutes les 5 s, une fois sur deux).
 		if (st.cdFocus <= 0) {
 			st.cdFocus = 100;
@@ -89,12 +83,11 @@ public final class Tactics {
 				}
 			}
 		}
-		// Repli une fois blessé : bond en arrière, régénération, renforts alertés.
+		// Repli une fois blessé : bond en arrière, régénération.
 		if (!st.retreated && m.getHealth() < m.getMaxHealth() * 0.3f) {
 			st.retreated = true;
 			push(m, m.position().subtract(t.position()), 0.9, 0.45);
 			m.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 100, 1));
-			for (Mob o : l.getEntitiesOfClass(Mob.class, m.getBoundingBox().inflate(16), o -> o != m && o instanceof Enemy)) o.setTarget(t);
 			l.sendParticles(ParticleTypes.ANGRY_VILLAGER, m.getX(), m.getY() + m.getBbHeight(), m.getZ(), 6, 0.4, 0.3, 0.4, 0);
 			return;
 		}
