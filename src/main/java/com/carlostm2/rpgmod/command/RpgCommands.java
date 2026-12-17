@@ -173,6 +173,10 @@ public final class RpgCommands {
 									com.carlostm2.rpgmod.party.Parties.accept(ctx.getSource().getPlayerOrException());
 									return 1;
 								}))
+								.then(Commands.literal("quitter").executes(ctx -> {
+									com.carlostm2.rpgmod.party.Parties.leave(ctx.getSource().getPlayerOrException());
+									return 1;
+								}))
 								.then(Commands.literal("pret").executes(ctx -> {
 									com.carlostm2.rpgmod.party.ReadyCheck.answer(ctx.getSource().getPlayerOrException(), true);
 									return 1;
