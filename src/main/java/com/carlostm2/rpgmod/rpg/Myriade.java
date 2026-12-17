@@ -231,6 +231,7 @@ public final class Myriade {
 
 	public static final String MASTER_TAG = "rpg_maitre_armes";
 	private static final java.util.Map<net.minecraft.world.entity.Mob, int[]> MASTERS = new java.util.HashMap<>();
+	private static final java.util.Map<LivingEntity, ServerPlayer> MASTER_OWNER = new java.util.WeakHashMap<>();
 	private static final net.minecraft.world.item.Item[] MASTER_WEAPONS = {net.minecraft.world.item.Items.NETHERITE_SWORD,
 			net.minecraft.world.item.Items.TRIDENT, net.minecraft.world.item.Items.NETHERITE_AXE, net.minecraft.world.item.Items.MACE};
 	private static final String[] MASTER_FORMS = {"l'Épée", "la Lance", "la Hache", "la Masse"};
@@ -263,6 +264,7 @@ public final class Myriade {
 		m.setTarget(p);
 		l.addFreshEntity(m);
 		MASTERS.put(m, new int[]{0});
+		MASTER_OWNER.put(m, p);
 		l.sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, m.getX(), m.getY() + 1, m.getZ(), 80, 0.6, 1, 0.6, 0.2);
 		p.sendSystemMessage(Component.literal("« Tu veux toutes les formes ? Alors survis à toutes les miennes. »").withStyle(ChatFormatting.LIGHT_PURPLE));
 	}
@@ -297,17 +299,25 @@ public final class Myriade {
 
 	private static void onMasterDeath(LivingEntity e) {
 		if (!e.entityTags().contains(MASTER_TAG)) return;
+		ServerPlayer known = MASTER_OWNER.remove(e);
+		if (known != null) {
+			defeated(known);
+			return;
+		}
 		for (String t : e.entityTags())
 			if (t.startsWith("owner:")) {
 				java.util.UUID id = java.util.UUID.fromString(t.substring(6));
 				ServerPlayer p = e.level().getServer().getPlayerList().getPlayer(id);
 				if (p == null && e.level().getPlayerByUUID(id) instanceof ServerPlayer sp) p = sp;
-				if (p != null && stage(p) == 2) {
-					((AttachmentTarget) p).setAttached(STAGE, 3);
-					p.sendSystemMessage(Component.literal("« Tu as tenu face à mes quatre formes. Forge ton Noyau. » "
-							+ "Accroupis-toi et frappe une enclume.").withStyle(ChatFormatting.LIGHT_PURPLE));
-				}
+				if (p != null) defeated(p);
 			}
+	}
+
+	private static void defeated(ServerPlayer p) {
+		if (stage(p) != 2) return;
+		((AttachmentTarget) p).setAttached(STAGE, 3);
+		p.sendSystemMessage(Component.literal("« Tu as tenu face à mes quatre formes. Forge ton Noyau. » "
+				+ "Accroupis-toi et frappe une enclume.").withStyle(ChatFormatting.LIGHT_PURPLE));
 	}
 
 	/** Forge du noyau (visible et possible pour le seul joueur de la quête) : changement total de classe. */
