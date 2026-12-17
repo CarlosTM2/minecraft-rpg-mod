@@ -238,12 +238,12 @@ public final class Myriade {
 	/** Appelle le Maître d'armes (un seul à la fois par joueur) ; il change d'arme tous les 25 % de PV. */
 	private static void summonMaster(ServerPlayer p) {
 		for (var m : MASTERS.keySet())
-			if (m.isAlive() && m.getTags().contains("owner:" + p.getUUID())) {
+			if (m.isAlive() && m.entityTags().contains("owner:" + p.getUUID())) {
 				p.sendSystemMessage(Component.literal("Le Maître d'armes t'attend déjà.").withStyle(ChatFormatting.GRAY));
 				return;
 			}
 		var l = p.level();
-		var m = net.minecraft.world.entity.EntityType.WITHER_SKELETON.create(l, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+		var m = net.minecraft.world.entity.EntityTypes.WITHER_SKELETON.create(l, net.minecraft.world.entity.EntitySpawnReason.EVENT);
 		if (m == null) return;
 		var look = p.getLookAngle().multiply(1, 0, 1).normalize().scale(6);
 		m.snapTo(p.getX() + look.x, p.getY(), p.getZ() + look.z, p.getYRot() + 180, 0);
@@ -292,8 +292,8 @@ public final class Myriade {
 	}
 
 	private static void onMasterDeath(LivingEntity e) {
-		if (!e.getTags().contains(MASTER_TAG)) return;
-		for (String t : e.getTags())
+		if (!e.entityTags().contains(MASTER_TAG)) return;
+		for (String t : e.entityTags())
 			if (t.startsWith("owner:")) {
 				ServerPlayer p = e.level().getServer().getPlayerList().getPlayer(java.util.UUID.fromString(t.substring(6)));
 				if (p != null && stage(p) == 2) {

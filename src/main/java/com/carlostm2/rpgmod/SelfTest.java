@@ -577,7 +577,7 @@ public final class SelfTest {
 					myT.setAttached(com.carlostm2.rpgmod.rpg.Myriade.STAGE, 2);
 					com.carlostm2.rpgmod.rpg.Myriade.forge(fp);
 					var myMaster = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, fp.getBoundingBox().inflate(16),
-							m -> m.getTags().contains(com.carlostm2.rpgmod.rpg.Myriade.MASTER_TAG));
+							m -> m.entityTags().contains(com.carlostm2.rpgmod.rpg.Myriade.MASTER_TAG));
 					boolean myMasterOk = !myMaster.isEmpty();
 					for (var mm : myMaster) mm.kill(level);
 					int myStage3 = com.carlostm2.rpgmod.rpg.Myriade.stage(fp);
