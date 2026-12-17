@@ -172,7 +172,7 @@ public final class Myriade {
 		return is(p) || stage(p) > 0;
 	}
 
-	private static void tryFragment(ServerPlayer p, int i) {
+	public static void tryFragment(ServerPlayer p, int i) {
 		Element e = BASE.get(i);
 		var t = (AttachmentTarget) p;
 		t.setAttached(TESTED, t.getAttachedOrElse(TESTED, 0) | (1 << i));
