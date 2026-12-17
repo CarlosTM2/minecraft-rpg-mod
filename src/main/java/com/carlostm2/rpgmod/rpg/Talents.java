@@ -58,6 +58,8 @@ public final class Talents {
 
 	public static void init() {
 		// Le registre de sorts doit être prêt : arbre construit à la première demande.
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> CACHE.remove(h.getPlayer().getUUID()));
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> CACHE.clear());
 	}
 
 	/** Clés de voûte : un effet propre à chaque classe. */
@@ -103,7 +105,24 @@ public final class Talents {
 
 	// ------------------------------------------------------------------ données
 
+	/** Cache des rangs décodés : la chaîne n'est relue que si elle change (ou si le nombre de points change). */
+	private record Cached(String raw, int points, Map<String, Integer> ranks) {
+	}
+
+	private static final Map<java.util.UUID, Cached> CACHE = new java.util.concurrent.ConcurrentHashMap<>();
+
+	/** Rangs du joueur (table en lecture seule, décodée une fois par changement). */
 	public static Map<String, Integer> ranks(Player p) {
+		String raw = ((AttachmentTarget) p).getAttachedOrElse(DATA, "");
+		int pts = points(p);
+		Cached c = CACHE.get(p.getUUID());
+		if (c != null && c.raw().equals(raw) && c.points() == pts) return c.ranks();
+		Map<String, Integer> m = java.util.Collections.unmodifiableMap(decode(p));
+		CACHE.put(p.getUUID(), new Cached(((AttachmentTarget) p).getAttachedOrElse(DATA, ""), pts, m));
+		return m;
+	}
+
+	private static Map<String, Integer> decode(Player p) {
 		Map<String, Integer> m = new LinkedHashMap<>();
 		String s = ((AttachmentTarget) p).getAttachedOrElse(DATA, "");
 		for (String part : s.split(",")) {
@@ -154,7 +173,7 @@ public final class Talents {
 		Talent t = null;
 		for (Talent x : tree(c)) if (x.id().equals(id)) t = x;
 		if (t == null) return "Talent inconnu.";
-		Map<String, Integer> m = ranks(p);
+		Map<String, Integer> m = new LinkedHashMap<>(ranks(p));
 		int cur = m.getOrDefault(id, 0);
 		if (cur >= t.maxRank()) return "Ce talent est au maximum.";
 		if (spent(p) >= points(p)) return "Plus de point de talent (1 tous les " + LEVELS_PER_POINT + " niveaux).";

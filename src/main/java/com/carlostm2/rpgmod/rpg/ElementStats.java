@@ -98,7 +98,28 @@ public final class ElementStats {
 		return sum(p, key);
 	}
 
+	/** Totaux d'équipement mémorisés pendant un tick (un combat relit les mêmes lignes plusieurs fois par coup). */
+	private static final Map<java.util.UUID, long[]> TICK = new java.util.concurrent.ConcurrentHashMap<>();
+	private static final Map<java.util.UUID, Map<String, Integer>> SUMS = new java.util.concurrent.ConcurrentHashMap<>();
+
 	private static int sum(Player p, String key) {
+		// Côté client et pendant les autotests (équipement changé dans le même tick) : calcul direct.
+		if (p.level().isClientSide() || com.carlostm2.rpgmod.SelfTest.ACTIVE) return rawSum(p, key);
+		long now = p.level().getGameTime();
+		long[] t = TICK.computeIfAbsent(p.getUUID(), k -> new long[]{Long.MIN_VALUE});
+		Map<String, Integer> m = SUMS.computeIfAbsent(p.getUUID(), k -> new java.util.concurrent.ConcurrentHashMap<>());
+		if (t[0] != now) {
+			t[0] = now;
+			m.clear();
+		}
+		Integer c = m.get(key);
+		if (c != null) return c;
+		int v = rawSum(p, key);
+		m.put(key, v);
+		return v;
+	}
+
+	private static int rawSum(Player p, String key) {
 		int lvl = RpgAttachments.get(p).level();
 		int total = 0;
 		for (EquipmentSlot s : Equipment.ARMOR_SLOTS) total += of(p.getItemBySlot(s), key, lvl);
