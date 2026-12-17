@@ -123,7 +123,7 @@ public final class Mounts {
 				ACTIVE.remove(owner);
 				COOLDOWN.put(owner, tick + 1200);
 				if (e.level().getServer().getPlayerList().getPlayer(owner) instanceof ServerPlayer p)
-					p.sendSystemMessage(Component.literal("Ta monture est à terre. Elle pourra revenir dans 60 secondes.").withStyle(ChatFormatting.RED));
+					com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Ta monture est à terre. Elle pourra revenir dans 60 secondes.").withStyle(ChatFormatting.RED));
 			}
 			if (e.level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.POOF, e.getX(), e.getY() + 1, e.getZ(), 20, 0.5, 0.5, 0.5, 0.02);
 			e.discard();
@@ -192,7 +192,7 @@ public final class Mounts {
 		if (p.getRandom().nextDouble() >= chance) return;
 		ItemStack w = randomWhistle(level, p.getRandom());
 		if (w.isEmpty()) return;
-		p.sendSystemMessage(Component.literal("Récompense : ").withStyle(ChatFormatting.GRAY).append(w.getHoverName()));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Récompense : ").withStyle(ChatFormatting.GRAY).append(w.getHoverName()));
 		if (!p.getInventory().add(w) && !w.isEmpty()) p.spawnAtLocation(p.level(), w);
 	}
 

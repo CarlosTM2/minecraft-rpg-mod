@@ -378,7 +378,7 @@ public final class Quests {
 	// ------------------------------------------------------------------ actions
 
 	private static void say(ServerPlayer p, String msg, ChatFormatting... style) {
-		p.sendSystemMessage(Component.literal(msg).withStyle(style));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(msg).withStyle(style));
 	}
 
 	/** Quête d'introduction. */
@@ -388,7 +388,7 @@ public final class Quests {
 	public static void suggestFirst(ServerPlayer p) {
 		QuestData d = data(p);
 		if (d.isActive(FIRST) || d.isDone(FIRST)) return;
-		p.sendSystemMessage(Component.literal("✦ Première quête : L'Éveil. ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ Première quête : L'Éveil. ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
 				.append(Component.literal("Maëlis, l'Ancienne du village, te demande de repousser 5 monstres. ").withStyle(ChatFormatting.YELLOW))
 				.append(Component.literal("[Commencer et suivre]").withStyle(st -> st.withColor(ChatFormatting.GREEN).withBold(true)
 						.withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/rpg eveil"))
@@ -399,13 +399,13 @@ public final class Quests {
 	public static void startFirst(ServerPlayer p) {
 		QuestData d = data(p);
 		if (!RpgAttachments.get(p).hasClass()) {
-			p.sendSystemMessage(Component.literal("Choisis d'abord ta classe : appuie sur ").append(Component.keybind("key.rpgmod.stats")).append("."));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Choisis d'abord ta classe : appuie sur ").append(Component.keybind("key.rpgmod.stats")).append("."));
 			return;
 		}
 		if (d.isDone(FIRST)) return;
 		if (!d.isActive(FIRST)) action(p, "accept", FIRST);
 		else set(p, d.track(FIRST));
-		p.sendSystemMessage(Component.literal("Objectif : tue 5 monstres (ils sortent la nuit, ou dans les zones sombres). Le suivi s'affiche à droite de l'écran. "
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Objectif : tue 5 monstres (ils sortent la nuit, ou dans les zones sombres). Le suivi s'affiche à droite de l'écran. "
 				+ "Quand c'est fait, rends la quête dans le menu (").withStyle(ChatFormatting.GRAY)
 				.append(Component.keybind("key.rpgmod.stats")).append(Component.literal(", onglet Quêtes) — même loin d'un village pour celle-ci.").withStyle(ChatFormatting.GRAY)));
 	}

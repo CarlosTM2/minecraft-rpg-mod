@@ -92,7 +92,7 @@ public final class Guilds {
 	}
 
 	private static void msg(ServerPlayer p, String s, ChatFormatting f) {
-		p.sendSystemMessage(Component.literal(s).withStyle(f));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(s).withStyle(f));
 	}
 
 	/** Tous les noms de guilde déjà donnés sur le serveur (en minuscules). */

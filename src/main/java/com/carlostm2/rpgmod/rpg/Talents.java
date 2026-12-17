@@ -180,7 +180,7 @@ public final class Talents {
 		if (t.kind() == Kind.CLE && spent(p) < KEYSTONE_GATE) return "La clé de voûte demande " + KEYSTONE_GATE + " points déjà dépensés.";
 		m.put(id, cur + 1);
 		save(p, m);
-		p.sendSystemMessage(Component.literal("✦ Talent : " + t.name() + " (rang " + (cur + 1) + "/" + t.maxRank() + ")").withStyle(ChatFormatting.GOLD));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ Talent : " + t.name() + " (rang " + (cur + 1) + "/" + t.maxRank() + ")").withStyle(ChatFormatting.GOLD));
 		return null;
 	}
 
@@ -191,7 +191,7 @@ public final class Talents {
 
 	public static void reset(ServerPlayer p) {
 		save(p, new LinkedHashMap<>());
-		p.sendSystemMessage(Component.literal("Talents réinitialisés : tes points sont rendus.").withStyle(ChatFormatting.GRAY));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Talents réinitialisés : tes points sont rendus.").withStyle(ChatFormatting.GRAY));
 	}
 
 	// ------------------------------------------------------------------ effets

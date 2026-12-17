@@ -122,7 +122,7 @@ public final class Pets {
 			boolean boss = e instanceof com.carlostm2.rpgmod.mob.Bosses.Boss;
 			int up = addXp(st, boss ? 20 : 1);
 			if (up > 0) {
-				sp.sendSystemMessage(Component.literal("✦ " + pet.name + " passe au niveau " + up + " ! (" + bonusText(pet, up) + ")")
+				com.carlostm2.rpgmod.net.Ui.say(sp, Component.literal("✦ " + pet.name + " passe au niveau " + up + " ! (" + bonusText(pet, up) + ")")
 						.withStyle(st2 -> st2.withColor(pet.rarity.color).withBold(true)));
 				sp.level().playSound(null, sp.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.8f);
 			}
@@ -364,7 +364,7 @@ public final class Pets {
 			if (!sp.getInventory().add(out) && !out.isEmpty()) sp.spawnAtLocation(sl, out);
 			sl.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, sp.getX(), sp.getY() + 1.2, sp.getZ(), 30, 0.4, 0.5, 0.4, 0.2);
 			sl.playSound(null, sp.blockPosition(), SoundEvents.TURTLE_EGG_HATCH, SoundSource.PLAYERS, 1f, 1f);
-			sp.sendSystemMessage(Component.literal("L'œuf éclot : " + pet.name + " (" + pet.rarity.displayName.toLowerCase() + ") !")
+			com.carlostm2.rpgmod.net.Ui.say(sp, Component.literal("L'œuf éclot : " + pet.name + " (" + pet.rarity.displayName.toLowerCase() + ") !")
 					.withStyle(st -> st.withColor(pet.rarity.color).withBold(true)));
 			return InteractionResult.SUCCESS;
 		}

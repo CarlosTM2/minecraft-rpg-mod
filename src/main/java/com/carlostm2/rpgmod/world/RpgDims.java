@@ -49,7 +49,7 @@ public final class RpgDims {
 
 	/** Message au joueur quand une dimension d'instance manque. */
 	public static void missing(ServerPlayer p, String what) {
-		p.sendSystemMessage(Component.literal("Impossible d'ouvrir " + what + " : sa dimension n'est pas chargée sur ce monde. Rien n'a été consommé.")
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Impossible d'ouvrir " + what + " : sa dimension n'est pas chargée sur ce monde. Rien n'a été consommé.")
 				.withStyle(ChatFormatting.RED));
 		RpgMod.LOGGER.warn("Dimension d'instance absente pour {}", what);
 	}

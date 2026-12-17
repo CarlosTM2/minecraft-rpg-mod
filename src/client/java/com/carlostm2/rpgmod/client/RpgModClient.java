@@ -59,6 +59,8 @@ public class RpgModClient implements ClientModInitializer {
 		HudElementRegistry.addLast(RpgMod.id("target"), com.carlostm2.rpgmod.client.hud.TargetHud::extract);
 		HudElementRegistry.addLast(RpgMod.id("quests"), com.carlostm2.rpgmod.client.hud.QuestTracker::extract);
 		HudElementRegistry.addLast(RpgMod.id("machine_a_sous"), com.carlostm2.rpgmod.client.hud.SlotMachineHud::extract);
+		HudElementRegistry.addLast(RpgMod.id("notifications"), com.carlostm2.rpgmod.client.hud.Toasts::extract);
+		com.carlostm2.rpgmod.client.hud.Toasts.init();
 		com.carlostm2.rpgmod.client.hud.SlotMachineHud.init();
 		com.carlostm2.rpgmod.client.screen.SocialTabs.init();
 		com.carlostm2.rpgmod.client.screen.ReadyCheckScreen.register();
@@ -70,6 +72,7 @@ public class RpgModClient implements ClientModInitializer {
 		com.carlostm2.rpgmod.client.hud.HudConfig.load();
 		com.carlostm2.rpgmod.client.screen.InventoryShortcuts.init();
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			com.carlostm2.rpgmod.client.screen.DialogScreen.tick(mc);
 			while (statsKey.consumeClick()) {
 				if (mc.player == null) continue;
 				if (RpgAttachments.get(mc.player).hasClass()) {

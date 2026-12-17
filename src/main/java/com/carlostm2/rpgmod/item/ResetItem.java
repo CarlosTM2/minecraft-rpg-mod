@@ -48,7 +48,7 @@ public class ResetItem extends Item {
 				}
 				com.carlostm2.rpgmod.rpg.Fusion.clearSlot2(p);
 				StatEffects.apply(p);
-				p.sendSystemMessage(Component.literal("Ton 2e emplacement d'élément est libre : choisis un élément (menu Personnage) ou utilise une rune.")
+				com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Ton 2e emplacement d'élément est libre : choisis un élément (menu Personnage) ou utilise une rune.")
 						.withStyle(ChatFormatting.AQUA));
 				sl.sendParticles(ParticleTypes.ENCHANT, p.getX(), p.getY() + 1, p.getZ(), 60, 0.6, 0.8, 0.6, 0.6);
 				sl.playSound(null, p.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1f, 1.2f);
@@ -60,7 +60,7 @@ public class ResetItem extends Item {
 			// L'Éveil suit l'élément : il se réoriente quand le nouvel élément est choisi (la Maîtrise reste).
 			if (!RpgAttachments.mastery(p)) RpgAttachments.setAwakening(p, "");
 			StatEffects.apply(p);
-			p.sendSystemMessage(Component.literal("Ton élément s'est dissipé. Choisis-en un nouveau dans le menu (K > Personnage).")
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Ton élément s'est dissipé. Choisis-en un nouveau dans le menu (K > Personnage).")
 					.withStyle(ChatFormatting.AQUA));
 			sl.sendParticles(ParticleTypes.ENCHANT, p.getX(), p.getY() + 1, p.getZ(), 60, 0.6, 0.8, 0.6, 0.6);
 		} else {
@@ -76,7 +76,7 @@ public class ResetItem extends Item {
 			SpellEngine.reset(p);
 			StatEffects.apply(p);
 			p.setHealth(p.getMaxHealth());
-			p.sendSystemMessage(Component.literal("Tu renais… Niveau 1. Appuie sur ").append(Component.keybind("key.rpgmod.stats")).append(" pour choisir ta nouvelle classe.")
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Tu renais… Niveau 1. Appuie sur ").append(Component.keybind("key.rpgmod.stats")).append(" pour choisir ta nouvelle classe.")
 					.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 			sl.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, p.getX(), p.getY() + 1, p.getZ(), 80, 0.6, 1, 0.6, 0.4);
 		}

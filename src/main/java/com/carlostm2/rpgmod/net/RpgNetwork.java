@@ -34,6 +34,7 @@ public final class RpgNetwork {
 		PayloadTypeRegistry.serverboundPlay().register(ActionPayload.TYPE, ActionPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(AuctionListPayload.TYPE, AuctionListPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ReadyCheckPayload.TYPE, ReadyCheckPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(UiPayload.TYPE, UiPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(InfoPayload.TYPE, InfoPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ActionPayload.TYPE, (payload, ctx) -> action(ctx.player(), payload.kind(), payload.arg()));
 		ServerPlayNetworking.registerGlobalReceiver(TitlePayload.TYPE, (payload, ctx) -> com.carlostm2.rpgmod.title.Titles.show(ctx.player(), payload.titleId()));
@@ -73,7 +74,7 @@ public final class RpgNetwork {
 		}
 		if (RpgAttachments.element(player).isPresent() && RpgAttachments.element2(player).isEmpty() && d.level() >= com.carlostm2.rpgmod.rpg.Element.SECOND_LEVEL) {
 			RpgAttachments.setElement2(player, e);
-			player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Deuxième élément choisi : ")
+			com.carlostm2.rpgmod.net.Ui.say(player, net.minecraft.network.chat.Component.literal("Deuxième élément choisi : ")
 					.append(net.minecraft.network.chat.Component.literal(e.displayName).withStyle(st -> st.withColor(e.color)))
 					.append(net.minecraft.network.chat.Component.literal(" (+8 % sur ses coups ; il compte pour les Éveils cachés et les fusions).").withStyle(ChatFormatting.GRAY)));
 			player.level().sendParticles(net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1, player.getZ(), 40, 0.5, 0.8, 0.5, 0.3);
@@ -95,9 +96,9 @@ public final class RpgNetwork {
 		// La stat qui renforce les sorts devient celle de l'élément : les points de stats sont rendus pour se réorganiser.
 		RpgAttachments.set(player, RpgAttachments.get(player).withStatsRefunded());
 		com.carlostm2.rpgmod.rpg.StatEffects.apply(player);
-		player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Élément choisi : ")
+		com.carlostm2.rpgmod.net.Ui.say(player, net.minecraft.network.chat.Component.literal("Élément choisi : ")
 				.append(net.minecraft.network.chat.Component.literal(e.displayName).withStyle(st -> st.withColor(e.color))));
-		player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Tous tes dégâts (sorts et arme) sont maintenant renforcés par la stat ")
+		com.carlostm2.rpgmod.net.Ui.say(player, net.minecraft.network.chat.Component.literal("Tous tes dégâts (sorts et arme) sont maintenant renforcés par la stat ")
 				.withStyle(ChatFormatting.GRAY)
 				.append(net.minecraft.network.chat.Component.literal(e.affinity.displayName).withStyle(ChatFormatting.GOLD))
 				.append(net.minecraft.network.chat.Component.literal(" (+1 % par point). Tes points de stats te sont rendus : place-les dans le menu Personnage.")
@@ -121,11 +122,11 @@ public final class RpgNetwork {
 			if (!player.getInventory().add(st)) player.spawnAtLocation(player.level(), st);
 		}
 		player.setHealth(player.getMaxHealth());
-		player.sendSystemMessage(Component.literal("Tu es maintenant " + c.displayName + " !")
+		com.carlostm2.rpgmod.net.Ui.say(player, Component.literal("Tu es maintenant " + c.displayName + " !")
 				.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 		// Premier sort : où il est et comment le lancer, puis la première quête.
 		var first = com.carlostm2.rpgmod.spell.Spells.get(com.carlostm2.rpgmod.spell.SpellEngine.spells(player).slot(0));
-		if (first != null) player.sendSystemMessage(Component.literal("Ton premier sort, ").withStyle(ChatFormatting.AQUA)
+		if (first != null) com.carlostm2.rpgmod.net.Ui.say(player, Component.literal("Ton premier sort, ").withStyle(ChatFormatting.AQUA)
 				.append(Component.literal(first.name()).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD))
 				.append(Component.literal(", est sur la touche ").withStyle(ChatFormatting.AQUA))
 				.append(Component.keybind("key.rpgmod.spell1").withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD))

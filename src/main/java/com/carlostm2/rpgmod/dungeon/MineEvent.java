@@ -132,7 +132,7 @@ final class MineEvent extends ZoneEvent {
 	void startWagonRoom() {
 		spawnWagon(startX());
 		for (ServerPlayer p : d.players()) {
-			p.sendSystemMessage(Component.literal("⛏ Galerie du wagon : ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("⛏ Galerie du wagon : ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
 					.append(Component.literal("l'aiguillage est bloqué. Actionne le levier près des gravats, puis protège le wagon jusqu'au bout des rails. "
 							+ "Les araignées qui le touchent l'arrêtent et l'abîment.").withStyle(ChatFormatting.YELLOW)));
 		}
@@ -245,7 +245,7 @@ final class MineEvent extends ZoneEvent {
 		raiders.clear();
 		level().playSound(null, wagon.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1f, 0.9f);
 		for (ServerPlayer p : ps) {
-			p.sendSystemMessage(Component.literal("✔ Le wagon est arrivé ! Les mineurs vous laissent une part du minerai.").withStyle(ChatFormatting.GREEN));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✔ Le wagon est arrivé ! Les mineurs vous laissent une part du minerai.").withStyle(ChatFormatting.GREEN));
 			for (ItemStack s : List.of(new ItemStack(Items.IRON_INGOT, 3), new ItemStack(Items.GOLD_INGOT, 1), new ItemStack(Items.COAL, 4)))
 				if (!p.getInventory().add(s)) p.spawnAtLocation(level(), s);
 		}

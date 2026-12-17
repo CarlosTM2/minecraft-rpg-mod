@@ -155,7 +155,7 @@ public final class Growth {
 		if (ok && announce)
 			for (ServerPlayer pl : l.players())
 				if (pl.blockPosition().distSqr(capital.atY(pl.getBlockY())) < 300 * 300)
-					pl.sendSystemMessage(Component.literal("✦ " + k.name + " s'agrandit : les bâtisseurs commencent " + p.label + " (" + ZONE[zone(p)] + ").")
+					com.carlostm2.rpgmod.net.Ui.say(pl, Component.literal("✦ " + k.name + " s'agrandit : les bâtisseurs commencent " + p.label + " (" + ZONE[zone(p)] + ").")
 							.withStyle(st2 -> st2.withColor(k.color)));
 		RpgMod.LOGGER.info("Croissance de {} : {} en {} {} ({})", k.name, p, x, z, ok ? "bâti" : "terrain impropre");
 		return true;
@@ -248,7 +248,7 @@ public final class Growth {
 		if (site.builder != null) site.builder.discard();
 		for (ServerPlayer pl : site.l.players())
 			if (pl.blockPosition().distSqr(site.center.atY(pl.getBlockY())) < 300 * 300)
-				pl.sendSystemMessage(Component.literal("✦ " + site.k.name + " : " + site.label + " est terminé (" + site.zone + ").").withStyle(st -> st.withColor(site.k.color)));
+				com.carlostm2.rpgmod.net.Ui.say(pl, Component.literal("✦ " + site.k.name + " : " + site.label + " est terminé (" + site.zone + ").").withStyle(st -> st.withColor(site.k.color)));
 	}
 
 	/** Termine tous les chantiers d'un coup (arrêt du serveur). */

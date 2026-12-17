@@ -143,7 +143,7 @@ public final class Duels {
 	}
 
 	private static void msg(ServerPlayer p, String s, ChatFormatting f) {
-		p.sendSystemMessage(Component.literal(s).withStyle(f));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(s).withStyle(f));
 	}
 
 	public static String challenge(ServerPlayer p, ServerPlayer t) {

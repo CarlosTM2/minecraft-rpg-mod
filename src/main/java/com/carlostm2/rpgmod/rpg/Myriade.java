@@ -167,7 +167,7 @@ public final class Myriade {
 		at.setAttached(TRIAL, 0L);
 		RpgAttachments.setElement(p, null);
 		StatEffects.apply(p);
-		if (!now) p.sendSystemMessage(Component.literal("L'essai d'élément est terminé.").withStyle(ChatFormatting.GRAY));
+		if (!now) com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("L'essai d'élément est terminé.").withStyle(ChatFormatting.GRAY));
 	}
 
 	/** Un joueur en quête (ou Myriade) ne peut plus choisir d'élément. */
@@ -187,7 +187,7 @@ public final class Myriade {
 			at.setAttached(TRIAL, p.level().getGameTime() + TRIAL_TICKS);
 			StatEffects.apply(p);
 		} else Effects.apply(p, Fx.DAMAGE_BUFF_2, 20 * 60, 0.05, p);
-		p.sendSystemMessage(Component.literal("Tu essaies l'élément " + e.displayName + " pendant 3 min : " + e.effect).withStyle(ChatFormatting.AQUA)
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Tu essaies l'élément " + e.displayName + " pendant 3 min : " + e.effect).withStyle(ChatFormatting.AQUA)
 				.append(Component.literal(" (" + tested(p) + "/7 éléments essayés)").withStyle(ChatFormatting.GRAY)));
 	}
 
@@ -197,9 +197,9 @@ public final class Myriade {
 		endTrial(p, true);
 		((AttachmentTarget) p).setAttached(STAGE, 1);
 		((AttachmentTarget) p).setAttached(OFFER, false);
-		p.sendSystemMessage(Component.literal("Tu refuses tous les éléments. Une voix murmure : « Celui qui ne choisit rien peut tout devenir. "
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Tu refuses tous les éléments. Une voix murmure : « Celui qui ne choisit rien peut tout devenir. "
 				+ "Rapporte-moi " + ECLATS + " Éclats de forme, arrachés aux champions et aux boss. »").withStyle(ChatFormatting.LIGHT_PURPLE));
-		p.sendSystemMessage(Component.literal("Quête « Myriade » : 0/" + ECLATS + " Éclats de forme.").withStyle(ChatFormatting.GOLD));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Quête « Myriade » : 0/" + ECLATS + " Éclats de forme.").withStyle(ChatFormatting.GOLD));
 	}
 
 	private static void onKill(ServerPlayer p, LivingEntity e) {
@@ -212,10 +212,10 @@ public final class Myriade {
 		if (stage(p) == 1 && strong && r.nextDouble() < 0.35) {
 			int n = ((AttachmentTarget) p).getAttachedOrElse(SHARDS, 0) + 1;
 			((AttachmentTarget) p).setAttached(SHARDS, n);
-			p.sendSystemMessage(Component.literal("Quête « Myriade » : " + n + "/" + ECLATS + " Éclats de forme.").withStyle(ChatFormatting.GOLD));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Quête « Myriade » : " + n + "/" + ECLATS + " Éclats de forme.").withStyle(ChatFormatting.GOLD));
 			if (n >= ECLATS) {
 				((AttachmentTarget) p).setAttached(STAGE, 2);
-				p.sendSystemMessage(Component.literal("Les éclats vibrent. Accroupis-toi et frappe une enclume (clic droit) : le Maître d'armes viendra te juger.")
+				com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Les éclats vibrent. Accroupis-toi et frappe une enclume (clic droit) : le Maître d'armes viendra te juger.")
 						.withStyle(ChatFormatting.LIGHT_PURPLE));
 			}
 		}
@@ -240,7 +240,7 @@ public final class Myriade {
 	private static void summonMaster(ServerPlayer p) {
 		for (var m : MASTERS.keySet())
 			if (m.isAlive() && m.entityTags().contains("owner:" + p.getUUID())) {
-				p.sendSystemMessage(Component.literal("Le Maître d'armes t'attend déjà.").withStyle(ChatFormatting.GRAY));
+				com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Le Maître d'armes t'attend déjà.").withStyle(ChatFormatting.GRAY));
 				return;
 			}
 		var l = p.level();
@@ -266,7 +266,7 @@ public final class Myriade {
 		MASTERS.put(m, new int[]{0});
 		MASTER_OWNER.put(m, p);
 		l.sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, m.getX(), m.getY() + 1, m.getZ(), 80, 0.6, 1, 0.6, 0.2);
-		p.sendSystemMessage(Component.literal("« Tu veux toutes les formes ? Alors survis à toutes les miennes. »").withStyle(ChatFormatting.LIGHT_PURPLE));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("« Tu veux toutes les formes ? Alors survis à toutes les miennes. »").withStyle(ChatFormatting.LIGHT_PURPLE));
 	}
 
 	private static void tickMasters() {
@@ -316,7 +316,7 @@ public final class Myriade {
 	private static void defeated(ServerPlayer p) {
 		if (stage(p) != 2) return;
 		((AttachmentTarget) p).setAttached(STAGE, 3);
-		p.sendSystemMessage(Component.literal("« Tu as tenu face à mes quatre formes. Forge ton Noyau. » "
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("« Tu as tenu face à mes quatre formes. Forge ton Noyau. » "
 				+ "Accroupis-toi et frappe une enclume.").withStyle(ChatFormatting.LIGHT_PURPLE));
 	}
 
@@ -345,7 +345,7 @@ public final class Myriade {
 		RpgAttachments.set(p, d);
 		t.setAttached(FORMS, new ArrayList<>());
 		p.level().sendParticles(net.minecraft.core.particles.ParticleTypes.TOTEM_OF_UNDYING, p.getX(), p.getY() + 1, p.getZ(), 60, 0.6, 1, 0.6, 0.4);
-		p.sendSystemMessage(Component.literal("Le Noyau s'éveille entre tes mains. Tu es Myriade.").withStyle(ChatFormatting.GOLD));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Le Noyau s'éveille entre tes mains. Tu es Myriade.").withStyle(ChatFormatting.GOLD));
 		offerForms(p);
 		return true;
 	}
@@ -398,7 +398,7 @@ public final class Myriade {
 					.withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/rpg myriade forme " + k.name()))
 					.withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(Component.literal(k.clazz.displayName + " : sorts et ultime de cette classe")))));
 		}
-		p.sendSystemMessage(line);
+		com.carlostm2.rpgmod.net.Ui.say(p, line);
 	}
 
 	public static void chooseForm(ServerPlayer p, String id) {
@@ -422,7 +422,7 @@ public final class Myriade {
 			com.carlostm2.rpgmod.spell.SpellEngine.autofill(p);
 		}
 		if (nu.size() == 4) offerRunes(p);
-		p.sendSystemMessage(Component.literal("Forme ajoutée : " + k.displayName + ". Accroupi + clic droit avec l'arme : forme suivante.")
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Forme ajoutée : " + k.displayName + ". Accroupi + clic droit avec l'arme : forme suivante.")
 				.withStyle(ChatFormatting.GOLD));
 		offerForms(p);
 	}
@@ -448,7 +448,7 @@ public final class Myriade {
 	/** Rune d'élément : chaque forme porte son élément (coût : un fragment de cet élément). */
 	public static void offerRunes(ServerPlayer p) {
 		List<WeaponKind> f = forms(p);
-		p.sendSystemMessage(Component.literal("Grave un élément sur chaque forme (coûte 1 fragment de l'élément) :").withStyle(ChatFormatting.LIGHT_PURPLE));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Grave un élément sur chaque forme (coûte 1 fragment de l'élément) :").withStyle(ChatFormatting.LIGHT_PURPLE));
 		for (int i = 0; i < f.size(); i++) {
 			net.minecraft.network.chat.MutableComponent line = Component.literal(" " + f.get(i).displayName + " (" + runeName(p, i) + ") : ").withStyle(ChatFormatting.YELLOW);
 			for (Element e : BASE) {
@@ -456,7 +456,7 @@ public final class Myriade {
 				line.append(Component.literal("[" + e.displayName + "] ").withStyle(st -> st.withColor(ChatFormatting.AQUA)
 						.withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/rpg myriade rune " + slot + " " + e.name()))));
 			}
-			p.sendSystemMessage(line);
+			com.carlostm2.rpgmod.net.Ui.say(p, line);
 		}
 	}
 
@@ -489,7 +489,7 @@ public final class Myriade {
 			int found = -1;
 			for (int k = 0; k < p.getInventory().getContainerSize(); k++) if (p.getInventory().getItem(k).is(FRAGMENTS.get(fi))) found = k;
 			if (found < 0) {
-				p.sendSystemMessage(Component.literal("Il te faut un " + Component.translatable(FRAGMENTS.get(fi).getDescriptionId()).getString() + ".").withStyle(ChatFormatting.RED));
+				com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Il te faut un " + Component.translatable(FRAGMENTS.get(fi).getDescriptionId()).getString() + ".").withStyle(ChatFormatting.RED));
 				return;
 			}
 			p.getInventory().getItem(found).shrink(1);
@@ -500,7 +500,7 @@ public final class Myriade {
 		((AttachmentTarget) p).setAttached(FORM_ELEMENTS, r);
 		ItemStack held = p.getMainHandItem();
 		if (formIndex(held) == slot) RpgAttachments.setElement(p, e);
-		p.sendSystemMessage(Component.literal(forms(p).get(slot).displayName + " : élément " + e.displayName + " gravé.").withStyle(ChatFormatting.GOLD));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(forms(p).get(slot).displayName + " : élément " + e.displayName + " gravé.").withStyle(ChatFormatting.GOLD));
 	}
 
 	/** Mille Techniques : bonus par forme différente (6 s), état Myriade si 4 formes en 15 s (recharge 30 s). */

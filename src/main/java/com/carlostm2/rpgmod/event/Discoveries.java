@@ -115,7 +115,7 @@ public final class Discoveries {
 		Progression.addXp(p, xp);
 		p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(NAMES.get(id)).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
 		p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal("Découverte " + n + "/" + total).withStyle(ChatFormatting.GRAY)));
-		p.sendSystemMessage(Component.literal("✦ Lieu découvert : " + NAMES.get(id) + " (" + n + "/" + total + ", +" + xp + " XP)").withStyle(ChatFormatting.GOLD));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ Lieu découvert : " + NAMES.get(id) + " (" + n + "/" + total + ", +" + xp + " XP)").withStyle(ChatFormatting.GOLD));
 		p.level().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.7f, 1.3f);
 	}
 }

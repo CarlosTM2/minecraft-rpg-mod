@@ -377,7 +377,7 @@ public final class ElementTrial {
 	}
 
 	private static void msg(ServerPlayer p, String s, ChatFormatting c) {
-		p.sendSystemMessage(Component.literal(s).withStyle(c));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(s).withStyle(c));
 	}
 
 	private static void title(ServerPlayer p, String t, String sub, ChatFormatting c) {

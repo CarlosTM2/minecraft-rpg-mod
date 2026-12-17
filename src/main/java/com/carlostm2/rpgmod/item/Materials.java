@@ -341,7 +341,7 @@ public final class Materials {
 		if (lv >= 33 && r.nextDouble() < 0.0015 * bonus) {
 			ItemStack w = com.carlostm2.rpgmod.mount.Mounts.whistle(com.carlostm2.rpgmod.mount.Mounts.Kind.DESTRIER);
 			spawnStack(level, x, y, z, w);
-			p.sendSystemMessage(Component.literal("Ta ligne a remonté un sifflet de monture !").withStyle(ChatFormatting.LIGHT_PURPLE));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Ta ligne a remonté un sifflet de monture !").withStyle(ChatFormatting.LIGHT_PURPLE));
 		}
 	}
 

@@ -164,7 +164,7 @@ public final class Fusion {
 		for (Hidden h : hidden(p)) {
 			ItemStack r = new ItemStack(rune(h));
 			if (!p.getInventory().add(r)) p.spawnAtLocation((ServerLevel) p.level(), r);
-			p.sendSystemMessage(Component.literal("L'élément " + h.displayName + " se replie dans une rune : réutilise-la quand tu veux.").withStyle(ChatFormatting.LIGHT_PURPLE));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("L'élément " + h.displayName + " se replie dans une rune : réutilise-la quand tu veux.").withStyle(ChatFormatting.LIGHT_PURPLE));
 		}
 		((AttachmentTarget) p).setAttached(HIDDEN, "");
 		RpgAttachments.setElement2(p, null);
@@ -181,7 +181,7 @@ public final class Fusion {
 		}
 		ItemStack r = new ItemStack(rune(h));
 		if (!p.getInventory().add(r)) p.spawnAtLocation((ServerLevel) p.level(), r);
-		p.sendSystemMessage(Component.literal("✦ Tu obtiens la ").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD)
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ Tu obtiens la ").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD)
 				.append(Component.literal(r.getHoverName().getString()).withStyle(st -> st.withColor(h.color)))
 				.append(Component.literal(" : ton 2e emplacement d'élément n'est pas libre (ou pas encore ouvert au niveau 150). Utilise la rune quand il le sera.")
 						.withStyle(ChatFormatting.GRAY)));
@@ -194,9 +194,9 @@ public final class Fusion {
 	static void unlock(ServerPlayer p, Hidden h) {
 		if (has(p, h)) return;
 		((AttachmentTarget) p).setAttached(HIDDEN, h.id);
-		p.sendSystemMessage(Component.literal("✦ Élément caché débloqué : ").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD)
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ Élément caché débloqué : ").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD)
 				.append(Component.literal(h.displayName).withStyle(st -> st.withColor(h.color))));
-		p.sendSystemMessage(Component.literal(h == Hidden.TEMPS
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(h == Hidden.TEMPS
 				? "Il occupe ton 2e emplacement d'élément. Avec la lumière : fusion Éternité. Voleur + foudre : Éveil caché du Chronomancien."
 				: "Il occupe ton 2e emplacement d'élément. Avec l'ombre : fusion Abîme (une seule sur tout le serveur).").withStyle(ChatFormatting.GRAY));
 		com.carlostm2.rpgmod.title.Titles.count(p, "element_" + h.id, 1);
@@ -230,14 +230,14 @@ public final class Fusion {
 			line.append(Component.literal("[" + k.displayName + "] ").withStyle(st -> st.withColor(k.color | 0x202020)
 					.withClickEvent(new ClickEvent.RunCommand("/rpg fusion " + k.id))
 					.withHoverEvent(new HoverEvent.ShowText(Component.literal(k.recipe)))));
-		p.sendSystemMessage(line);
+		com.carlostm2.rpgmod.net.Ui.say(p, line);
 	}
 
 	/** /rpg fusion &lt;id&gt;. */
 	public static void fuse(ServerPlayer p, String id) {
 		Kind k = Kind.byId(id).orElse(null);
 		if (k == null || !available(p).contains(k)) {
-			p.sendSystemMessage(Component.literal("Cette fusion n'est pas possible pour toi (niveau 100, bon élément, élément caché).").withStyle(ChatFormatting.RED));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Cette fusion n'est pas possible pour toi (niveau 100, bon élément, élément caché).").withStyle(ChatFormatting.RED));
 			return;
 		}
 		MinecraftServer srv = p.level().getServer();
@@ -245,7 +245,7 @@ public final class Fusion {
 		if (k == Kind.ABIME) {
 			String owner = ((AttachmentTarget) ow).getAttachedOrElse(ABYSS_OWNER, "");
 			if (!owner.isEmpty()) {
-				p.sendSystemMessage(Component.literal("L'Abîme appartient déjà à " + owner + ". Il n'y en a qu'un sur le serveur.").withStyle(ChatFormatting.DARK_PURPLE));
+				com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("L'Abîme appartient déjà à " + owner + ". Il n'y en a qu'un sur le serveur.").withStyle(ChatFormatting.DARK_PURPLE));
 				return;
 			}
 		}
@@ -253,7 +253,7 @@ public final class Fusion {
 			var crystal = com.carlostm2.rpgmod.item.Materials.item(com.carlostm2.rpgmod.item.Material.CRISTAL_ELEMENTAIRE);
 			int have = com.carlostm2.rpgmod.prof.Crafting.count(p, crystal);
 			if (have < 12) {
-				p.sendSystemMessage(Component.literal("Il faut 12 cristaux élémentaires (tu en as " + have + ").").withStyle(ChatFormatting.RED));
+				com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Il faut 12 cristaux élémentaires (tu en as " + have + ").").withStyle(ChatFormatting.RED));
 				return;
 			}
 			int left = 12;
@@ -270,7 +270,7 @@ public final class Fusion {
 		((AttachmentTarget) p).setAttached(FUSION, k.id);
 		Component msg = Component.literal("✦ FUSION ✦ " + p.getName().getString() + " maîtrise désormais l'élément ").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD)
 				.append(Component.literal(k.displayName).withStyle(st -> st.withColor(k.color | 0x202020)));
-		for (ServerPlayer o : srv.getPlayerList().getPlayers()) o.sendSystemMessage(msg);
+		for (ServerPlayer o : srv.getPlayerList().getPlayers()) com.carlostm2.rpgmod.net.Ui.say(o, msg);
 		((ServerLevel) p.level()).sendParticles(ParticleTypes.REVERSE_PORTAL, p.getX(), p.getY() + 1, p.getZ(), 150, 0.7, 1.4, 0.7, 0.2);
 		com.carlostm2.rpgmod.title.Titles.count(p, "fusion_" + k.id, 1);
 		Ascension.checkHidden(p);
@@ -324,7 +324,7 @@ public final class Fusion {
 		b.addTag("rpgmod_boss_cache");
 		l.addFreshEntity(b);
 		for (ServerPlayer o : l.players())
-			if (o.distanceToSqr(b) < 96 * 96) o.sendSystemMessage(Component.literal("✦ " + announce).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
+			if (o.distanceToSqr(b) < 96 * 96) com.carlostm2.rpgmod.net.Ui.say(o, Component.literal("✦ " + announce).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
 		return b;
 	}
 

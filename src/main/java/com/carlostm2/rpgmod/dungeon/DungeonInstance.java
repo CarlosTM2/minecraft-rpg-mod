@@ -646,7 +646,7 @@ public final class DungeonInstance {
 		if (p == null) return;
 		if (p.isCreative()) return;
 		if (!p.getInventory().add(refundKey)) p.spawnAtLocation(p.level(), refundKey);
-		p.sendSystemMessage(Component.literal("Le départ a échoué : ta clé t'est rendue.").withStyle(ChatFormatting.YELLOW));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Le départ a échoué : ta clé t'est rendue.").withStyle(ChatFormatting.YELLOW));
 		refundKey = null;
 	}
 
@@ -660,24 +660,24 @@ public final class DungeonInstance {
 			returns.put(p.getUUID(), new Return(p.level(), p.getX(), p.getY(), p.getZ()));
 			double[] e0 = entryPoint(0);
 			tp(p, level, e0[0], e0[1], e0[2]);
-			p.sendSystemMessage(Component.literal("⚔ " + def.name() + " — niveau " + def.level()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-			p.sendSystemMessage(Component.literal(def.lore()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("⚔ " + def.name() + " — niveau " + def.level()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(def.lore()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 			com.carlostm2.rpgmod.rpg.Element dom = Dungeons.dominant(def.id());
 			if (dom != null) {
-				p.sendSystemMessage(Component.literal("◆ Élément dominant : " + dom.displayName + " — les créatures résistent au " + dom.displayName
+				com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("◆ Élément dominant : " + dom.displayName + " — les créatures résistent au " + dom.displayName
 						+ " (+40 %) mais craignent l'élément " + dom.counter().displayName + " (-30 %), et frappent en " + dom.displayName + ".")
 						.withStyle(st -> st.withColor(dom.color)));
 				int myRes = com.carlostm2.rpgmod.rpg.ElementStats.resist(p, dom);
-				p.sendSystemMessage(Component.literal("  Ta résistance au " + dom.displayName + " : " + myRes + " %"
+				com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("  Ta résistance au " + dom.displayName + " : " + myRes + " %"
 						+ (myRes < 10 ? " — prévois de l'équipement adapté !" : "")).withStyle(myRes < 10 ? ChatFormatting.RED : ChatFormatting.GREEN));
 			}
-			p.sendSystemMessage(leaveButton());
+			com.carlostm2.rpgmod.net.Ui.say(p, leaveButton());
 		}
 		// Les coffres secrets se remplissent maintenant que les blocs sont posés.
 		for (long key : secrets) com.carlostm2.rpgmod.world.Ruins.fill(level, BlockPos.of(key), def.level() + 5, level.getRandom());
 		if (!secrets.isEmpty())
 			for (ServerPlayer p : players)
-				p.sendSystemMessage(Component.literal("✦ " + secrets.size() + " secrets sont cachés dans ces salles. Une bougie seule au pied d'un mur fissuré…")
+				com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ " + secrets.size() + " secrets sont cachés dans ces salles. Une bougie seule au pied d'un mur fissuré…")
 						.withStyle(ChatFormatting.LIGHT_PURPLE));
 		spawnRoom(0);
 	}
@@ -687,7 +687,7 @@ public final class DungeonInstance {
 		long key = pos.asLong();
 		if (!secrets.contains(key) || !secretsFound.add(key)) return false;
 		for (ServerPlayer p : players()) {
-			p.sendSystemMessage(Component.literal("✦ " + opener.getName().getString() + " a trouvé un secret ! (" + secretsFound.size() + "/" + secrets.size() + ")")
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ " + opener.getName().getString() + " a trouvé un secret ! (" + secretsFound.size() + "/" + secrets.size() + ")")
 					.withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
 			level.playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 1.6f);
 		}
@@ -808,7 +808,7 @@ public final class DungeonInstance {
 		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, b.getX(), b.getY() + 1, b.getZ(), 1, 0, 0, 0, 0);
 		level.playSound(null, b.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 1f, 0.7f);
 		for (ServerPlayer p : players()) {
-			p.sendSystemMessage(Component.literal("☠ " + def.bossName() + " se dresse devant vous !").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("☠ " + def.bossName() + " se dresse devant vous !").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
 		}
 	}
 
@@ -879,7 +879,7 @@ public final class DungeonInstance {
 		if (eliteBar != null) eliteBar.removeAllPlayers();
 		RandomSource r = level.getRandom();
 		for (ServerPlayer p : ps) {
-			p.sendSystemMessage(Component.literal("✔ " + def.name() + " terminé ! Retour dans 10 secondes.").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✔ " + def.name() + " terminé ! Retour dans 10 secondes.").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD));
 			Progression.addXp(p, 2 * Progression.xpToNext(Math.min(Progression.MAX_LEVEL - 1, def.level())));
 			Economy.give(p, def.level() * def.level() * 4 + 100);
 			int lvl = Math.min(com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL, def.level() + 2);
@@ -906,8 +906,8 @@ public final class DungeonInstance {
 			// Mine abandonnée : la première victoire débloque le plan de la lanterne de mineur.
 			if (event instanceof MineEvent && com.carlostm2.rpgmod.title.Titles.data(p).counter("plan_lanterne") == 0) {
 				com.carlostm2.rpgmod.title.Titles.count(p, "plan_lanterne", 1);
-				p.sendSystemMessage(Component.literal("📜 Nouveau plan : Lanterne de mineur !").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-				p.sendSystemMessage(Component.literal("À fabriquer chez le Forgeron (près d'une enclume, niveau 1) : 1 lingot de fer, 1 torche, 2 charbons → 2 lanternes. "
+				com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("📜 Nouveau plan : Lanterne de mineur !").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+				com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("À fabriquer chez le Forgeron (près d'une enclume, niveau 1) : 1 lingot de fer, 1 torche, 2 charbons → 2 lanternes. "
 						+ "En voici une pour commencer.").withStyle(ChatFormatting.YELLOW));
 				ItemStack lamp = new ItemStack(com.carlostm2.rpgmod.world.RpgBlocks.LANTERNE);
 				if (!p.getInventory().add(lamp)) p.spawnAtLocation(level, lamp);
@@ -934,8 +934,8 @@ public final class DungeonInstance {
 		refs.put(p.getUUID(), p);
 		double[] e0 = entryPoint(0);
 		tp(p, level, e0[0], e0[1], e0[2]);
-		p.sendSystemMessage(Component.literal("Tu reviens à l'entrée du donjon.").withStyle(ChatFormatting.GRAY));
-		p.sendSystemMessage(leaveButton());
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Tu reviens à l'entrée du donjon.").withStyle(ChatFormatting.GRAY));
+		com.carlostm2.rpgmod.net.Ui.say(p, leaveButton());
 		return true;
 	}
 

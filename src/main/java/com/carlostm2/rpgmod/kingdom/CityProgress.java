@@ -190,7 +190,7 @@ public final class CityProgress {
 		c.merge(k.id + "|" + p.getUUID(), given, Integer::sum);
 		at(l).setAttached(CONTRIB, c);
 		com.carlostm2.rpgmod.title.Titles.count(p, "contrib_" + k.id, given);
-		p.sendSystemMessage(Component.literal("✦ Tu livres " + given + " ressource(s) à " + k.name + ".").withStyle(ChatFormatting.GOLD));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ Tu livres " + given + " ressource(s) à " + k.name + ".").withStyle(ChatFormatting.GOLD));
 		return null;
 	}
 
@@ -229,32 +229,32 @@ public final class CityProgress {
 		}
 		for (ServerPlayer p : l.players())
 			if (p.blockPosition().distSqr(c) < 300 * 300)
-				p.sendSystemMessage(Component.literal("✦ " + k.name + " devient une Ville : un nouveau rempart entoure ses faubourgs !").withStyle(ChatFormatting.GOLD));
+				com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ " + k.name + " devient une Ville : un nouveau rempart entoure ses faubourgs !").withStyle(ChatFormatting.GOLD));
 	}
 
 	/** Fiche de la ville dans le chat. */
 	public static void show(ServerPlayer p) {
 		Kingdom k = near(p);
 		if (k == null) {
-			p.sendSystemMessage(Component.literal("Approche-toi d'une capitale pour voir son avancement.").withStyle(ChatFormatting.GRAY));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Approche-toi d'une capitale pour voir son avancement.").withStyle(ChatFormatting.GRAY));
 			return;
 		}
 		ServerLevel l = (ServerLevel) p.level();
-		p.sendSystemMessage(Component.literal("✦ " + k.name + " — " + status(l, k) + " (niveau " + level(l, k) + ", tranche " + minLevel(k) + "→" + maxLevel(k)
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ " + k.name + " — " + status(l, k) + " (niveau " + level(l, k) + ", tranche " + minLevel(k) + "→" + maxLevel(k)
 				+ ", " + Math.round(progress(l, k) * 100) + " %)").withStyle(ChatFormatting.GOLD));
-		p.sendSystemMessage(Component.literal("  Objets et fabrications débloqués jusqu'au niveau " + cap(l, k) + ".").withStyle(ChatFormatting.AQUA));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("  Objets et fabrications débloqués jusqu'au niveau " + cap(l, k) + ".").withStyle(ChatFormatting.AQUA));
 		List<Need> o = order(l, k);
-		if (o.isEmpty()) p.sendSystemMessage(Component.literal("  Toutes les parcelles sont bâties : améliore-les auprès de leurs artisans.").withStyle(ChatFormatting.GRAY));
+		if (o.isEmpty()) com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("  Toutes les parcelles sont bâties : améliore-les auprès de leurs artisans.").withStyle(ChatFormatting.GRAY));
 		else {
-			p.sendSystemMessage(Component.literal("  Prochaine parcelle : " + Growth.ORDER[Growth.stage(l, k)].label + ". Il faut :").withStyle(ChatFormatting.GRAY));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("  Prochaine parcelle : " + Growth.ORDER[Growth.stage(l, k)].label + ". Il faut :").withStyle(ChatFormatting.GRAY));
 			for (Need n : o) {
 				int d = Math.min(n.count(), delivered(l, k, n.item()));
-				p.sendSystemMessage(Component.literal("   " + (d >= n.count() ? "✔ " : "□ ") + new ItemStack(n.item()).getHoverName().getString() + " " + d + "/" + n.count())
+				com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("   " + (d >= n.count() ? "✔ " : "□ ") + new ItemStack(n.item()).getHoverName().getString() + " " + d + "/" + n.count())
 						.withStyle(d >= n.count() ? ChatFormatting.GREEN : ChatFormatting.WHITE));
 			}
-			p.sendSystemMessage(Component.literal("  [Livrer depuis mon inventaire]").withStyle(s -> s.withColor(ChatFormatting.AQUA)
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("  [Livrer depuis mon inventaire]").withStyle(s -> s.withColor(ChatFormatting.AQUA)
 					.withClickEvent(new ClickEvent.RunCommand("/rpg ville livrer"))));
 		}
-		p.sendSystemMessage(Component.literal("  Ta contribution : " + contribution(l, k, p.getUUID()) + " (Bâtisseur à 300, Architecte à 2 000)").withStyle(ChatFormatting.DARK_GRAY));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("  Ta contribution : " + contribution(l, k, p.getUUID()) + " (Bâtisseur à 300, Architecte à 2 000)").withStyle(ChatFormatting.DARK_GRAY));
 	}
 }

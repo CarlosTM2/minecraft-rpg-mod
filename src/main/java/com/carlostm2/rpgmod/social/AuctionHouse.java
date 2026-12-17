@@ -87,7 +87,7 @@ public final class AuctionHouse {
 		String id = Long.toString(System.nanoTime(), 36) + Integer.toString(p.getRandom().nextInt(1296), 36);
 		all.add(new Listing(id, p.getUUID(), p.getName().getString(), item, price, System.currentTimeMillis()));
 		save(p.level().getServer(), all);
-		p.sendSystemMessage(Component.literal("✦ Mis en vente : " + item.getCount() + " × " + item.getHoverName().getString() + " pour " + Economy.format(price)
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ Mis en vente : " + item.getCount() + " × " + item.getHoverName().getString() + " pour " + Economy.format(price)
 				+ " (taxe " + TAX_PERCENT + " % à la vente).").withStyle(ChatFormatting.GOLD));
 		return null;
 	}
@@ -108,14 +108,14 @@ public final class AuctionHouse {
 		ServerPlayer seller = srv.getPlayerList().getPlayer(l.seller());
 		if (seller != null) {
 			Economy.give(seller, gain);
-			seller.sendSystemMessage(Component.literal("✦ Hôtel des ventes : " + l.item().getHoverName().getString() + " vendu à " + p.getName().getString()
+			com.carlostm2.rpgmod.net.Ui.say(seller, Component.literal("✦ Hôtel des ventes : " + l.item().getHoverName().getString() + " vendu à " + p.getName().getString()
 					+ " (+" + Economy.format(gain) + ").").withStyle(ChatFormatting.GOLD));
 		} else {
 			Map<String, Integer> pend = new HashMap<>(at(srv).getAttachedOrCreate(PENDING));
 			pend.merge(l.seller().toString(), gain, Integer::sum);
 			at(srv).setAttached(PENDING, pend);
 		}
-		p.sendSystemMessage(Component.literal("✦ Acheté : " + l.item().getHoverName().getString() + " pour " + Economy.format(l.price()) + ".").withStyle(ChatFormatting.GREEN));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ Acheté : " + l.item().getHoverName().getString() + " pour " + Economy.format(l.price()) + ".").withStyle(ChatFormatting.GREEN));
 		com.carlostm2.rpgmod.title.Titles.count(p, "achats_hdv", 1);
 		return null;
 	}
@@ -140,7 +140,7 @@ public final class AuctionHouse {
 		if (g != null && g > 0) {
 			Economy.give(p, g);
 			at(srv).setAttached(PENDING, pend);
-			p.sendSystemMessage(Component.literal("✦ Hôtel des ventes : tes ventes t'ont rapporté " + Economy.format(g) + " pendant ton absence.").withStyle(ChatFormatting.GOLD));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ Hôtel des ventes : tes ventes t'ont rapporté " + Economy.format(g) + " pendant ton absence.").withStyle(ChatFormatting.GOLD));
 		}
 		Map<String, List<ItemStack>> ret = new HashMap<>(at(srv).getAttachedOrCreate(RETURNS));
 		List<ItemStack> back = ret.remove(p.getUUID().toString());
@@ -150,7 +150,7 @@ public final class AuctionHouse {
 				if (!p.getInventory().add(c) && !c.isEmpty()) p.spawnAtLocation(p.level(), c);
 			}
 			at(srv).setAttached(RETURNS, ret);
-			p.sendSystemMessage(Component.literal("Hôtel des ventes : " + back.size() + " annonce(s) expirée(s), objets rendus.").withStyle(ChatFormatting.GRAY));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Hôtel des ventes : " + back.size() + " annonce(s) expirée(s), objets rendus.").withStyle(ChatFormatting.GRAY));
 		}
 	}
 

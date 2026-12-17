@@ -54,7 +54,7 @@ public class SummonSealItem extends Item {
 		sl.playSound(null, p.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 1f, 0.8f);
 		for (ServerPlayer o : sl.players()) {
 			if (o.distanceToSqr(p) < 64 * 64) {
-				o.sendSystemMessage(Component.literal(p.getName().getString() + " a invoqué " + bossName + " (niveau " + lvl + ") !")
+				com.carlostm2.rpgmod.net.Ui.say(o, Component.literal(p.getName().getString() + " a invoqué " + bossName + " (niveau " + lvl + ") !")
 						.withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
 			}
 		}

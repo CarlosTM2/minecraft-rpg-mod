@@ -139,7 +139,7 @@ public final class Bosses {
 				enraged = true;
 				onEnrage();
 				for (ServerPlayer p : bar.getPlayers()) {
-					p.sendSystemMessage(Component.literal(getDisplayName().getString() + " entre en rage !").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+					com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(getDisplayName().getString() + " entre en rage !").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
 				}
 				sl().playSound(null, getX(), getY(), getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 2f, 0.5f);
 				sl().sendParticles(ParticleTypes.ANGRY_VILLAGER, getX(), getY() + 2, getZ(), 20, 1, 1, 1, 0);
@@ -151,7 +151,7 @@ public final class Bosses {
 				onLastStand();
 				if (patterns().contains(Pattern.WAVE)) waveTimer = 0;
 				for (ServerPlayer p : bar.getPlayers())
-					p.sendSystemMessage(Component.literal(getDisplayName().getString() + " jette ses dernières forces !").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+					com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(getDisplayName().getString() + " jette ses dernières forces !").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
 			}
 			LivingEntity t = getTarget();
 			if (t == null || !t.isAlive()) return;
@@ -739,7 +739,7 @@ public final class Bosses {
 			setHealth(Math.max(getHealth(), Math.min(getMaxHealth(), past)));
 			sl().sendParticles(ParticleTypes.REVERSE_PORTAL, getX(), getY() + 2, getZ(), 120, 1, 2, 1, 0.2);
 			for (ServerPlayer p : sl().players())
-				if (p.distanceToSqr(this) < 48 * 48) p.sendSystemMessage(Component.literal("Le Gardien du Temps rembobine ses blessures !").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+				if (p.distanceToSqr(this) < 48 * 48) com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Le Gardien du Temps rembobine ses blessures !").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 		}
 
 		@Override
@@ -1088,7 +1088,7 @@ public final class Bosses {
 			setDeltaMovement(Vec3.ZERO);
 			sl().playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 3f, 0.5f);
 			for (Player pl : playersAround(60))
-				pl.sendSystemMessage(Component.literal("☾ " + getDisplayName().getString() + " est éclipsé ! Abattez " + p.getDisplayName().getString()
+				com.carlostm2.rpgmod.net.Ui.say(pl, Component.literal("☾ " + getDisplayName().getString() + " est éclipsé ! Abattez " + p.getDisplayName().getString()
 						+ " dans les 30 secondes, sinon il se relève.").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
 		}
 
@@ -1137,7 +1137,7 @@ public final class Bosses {
 						timerB = 160;
 						l.playSound(null, getX(), getY(), getZ(), SoundEvents.TOTEM_USE, SoundSource.HOSTILE, 2f, 0.7f);
 						for (Player pl : playersAround(60))
-							pl.sendSystemMessage(Component.literal(getDisplayName().getString() + " se relève !").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+							com.carlostm2.rpgmod.net.Ui.say(pl, Component.literal(getDisplayName().getString() + " se relève !").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
 					}
 				}
 			}

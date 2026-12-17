@@ -98,7 +98,7 @@ public final class Towers {
 		m.merge(p.getName().getString(), floor, Math::max);
 		((AttachmentTarget) ow).setAttached(RANKING, m);
 		if (floor == 50) {
-			p.sendSystemMessage(Component.literal("Au 50e étage, une fissure s'ouvre dans le mur : un passage vers les Abysses. Le Sceau de la Tour peut maintenant t'y conduire.")
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Au 50e étage, une fissure s'ouvre dans le mur : un passage vers les Abysses. Le Sceau de la Tour peut maintenant t'y conduire.")
 					.withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD));
 		}
 	}
@@ -110,14 +110,14 @@ public final class Towers {
 	/** Menu du Sceau dans le chat. */
 	public static void menu(ServerPlayer p) {
 		int best = best(p), cp = Math.min(MAX_FLOOR, checkpoint(p));
-		p.sendSystemMessage(Component.literal("━━━ La Tour ━━━  record : étage " + best + " / " + MAX_FLOOR).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("━━━ La Tour ━━━  record : étage " + best + " / " + MAX_FLOOR).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 		MutableComponent line = Component.literal(" ").append(button("[Étage 1]", "/rpg tour 1", "Recommencer depuis le bas"));
 		if (cp > 1) line.append(Component.literal("  ")).append(button("[Reprendre à l'étage " + cp + "]", "/rpg tour " + cp, "Depuis ton dernier palier"));
 		if (Abysses.in(p.level())) line.append(Component.literal("  ")).append(button("[Remonter]", "/rpg abysses sortir", "Quitter les Abysses"));
 		else if (best >= 50) line.append(Component.literal("  ")).append(button("[Abysses]", "/rpg abysses", "Descendre dans les Abysses (niveau 90+)"));
 		line.append(Component.literal("  ")).append(button("[Classement]", "/rpg tour classement", "Les meilleurs grimpeurs"));
-		p.sendSystemMessage(line);
-		p.sendSystemMessage(Component.literal(" Tous les joueurs à 10 blocs montent avec toi. Mourir arrête la montée.").withStyle(ChatFormatting.GRAY));
+		com.carlostm2.rpgmod.net.Ui.say(p, line);
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(" Tous les joueurs à 10 blocs montent avec toi. Mourir arrête la montée.").withStyle(ChatFormatting.GRAY));
 	}
 
 	private static Component button(String label, String cmd, String hover) {
@@ -129,12 +129,12 @@ public final class Towers {
 		Map<String, Integer> m = ((AttachmentTarget) p.level().getServer().overworld()).getAttachedOrCreate(RANKING);
 		List<Map.Entry<String, Integer>> list = new ArrayList<>(m.entrySet());
 		list.sort((a, b) -> b.getValue() - a.getValue());
-		p.sendSystemMessage(Component.literal("━━━ Classement de la Tour ━━━").withStyle(ChatFormatting.GOLD));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("━━━ Classement de la Tour ━━━").withStyle(ChatFormatting.GOLD));
 		for (int i = 0; i < Math.min(10, list.size()); i++) {
-			p.sendSystemMessage(Component.literal(" " + (i + 1) + ". " + list.get(i).getKey() + " — étage " + list.get(i).getValue())
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(" " + (i + 1) + ". " + list.get(i).getKey() + " — étage " + list.get(i).getValue())
 					.withStyle(i == 0 ? ChatFormatting.YELLOW : ChatFormatting.WHITE));
 		}
-		if (list.isEmpty()) p.sendSystemMessage(Component.literal(" Personne n'a encore franchi d'étage.").withStyle(ChatFormatting.GRAY));
+		if (list.isEmpty()) com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(" Personne n'a encore franchi d'étage.").withStyle(ChatFormatting.GRAY));
 	}
 
 	public static TowerInstance instanceOf(ServerPlayer p) {

@@ -202,7 +202,7 @@ public final class Shop {
 			Component name = held.getHoverName();
 			p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 			Economy.give(p, price);
-			p.sendSystemMessage(Component.literal("Vendu ").withStyle(ChatFormatting.GRAY).append(name)
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Vendu ").withStyle(ChatFormatting.GRAY).append(name)
 					.append(Component.literal(" pour " + Economy.format(price)).withStyle(ChatFormatting.GOLD)));
 			return;
 		}
@@ -218,7 +218,7 @@ public final class Shop {
 			ItemStack st = o.give().give(p, p.getRandom());
 			Component name = st.getHoverName();
 			if (!p.getInventory().add(st) && !st.isEmpty()) p.spawnAtLocation(p.level(), st);
-			p.sendSystemMessage(Component.literal("Acheté : ").withStyle(ChatFormatting.GRAY).append(name)
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Acheté : ").withStyle(ChatFormatting.GRAY).append(name)
 					.append(Component.literal(" (-" + Economy.format(price) + ")").withStyle(ChatFormatting.GOLD)));
 			p.level().playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8f, 1.4f);
 			return;

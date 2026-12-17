@@ -264,7 +264,7 @@ final class Trials {
 			for (ServerPlayer p : ps) if (inside(t, p)) in.add(p);
 			for (ServerPlayer p : in) {
 				if (t.greeted.add(p.getUUID())) {
-					p.sendSystemMessage(Component.literal("✦ " + title(t.def.kind()) + " ").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD)
+					com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ " + title(t.def.kind()) + " ").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD)
 							.append(Component.literal("(facultative) ").withStyle(ChatFormatting.GRAY))
 							.append(Component.literal(rules(t.def.kind())).withStyle(ChatFormatting.YELLOW)));
 				}
@@ -456,7 +456,7 @@ final class Trials {
 	/** Épreuve réussie : un trésor, une seule fois par joueur et par partie. */
 	void win(T t, ServerPlayer p) {
 		if (!t.rewarded.add(p.getUUID())) return;
-		p.sendSystemMessage(Component.literal("✔ " + title(t.def.kind()) + " réussie !").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✔ " + title(t.def.kind()) + " réussie !").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD));
 		d.level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1f, 1.2f);
 		d.level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, p.getX(), p.getY() + 1, p.getZ(), 30, 0.5, 0.8, 0.5, 0.3);
 		int lvl = d.def.level();

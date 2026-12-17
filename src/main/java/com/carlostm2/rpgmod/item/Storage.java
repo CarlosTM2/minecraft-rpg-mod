@@ -169,7 +169,7 @@ public final class Storage {
 		if (amount <= 0 || Economy.purse(p) < amount) return "Montant invalide (bourse : " + Economy.format(Economy.purse(p)) + ").";
 		Economy.setPurse(p, Economy.purse(p) - amount);
 		((AttachmentTarget) p).setAttached(BANK_COINS, coins(p) + amount);
-		p.sendSystemMessage(Component.literal("✦ Banque : +" + Economy.format(amount) + " (solde " + Economy.format(coins(p)) + ").").withStyle(ChatFormatting.GOLD));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ Banque : +" + Economy.format(amount) + " (solde " + Economy.format(coins(p)) + ").").withStyle(ChatFormatting.GOLD));
 		return null;
 	}
 
@@ -300,10 +300,10 @@ public final class Storage {
 	/** Panneau d'options dans le chat (liens cliquables). */
 	public static void showOptions(ServerPlayer p, ItemStack bag) {
 		Backpack b = (Backpack) bag.getItem();
-		p.sendSystemMessage(Component.literal("✦ " + bag.getHoverName().getString() + " — " + rows(bag) * 9 + " places, modules "
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ " + bag.getHoverName().getString() + " — " + rows(bag) * 9 + " places, modules "
 				+ modules(bag).size() + "/" + b.slots).withStyle(ChatFormatting.GOLD));
 		if (modules(bag).isEmpty())
-			p.sendSystemMessage(Component.literal("  Aucun module. Accroupi + clic droit avec un module en main gauche pour l'installer.").withStyle(ChatFormatting.GRAY));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("  Aucun module. Accroupi + clic droit avec un module en main gauche pour l'installer.").withStyle(ChatFormatting.GRAY));
 		for (Module m : Module.values()) {
 			if (!modules(bag).contains(m)) continue;
 			boolean on = active(bag, m);
@@ -312,7 +312,7 @@ public final class Storage {
 				line.append(Component.literal(on ? "[Désactiver]" : "[Activer]").withStyle(st -> st.withColor(on ? ChatFormatting.RED : ChatFormatting.GREEN)
 						.withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/rpg sac option " + m.id))));
 			}
-			p.sendSystemMessage(line);
+			com.carlostm2.rpgmod.net.Ui.say(p, line);
 		}
 	}
 
@@ -342,7 +342,7 @@ public final class Storage {
 					if (err != null) sp.sendOverlayMessage(Component.literal(err).withStyle(ChatFormatting.RED));
 					else {
 						player.getOffhandItem().shrink(1);
-						sp.sendSystemMessage(Component.literal("✦ Module « " + m.name + " » installé.").withStyle(ChatFormatting.GOLD));
+						com.carlostm2.rpgmod.net.Ui.say(sp, Component.literal("✦ Module « " + m.name + " » installé.").withStyle(ChatFormatting.GOLD));
 						level.playSound(null, player.blockPosition(), SoundEvents.SMITHING_TABLE_USE, SoundSource.PLAYERS, 0.8f, 1.3f);
 					}
 				} else showOptions(sp, bag);

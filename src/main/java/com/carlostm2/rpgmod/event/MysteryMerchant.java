@@ -72,7 +72,7 @@ public final class MysteryMerchant {
 				if (now > leaves) {
 					ow.sendParticles(ParticleTypes.LARGE_SMOKE, merchant.getX(), merchant.getY() + 1, merchant.getZ(), 30, 0.4, 0.8, 0.4, 0.02);
 					for (ServerPlayer p : ow.players()) if (p.distanceToSqr(merchant) < 100 * 100)
-						p.sendSystemMessage(Component.literal("Le marchand mystérieux a disparu dans un nuage de fumée.").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
+						com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Le marchand mystérieux a disparu dans un nuage de fumée.").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
 					merchant.discard();
 					merchant = null;
 				}
@@ -107,7 +107,7 @@ public final class MysteryMerchant {
 		rollOffers(r, RpgAttachments.get(p).level(), p);
 		ow.playSound(null, BlockPos.containing(m.position()), SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.NEUTRAL, 1f, 0.8f);
 		for (ServerPlayer o : ow.players()) if (o.distanceToSqr(m) < 200 * 200) {
-			o.sendSystemMessage(Component.literal("✦ Un marchand mystérieux est apparu en " + x + " " + y + " " + z + ". Il repart dans 10 minutes.")
+			com.carlostm2.rpgmod.net.Ui.say(o, Component.literal("✦ Un marchand mystérieux est apparu en " + x + " " + y + " " + z + ". Il repart dans 10 minutes.")
 					.withStyle(ChatFormatting.LIGHT_PURPLE));
 		}
 		return m;
@@ -149,7 +149,7 @@ public final class MysteryMerchant {
 
 	/** Clic droit sur le marchand : liste des offres avec boutons. */
 	public static void talk(ServerPlayer p, Entity npc) {
-		p.sendSystemMessage(Component.literal("✦ « Des choses rares, pour qui sait payer… »").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ « Des choses rares, pour qui sait payer… »").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
 		for (int i = 0; i < OFFERS.size(); i++) {
 			Offer o = OFFERS.get(i);
 			boolean sold = SOLD.get(i);
@@ -162,7 +162,7 @@ public final class MysteryMerchant {
 						.withClickEvent(new ClickEvent.RunCommand("/rpg mystere " + n))
 						.withHoverEvent(new HoverEvent.ShowText(Component.literal("Acheter pour " + Economy.format(o.price()))))));
 			}
-			p.sendSystemMessage(line);
+			com.carlostm2.rpgmod.net.Ui.say(p, line);
 		}
 	}
 
@@ -188,7 +188,7 @@ public final class MysteryMerchant {
 		ItemStack st = o.give().get();
 		Component name = st.getHoverName();
 		if (!p.getInventory().add(st) && !st.isEmpty()) p.spawnAtLocation((ServerLevel) p.level(), st);
-		p.sendSystemMessage(Component.literal("✦ Acheté : ").withStyle(ChatFormatting.LIGHT_PURPLE).append(name));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ Acheté : ").withStyle(ChatFormatting.LIGHT_PURPLE).append(name));
 		p.level().playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 0.8f);
 	}
 }

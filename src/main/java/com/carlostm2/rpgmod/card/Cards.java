@@ -307,16 +307,16 @@ public final class Cards {
 		((AttachmentTarget) p).setAttached(DATA, after);
 		int count = after.count(c.id()), t = tier(count);
 		String next = t >= 3 ? "collection complète pour ce monstre" : count + "/" + (t == 0 ? BRONZE : t == 1 ? ARGENT : OR) + " pour " + tierName(t + 1);
-		p.sendSystemMessage(Component.literal("Carte ajoutée : ").withStyle(ChatFormatting.GRAY).append(c.name().copy().withStyle(st -> st.withColor(c.rarity().color)))
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Carte ajoutée : ").withStyle(ChatFormatting.GRAY).append(c.name().copy().withStyle(st -> st.withColor(c.rarity().color)))
 				.append(Component.literal(" (" + next + ")").withStyle(ChatFormatting.DARK_GRAY)));
 		if (t > oldTier) {
-			p.sendSystemMessage(Component.literal("★ Carte " + tierName(t) + " : +" + damagePct(t) + " % de dégâts" + (lootPct(t) > 0 ? ", +" + lootPct(t) + " % de butin" : "")
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("★ Carte " + tierName(t) + " : +" + damagePct(t) + " % de dégâts" + (lootPct(t) > 0 ? ", +" + lootPct(t) + " % de butin" : "")
 					+ " contre ce monstre.").withStyle(st -> st.withColor(tierColor(t) & 0xFFFFFF)));
 			if (t == 3) com.carlostm2.rpgmod.title.Titles.count(p, "cartes_or", 1);
 		}
 		int newScore = score(p);
 		if (milestones(newScore) > milestones(oldScore))
-			p.sendSystemMessage(Component.literal("✦ Palier de collection atteint : +1 à toutes les caractéristiques !").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ Palier de collection atteint : +1 à toutes les caractéristiques !").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 		com.carlostm2.rpgmod.title.Titles.count(p, "cartes", n);
 	}
 

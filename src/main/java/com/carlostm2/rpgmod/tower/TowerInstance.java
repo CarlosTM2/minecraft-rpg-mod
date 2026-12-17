@@ -423,7 +423,7 @@ public final class TowerInstance {
 			Progression.addXp(p, Progression.xpToNext(Math.min(lvl, floor)) / (floor % 10 == 0 ? 2 : 8));
 			int coins = 40 + floor * floor * (floor % 10 == 0 ? 6 : 1);
 			Economy.give(p, coins);
-			p.sendSystemMessage(Component.literal("✔ Étage " + floor + " franchi ! +" + Economy.format(coins) + ". La porte nord est ouverte.")
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✔ Étage " + floor + " franchi ! +" + Economy.format(coins) + ". La porte nord est ouverte.")
 					.withStyle(ChatFormatting.GREEN));
 			if (floor % 10 == 0) {
 				int il = Math.max(1, Math.min(com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL, floor));
@@ -440,7 +440,7 @@ public final class TowerInstance {
 					prize = FreeGear.randomUniqueAtLeast(il, ItemRarity.RARE, r);
 					if (prize.isEmpty()) prize = FreeGear.armor(r.nextInt(4), il, rarity, r);
 				}
-				p.sendSystemMessage(Component.literal("Trésor du gardien : ").withStyle(ChatFormatting.GOLD).append(prize.getHoverName()));
+				com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Trésor du gardien : ").withStyle(ChatFormatting.GOLD).append(prize.getHoverName()));
 				if (!p.getInventory().add(prize) && !prize.isEmpty()) p.spawnAtLocation(level, prize);
 			}
 		}
@@ -450,7 +450,7 @@ public final class TowerInstance {
 		for (ServerPlayer p : ps) {
 			Towers.record(p, Towers.MAX_FLOOR);
 			p.connection.send(new ClientboundSetTitleTextPacket(Component.literal("SOMMET DE LA TOUR").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
-			p.sendSystemMessage(Component.literal("Tu as atteint le sommet de la Tour. Peu d'Éveillés peuvent en dire autant.").withStyle(ChatFormatting.GOLD));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Tu as atteint le sommet de la Tour. Peu d'Éveillés peuvent en dire autant.").withStyle(ChatFormatting.GOLD));
 		}
 		finished = true;
 		close();
@@ -459,7 +459,7 @@ public final class TowerInstance {
 	/** Mort : la montée s'arrête pour ce joueur. */
 	boolean onRespawn(ServerPlayer p) {
 		if (!party.contains(p.getUUID())) return false;
-		p.sendSystemMessage(Component.literal("Tu es tombé à l'étage " + floor + ". Ta montée s'arrête ici ; ton record est gardé.").withStyle(ChatFormatting.RED));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Tu es tombé à l'étage " + floor + ". Ta montée s'arrête ici ; ton record est gardé.").withStyle(ChatFormatting.RED));
 		leave(p);
 		return true;
 	}

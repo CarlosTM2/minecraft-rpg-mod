@@ -135,7 +135,7 @@ public final class Gates {
 				if (Dungeons.start(p, g.def, () -> {
 					for (ServerPlayer q : p.level().getServer().getPlayerList().getPlayers()) {
 						if (Dungeons.partyOf(q) != null && Dungeons.partyOf(q).def == g.def) {
-							q.sendSystemMessage(Component.literal("Portail de rang " + g.rank + " refermé.").withStyle(ChatFormatting.GOLD));
+							com.carlostm2.rpgmod.net.Ui.say(q, Component.literal("Portail de rang " + g.rank + " refermé.").withStyle(ChatFormatting.GOLD));
 						}
 					}
 				})) {
@@ -217,7 +217,7 @@ public final class Gates {
 	}
 
 	private static void announce(ServerLevel l, Gate g, Component msg) {
-		for (ServerPlayer p : l.players()) if (p.blockPosition().distSqr(g.pos) < 300 * 300) p.sendSystemMessage(msg);
+		for (ServerPlayer p : l.players()) if (p.blockPosition().distSqr(g.pos) < 300 * 300) com.carlostm2.rpgmod.net.Ui.say(p, msg);
 	}
 
 	private static void particles(ServerLevel l, Gate g) {

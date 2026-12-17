@@ -111,7 +111,7 @@ public final class WorldEvents {
 			if (ow.getRandom().nextInt(8) == 0) startBloodMoon(ow);
 		} else if (!night && wasNight && bloodMoon) {
 			bloodMoon = false;
-			for (ServerPlayer p : ow.players()) p.sendSystemMessage(Component.literal("L'aube chasse la lune de sang.").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+			for (ServerPlayer p : ow.players()) com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("L'aube chasse la lune de sang.").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 		}
 		wasNight = night;
 		worldBossTick(ow);
@@ -122,7 +122,7 @@ public final class WorldEvents {
 		for (ServerPlayer p : ow.players()) {
 			p.connection.send(new ClientboundSetTitleTextPacket(Component.literal("LUNE DE SANG").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)));
 			p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal("Les monstres sont plus forts… et plus riches.").withStyle(ChatFormatting.RED)));
-			p.sendSystemMessage(Component.literal("☾ La lune se teinte de sang. Monstres +5 niveaux, champions ×3, butin accru jusqu'à l'aube.")
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("☾ La lune se teinte de sang. Monstres +5 niveaux, champions ×3, butin accru jusqu'à l'aube.")
 					.withStyle(ChatFormatting.DARK_RED));
 			ow.playSound(null, p.blockPosition(), SoundEvents.WITHER_AMBIENT, SoundSource.AMBIENT, 0.7f, 0.5f);
 		}
@@ -137,7 +137,7 @@ public final class WorldEvents {
 			if (worldBoss.isRemoved() || !worldBoss.isAlive()) {
 				worldBoss = null;
 			} else if (now > worldBossEnd) {
-				for (ServerPlayer p : ow.players()) p.sendSystemMessage(Component.literal("Le boss mondial ").append(worldBoss.getDisplayName()).append(" s'est retiré… pour cette fois.")
+				for (ServerPlayer p : ow.players()) com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Le boss mondial ").append(worldBoss.getDisplayName()).append(" s'est retiré… pour cette fois.")
 						.withStyle(ChatFormatting.GRAY));
 				worldBoss.discard();
 				worldBoss = null;
@@ -201,7 +201,7 @@ public final class WorldEvents {
 		CONTRIB.clear();
 		ow.playSound(null, pos, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 4f, 0.6f);
 		for (ServerPlayer p : ow.players()) {
-			p.sendSystemMessage(Component.literal("⚔ " + banner + " : ").append(b.getDisplayName()).append(" (niv. " + level + ") est apparu en " + pos.getX() + " " + pos.getY() + " " + pos.getZ()
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("⚔ " + banner + " : ").append(b.getDisplayName()).append(" (niv. " + level + ") est apparu en " + pos.getX() + " " + pos.getY() + " " + pos.getZ()
 					+ ". Il repartira dans 30 minutes. Tous ceux qui le blessent seront récompensés !").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 			p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(banner).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
 			p.connection.send(new ClientboundSetSubtitleTextPacket(b.getDisplayName().copy().append(" — " + pos.getX() + " " + pos.getZ()).withStyle(ChatFormatting.YELLOW)));
@@ -239,7 +239,7 @@ public final class WorldEvents {
 				var set = Loot.randomSet(lvl, r, s -> !s.armorPieces().isEmpty());
 				prize = Equipment.createArmor(set, set.armorPieces().get(r.nextInt(set.armorPieces().size())), lvl, rarity, r);
 			} else prize = RpgItems.create(com.carlostm2.rpgmod.prof.Recipes.classWeapon(p), lvl, rarity, r);
-			p.sendSystemMessage(Component.literal("⚔ Boss mondial vaincu ! Ta part (" + Math.round(share * 100) + " % des dégâts) : ")
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("⚔ Boss mondial vaincu ! Ta part (" + Math.round(share * 100) + " % des dégâts) : ")
 					.withStyle(ChatFormatting.GOLD).append(prize.getHoverName()));
 			java.util.List<ItemStack> chest = new java.util.ArrayList<>();
 			chest.add(prize);
@@ -250,7 +250,7 @@ public final class WorldEvents {
 			if (b.entityTags().contains("rpgmod_devoreur")) com.carlostm2.rpgmod.title.Titles.count(p, "devoreur", 1);
 		}
 		for (ServerPlayer p : ow.players()) {
-			p.sendSystemMessage(Component.literal("Le boss mondial ").append(b.getDisplayName()).append(" est tombé !").withStyle(ChatFormatting.GOLD));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Le boss mondial ").append(b.getDisplayName()).append(" est tombé !").withStyle(ChatFormatting.GOLD));
 		}
 		CONTRIB.clear();
 	}

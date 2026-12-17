@@ -62,7 +62,7 @@ public final class Weekly {
 		ServerPlayConnectionEvents.JOIN.register((h, s, srv) -> {
 			ServerPlayer p = h.getPlayer();
 			srv.execute(() -> {
-				if (RpgAttachments.get(p).hasClass()) p.sendSystemMessage(Component.literal("✦ Défis de la semaine : /rpg hebdo").withStyle(ChatFormatting.AQUA));
+				if (RpgAttachments.get(p).hasClass()) com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ Défis de la semaine : /rpg hebdo").withStyle(ChatFormatting.AQUA));
 			});
 		});
 	}
@@ -146,11 +146,11 @@ public final class Weekly {
 			int lvl = Math.max(1, RpgAttachments.get(p).level());
 			Progression.addXp(p, Progression.xpToNext(Math.min(Progression.MAX_LEVEL - 1, lvl)) / 2);
 			Economy.give(p, lvl * lvl * 2 + 500);
-			p.sendSystemMessage(Component.literal("✦ Défi de la semaine accompli : " + c.text() + " ! (XP et pièces)").withStyle(ChatFormatting.GOLD));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ Défi de la semaine accompli : " + c.text() + " ! (XP et pièces)").withStyle(ChatFormatting.GOLD));
 			if (done == 0b111) {
 				ItemStack box = com.carlostm2.rpgmod.item.LootBags.stack(com.carlostm2.rpgmod.item.LootBags.Tier.COFFRET);
 				if (!p.getInventory().add(box) && !box.isEmpty()) p.spawnAtLocation((net.minecraft.server.level.ServerLevel) p.level(), box);
-				p.sendSystemMessage(Component.literal("★ Les trois défis de la semaine sont faits : un coffret en prime !").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
+				com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("★ Les trois défis de la semaine sont faits : un coffret en prime !").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
 				save(p, new State(st.week, st.progress, done));
 				com.carlostm2.rpgmod.title.Titles.count(p, "hebdo", 1);
 				return;
@@ -162,14 +162,14 @@ public final class Weekly {
 	}
 
 	public static void show(ServerPlayer p) {
-		p.sendSystemMessage(Component.literal("✦ Défis de la semaine").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ Défis de la semaine").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 		List<Challenge> cs = current();
 		for (int i = 0; i < cs.size(); i++) {
 			Challenge c = cs.get(i);
 			boolean ok = done(p, i);
-			p.sendSystemMessage(Component.literal((ok ? " ✔ " : " • ") + c.text() + " — " + progress(p, c.key()) + "/" + c.goal())
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal((ok ? " ✔ " : " • ") + c.text() + " — " + progress(p, c.key()) + "/" + c.goal())
 					.withStyle(ok ? ChatFormatting.GREEN : ChatFormatting.GRAY));
 		}
-		p.sendSystemMessage(Component.literal(" Les trois faits : un coffret et le titre « Héros de la semaine ». Nouveaux défis chaque lundi.").withStyle(ChatFormatting.DARK_GRAY));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(" Les trois faits : un coffret et le titre « Héros de la semaine ». Nouveaux défis chaque lundi.").withStyle(ChatFormatting.DARK_GRAY));
 	}
 }

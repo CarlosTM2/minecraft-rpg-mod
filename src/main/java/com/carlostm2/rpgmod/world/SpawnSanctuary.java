@@ -69,7 +69,7 @@ public final class SpawnSanctuary {
 				" • Le banquier garde ton argent et un coffre de 54 places (accroupi : coffre de guilde).",
 				" • Les sacs à dos s'achètent chez le marchand (onglet Marchand du menu).",
 				" • Au niveau 50, choisis ton élément ; le Carnet (menu) contient un guide complet."};
-		for (int i = 0; i < tips.length; i++) p.sendSystemMessage(Component.literal(tips[i]).withStyle(i == 0 ? ChatFormatting.GOLD : ChatFormatting.GRAY));
+		for (int i = 0; i < tips.length; i++) com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(tips[i]).withStyle(i == 0 ? ChatFormatting.GOLD : ChatFormatting.GRAY));
 	}
 
 	private static void set(ServerLevel l, int x, int y, int z, BlockState st) {

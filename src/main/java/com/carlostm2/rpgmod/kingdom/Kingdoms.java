@@ -153,10 +153,10 @@ public final class Kingdoms {
 		setData(p, d);
 		Kingdom.Tier after = Kingdom.Tier.of(d.of(k));
 		if (after != before) {
-			p.sendSystemMessage(Component.literal("★ Réputation auprès de " + k.name + " : " + after.label + " !").withStyle(st -> st.withColor(k.color).withBold(true))
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("★ Réputation auprès de " + k.name + " : " + after.label + " !").withStyle(st -> st.withColor(k.color).withBold(true))
 					.append(Component.literal(after.discount > 0 ? "  (-" + Math.round(after.discount * 100) + " % chez ses marchands)" : "").withStyle(ChatFormatting.GRAY)));
 			p.level().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8f, 1.2f);
-			if (after == Kingdom.Tier.REVERE) p.sendSystemMessage(Component.literal(k.ruler + " souhaite te voir dans sa capitale.").withStyle(ChatFormatting.GOLD));
+			if (after == Kingdom.Tier.REVERE) com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(k.ruler + " souhaite te voir dans sa capitale.").withStyle(ChatFormatting.GOLD));
 			if (after == Kingdom.Tier.EXALTE) com.carlostm2.rpgmod.title.Titles.count(p, "exalte_" + k.id, 1);
 		}
 	}
@@ -171,7 +171,7 @@ public final class Kingdoms {
 			d = d.withBounty(d.bounty(), d.progress() + 1, d.goal());
 			setData(p, d);
 			if (d.progress() >= d.goal()) {
-				p.sendSystemMessage(Component.literal("Prime de " + k.name + " remplie ! Retourne voir le héraut de la capitale.").withStyle(ChatFormatting.GREEN));
+				com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Prime de " + k.name + " remplie ! Retourne voir le héraut de la capitale.").withStyle(ChatFormatting.GREEN));
 			} else if (d.progress() % 5 == 0) {
 				p.sendOverlayMessage(Component.literal("Prime de " + k.name + " : " + d.progress() + " / " + d.goal()).withStyle(ChatFormatting.YELLOW));
 			}
@@ -302,7 +302,7 @@ public final class Kingdoms {
 		buildWonder(ow, k, at);
 		com.carlostm2.rpgmod.event.Discoveries.register(ow, "capitale_" + k.id, at);
 		for (ServerPlayer p : ow.players()) if (p.blockPosition().distSqr(at) < 300 * 300) {
-			p.sendSystemMessage(Component.literal("Tu aperçois les remparts de " + k.name + ", capitale des " + k.people + ".")
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Tu aperçois les remparts de " + k.name + ", capitale des " + k.people + ".")
 					.withStyle(st -> st.withColor(k.color).withItalic(true)));
 		}
 	}
@@ -338,9 +338,9 @@ public final class Kingdoms {
 		npc.level().playSound(null, npc.blockPosition(), SoundEvents.VILLAGER_AMBIENT, SoundSource.NEUTRAL, 1f, k.scale < 0.9 ? 1.4f : k.scale > 1.1 ? 0.7f : 1f);
 		switch (roleOf(npc)) {
 			case "souverain" -> {
-				p.sendSystemMessage(says(npc, k.lore));
+				com.carlostm2.rpgmod.net.Ui.say(p, says(npc, k.lore));
 				Kingdom.Tier next = tier.next();
-				p.sendSystemMessage(Component.literal("Ta réputation : " + tier.label + " (" + d.of(k) + (next != null ? " / " + next.min : "") + ")")
+				com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Ta réputation : " + tier.label + " (" + d.of(k) + (next != null ? " / " + next.min : "") + ")")
 						.withStyle(st -> st.withColor(k.color)));
 				String key = "anneau_" + k.id;
 				if (tier.ordinal() >= Kingdom.Tier.REVERE.ordinal() && !d.claimed().getOrDefault(key, false)) {
@@ -349,24 +349,24 @@ public final class Kingdoms {
 						ItemStack ring = FreeGear.unique(u);
 						if (!p.getInventory().add(ring)) p.spawnAtLocation((ServerLevel) p.level(), ring);
 						setData(p, d.claim(key));
-						p.sendSystemMessage(says(npc, "Tu as gagné la confiance de mon peuple. Porte ceci, et qu'on sache qui tu sers.")
+						com.carlostm2.rpgmod.net.Ui.say(p, says(npc, "Tu as gagné la confiance de mon peuple. Porte ceci, et qu'on sache qui tu sers.")
 								.append(Component.literal("  → ").withStyle(ChatFormatting.GRAY)).append(ring.getHoverName()));
 					}
 				} else if (tier.ordinal() < Kingdom.Tier.AMI.ordinal()) {
-					p.sendSystemMessage(says(npc, "Je ne te connais pas encore. Chasse les monstres sur nos terres et accepte les primes de mon héraut."));
+					com.carlostm2.rpgmod.net.Ui.say(p, says(npc, "Je ne te connais pas encore. Chasse les monstres sur nos terres et accepte les primes de mon héraut."));
 				}
 			}
 			case "heraut" -> bounty(p, npc, k);
-			case "marchand" -> p.sendSystemMessage(says(npc, "Ouvre ton menu, onglet Marchand." + (tier.discount > 0
+			case "marchand" -> com.carlostm2.rpgmod.net.Ui.say(p, says(npc, "Ouvre ton menu, onglet Marchand." + (tier.discount > 0
 					? " Pour un ami de " + k.name + ", c'est " + Math.round(tier.discount * 100) + " % de moins." : " Les amis du royaume paient moins cher.")));
-			case "forgeron" -> p.sendSystemMessage(says(npc, List.of(
+			case "forgeron" -> com.carlostm2.rpgmod.net.Ui.say(p, says(npc, List.of(
 					"Les matériaux des monstres de ta zone font les meilleures pièces. Onglet Métiers du menu.",
 					"Une panoplie complète vaut mieux que dix pièces dépareillées.",
 					"Les champions lâchent plus que les autres. Méfie-toi des explosifs.").get(p.getRandom().nextInt(3))));
-			case "aubergiste" -> p.sendSystemMessage(says(npc, rumor(p, k)));
-			case "garde" -> p.sendSystemMessage(says(npc, "Circule, Éveillé. Et si tu vois un portail rouge, préviens tout le monde."));
-			case "banquier" -> p.sendSystemMessage(says(npc, "Ton or est en sûreté chez nous. Clic droit : ton coffre. Accroupi : le coffre de guilde."));
-			default -> p.sendSystemMessage(says(npc, List.of("Belle journée, n'est-ce pas ?", "On dit que les portails s'ouvrent plus souvent ces temps-ci.",
+			case "aubergiste" -> com.carlostm2.rpgmod.net.Ui.say(p, says(npc, rumor(p, k)));
+			case "garde" -> com.carlostm2.rpgmod.net.Ui.say(p, says(npc, "Circule, Éveillé. Et si tu vois un portail rouge, préviens tout le monde."));
+			case "banquier" -> com.carlostm2.rpgmod.net.Ui.say(p, says(npc, "Ton or est en sûreté chez nous. Clic droit : ton coffre. Accroupi : le coffre de guilde."));
+			default -> com.carlostm2.rpgmod.net.Ui.say(p, says(npc, List.of("Belle journée, n'est-ce pas ?", "On dit que les portails s'ouvrent plus souvent ces temps-ci.",
 					"Le souverain reçoit au palais, au nord de la place.", "Ne t'éloigne pas trop de la route la nuit.").get(p.getRandom().nextInt(4))));
 		}
 	}
@@ -397,20 +397,20 @@ public final class Kingdoms {
 				setData(p, d.withBounty("", 0, 0));
 				addRep(p, k, 150);
 				com.carlostm2.rpgmod.title.Titles.count(p, "primes", 1);
-				p.sendSystemMessage(says(npc, "Beau travail. Voici ta récompense : " + Economy.format(coins) + ", et la gratitude de " + k.name + " (+150)."));
+				com.carlostm2.rpgmod.net.Ui.say(p, says(npc, "Beau travail. Voici ta récompense : " + Economy.format(coins) + ", et la gratitude de " + k.name + " (+150)."));
 			} else {
-				p.sendSystemMessage(says(npc, "Ta prime n'est pas finie : " + d.progress() + " / " + d.goal() + " monstres sur nos terres."));
+				com.carlostm2.rpgmod.net.Ui.say(p, says(npc, "Ta prime n'est pas finie : " + d.progress() + " / " + d.goal() + " monstres sur nos terres."));
 			}
 			return;
 		}
 		if (!d.bounty().isEmpty() && d.progress() < d.goal()) {
 			Kingdom o = Kingdom.byId(d.bounty());
-			p.sendSystemMessage(says(npc, "Tu travailles déjà pour " + (o == null ? "un autre royaume" : o.name) + ". Reviens quand tu auras fini."));
+			com.carlostm2.rpgmod.net.Ui.say(p, says(npc, "Tu travailles déjà pour " + (o == null ? "un autre royaume" : o.name) + ". Reviens quand tu auras fini."));
 			return;
 		}
 		int goal = 15 + p.getRandom().nextInt(11);
 		setData(p, d.withBounty(k.id, 0, goal));
-		p.sendSystemMessage(says(npc, "Prime du royaume : abats " + goal + " monstres sur les terres de " + k.name
+		com.carlostm2.rpgmod.net.Ui.say(p, says(npc, "Prime du royaume : abats " + goal + " monstres sur les terres de " + k.name
 				+ " (les biomes du royaume ou les abords de la capitale), puis reviens me voir."));
 	}
 

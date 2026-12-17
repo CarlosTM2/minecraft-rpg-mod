@@ -94,8 +94,8 @@ public final class Abysses {
 		}
 		BlockPos spot = safeSpot(ab, ab.getRandom().nextInt(200) - 100, ab.getRandom().nextInt(200) - 100);
 		DungeonInstance.tp(p, ab, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
-		p.sendSystemMessage(Component.literal("Tu descends dans les Abysses. Ici, rien ne te fera de cadeau.").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD));
-		p.sendSystemMessage(Component.literal("Pour remonter : /rpg abysses sortir (ou utilise le Sceau de la Tour).").withStyle(ChatFormatting.GRAY));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Tu descends dans les Abysses. Ici, rien ne te fera de cadeau.").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Pour remonter : /rpg abysses sortir (ou utilise le Sceau de la Tour).").withStyle(ChatFormatting.GRAY));
 	}
 
 	public static void leave(ServerPlayer p) {

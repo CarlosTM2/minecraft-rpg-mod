@@ -197,10 +197,10 @@ public final class RaidInstance {
 			refs.put(p.getUUID(), p);
 			returns.put(p.getUUID(), new DungeonReturn(p.level(), p.getX(), p.getY(), p.getZ()));
 			DungeonInstance.tp(p, level, e[0], e[1], e[2]);
-			p.sendSystemMessage(Component.literal("⚔ RAID : " + def.name() + " — niveau " + def.level()).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
-			p.sendSystemMessage(Component.literal(def.lore()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
-			p.sendSystemMessage(Component.literal(def.waves() + " vagues, puis deux boss. Première vague dans 3 secondes.").withStyle(ChatFormatting.GOLD));
-			p.sendSystemMessage(leaveButton());
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("⚔ RAID : " + def.name() + " — niveau " + def.level()).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(def.lore()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(def.waves() + " vagues, puis deux boss. Première vague dans 3 secondes.").withStyle(ChatFormatting.GOLD));
+			com.carlostm2.rpgmod.net.Ui.say(p, leaveButton());
 		}
 	}
 
@@ -294,7 +294,7 @@ public final class RaidInstance {
 		}
 		level.playSound(null, center, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 1.5f, 0.6f);
 		for (ServerPlayer p : players()) {
-			p.sendSystemMessage(Component.literal("☠ Les seigneurs du raid entrent dans l'arène !").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("☠ Les seigneurs du raid entrent dans l'arène !").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
 		}
 	}
 
@@ -475,7 +475,7 @@ public final class RaidInstance {
 		gustWarn = 100;
 		level.playSound(null, center, SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.HOSTILE, 2f, 0.7f);
 		for (ServerPlayer p : ps) {
-			p.sendSystemMessage(Component.literal("❄ Le blizzard se lève : abrite-toi près d'un pilier lumineux dans 5 secondes !").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("❄ Le blizzard se lève : abrite-toi près d'un pilier lumineux dans 5 secondes !").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
 			p.sendOverlayMessage(Component.literal("❄ Rafale dans 5 s — va près d'un pilier !").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
 		}
 	}
@@ -486,7 +486,7 @@ public final class RaidInstance {
 		for (ServerBossEvent bar : eliteBars) bar.removeAllPlayers();
 		RandomSource r = level.getRandom();
 		for (ServerPlayer p : ps) {
-			p.sendSystemMessage(Component.literal("✔ RAID " + def.name() + (blizzard ? " (Blizzard)" : "") + " réussi ! Retour dans 10 secondes.").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✔ RAID " + def.name() + (blizzard ? " (Blizzard)" : "") + " réussi ! Retour dans 10 secondes.").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 			if (blizzard) {
 				com.carlostm2.rpgmod.title.Titles.count(p, "blizzard", 1);
 				// Récompense en plus : un coffret du champion.
@@ -547,8 +547,8 @@ public final class RaidInstance {
 		refs.put(p.getUUID(), p);
 		double[] e = entrance();
 		DungeonInstance.tp(p, level, e[0], e[1], e[2]);
-		p.sendSystemMessage(Component.literal("Tu reviens au bord de l'arène.").withStyle(ChatFormatting.GRAY));
-		p.sendSystemMessage(leaveButton());
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Tu reviens au bord de l'arène.").withStyle(ChatFormatting.GRAY));
+		com.carlostm2.rpgmod.net.Ui.say(p, leaveButton());
 		return true;
 	}
 

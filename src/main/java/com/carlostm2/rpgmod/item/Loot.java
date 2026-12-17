@@ -29,7 +29,7 @@ public final class Loot {
 			if (d.story() || mobLevel < d.level() - 5 || mobLevel > d.level() + 12) continue;
 			if (killer.getRandom().nextFloat() < 0.005f) {
 				drop(killer, victim, com.carlostm2.rpgmod.dungeon.Dungeons.keyStack(d.id()), ItemRarity.EPIQUE);
-				killer.sendSystemMessage(Component.literal("Un monstre a lâché une clé : " + d.name() + " !").withStyle(ChatFormatting.LIGHT_PURPLE));
+				com.carlostm2.rpgmod.net.Ui.say(killer, Component.literal("Un monstre a lâché une clé : " + d.name() + " !").withStyle(ChatFormatting.LIGHT_PURPLE));
 			}
 		}
 		// Très rarement, un sifflet de monture.
@@ -113,7 +113,7 @@ public final class Loot {
 		victim.level().addFreshEntity(drop);
 
 		if (rarity.ordinal() >= ItemRarity.EPIQUE.ordinal()) {
-			killer.sendSystemMessage(Component.literal("Butin " + rarity.displayName.toLowerCase() + " : ")
+			com.carlostm2.rpgmod.net.Ui.say(killer, Component.literal("Butin " + rarity.displayName.toLowerCase() + " : ")
 					.withStyle(ChatFormatting.GRAY)
 					.append(stack.getHoverName()));
 		}

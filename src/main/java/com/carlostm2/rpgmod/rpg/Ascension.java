@@ -26,7 +26,7 @@ public final class Ascension {
 		// Myriade n'a ni deuxième classe, ni Éveil, ni fusion : son arme passe au stade final au niveau 200.
 		if (Myriade.is(p)) {
 			if (from < AWAKEN_LEVEL && to >= AWAKEN_LEVEL)
-				p.sendSystemMessage(net.minecraft.network.chat.Component.literal("Shinra Tengen atteint son stade final.")
+				com.carlostm2.rpgmod.net.Ui.say(p, net.minecraft.network.chat.Component.literal("Shinra Tengen atteint son stade final.")
 						.withStyle(net.minecraft.ChatFormatting.GOLD, net.minecraft.ChatFormatting.BOLD));
 			return;
 		}
@@ -40,8 +40,8 @@ public final class Ascension {
 		if (Myriade.is(p)) return;
 		RpgClass main = RpgAttachments.get(p).clazz().orElse(null);
 		if (main == null) return;
-		p.sendSystemMessage(Component.literal("✦ Niveau " + SECOND_CLASS_LEVEL + " : tu peux prendre une DEUXIÈME CLASSE ✦").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-		p.sendSystemMessage(Component.literal("Elle ajoute la moitié de ses bonus et ses sorts jusqu'au niveau " + SECOND_SPELL_LEVEL
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ Niveau " + SECOND_CLASS_LEVEL + " : tu peux prendre une DEUXIÈME CLASSE ✦").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Elle ajoute la moitié de ses bonus et ses sorts jusqu'au niveau " + SECOND_SPELL_LEVEL
 				+ ". Au niveau 200 : un Éveil pour les deux classes, ou la Maîtrise si tu restes " + main.displayName + ". Choix définitif.").withStyle(ChatFormatting.GRAY));
 		MutableComponent line = Component.literal("Choisir : ").withStyle(ChatFormatting.YELLOW);
 		for (RpgClass c : RpgClass.values()) {
@@ -51,8 +51,8 @@ public final class Ascension {
 							.withClickEvent(new ClickEvent.RunCommand("/rpg classe2 " + c.id))
 							.withHoverEvent(new HoverEvent.ShowText(Component.literal(c.description)))));
 		}
-		p.sendSystemMessage(line);
-		p.sendSystemMessage(Component.literal("[Rester " + main.displayName + " pur → Maîtrise]").withStyle(st -> st.withColor(ChatFormatting.AQUA)
+		com.carlostm2.rpgmod.net.Ui.say(p, line);
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("[Rester " + main.displayName + " pur → Maîtrise]").withStyle(st -> st.withColor(ChatFormatting.AQUA)
 				.withClickEvent(new ClickEvent.RunCommand("/rpg classe2 aucune"))
 				.withHoverEvent(new HoverEvent.ShowText(Component.literal("Au niveau 200, Maîtrise de ta classe et titre de maître.")))));
 	}
@@ -64,26 +64,26 @@ public final class Ascension {
 		RpgClass main = d.clazz().orElse(null);
 		if (main == null) return;
 		if (d.level() < SECOND_CLASS_LEVEL) {
-			p.sendSystemMessage(Component.literal("La deuxième classe se choisit au niveau " + SECOND_CLASS_LEVEL + ".").withStyle(ChatFormatting.RED));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("La deuxième classe se choisit au niveau " + SECOND_CLASS_LEVEL + ".").withStyle(ChatFormatting.RED));
 			return;
 		}
 		if (RpgAttachments.secondClass(p).isPresent() || !RpgAttachments.awakeningId(p).isEmpty()) {
-			p.sendSystemMessage(Component.literal("Ton choix est déjà fait.").withStyle(ChatFormatting.RED));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Ton choix est déjà fait.").withStyle(ChatFormatting.RED));
 			return;
 		}
 		if (id.equals("aucune")) {
-			p.sendSystemMessage(Component.literal("Tu restes " + main.displayName + " : au niveau 200, tu obtiendras sa Maîtrise.").withStyle(ChatFormatting.AQUA));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Tu restes " + main.displayName + " : au niveau 200, tu obtiendras sa Maîtrise.").withStyle(ChatFormatting.AQUA));
 			if (d.level() >= AWAKEN_LEVEL) awaken(p);
 			return;
 		}
 		RpgClass c = RpgClass.byId(id).orElse(null);
 		if (c == null || c == main) {
-			p.sendSystemMessage(Component.literal("Classe inconnue.").withStyle(ChatFormatting.RED));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Classe inconnue.").withStyle(ChatFormatting.RED));
 			return;
 		}
 		RpgAttachments.setSecondClass(p, c);
 		StatEffects.apply(p);
-		p.sendSystemMessage(Component.literal("Deuxième classe : ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Deuxième classe : ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
 				.append(Component.literal(c.displayName).withStyle(st -> st.withColor(c.color & 0xFFFFFF))));
 		p.level().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, p.getX(), p.getY() + 1, p.getZ(), 50, 0.5, 0.9, 0.5, 0.3);
 		// Ses sorts : cliquer pour les placer dans un emplacement.
@@ -94,7 +94,7 @@ public final class Ascension {
 					.withClickEvent(new ClickEvent.SuggestCommand("/rpg sort 4 " + s.id()))
 					.withHoverEvent(new HoverEvent.ShowText(Component.literal(s.description() + "\nClique, puis choisis l'emplacement (1 à 4).")))));
 		}
-		p.sendSystemMessage(line);
+		com.carlostm2.rpgmod.net.Ui.say(p, line);
 		hint(p);
 		if (d.level() >= AWAKEN_LEVEL) awaken(p);
 	}
@@ -111,12 +111,12 @@ public final class Ascension {
 			RpgAttachments.setAwakening(p, "maitrise");
 			StatEffects.apply(p);
 			announce(p, Component.literal(p.getName().getString() + " a atteint la MAÎTRISE du " + main.displayName + " !").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
-			p.sendSystemMessage(Component.literal("Passif — Maîtrise : " + AwakeningPassives.Passive.MAITRISE.text).withStyle(ChatFormatting.YELLOW));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Passif — Maîtrise : " + AwakeningPassives.Passive.MAITRISE.text).withStyle(ChatFormatting.YELLOW));
 			return;
 		}
 		Element e = RpgAttachments.element(p).orElse(null);
 		if (e == null) {
-			p.sendSystemMessage(Component.literal("Ton Éveil t'attend : choisis d'abord ton élément (menu K).").withStyle(ChatFormatting.GOLD));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Ton Éveil t'attend : choisis d'abord ton élément (menu K).").withStyle(ChatFormatting.GOLD));
 			return;
 		}
 		Awakening a = hiddenFor(p).orElse(Awakening.forElement(main, e));
@@ -125,11 +125,11 @@ public final class Ascension {
 		p.setHealth(p.getMaxHealth());
 		announce(p, Component.literal("✦ ÉVEIL ✦ " + p.getName().getString() + " devient ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
 				.append(Component.literal(a.displayName).withStyle(st -> st.withColor(e.color))));
-		p.sendSystemMessage(Component.literal(a.description).withStyle(ChatFormatting.GRAY));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(a.description).withStyle(ChatFormatting.GRAY));
 		var ps = AwakeningPassives.of(a);
-		p.sendSystemMessage(Component.literal("Passif d'Éveil — " + ps.displayName + " : ").withStyle(ChatFormatting.GOLD).append(Component.literal(ps.text).withStyle(ChatFormatting.YELLOW)));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Passif d'Éveil — " + ps.displayName + " : ").withStyle(ChatFormatting.GOLD).append(Component.literal(ps.text).withStyle(ChatFormatting.YELLOW)));
 		for (Awakening h : Awakening.of(main, true))
-			p.sendSystemMessage(Component.literal("Un Éveil caché existe pour ta classe : " + h.displayName + " — " + h.condition + ".").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Un Éveil caché existe pour ta classe : " + h.displayName + " — " + h.condition + ".").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
 	}
 
 	/** Éveil caché dont toutes les conditions sont remplies (seuls ceux qui ont leur quête codée). */
@@ -164,7 +164,7 @@ public final class Ascension {
 		String cur = RpgAttachments.awakeningId(p);
 		if (cur.equals(h.get().id())) return;
 		if (RpgAttachments.get(p).level() < AWAKEN_LEVEL) {
-			p.sendSystemMessage(Component.literal("✦ Les conditions de l'Éveil caché « " + h.get().displayName + " » sont réunies : il t'attend au niveau 200.").withStyle(ChatFormatting.LIGHT_PURPLE));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ Les conditions de l'Éveil caché « " + h.get().displayName + " » sont réunies : il t'attend au niveau 200.").withStyle(ChatFormatting.LIGHT_PURPLE));
 			return;
 		}
 		RpgAttachments.setAwakening(p, "");
@@ -218,12 +218,12 @@ public final class Ascension {
 			msg = "Quête cachée — Élu de Poséidon : vaincs les trois Gardiens anciens d'un monument océanique et garde un trident sur toi.";
 		if (msg == null)
 			for (Quest q : QUESTS) if (q.start.test(p)) msg = "Quête cachée — " + q.hint;
-		if (msg != null) p.sendSystemMessage(Component.literal("✦ " + msg).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
+		if (msg != null) com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ " + msg).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
 	}
 
 	private static void announce(ServerPlayer p, Component msg) {
 		var srv = p.level().getServer();
-		if (srv != null) for (ServerPlayer o : srv.getPlayerList().getPlayers()) o.sendSystemMessage(msg);
+		if (srv != null) for (ServerPlayer o : srv.getPlayerList().getPlayers()) com.carlostm2.rpgmod.net.Ui.say(o, msg);
 		p.level().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, 1f);
 		p.level().sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 120, 0.6, 1.4, 0.6, 0.15);
 	}
@@ -231,18 +231,18 @@ public final class Ascension {
 	/** Résumé pour /rpg ascension. */
 	public static void status(ServerPlayer p) {
 		RpgData d = RpgAttachments.get(p);
-		p.sendSystemMessage(Component.literal("— Ascension —").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-		p.sendSystemMessage(Component.literal("Niveau " + d.level() + " / " + Progression.MAX_LEVEL).withStyle(ChatFormatting.YELLOW));
-		p.sendSystemMessage(Component.literal("Deuxième classe (niv. " + SECOND_CLASS_LEVEL + ") : "
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("— Ascension —").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Niveau " + d.level() + " / " + Progression.MAX_LEVEL).withStyle(ChatFormatting.YELLOW));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Deuxième classe (niv. " + SECOND_CLASS_LEVEL + ") : "
 				+ RpgAttachments.secondClass(p).map(c -> c.displayName).orElse(d.level() >= SECOND_CLASS_LEVEL ? "à choisir" : "—")).withStyle(ChatFormatting.GRAY));
 		String ev = RpgAttachments.mastery(p) ? "Maîtrise" : RpgAttachments.awakening(p).map(a -> a.displayName).orElse("—");
-		p.sendSystemMessage(Component.literal("Éveil (niv. " + AWAKEN_LEVEL + ") : " + ev).withStyle(ChatFormatting.GRAY));
-		p.sendSystemMessage(Component.literal(Fusion.summary(p)).withStyle(ChatFormatting.GRAY));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Éveil (niv. " + AWAKEN_LEVEL + ") : " + ev).withStyle(ChatFormatting.GRAY));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(Fusion.summary(p)).withStyle(ChatFormatting.GRAY));
 		hint(p);
 		checkHidden(p);
 		Fusion.offer(p);
 		var ps = AwakeningPassives.of(p);
-		if (ps != null) p.sendSystemMessage(Component.literal("Passif : " + ps.displayName + " — " + ps.text).withStyle(ChatFormatting.YELLOW));
+		if (ps != null) com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Passif : " + ps.displayName + " — " + ps.text).withStyle(ChatFormatting.YELLOW));
 		if (d.level() >= SECOND_CLASS_LEVEL && RpgAttachments.secondClass(p).isEmpty() && RpgAttachments.awakeningId(p).isEmpty()) offerSecondClass(p);
 	}
 }

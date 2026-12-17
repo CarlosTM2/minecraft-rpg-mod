@@ -71,7 +71,7 @@ public final class Parties {
 	}
 
 	private static void msg(ServerPlayer p, String s, ChatFormatting c) {
-		p.sendSystemMessage(tag().append(Component.literal(s).withStyle(c)));
+		com.carlostm2.rpgmod.net.Ui.say(p, tag().append(Component.literal(s).withStyle(c)));
 	}
 
 	private static String name(MinecraftServer s, UUID id) {
@@ -107,7 +107,7 @@ public final class Parties {
 				.append(Component.literal(" "))
 				.append(Component.literal("[Refuser]").withStyle(st -> st.withColor(ChatFormatting.RED)
 						.withClickEvent(new ClickEvent.RunCommand("/rpg groupe refuser"))));
-		to.sendSystemMessage(m);
+		com.carlostm2.rpgmod.net.Ui.say(to, m);
 	}
 
 	public static void accept(ServerPlayer p) {
@@ -193,7 +193,7 @@ public final class Parties {
 			ServerPlayer m = p.level().getServer().getPlayerList().getPlayer(id);
 			String line = " • " + name(p.level().getServer(), id) + (id.equals(party.leader) ? " (chef)" : "")
 					+ (m == null ? "" : " — niveau " + RpgAttachments.get(m).level());
-			p.sendSystemMessage(Component.literal(line).withStyle(m == null ? ChatFormatting.DARK_GRAY : ChatFormatting.GRAY));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(line).withStyle(m == null ? ChatFormatting.DARK_GRAY : ChatFormatting.GRAY));
 		}
 	}
 

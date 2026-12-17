@@ -102,7 +102,7 @@ public final class SlotMachine {
 			}
 		}
 		if (!here) return;
-		p.sendSystemMessage(msg);
+		com.carlostm2.rpgmod.net.Ui.say(p, msg);
 		if (best >= ItemRarity.EPIQUE.ordinal()) level.playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8f, 1.1f);
 		else level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.3f);
 	}

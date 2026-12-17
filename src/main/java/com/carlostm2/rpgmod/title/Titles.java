@@ -269,7 +269,7 @@ public final class Titles {
 				.append(Component.literal(" (bonus renforcé : " + t.bonusText(true) + ")").withStyle(ChatFormatting.GRAY))
 				: Component.literal(p.getName().getString() + " a obtenu le titre ").withStyle(ChatFormatting.GRAY).append(name)
 				.append(Component.literal(" (" + t.bonusText(false) + ")").withStyle(ChatFormatting.DARK_GRAY));
-		for (ServerPlayer o : server.getPlayerList().getPlayers()) o.sendSystemMessage(msg);
+		for (ServerPlayer o : server.getPlayerList().getPlayers()) com.carlostm2.rpgmod.net.Ui.say(o, msg);
 		p.level().playSound(null, p.blockPosition(), first ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.PLAYER_LEVELUP,
 				SoundSource.PLAYERS, 1f, 1f);
 	}

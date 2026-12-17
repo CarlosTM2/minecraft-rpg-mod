@@ -56,15 +56,15 @@ public final class Pantheon {
 			if (player instanceof net.minecraft.server.level.ServerPlayer sp && hand == net.minecraft.world.InteractionHand.MAIN_HAND) {
 				var c = com.carlostm2.rpgmod.rpg.RpgAttachments.get(sp).clazz().orElse(null);
 				if (c == null) {
-					sp.sendSystemMessage(Component.literal("« Choisis d'abord ta voie, voyageur. Je ne sers que ceux qui ont une classe. »").withStyle(ChatFormatting.GRAY));
+					com.carlostm2.rpgmod.net.Ui.say(sp, Component.literal("« Choisis d'abord ta voie, voyageur. Je ne sers que ceux qui ont une classe. »").withStyle(ChatFormatting.GRAY));
 				} else {
 					int n = exchange(sp, c, sp.isShiftKeyDown());
 					if (n > 0) {
-						sp.sendSystemMessage(Component.literal("« Les emblèmes se fondent et prennent ta couleur. » +" + n + " "
+						com.carlostm2.rpgmod.net.Ui.say(sp, Component.literal("« Les emblèmes se fondent et prennent ta couleur. » +" + n + " "
 								+ com.carlostm2.rpgmod.item.Material.emblem(c).displayName).withStyle(ChatFormatting.GOLD));
 						sp.level().playSound(null, entity.blockPosition(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE, net.minecraft.sounds.SoundSource.NEUTRAL, 1f, 1.2f);
 					} else
-						sp.sendSystemMessage(Component.literal("« Apporte-moi 3 emblèmes d'autres classes et je t'en forgerai un de la tienne"
+						com.carlostm2.rpgmod.net.Ui.say(sp, Component.literal("« Apporte-moi 3 emblèmes d'autres classes et je t'en forgerai un de la tienne"
 								+ " (accroupi : j'échange tout ton stock). »").withStyle(ChatFormatting.GRAY));
 				}
 			}

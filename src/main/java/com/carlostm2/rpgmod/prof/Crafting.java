@@ -101,7 +101,7 @@ public final class Crafting {
 		com.carlostm2.rpgmod.title.Titles.count(p, "crafts", 1);
 		RpgItemData data = out.get(RpgItems.DATA);
 		ItemRarity rarity = data == null ? null : data.rarityEnum();
-		p.sendSystemMessage(Component.literal("Fabriqué : ").withStyle(ChatFormatting.GRAY).append(name)
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Fabriqué : ").withStyle(ChatFormatting.GRAY).append(name)
 				.append(rarity == null ? Component.empty() : Component.literal(" (" + rarity.displayName + ")").withStyle(s -> s.withColor(rarity.color))));
 		p.level().playSound(null, p.blockPosition(), r.profession() == Profession.ALCHIMISTE
 				? SoundEvents.BREWING_STAND_BREW : SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.8f, 1.1f);

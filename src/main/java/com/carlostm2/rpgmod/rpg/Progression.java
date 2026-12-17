@@ -47,7 +47,7 @@ public final class Progression {
 		if (gained > 0) Ascension.onLevelUp(player, level - gained, level);
 
 		if (gained > 0) {
-			player.sendSystemMessage(Component.literal("Niveau " + level + " ! ")
+			com.carlostm2.rpgmod.net.Ui.say(player, Component.literal("Niveau " + level + " ! ")
 					.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
 					.append(Component.literal("Points de stats à répartir : " + points + " (menu : ").append(Component.keybind("key.rpgmod.stats")).append(")")
 							.withStyle(ChatFormatting.YELLOW)));

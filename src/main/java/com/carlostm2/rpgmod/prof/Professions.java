@@ -39,7 +39,7 @@ public final class Professions {
 		((AttachmentTarget) p).setAttached(DATA, after);
 		int now = after.level(prof);
 		if (now > was) {
-			p.sendSystemMessage(Component.literal("Métier " + prof.displayName + " : niveau " + now + " !").withStyle(ChatFormatting.GOLD));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Métier " + prof.displayName + " : niveau " + now + " !").withStyle(ChatFormatting.GOLD));
 			p.level().sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, p.getX(), p.getY() + 1, p.getZ(), 20, 0.5, 0.6, 0.5, 0);
 		}
 	}

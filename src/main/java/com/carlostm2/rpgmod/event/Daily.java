@@ -129,16 +129,16 @@ public final class Daily {
 
 	/** Fenêtre du Système dans le chat. */
 	public static void window(ServerPlayer p, DailyData d) {
-		p.sendSystemMessage(Component.literal("┌─────────── [ SYSTÈME ] ───────────┐").withStyle(ChatFormatting.AQUA));
-		p.sendSystemMessage(Component.literal("  Quêtes quotidiennes — préparation de l'Éveillé").withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("┌─────────── [ SYSTÈME ] ───────────┐").withStyle(ChatFormatting.AQUA));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("  Quêtes quotidiennes — préparation de l'Éveillé").withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD));
 		for (int i = 0; i < d.tasks().size(); i++) {
 			Task t = Task.byId(d.tasks().get(i));
 			boolean ok = d.progress().get(i) >= d.goals().get(i);
-			p.sendSystemMessage(Component.literal("  " + (ok ? "✔ " : "□ ") + t.text(d.goals().get(i)) + "  [" + d.progress().get(i) + "/" + d.goals().get(i) + "]")
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("  " + (ok ? "✔ " : "□ ") + t.text(d.goals().get(i)) + "  [" + d.progress().get(i) + "/" + d.goals().get(i) + "]")
 					.withStyle(ok ? ChatFormatting.GREEN : ChatFormatting.GRAY));
 		}
-		p.sendSystemMessage(Component.literal("  Récompense : pièces, XP, et un objet. Série en cours : " + d.streak() + " jour(s).").withStyle(ChatFormatting.DARK_AQUA));
-		p.sendSystemMessage(Component.literal("└────────────────────────────────┘").withStyle(ChatFormatting.AQUA));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("  Récompense : pièces, XP, et un objet. Série en cours : " + d.streak() + " jour(s).").withStyle(ChatFormatting.DARK_AQUA));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("└────────────────────────────────┘").withStyle(ChatFormatting.AQUA));
 	}
 
 	public static void progress(ServerPlayer p, Task task, int amount) {
@@ -182,9 +182,9 @@ public final class Daily {
 		if (rarity.ordinal() > ItemRarity.LEGENDAIRE.ordinal()) rarity = ItemRarity.LEGENDAIRE;
 		ItemStack prize = FreeGear.armor(r.nextInt(4), lvl, rarity, r);
 		if (!p.getInventory().add(prize) && !prize.isEmpty()) p.spawnAtLocation((net.minecraft.server.level.ServerLevel) p.level(), prize);
-		p.sendSystemMessage(Component.literal("[SYSTÈME] Quêtes quotidiennes terminées ! +" + Economy.format(coins) + ", XP, et ")
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("[SYSTÈME] Quêtes quotidiennes terminées ! +" + Economy.format(coins) + ", XP, et ")
 				.withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD).append(prize.getHoverName()));
-		p.sendSystemMessage(Component.literal("[SYSTÈME] Série : " + nd.streak() + " jour(s) d'affilée (récompense +" + Math.round(Math.min(50, 10 * nd.streak())) + " % demain).")
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("[SYSTÈME] Série : " + nd.streak() + " jour(s) d'affilée (récompense +" + Math.round(Math.min(50, 10 * nd.streak())) + " % demain).")
 				.withStyle(ChatFormatting.DARK_AQUA));
 		p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1f, 1.3f);
 		com.carlostm2.rpgmod.title.Titles.count(p, "quotidiens", 1);

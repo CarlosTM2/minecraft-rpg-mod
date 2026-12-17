@@ -129,9 +129,9 @@ public final class Sites {
 				changed = true;
 				if (kind == Kind.GROTTE) {
 					for (ServerPlayer p : near)
-						p.sendSystemMessage(Component.literal("⛏ " + Caves.name(pos) + " : des bruits de pas montent des galeries. Trois coffres de butin attendent au fond.").withStyle(ChatFormatting.GOLD));
+						com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("⛏ " + Caves.name(pos) + " : des bruits de pas montent des galeries. Trois coffres de butin attendent au fond.").withStyle(ChatFormatting.GOLD));
 				} else
-				for (ServerPlayer p : near) p.sendSystemMessage(Component.literal(kind == Kind.FORT
+				for (ServerPlayer p : near) com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(kind == Kind.FORT
 						? "⚔ Un fort de brigands ! Le chef et ses hommes t'ont repéré." : kind == Kind.CAMP
 						? "⚔ Des tambours résonnent : le Roi ogre et sa bande sortent du camp !" : "☠ L'air de la crypte se glace : ses gardiens se réveillent.")
 						.withStyle(ChatFormatting.RED));
@@ -156,7 +156,7 @@ public final class Sites {
 		for (ServerPlayer p : near) {
 			int coins = 150 + lvl * lvl * 4;
 			Economy.give(p, coins);
-			p.sendSystemMessage(Component.literal((kind == Kind.FORT ? "✔ Fort des brigands nettoyé ! " : kind == Kind.CAMP ? "✔ Camp d'ogres détruit ! " : kind == Kind.GROTTE ? "✔ Grotte explorée ! " : "✔ Crypte purifiée ! ")
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal((kind == Kind.FORT ? "✔ Fort des brigands nettoyé ! " : kind == Kind.CAMP ? "✔ Camp d'ogres détruit ! " : kind == Kind.GROTTE ? "✔ Grotte explorée ! " : "✔ Crypte purifiée ! ")
 					+ "+" + Economy.format(coins))
 					.withStyle(ChatFormatting.GOLD));
 			if (k != null) Kingdoms.addRep(p, k, 60);
@@ -167,7 +167,7 @@ public final class Sites {
 		for (var v : ow.getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, new net.minecraft.world.phys.AABB(pos).inflate(16),
 				v -> v.entityTags().contains("rpgmod_prisonnier"))) {
 			for (ServerPlayer p : near) {
-				p.sendSystemMessage(Component.literal("[Prisonnier] Merci, Éveillé ! Prends ça, c'est tout ce qu'ils ne m'ont pas volé.").withStyle(ChatFormatting.GREEN));
+				com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("[Prisonnier] Merci, Éveillé ! Prends ça, c'est tout ce qu'ils ne m'ont pas volé.").withStyle(ChatFormatting.GREEN));
 				int bonus = 100 + lvl * lvl * 2;
 				Economy.give(p, bonus);
 				if (k != null) Kingdoms.addRep(p, k, 40);

@@ -195,9 +195,9 @@ public final class Upgrades {
 		boolean canPay = !next.isEmpty();
 		for (Cost c : next) if (count(sp, c.item()) < c.count()) canPay = false;
 		if (sp.isShiftKeyDown()) {
-			sp.sendSystemMessage(Component.literal("✦ " + worker.getName().getString() + " — bâtiment niveau " + lvl + "/" + MAX).withStyle(ChatFormatting.GOLD));
-			sp.sendSystemMessage(Component.literal("  Production du jour : " + productionText(plot, lvl)).withStyle(ChatFormatting.GRAY));
-			if (lvl < MAX) sp.sendSystemMessage(Component.literal("  Niveau " + (lvl + 1) + " : " + costText(next) + " → " + productionText(plot, lvl + 1)).withStyle(ChatFormatting.AQUA));
+			com.carlostm2.rpgmod.net.Ui.say(sp, Component.literal("✦ " + worker.getName().getString() + " — bâtiment niveau " + lvl + "/" + MAX).withStyle(ChatFormatting.GOLD));
+			com.carlostm2.rpgmod.net.Ui.say(sp, Component.literal("  Production du jour : " + productionText(plot, lvl)).withStyle(ChatFormatting.GRAY));
+			if (lvl < MAX) com.carlostm2.rpgmod.net.Ui.say(sp, Component.literal("  Niveau " + (lvl + 1) + " : " + costText(next) + " → " + productionText(plot, lvl + 1)).withStyle(ChatFormatting.AQUA));
 			return;
 		}
 		if (canPay) {
@@ -207,7 +207,7 @@ public final class Upgrades {
 			worker.setCustomName(Component.literal(baseName(worker) + " " + "★".repeat(lvl + 1)).withStyle(ChatFormatting.YELLOW));
 			l.sendParticles(ParticleTypes.HAPPY_VILLAGER, worker.getX(), worker.getY() + 1.5, worker.getZ(), 30, 1, 1, 1, 0.1);
 			l.playSound(null, worker.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.NEUTRAL, 1f, 1.2f);
-			sp.sendSystemMessage(Component.literal("✦ " + k.name + " : " + plot.label + " passe au niveau " + (lvl + 1) + " ! Production : " + productionText(plot, lvl + 1))
+			com.carlostm2.rpgmod.net.Ui.say(sp, Component.literal("✦ " + k.name + " : " + plot.label + " passe au niveau " + (lvl + 1) + " ! Production : " + productionText(plot, lvl + 1))
 					.withStyle(ChatFormatting.GOLD));
 			com.carlostm2.rpgmod.title.Titles.count(sp, "ameliorations", 1);
 			return;
@@ -226,7 +226,7 @@ public final class Upgrades {
 			ItemStack c = st.copy();
 			if (!sp.getInventory().add(c) && !c.isEmpty()) sp.spawnAtLocation(l, c);
 		}
-		sp.sendSystemMessage(Component.literal("✦ " + worker.getName().getString() + " te remet la production du jour : " + productionText(plot, lvl)).withStyle(ChatFormatting.GREEN));
+		com.carlostm2.rpgmod.net.Ui.say(sp, Component.literal("✦ " + worker.getName().getString() + " te remet la production du jour : " + productionText(plot, lvl)).withStyle(ChatFormatting.GREEN));
 	}
 
 	private static String baseName(Entity worker) {

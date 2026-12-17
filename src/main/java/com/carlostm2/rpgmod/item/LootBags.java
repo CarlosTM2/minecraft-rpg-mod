@@ -96,7 +96,7 @@ public final class LootBags {
 
 	public static void give(ServerPlayer p, Tier t) {
 		ItemStack s = stack(t);
-		p.sendSystemMessage(Component.literal("Récompense : ").withStyle(ChatFormatting.GRAY).append(s.getHoverName()));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Récompense : ").withStyle(ChatFormatting.GRAY).append(s.getHoverName()));
 		if (!p.getInventory().add(s) && !s.isEmpty()) p.spawnAtLocation(p.level(), s);
 	}
 

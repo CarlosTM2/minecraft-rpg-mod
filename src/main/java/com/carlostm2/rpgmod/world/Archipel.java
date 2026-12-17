@@ -151,11 +151,11 @@ public final class Archipel {
 		w.setAttached(LANDING, spot.asLong());
 		DungeonInstance.tp(p, ar, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
 		if (p.level() != ar) {
-			p.sendSystemMessage(Component.literal("Le voyage vers l'Archipel a échoué, réessaie.").withStyle(ChatFormatting.RED));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Le voyage vers l'Archipel a échoué, réessaie.").withStyle(ChatFormatting.RED));
 			return;
 		}
-		p.sendSystemMessage(Component.literal("Tu t'élèves au-dessus des nuages : l'Archipel céleste. Ne regarde pas en bas.").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
-		p.sendSystemMessage(Component.literal("Pour redescendre : utilise de nouveau la Boussole céleste. Une chute dans le vide te ramène aussi en bas.").withStyle(ChatFormatting.GRAY));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Tu t'élèves au-dessus des nuages : l'Archipel céleste. Ne regarde pas en bas.").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Pour redescendre : utilise de nouveau la Boussole céleste. Une chute dans le vide te ramène aussi en bas.").withStyle(ChatFormatting.GRAY));
 		com.carlostm2.rpgmod.title.Titles.count(p, "archipel", 1);
 	}
 
@@ -183,7 +183,7 @@ public final class Archipel {
 		DungeonInstance.tp(p, dest, r[0], r[1], r[2]);
 		// Le retour n'est effacé que si le changement de dimension a bien eu lieu.
 		if (p.level() == dest) ((AttachmentTarget) p).removeAttached(RETURN);
-		else p.sendSystemMessage(Component.literal("La descente a échoué, réessaie.").withStyle(ChatFormatting.RED));
+		else com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("La descente a échoué, réessaie.").withStyle(ChatFormatting.RED));
 	}
 
 	/** Point d'atterrissage de l'Archipel pour ce monde. */
@@ -233,7 +233,7 @@ public final class Archipel {
 			if (p.getY() < ar.getMinY() + 2) {
 				leave(p);
 				p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 200, 0));
-				p.sendSystemMessage(Component.literal("Tu tombes des nuages…").withStyle(ChatFormatting.GRAY));
+				com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Tu tombes des nuages…").withStyle(ChatFormatting.GRAY));
 				continue;
 			}
 			if (p.isSpectator() || p.isCreative()) continue;

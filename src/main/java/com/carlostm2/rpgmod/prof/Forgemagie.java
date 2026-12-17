@@ -98,7 +98,7 @@ public final class Forgemagie {
 		}
 		if (!sp.isCreative()) rune.shrink(1);
 		boolean ok = !res.startsWith("Échec");
-		sp.sendSystemMessage(Component.literal("✦ Forgemagie : " + res).withStyle(ok ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.RED));
+		com.carlostm2.rpgmod.net.Ui.say(sp, Component.literal("✦ Forgemagie : " + res).withStyle(ok ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.RED));
 		ServerLevel level = (ServerLevel) sp.level();
 		level.playSound(null, sp.blockPosition(), ok ? SoundEvents.SMITHING_TABLE_USE : SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.8f, ok ? 1.2f : 0.8f);
 		level.sendParticles(ok ? ParticleTypes.ENCHANT : ParticleTypes.SMOKE, sp.getX(), sp.getY() + 1.2, sp.getZ(), 30, 0.4, 0.4, 0.4, 0.3);

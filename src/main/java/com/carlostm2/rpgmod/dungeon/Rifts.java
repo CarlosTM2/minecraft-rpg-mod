@@ -130,7 +130,7 @@ public final class Rifts {
 		Component msg = Component.literal("⚠ Une faille dimensionnelle s'est ouverte en " + x + ", " + z + " (niveau " + rift.mobLevel + ") ! Refermez-la avant 10 minutes.")
 				.withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD);
 		for (ServerPlayer p : l.getServer().getPlayerList().getPlayers()) {
-			p.sendSystemMessage(msg);
+			com.carlostm2.rpgmod.net.Ui.say(p, msg);
 			if (p.level() == l) p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.WITHER_SPAWN),
 					SoundSource.HOSTILE, p.getX(), p.getY(), p.getZ(), 0.4f, 1.6f, l.getRandom().nextLong()));
 		}
@@ -230,7 +230,7 @@ public final class Rifts {
 			r.bar.setProgress(1f - (now - r.opened) / (float) LIFETIME);
 			if (now - r.opened > LIFETIME && !r.showcase) {
 				for (ServerPlayer p : l.getServer().getPlayerList().getPlayers())
-					p.sendSystemMessage(Component.literal("La faille s'est refermée d'elle-même.").withStyle(ChatFormatting.GRAY));
+					com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("La faille s'est refermée d'elle-même.").withStyle(ChatFormatting.GRAY));
 				remove(r);
 				return;
 			}
@@ -342,10 +342,10 @@ public final class Rifts {
 				if (!p.getInventory().add(egg) && !egg.isEmpty()) p.spawnAtLocation(l, egg);
 			}
 			com.carlostm2.rpgmod.title.Titles.count(p, "failles", 1);
-			p.sendSystemMessage(Component.literal("✦ Faille refermée ! +" + xp + " XP et des pièces ; un coffre est apparu en son cœur.").withStyle(ChatFormatting.LIGHT_PURPLE));
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ Faille refermée ! +" + xp + " XP et des pièces ; un coffre est apparu en son cœur.").withStyle(ChatFormatting.LIGHT_PURPLE));
 		}
 		for (ServerPlayer p : l.getServer().getPlayerList().getPlayers())
-			if (!r.fighters.contains(p.getUUID())) p.sendSystemMessage(Component.literal("La faille a été refermée.").withStyle(ChatFormatting.GRAY));
+			if (!r.fighters.contains(p.getUUID())) com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("La faille a été refermée.").withStyle(ChatFormatting.GRAY));
 	}
 
 	/** Retire la faille : monstres, barre, et restaure le terrain (sauf le coffre). */

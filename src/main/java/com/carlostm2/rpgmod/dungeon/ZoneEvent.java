@@ -146,7 +146,7 @@ abstract class ZoneEvent {
 
 	void say(String title, String text, ChatFormatting color) {
 		for (ServerPlayer p : players()) {
-			p.sendSystemMessage(Component.literal(title + " ").withStyle(color, ChatFormatting.BOLD)
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal(title + " ").withStyle(color, ChatFormatting.BOLD)
 					.append(Component.literal(text).withStyle(ChatFormatting.YELLOW)));
 		}
 	}

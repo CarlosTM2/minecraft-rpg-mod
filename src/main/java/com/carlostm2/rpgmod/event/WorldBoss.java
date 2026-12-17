@@ -160,7 +160,7 @@ public final class WorldBoss {
 	}
 
 	private static void broadcast(MinecraftServer s, Component c) {
-		for (ServerPlayer p : s.getPlayerList().getPlayers()) p.sendSystemMessage(c);
+		for (ServerPlayer p : s.getPlayerList().getPlayers()) com.carlostm2.rpgmod.net.Ui.say(p, c);
 	}
 
 	public static Mob active() {
@@ -228,7 +228,7 @@ public final class WorldBoss {
 			if (p == null) continue;
 			float share = e.getValue() / max;
 			if (share < 0.03f) {
-				p.sendSystemMessage(Component.literal("Le Titan est tombé, mais ta part est trop faible (moins de 3 % des dégâts).").withStyle(ChatFormatting.GRAY));
+				com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Le Titan est tombé, mais ta part est trop faible (moins de 3 % des dégâts).").withStyle(ChatFormatting.GRAY));
 				continue;
 			}
 			Progression.addXp(p, Progression.xpToNext(Math.min(Progression.MAX_LEVEL - 1, Math.max(1, RpgAttachments.get(p).level()))) / 3);
@@ -241,7 +241,7 @@ public final class WorldBoss {
 			}
 			for (ItemStack g : gifts) if (!p.getInventory().add(g) && !g.isEmpty()) p.spawnAtLocation(l, g);
 			com.carlostm2.rpgmod.title.Titles.count(p, "titans", 1);
-			p.sendSystemMessage(Component.literal("✦ Titan vaincu ! Ta part : " + Math.round(share * 100) + " % des dégâts. Récompenses envoyées dans ton sac.")
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ Titan vaincu ! Ta part : " + Math.round(share * 100) + " % des dégâts. Récompenses envoyées dans ton sac.")
 					.withStyle(ChatFormatting.GOLD));
 		}
 		DAMAGE.clear();
