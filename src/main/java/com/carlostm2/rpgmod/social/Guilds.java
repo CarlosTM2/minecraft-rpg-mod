@@ -73,8 +73,17 @@ public final class Guilds {
 		at(s).setAttached(GUILDS, m);
 	}
 
+	/** Nom de guilde du joueur ; le registre des membres fait foi (une exclusion hors ligne est appliquée ici). */
 	public static String nameOf(Player p) {
-		return ((AttachmentTarget) p).getAttachedOrElse(MEMBER, "");
+		String n = ((AttachmentTarget) p).getAttachedOrElse(MEMBER, "");
+		if (!n.isEmpty() && p instanceof ServerPlayer sp && sp.level().getServer() != null) {
+			Guild g = all(sp.level().getServer()).get(n.toLowerCase());
+			if (g == null || !g.members().contains(sp.getUUID())) {
+				((AttachmentTarget) p).setAttached(MEMBER, "");
+				return "";
+			}
+		}
+		return n;
 	}
 
 	public static Guild of(ServerPlayer p) {

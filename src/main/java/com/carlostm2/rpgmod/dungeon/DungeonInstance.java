@@ -634,7 +634,24 @@ public final class DungeonInstance {
 
 	// ------------------------------------------------------------------ déroulement
 
+	/** Clé rendue si personne n'entre (chantier expiré, joueurs déconnectés). */
+	net.minecraft.world.item.ItemStack refundKey;
+	java.util.UUID initiator;
+	volatile boolean expired;
+	List<ServerPlayer> pendingGroup;
+
+	void refundIfUnused(net.minecraft.server.MinecraftServer server) {
+		if (refundKey == null || !party.isEmpty() || initiator == null) return;
+		ServerPlayer p = server.getPlayerList().getPlayer(initiator);
+		if (p == null) return;
+		if (p.isCreative()) return;
+		if (!p.getInventory().add(refundKey)) p.spawnAtLocation(p.level(), refundKey);
+		p.sendSystemMessage(Component.literal("Le départ a échoué : ta clé t'est rendue.").withStyle(ChatFormatting.YELLOW));
+		refundKey = null;
+	}
+
 	void enter(List<ServerPlayer> players) {
+		if (expired) return;
 		ready = true;
 		for (ServerPlayer p : players) {
 			if (p.hasDisconnected() || !p.isAlive()) continue;

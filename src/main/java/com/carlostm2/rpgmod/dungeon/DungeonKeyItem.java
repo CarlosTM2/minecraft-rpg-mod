@@ -18,7 +18,8 @@ public class DungeonKeyItem extends Item {
 
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
-		if (player instanceof ServerPlayer p && Dungeons.start(p, dungeon) && !p.isCreative()) player.getItemInHand(hand).shrink(1);
+		if (player instanceof ServerPlayer p && Dungeons.startWithKey(p, dungeon, player.getItemInHand(hand)) && !p.isCreative())
+			player.getItemInHand(hand).shrink(1);
 		return InteractionResult.SUCCESS;
 	}
 }

@@ -115,7 +115,16 @@ public final class Parties {
 			msg(p, "Celui qui t'a invité n'est plus là.", ChatFormatting.GRAY);
 			return;
 		}
+		// Revérifie les deux joueurs : entre-temps, l'invité a pu rejoindre un groupe, et l'invitant n'est peut-être plus chef.
+		if (BY_PLAYER.containsKey(p.getUUID())) {
+			msg(p, "Tu es déjà dans un groupe : quitte-le d'abord.", ChatFormatting.RED);
+			return;
+		}
 		Party party = BY_PLAYER.get(leader.getUUID());
+		if (party != null && !leader.getUUID().equals(party.leader)) {
+			msg(p, leader.getName().getString() + " n'est plus chef de son groupe.", ChatFormatting.GRAY);
+			return;
+		}
 		if (party == null) {
 			party = new Party();
 			party.leader = leader.getUUID();

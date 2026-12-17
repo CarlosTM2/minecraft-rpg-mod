@@ -190,10 +190,31 @@ public final class Dungeons {
 		return start(p, d, null);
 	}
 
+	/** Joueurs en cours de départ (chantier pas encore prêt) : pas de second départ en parallèle. */
+	static final java.util.Set<java.util.UUID> PENDING = new java.util.HashSet<>();
+
+	static {
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> PENDING.clear());
+	}
+
+	/** Départ avec une clé : la clé n'est perdue que si le groupe entre vraiment ; sinon elle est rendue. */
+	public static boolean startWithKey(ServerPlayer p, String id, net.minecraft.world.item.ItemStack key) {
+		Dungeon d = DEFS.get(id);
+		if (d == null || !start(p, d, null)) return false;
+		DungeonInstance inst = RUNNING.get(RUNNING.size() - 1);
+		inst.refundKey = key.copyWithCount(1);
+		inst.initiator = p.getUUID();
+		return true;
+	}
+
 	/** Lance une partie d'un donjon quelconque (aussi ceux des portails) ; {@code onWin} est appelé à la victoire. */
 	public static boolean start(ServerPlayer p, Dungeon d, Runnable onWin) {
-		if (instanceOf(p) != null) {
-			p.sendOverlayMessage(Component.literal("Tu es déjà dans un donjon.").withStyle(ChatFormatting.RED));
+		if (instanceOf(p) != null || PENDING.contains(p.getUUID())) {
+			p.sendOverlayMessage(Component.literal("Tu es déjà dans un donjon (ou en route).").withStyle(ChatFormatting.RED));
+			return false;
+		}
+		if (com.carlostm2.rpgmod.tower.Towers.instanceOf(p) != null) {
+			p.sendOverlayMessage(Component.literal("Impossible depuis la Tour.").withStyle(ChatFormatting.RED));
 			return false;
 		}
 		if (RpgAttachments.get(p).level() < d.level() - 5) {
@@ -215,14 +236,20 @@ public final class Dungeons {
 			p.sendOverlayMessage(Component.literal("Tous les donjons sont occupés, réessaie dans un instant.").withStyle(ChatFormatting.RED));
 			return false;
 		}
-		List<ServerPlayer> group = com.carlostm2.rpgmod.party.Parties.departing(p, d.level() - 5, o -> instanceOf(o) == null, d.name());
+		List<ServerPlayer> group = com.carlostm2.rpgmod.party.Parties.departing(p, d.level() - 5,
+				o -> instanceOf(o) == null && !PENDING.contains(o.getUUID()), d.name());
+		for (ServerPlayer m : group) PENDING.add(m.getUUID());
 		BlockPos origin = new BlockPos(slot * 400, 64, 0);
 		DungeonInstance inst = new DungeonInstance(d, dim, origin);
 		inst.slot = slot;
 		inst.onWin = onWin;
 		// Construction étalée sur quelques ticks, puis entrée du groupe quand la salle est prête.
 		for (ServerPlayer m : group) m.sendOverlayMessage(Component.literal("Préparation du donjon…").withStyle(ChatFormatting.GRAY));
-		com.carlostm2.rpgmod.world.BuildQueue.submit(dim, inst.plan(), () -> inst.enter(group));
+		com.carlostm2.rpgmod.world.BuildQueue.submit(dim, inst.plan(), () -> {
+			for (ServerPlayer m : group) PENDING.remove(m.getUUID());
+			inst.enter(group);
+		}, () -> !inst.expired);
+		inst.pendingGroup = group;
 		RUNNING.add(inst);
 		return true;
 	}
@@ -232,6 +259,9 @@ public final class Dungeons {
 		if (server.getTickCount() % 10 != 0) return;
 		RUNNING.removeIf(d -> {
 			if (d.tick()) return false;
+			d.expired = true;
+			if (d.pendingGroup != null) for (ServerPlayer m : d.pendingGroup) PENDING.remove(m.getUUID());
+			d.refundIfUnused(server);
 			com.carlostm2.rpgmod.world.InstanceSlots.release(d.level().dimension(), d.slot);
 			return true;
 		});

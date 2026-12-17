@@ -40,13 +40,16 @@ public final class BuildQueue {
 		final ServerLevel level;
 		final Ops ops;
 		final Runnable done;
+		/** Faux : le chantier est annulé (instance expirée) ; plus aucun bloc ni rappel. */
+		final java.util.function.BooleanSupplier alive;
 		int i;
 		long started = System.nanoTime();
 
-		Job(ServerLevel level, Ops ops, Runnable done) {
+		Job(ServerLevel level, Ops ops, Runnable done, java.util.function.BooleanSupplier alive) {
 			this.level = level;
 			this.ops = ops;
 			this.done = done;
+			this.alive = alive;
 		}
 	}
 
@@ -61,12 +64,17 @@ public final class BuildQueue {
 			// Arrêt du serveur : on termine tout ce qui reste (les mondes doivent rester cohérents).
 			while (!JOBS.isEmpty()) {
 				Job j = JOBS.poll();
+				if (!j.alive.getAsBoolean()) continue;
 				for (; j.i < j.ops.size(); j.i++) j.level.setBlock(j.ops.pos.get(j.i), j.ops.states.get(j.i), FLAGS);
 			}
 		});
 	}
 
 	public static void submit(ServerLevel level, Ops ops, Runnable done) {
+		submit(level, ops, done, () -> true);
+	}
+
+	public static void submit(ServerLevel level, Ops ops, Runnable done, java.util.function.BooleanSupplier alive) {
 		if (!ops.pos.isEmpty()) {
 			int x0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z1 = Integer.MIN_VALUE;
 			for (var p : ops.pos) {
@@ -74,7 +82,7 @@ public final class BuildQueue {
 			}
 			DropSweep.zone(level, new net.minecraft.world.phys.AABB(x0, level.getMinY(), z0, x1 + 1, level.getMaxY(), z1 + 1));
 		}
-		JOBS.add(new Job(level, ops, done));
+		JOBS.add(new Job(level, ops, done, alive));
 	}
 
 	public static int pending() {
@@ -86,6 +94,10 @@ public final class BuildQueue {
 		long deadline = System.nanoTime() + (long) (budgetMs * 1_000_000);
 		while (!JOBS.isEmpty()) {
 			Job j = JOBS.peek();
+			if (!j.alive.getAsBoolean()) {
+				JOBS.poll();
+				continue;
+			}
 			int end = Math.min(j.ops.size(), j.i + 128);
 			for (; j.i < end; j.i++) j.level.setBlock(j.ops.pos.get(j.i), j.ops.states.get(j.i), FLAGS);
 			if (j.i >= j.ops.size()) {

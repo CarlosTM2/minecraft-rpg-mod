@@ -96,6 +96,11 @@ public final class Duels {
 	}
 
 	public static void init() {
+		// État propre à la partie : vidé à la fermeture du monde (arène, combats, invitations).
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
+			clear();
+			center = null;
+		});
 		ServerTickEvents.END_SERVER_TICK.register(Duels::tick);
 		ServerLivingEntityEvents.ALLOW_DEATH.register((e, src, amount) -> {
 			if (e instanceof ServerPlayer p && ACTIVE.containsKey(p.getUUID())) {

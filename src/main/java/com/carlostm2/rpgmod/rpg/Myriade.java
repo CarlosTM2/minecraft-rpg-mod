@@ -108,6 +108,13 @@ public final class Myriade {
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((e, src) -> {
 			if (src.getEntity() instanceof ServerPlayer p) onKill(p, e);
 		});
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
+			USED.clear();
+			STATE.clear();
+			STATE_READY.clear();
+			LAST_SWITCH.clear();
+			ULT_READY.clear();
+		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
 			if (s.getTickCount() % 40 != 0) return;
 			for (ServerPlayer p : s.getPlayerList().getPlayers()) {

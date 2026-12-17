@@ -135,12 +135,25 @@ public final class Archipel {
 			return;
 		}
 		((AttachmentTarget) p).setAttached(RETURN, p.level().dimension().identifier() + "|" + p.getX() + "|" + p.getY() + "|" + p.getZ());
-		BlockPos spot = island(ar, 0, 0, 400);
+		// Point d'atterrissage mémorisé par monde (la recherche coûteuse n'a lieu qu'une fois), revérifié à chaque voyage.
+		var w = (AttachmentTarget) p.level().getServer().overworld();
+		BlockPos spot = null;
+		Long saved = w.getAttached(LANDING);
+		if (saved != null) {
+			BlockPos c = BlockPos.of(saved);
+			if (!ar.getBlockState(c.below()).isAir() && ar.getBlockState(c).isAir() && ar.getBlockState(c.above()).isAir()) spot = c;
+		}
+		if (spot == null) spot = island(ar, 0, 0, 400);
 		if (spot == null) {
 			spot = new BlockPos(0, 120, 0);
 			for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) ar.setBlock(spot.offset(dx, -1, dz), Blocks.CALCITE.defaultBlockState(), 2);
 		}
+		w.setAttached(LANDING, spot.asLong());
 		DungeonInstance.tp(p, ar, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+		if (p.level() != ar) {
+			p.sendSystemMessage(Component.literal("Le voyage vers l'Archipel a échoué, réessaie.").withStyle(ChatFormatting.RED));
+			return;
+		}
 		p.sendSystemMessage(Component.literal("Tu t'élèves au-dessus des nuages : l'Archipel céleste. Ne regarde pas en bas.").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
 		p.sendSystemMessage(Component.literal("Pour redescendre : utilise de nouveau la Boussole céleste. Une chute dans le vide te ramène aussi en bas.").withStyle(ChatFormatting.GRAY));
 		com.carlostm2.rpgmod.title.Titles.count(p, "archipel", 1);
@@ -168,8 +181,15 @@ public final class Archipel {
 			r = new double[]{s.getX() + 0.5, ow.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, s.getX(), s.getZ()), s.getZ() + 0.5};
 		}
 		DungeonInstance.tp(p, dest, r[0], r[1], r[2]);
-		((AttachmentTarget) p).removeAttached(RETURN);
+		// Le retour n'est effacé que si le changement de dimension a bien eu lieu.
+		if (p.level() == dest) ((AttachmentTarget) p).removeAttached(RETURN);
+		else p.sendSystemMessage(Component.literal("La descente a échoué, réessaie.").withStyle(ChatFormatting.RED));
 	}
+
+	/** Point d'atterrissage de l'Archipel pour ce monde. */
+	public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Long> LANDING =
+			net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(com.carlostm2.rpgmod.RpgMod.id("archipel_atterrissage"),
+					b -> b.persistent(com.mojang.serialization.Codec.LONG));
 
 	private static List<EntityType<? extends Mob>> pool;
 

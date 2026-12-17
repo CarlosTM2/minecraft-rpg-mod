@@ -323,10 +323,14 @@ public final class ElementTrial {
 		b.addTag(TAG);
 		l.addFreshEntity(b);
 		r.avatar = b;
+		b.addTag(TEMPLE_TAG);
 		r.bar.setName(Component.literal("Avatar des Éléments").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
 		l.sendParticles(ParticleTypes.EXPLOSION_EMITTER, b.getX(), b.getY() + 2, b.getZ(), 1, 0, 0, 0, 0);
 		l.playSound(null, b.getX(), b.getY(), b.getZ(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 2f, 1.2f);
 	}
+
+	/** Seul l'Avatar de l'Épreuve du Temple compte pour la quête « L'appel des Éléments ». */
+	public static final String TEMPLE_TAG = "rpg_avatar_temple";
 
 	private static void end(Run r, boolean won, String why) {
 		if (r.over) return;

@@ -64,7 +64,7 @@ public final class SpawnSanctuary {
 	private static void guide(ServerPlayer p) {
 		String[] tips = {
 				"✦ Bienvenue au Sanctuaire de l'Éveil !",
-				" • Touche K : ton menu (classe, sorts, talents, équipement, quêtes, carnet…).",
+				" • Touche du menu RPG (K par défaut, réglable dans Contrôles) : ton menu (classe, sorts, talents, équipement, quêtes, carnet…).",
 				" • Les monstres sont faibles près d'ici et deviennent plus forts à mesure que tu t'éloignes.",
 				" • Le banquier garde ton argent et un coffre de 54 places (accroupi : coffre de guilde).",
 				" • Les sacs à dos s'achètent chez le marchand (onglet Marchand du menu).",

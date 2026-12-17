@@ -85,6 +85,7 @@ public final class Rifts {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(Rifts::tick);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(srv -> {
 			for (Rift r : new ArrayList<>(RIFTS)) remove(r);
+			next = -1; // État propre à la partie : rien ne passe d'un monde à l'autre.
 		});
 	}
 

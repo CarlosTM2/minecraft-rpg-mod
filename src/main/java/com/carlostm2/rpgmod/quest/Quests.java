@@ -204,7 +204,8 @@ public final class Quests {
 						+ "touche l'autel sous le cristal et affronte l'Épreuve. Si l'Avatar te reconnaît, ton Éveil sera proche. »",
 				"« Tu portes encore l'odeur de l'orage et de la cendre. L'Avatar t'a reconnu. Prends ces cristaux : ils t'ouvriront "
 						+ "les fusions, si tu en as le courage. »",
-				List.of(Quest.Objective.kill("Vaincre l'Avatar des Éléments au Temple", 1, types(Monsters.AVATAR_DES_ELEMENTS))),
+				List.of(Quest.Objective.kill("Vaincre l'Avatar des Éléments au Temple", 1,
+						e -> e.getType() == Monsters.AVATAR_DES_ELEMENTS && e.entityTags().contains(com.carlostm2.rpgmod.dungeon.ElementTrial.TEMPLE_TAG))),
 				900000, 250000, () -> new ItemStack(Materials.item(Material.CRISTAL_ELEMENTAIRE), 6), "6 Cristaux élémentaires");
 		q("main_15", "Le Crépuscule", true, 7, 185, "main_14", "Maëlis, l'Ancienne du village",
 				"« Au sud, sur l'éperon, la Citadelle du Crépuscule s'est réveillée. Le Roi et la Dame y règnent ensemble : "

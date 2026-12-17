@@ -103,7 +103,7 @@ public final class Economy {
 	}
 
 	public static void give(ServerPlayer p, int copper) {
-		setPurse(p, purse(p) + copper);
+		setPurse(p, (int) Math.max(0, Math.min(Integer.MAX_VALUE, (long) purse(p) + copper)));
 		p.sendOverlayMessage(Component.literal("+" + format(copper)).withStyle(ChatFormatting.GOLD));
 	}
 

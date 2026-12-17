@@ -173,9 +173,14 @@ public final class AuctionHouse {
 	/** Envoie la liste au client (onglet Ventes). */
 	public static void send(ServerPlayer p) {
 		List<AuctionListPayload.Entry> out = new ArrayList<>();
+		// Ses propres annonces d'abord (jamais coupées, pour pouvoir les retirer), puis celles des autres jusqu'à 120.
+		int others = 0;
+		for (Listing l : listings(p.level().getServer()))
+			if (l.seller().equals(p.getUUID())) out.add(new AuctionListPayload.Entry(l.id(), l.item(), l.price(), l.sellerName(), true));
 		for (Listing l : listings(p.level().getServer())) {
-			out.add(new AuctionListPayload.Entry(l.id(), l.item(), l.price(), l.sellerName(), l.seller().equals(p.getUUID())));
-			if (out.size() >= 120) break;
+			if (l.seller().equals(p.getUUID())) continue;
+			if (others++ >= 120) break;
+			out.add(new AuctionListPayload.Entry(l.id(), l.item(), l.price(), l.sellerName(), false));
 		}
 		ServerPlayNetworking.send(p, new AuctionListPayload(out));
 	}

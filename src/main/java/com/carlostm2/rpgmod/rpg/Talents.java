@@ -114,6 +114,13 @@ public final class Talents {
 			} catch (NumberFormatException ignored) {
 			}
 		}
+		// Plus de rangs que de points (renaissance, perte de niveau) : les talents sont purgés.
+		int total = 0;
+		for (int v : m.values()) total += v;
+		if (total > points(p)) {
+			((AttachmentTarget) p).setAttached(DATA, "");
+			return new LinkedHashMap<>();
+		}
 		return m;
 	}
 
@@ -156,6 +163,11 @@ public final class Talents {
 		save(p, m);
 		p.sendSystemMessage(Component.literal("✦ Talent : " + t.name() + " (rang " + (cur + 1) + "/" + t.maxRank() + ")").withStyle(ChatFormatting.GOLD));
 		return null;
+	}
+
+	/** Efface tous les rangs sans message (renaissance). */
+	public static void wipe(Player p) {
+		((AttachmentTarget) p).setAttached(DATA, "");
 	}
 
 	public static void reset(ServerPlayer p) {

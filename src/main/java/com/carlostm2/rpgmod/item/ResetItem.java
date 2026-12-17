@@ -69,6 +69,7 @@ public class ResetItem extends Item {
 				return InteractionResult.FAIL;
 			}
 			RpgAttachments.set(p, RpgData.DEFAULT);
+			com.carlostm2.rpgmod.rpg.Talents.wipe(p);
 			RpgAttachments.setElement(p, null);
 			RpgAttachments.setSecondClass(p, null);
 			RpgAttachments.setAwakening(p, "");
