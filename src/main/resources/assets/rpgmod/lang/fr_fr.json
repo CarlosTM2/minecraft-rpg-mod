@@ -990,5 +990,6 @@
   "item.rpgmod.fragment_ombre": "Fragment élémentaire : Ombre",
   "item.rpgmod.eclat_de_forme": "Éclat de forme",
   "item.rpgmod.noyau_de_myriade": "Noyau de Myriade",
-  "key.rpgmod.myriade_ult": "Ultime de Myriade (Mille Coups)"
+  "key.rpgmod.myriade_ult": "Ultime de Myriade (Mille Coups)",
+  "key.rpgmod.notifications": "Historique des notifications"
 }

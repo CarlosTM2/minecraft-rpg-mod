@@ -990,5 +990,6 @@
   "item.rpgmod.fragment_ombre": "Elemental Fragment: Shadow",
   "item.rpgmod.eclat_de_forme": "Shard of Form",
   "item.rpgmod.noyau_de_myriade": "Myriad Core",
-  "key.rpgmod.myriade_ult": "Myriad ultimate (Thousand Strikes)"
+  "key.rpgmod.myriade_ult": "Myriad ultimate (Thousand Strikes)",
+  "key.rpgmod.notifications": "Notification history"
 }

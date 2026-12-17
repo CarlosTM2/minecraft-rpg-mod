@@ -29,7 +29,11 @@ public final class Toasts {
 	}
 
 	public static void init() {
-		ClientPlayNetworking.registerGlobalReceiver(UiPayload.TYPE, (payload, ctx) -> ctx.client().execute(() -> {
+		ClientPlayNetworking.registerGlobalReceiver(UiPayload.TYPE, (payload, ctx) -> ctx.client().execute(() -> handle(payload)));
+	}
+
+	public static void handle(UiPayload payload) {
+		{
 			Minecraft mc = Minecraft.getInstance();
 			String plain = payload.text().getString();
 			HISTORY.add(0, payload.text());
@@ -43,7 +47,7 @@ public final class Toasts {
 			}
 			LIVE.addLast(new Toast(payload.text(), payload.color(), System.currentTimeMillis()));
 			while (LIVE.size() > 4) LIVE.removeFirst();
-		}));
+		}
 	}
 
 	public static void extract(GuiGraphicsExtractor g, DeltaTracker delta) {
