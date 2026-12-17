@@ -33,7 +33,8 @@ public class DialogScreen extends Screen {
 
 	/** Appelé chaque tick client : ouvre la fenêtre en attente dès qu'aucun écran n'est ouvert. */
 	public static void tick(Minecraft mc) {
-		if (!PENDING.isEmpty() && mc.gui.screen() == null && mc.player != null) mc.gui.setScreen(new DialogScreen(PENDING.removeFirst()));
+		if (!PENDING.isEmpty() && mc.gui.screen() == null && mc.player != null && !com.carlostm2.rpgmod.client.hud.Toasts.inCombat())
+			mc.gui.setScreen(new DialogScreen(PENDING.removeFirst()));
 	}
 
 	private int top() {
