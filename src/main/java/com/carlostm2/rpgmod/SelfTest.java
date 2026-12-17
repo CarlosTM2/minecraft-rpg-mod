@@ -579,7 +579,13 @@ public final class SelfTest {
 					var myMaster = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, fp.getBoundingBox().inflate(16),
 							m -> m.entityTags().contains(com.carlostm2.rpgmod.rpg.Myriade.MASTER_TAG));
 					boolean myMasterOk = !myMaster.isEmpty();
-					for (var mm : myMaster) mm.hurtServer(level, level.damageSources().playerAttack(fp), Float.MAX_VALUE);
+					boolean myDead = true;
+					for (var mm : myMaster) {
+						mm.setHealth(1f);
+						mm.hurtServer(level, level.damageSources().generic(), 50f);
+						myDead &= !mm.isAlive();
+					}
+					RpgMod.LOGGER.info("SELFTEST Maître d'armes : mort {}", myDead);
 					int myStage3 = com.carlostm2.rpgmod.rpg.Myriade.stage(fp);
 					RpgMod.LOGGER.info("SELFTEST Maître d'armes : appelé {}, étape après sa mort {}", myMasterOk, myStage3);
 					if (!myMasterOk || myStage3 != 3) RpgMod.LOGGER.error("SELFTEST ERREUR Maître d'armes");
