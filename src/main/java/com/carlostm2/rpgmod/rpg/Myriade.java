@@ -270,7 +270,11 @@ public final class Myriade {
 	private static void tickMasters() {
 		MASTERS.entrySet().removeIf(en -> {
 			var m = en.getKey();
-			if (!m.isAlive() || m.isRemoved()) return true;
+			if (!m.isAlive() || m.isRemoved()) {
+				// Mort (et pas simple disparition) : compte même si l'événement de mort n'est pas passé.
+				if (m.isDeadOrDying() || m.getRemovalReason() == net.minecraft.world.entity.Entity.RemovalReason.KILLED) onMasterDeath(m);
+				return true;
+			}
 			int phase = Math.min(3, (int) ((1 - m.getHealth() / m.getMaxHealth()) * 4));
 			if (phase > en.getValue()[0]) {
 				en.getValue()[0] = phase;
