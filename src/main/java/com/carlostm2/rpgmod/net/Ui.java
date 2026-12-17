@@ -20,6 +20,34 @@ public final class Ui {
 	private Ui() {
 	}
 
+	/** Joueur dans un donjon, un raid ou la Tour (synchronisé au joueur seul) : il est « en combat ». */
+	public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Boolean> IN_INSTANCE =
+			net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(com.carlostm2.rpgmod.RpgMod.id("en_instance"),
+					b -> b.initializer(() -> false).syncWith(net.minecraft.network.codec.ByteBufCodecs.BOOL,
+							net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.targetOnly()));
+	/** Fin du combat (temps de jeu) : 8 s après le dernier coup reçu d'un monstre ou d'un joueur. */
+	public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Long> COMBAT_UNTIL =
+			net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(com.carlostm2.rpgmod.RpgMod.id("combat_jusqua"),
+					b -> b.initializer(() -> 0L).syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG,
+							net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.targetOnly()));
+
+	public static void init() {
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+			if (entity instanceof ServerPlayer p && taken > 0 && (source.getEntity() instanceof net.minecraft.world.entity.Mob
+					|| source.getEntity() instanceof net.minecraft.world.entity.player.Player && source.getEntity() != p))
+				((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) p).setAttached(COMBAT_UNTIL, p.level().getGameTime() + 160);
+		});
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
+			if (s.getTickCount() % 20 != 0) return;
+			for (ServerPlayer p : s.getPlayerList().getPlayers()) {
+				boolean in = com.carlostm2.rpgmod.dungeon.Dungeons.instanceOf(p) != null || com.carlostm2.rpgmod.raid.Raids.instanceOf(p) != null
+						|| com.carlostm2.rpgmod.tower.Towers.instanceOf(p) != null;
+				var t = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) p;
+				if (in != t.getAttachedOrElse(IN_INSTANCE, false)) t.setAttached(IN_INSTANCE, in);
+			}
+		});
+	}
+
 	/** Remplace {@code x.sendSystemMessage(c)} : un joueur reçoit une notification (ou une fenêtre s'il y a des choix). */
 	public static void say(Object to, Component c) {
 		if (to instanceof ServerPlayer p) {

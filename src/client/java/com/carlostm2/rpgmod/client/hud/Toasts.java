@@ -21,19 +21,20 @@ public final class Toasts {
 	private record Toast(Component text, int color, long born, int life, int width) {
 	}
 
-	private static long lastCombat;
-
-	/** En combat : coup reçu, attaque en cours ou monstre hostile proche dans les 6 dernières secondes. */
+	/** En combat : en donjon, raid ou Tour, ou frappé par un monstre ou un joueur dans les 8 dernières secondes. */
 	public static boolean inCombat() {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null) return false;
-		long now = System.currentTimeMillis();
-		if (mc.player.hurtTime > 0 || mc.options.keyAttack.isDown()
-				|| !mc.player.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(10),
-						m -> m instanceof net.minecraft.world.entity.monster.Enemy && m.isAlive()).isEmpty())
-			lastCombat = now;
-		return now - lastCombat < 6000;
+		if (mc.player == null || mc.level == null) return false;
+		var t = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) mc.player;
+		return t.getAttachedOrElse(com.carlostm2.rpgmod.net.Ui.IN_INSTANCE, false)
+				|| mc.level.getGameTime() < t.getAttachedOrElse(com.carlostm2.rpgmod.net.Ui.COMBAT_UNTIL, 0L);
 	}
+
+	/** En combat : petites notifications à droite, façon « succès » (2 lignes au plus ; le reste dans l'historique). */
+	private record Achievement(Component text, int color, long born) {
+	}
+
+	private static final Deque<Achievement> ACH = new ArrayDeque<>();
 
 	private static final Deque<Toast> LIVE = new ArrayDeque<>();
 	public static final List<Component> HISTORY = new ArrayList<>();
@@ -58,8 +59,13 @@ public final class Toasts {
 					mc.gui.setScreen(new com.carlostm2.rpgmod.client.screen.DialogScreen(payload));
 				else {
 					com.carlostm2.rpgmod.client.screen.DialogScreen.later(payload);
-					LIVE.addLast(new Toast(Component.literal("Un choix t'attend : il s'ouvrira après le combat."), 0xFFD700, System.currentTimeMillis(), 4000, W));
+					ACH.addLast(new Achievement(Component.literal("Un choix t'attend après le combat"), 0xFFD700, System.currentTimeMillis()));
 				}
+				return;
+			}
+			if (inCombat()) {
+				ACH.addLast(new Achievement(payload.text(), payload.color(), System.currentTimeMillis()));
+				while (ACH.size() > 3) ACH.removeFirst();
 				return;
 			}
 			// Texte long (dialogue, explication) : grand panneau temporaire, sans clic ; il reste plus longtemps.
@@ -72,6 +78,7 @@ public final class Toasts {
 
 	public static void extract(GuiGraphicsExtractor g, DeltaTracker delta) {
 		Minecraft mc = Minecraft.getInstance();
+		achievements(g, mc);
 		if (LIVE.isEmpty()) return;
 		long now = System.currentTimeMillis();
 		LIVE.removeIf(t -> now - t.born() > t.life());
@@ -92,6 +99,35 @@ public final class Toasts {
 			int yy = y + 4;
 			for (FormattedCharSequence l : lines) {
 				g.text(font, l, x + 7, yy, a | 0xFFFFFF, false);
+				yy += 10;
+			}
+			y += h + 3;
+		}
+	}
+
+	private static void achievements(GuiGraphicsExtractor g, Minecraft mc) {
+		if (ACH.isEmpty()) return;
+		long now = System.currentTimeMillis();
+		ACH.removeIf(a -> now - a.born() > 4500);
+		int sw = mc.getWindow().getGuiScaledWidth();
+		int y = (int) (mc.getWindow().getGuiScaledHeight() * 0.28);
+		var font = mc.font;
+		for (Achievement a : ACH) {
+			List<FormattedCharSequence> lines = font.split(a.text(), 150);
+			if (lines.size() > 2) lines = lines.subList(0, 2);
+			int w = 160, h = 10 + lines.size() * 10;
+			long age = now - a.born();
+			// Glisse depuis la droite, comme un succès.
+			int x = age < 250 ? (int) (sw - (w + 4) * age / 250.0) : sw - w - 4;
+			if (age > 4000) x = (int) (sw - w - 4 + (w + 4) * (age - 4000) / 500.0);
+			g.fill(x, y, x + w, y + h, 0xE0202020);
+			g.fill(x, y, x + w, y + 1, 0xFF000000 | (a.color() & 0xFFFFFF));
+			g.fill(x, y + h - 1, x + w, y + h, 0xFF000000 | (a.color() & 0xFFFFFF));
+			g.fill(x, y, x + 1, y + h, 0xFF000000 | (a.color() & 0xFFFFFF));
+			g.fill(x + w - 1, y, x + w, y + h, 0xFF000000 | (a.color() & 0xFFFFFF));
+			int yy = y + 5;
+			for (FormattedCharSequence l : lines) {
+				g.text(font, l, x + 6, yy, 0xFFFFFFFF, false);
 				yy += 10;
 			}
 			y += h + 3;
