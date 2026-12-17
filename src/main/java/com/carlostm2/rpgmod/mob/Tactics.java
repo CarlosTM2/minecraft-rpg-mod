@@ -146,7 +146,7 @@ public final class Tactics {
 			if (st.chargeIn <= 0) {
 				st.chargeIn = -1;
 				m.setDeltaMovement(st.chargeDir.x * 1.8, 0.15, st.chargeDir.z * 1.8);
-				m.hurtMarked = true;
+				m.needsSync = true;
 				l.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 1.2f, 1f);
 				for (Player p : l.getEntitiesOfClass(Player.class, m.getBoundingBox().expandTowards(st.chargeDir.scale(8)).inflate(1), p -> !p.isCreative()))
 					if (!p.isShiftKeyDown() || r.nextBoolean()) {
@@ -180,7 +180,7 @@ public final class Tactics {
 		if (flat.lengthSqr() < 1e-4) return;
 		flat = flat.normalize().scale(power);
 		e.setDeltaMovement(flat.x, up, flat.z);
-		e.hurtMarked = true;
+		e.needsSync = true;
 		if (e instanceof ServerPlayer sp) com.carlostm2.rpgmod.spell.Caster.setVelocity(sp, e.getDeltaMovement());
 	}
 

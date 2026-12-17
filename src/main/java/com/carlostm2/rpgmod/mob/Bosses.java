@@ -50,6 +50,7 @@ public final class Bosses {
 		/** Motifs communs : annonce (cercle rouge) avant chaque pouvoir, dernière phase, bond anti-fuite, onde de choc. */
 		private int warnA = -1, warnB = -1, farTicks, leapIn = -1, waveTimer = 240, waveR = -1, retarget = 160;
 		private boolean lastStand;
+		private final java.util.Set<java.util.UUID> waveHit = new java.util.HashSet<>();
 		private Vec3 leapAt;
 
 		protected Boss(EntityType<? extends Zombie> type, Level level, BossEvent.BossBarColor color) {
@@ -178,11 +179,12 @@ public final class Bosses {
 				double r = 1 + waveR * 0.33;
 				com.carlostm2.rpgmod.mob.Tactics.ring(sl(), position(), r, ParticleTypes.CRIT);
 				for (Player p : playersAround(r + 1))
-					if (p.onGround() && Math.abs(Math.sqrt(p.distanceToSqr(this)) - r) < 0.9 && p.invulnerableTime == 0) hit(p, dmg(0.9f), 0.5, 0.5);
+					if (p.onGround() && Math.abs(Math.sqrt(p.distanceToSqr(this)) - r) < 0.9 && waveHit.add(p.getUUID())) hit(p, dmg(0.9f), 0.5, 0.5);
 				if (r >= 10) waveR = -1;
 			} else if (--waveTimer <= 0) {
 				waveTimer = lastStand ? 160 : enraged ? 240 : 320;
 				waveR = 0;
+				waveHit.clear();
 				sl().playSound(null, getX(), getY(), getZ(), SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.HOSTILE, 1.5f, 0.8f);
 			}
 			// Bond anti-fuite : la cible reste loin (14+ blocs) 3 s → il bondit sur elle ; zone d'impact annoncée.
