@@ -36,7 +36,7 @@ public final class Weekly {
 	}
 
 	public static final List<Challenge> POOL = List.of(
-			new Challenge("duels_gagnes", "Gagner %d duels au Cercle des Duellistes", 3),
+			new Challenge("duels_gagnes", "Gagner %d duels (en solo : vaincre un champion compte aussi)", 3),
 			new Challenge("donjons", "Terminer %d donjons", 5),
 			new Challenge("failles", "Refermer %d failles dimensionnelles", 3),
 			new Challenge("raids", "Réussir %d raid", 1),
@@ -125,6 +125,12 @@ public final class Weekly {
 	/** Appelé par Titles.count. */
 	public static void onCount(ServerPlayer p, String key, int amount) {
 		if (amount <= 0 || "hebdo".equals(key)) return;
+		// Sans arène ou sans adversaire : un champion vaincu remplace un duel gagné.
+		if ("champions".equals(key)) onCountOne(p, "duels_gagnes", amount);
+		onCountOne(p, key, amount);
+	}
+
+	private static void onCountOne(ServerPlayer p, String key, int amount) {
 		List<Challenge> cs = current();
 		int idx = -1;
 		for (int i = 0; i < cs.size(); i++) if (cs.get(i).key().equals(key)) idx = i;

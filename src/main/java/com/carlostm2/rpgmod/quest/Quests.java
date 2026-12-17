@@ -213,8 +213,34 @@ public final class Quests {
 				400000, 150000, () -> Equipment.createSetJewel(com.carlostm2.rpgmod.item.ArmorSet.ROYAL, 0, 100, ItemRarity.MYTHIQUE, null),
 				"Collier royal (mythique)");
 
+		// ============================================================ Fil conducteur 98 → 150 (après la Citadelle)
+		q("main_13a", "Les Échos du Cœur", true, 6, 104, "main_13", "Maëlis, l'Ancienne du village",
+				"« Le Cœur bat, mais chaque battement réveille quelque chose au loin. Des créatures nées du Néant errent encore. "
+						+ "Chasse-les et rapporte leurs yeux : ils regardent tous dans la même direction. »",
+				"« Ils regardent l'ouest… vers le Panthéon des Classes. Les anciens Éveillés y ont laissé leurs panoplies. "
+						+ "Va voir le Gardien : il te dira si tu es prêt. »",
+				List.of(Quest.Objective.kill("Tuer des monstres de niveau 100 ou plus", 30, anyMonster(100)),
+						Quest.Objective.collect("Rapporter des Yeux du Néant", 4, mat(Material.OEIL_DU_NEANT))),
+				700000, 200000, () -> new ItemStack(Materials.item(Material.CRISTAL_DU_VIDE), 3), "3 Cristaux du vide");
+		q("main_13b", "L'héritage du Panthéon", true, 6, 120, "main_13a", "Le Gardien du Panthéon",
+				"« Les panoplies du Panthéon ne se donnent pas : elles se méritent. Prouve ta force contre les créatures "
+						+ "de ton rang et rapporte de quoi forger ta voie. Puis reviens : les éléments t'appelleront bientôt. »",
+				"« Tu as la carrure d'un Éveillé. Les sept éléments grondent sous nos pieds : un écho de leur Avatar "
+						+ "erre près des failles. Affronte-le avant de te présenter au Temple. »",
+				List.of(Quest.Objective.kill("Tuer des monstres de niveau 115 ou plus", 35, anyMonster(115)),
+						Quest.Objective.collect("Rapporter des Cristaux du vide", 5, mat(Material.CRISTAL_DU_VIDE))),
+				1200000, 300000, () -> new ItemStack(Materials.item(Material.PERLE_DES_PROFONDEURS), 5), "5 Perles des profondeurs");
+		q("main_13c", "Résonance des éléments", true, 6, 135, "main_13b", "Maëlis, l'Ancienne du village",
+				"« Les éléments t'éprouvent avant le Temple. Rapporte la cendre vive du feu et les perles des profondeurs : "
+						+ "ensemble, elles résonnent comme un diapason. Quand elles chantent, tu seras prêt pour l'Épreuve. »",
+				"« Elles chantent ! Le Temple t'attend. Repose-toi, entraîne-toi : à ton niveau 150, l'Épreuve s'ouvrira. »",
+				List.of(Quest.Objective.kill("Tuer des monstres de niveau 130 ou plus", 40, anyMonster(130)),
+						Quest.Objective.collect("Rapporter de la Cendre vive", 6, mat(Material.CENDRE_VIVE)),
+						Quest.Objective.collect("Rapporter des Perles des profondeurs", 4, mat(Material.PERLE_DES_PROFONDEURS))),
+				1800000, 450000, () -> new ItemStack(Materials.item(Material.COEUR_DE_BRAISE), 3), "3 Cœurs de braise");
+
 		// ============================================================ Ascension (après le niveau 150)
-		q("main_14", "L'appel des Éléments", true, 7, 150, "main_13", "Maëlis, l'Ancienne du village",
+		q("main_14", "L'appel des Éléments", true, 7, 150, "main_13c", "Maëlis, l'Ancienne du village",
 				"« Le Cœur bat, mais il bat trop fort. Les sept éléments s'agitent. Au nord-ouest de la ville se dresse leur Temple : "
 						+ "touche l'autel sous le cristal et affronte l'Épreuve. Si l'Avatar te reconnaît, ton Éveil sera proche. »",
 				"« Tu portes encore l'odeur de l'orage et de la cendre. L'Avatar t'a reconnu. Prends ces cristaux : ils t'ouvriront "
@@ -222,7 +248,23 @@ public final class Quests {
 				List.of(Quest.Objective.kill("Vaincre l'Avatar des Éléments au Temple", 1,
 						e -> e.getType() == Monsters.AVATAR_DES_ELEMENTS && e.entityTags().contains(com.carlostm2.rpgmod.dungeon.ElementTrial.TEMPLE_TAG))),
 				900000, 250000, () -> new ItemStack(Materials.item(Material.CRISTAL_ELEMENTAIRE), 6), "6 Cristaux élémentaires");
-		q("main_15", "Le Crépuscule", true, 7, 185, "main_14", "Maëlis, l'Ancienne du village",
+		// ============================================================ Préparatifs du Crépuscule (150 → 185)
+		q("main_14a", "Contrat : les Sentinelles du soir", true, 7, 160, "main_14", "Maëlis, l'Ancienne du village",
+				"« Le Crépuscule a deux souverains. Le premier frappe en meute : ses sentinelles rôdent déjà. Apprends à te battre "
+						+ "contre le nombre. Abats-les et rapporte les crânes de leurs liches. »",
+				"« Bien. Tu sais tenir face à la foule. Le second souverain, lui, frappe seul… et fort. »",
+				List.of(Quest.Objective.kill("Tuer des monstres de niveau 155 ou plus", 50, anyMonster(155)),
+						Quest.Objective.collect("Rapporter des Crânes de liche", 4, mat(Material.CRANE_DE_LICHE))),
+				2500000, 700000, () -> new ItemStack(Materials.item(Material.CRISTAL_DU_VIDE), 6), "6 Cristaux du vide");
+		q("main_14b", "Contrat : le Duel du Crépuscule", true, 7, 172, "main_14a", "Maëlis, l'Ancienne du village",
+				"« Le second souverain ne laisse pas de seconde chance. Affronte les plus forts d'abord : les champions. "
+						+ "Puis va chercher les braises qui ne s'éteignent jamais. Quand tu seras prêt, le Crépuscule se lèvera. »",
+				"« Tu es prêt. Je le vois dans tes yeux, comme je l'ai vu dans ceux des Éveillés d'autrefois. Va, et reviens. »",
+				List.of(Quest.Objective.kill("Vaincre des champions", 5, e -> com.carlostm2.rpgmod.mob.Champions.is(e)),
+						Quest.Objective.collect("Rapporter des Cœurs de braise", 5, mat(Material.COEUR_DE_BRAISE))),
+				3200000, 900000, () -> new ItemStack(Materials.item(Material.OEIL_DU_NEANT), 6), "6 Yeux du Néant");
+
+		q("main_15", "Le Crépuscule", true, 7, 185, "main_14b", "Maëlis, l'Ancienne du village",
 				"« Au sud, sur l'éperon, la Citadelle du Crépuscule s'est réveillée. Le Roi et la Dame y règnent ensemble : "
 						+ "le jour et la nuit, qui jamais ne tombent l'un sans l'autre. Touche le Sceau de leur grande salle. »",
 				"« Le soleil s'est levé sur l'éperon pour la première fois depuis des siècles. Tu n'es plus seulement Éveillé : "

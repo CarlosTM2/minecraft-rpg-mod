@@ -49,6 +49,13 @@ public final class WorldBoss {
 	private static Mob titan;
 	private static long spawnedAt;
 	private static final Map<UUID, Float> DAMAGE = new HashMap<>();
+	/** Soins utiles aux alliés pendant le combat du Titan (plafonnés). */
+	private static final Map<UUID, Float> SUPPORT = new HashMap<>();
+
+	public static void onSupport(ServerPlayer healer, float useful) {
+		if (useful <= 0 || titan == null || !titan.isAlive() || healer.level() != titan.level() || healer.distanceToSqr(titan) > 48 * 48) return;
+		SUPPORT.merge(healer.getUUID(), useful, Float::sum);
+	}
 	public static int kills;
 
 	private WorldBoss() {
@@ -189,6 +196,7 @@ public final class WorldBoss {
 		titan = m;
 		spawnedAt = l.getGameTime();
 		DAMAGE.clear();
+		SUPPORT.clear();
 		l.sendParticles(ParticleTypes.EXPLOSION_EMITTER, a.getX() + 0.5, a.getY() + 2, a.getZ() + 0.5, 3, 1, 1, 1, 0);
 		l.playSound(null, a, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 4f, 0.6f);
 		broadcast(l.getServer(), Component.literal("☠ Le Titan des Éléments s'est éveillé (niveau " + lvl + ") ! Il change d'élément : variez vos attaques.")
@@ -212,6 +220,9 @@ public final class WorldBoss {
 		float max = m.getMaxHealth();
 		int lvl = ((AttachmentTarget) m).getAttachedOrElse(MobLevels.LEVEL, 150);
 		var r = l.getRandom();
+		// Les soins utiles comptent comme des dégâts (×2), jusqu'à 10 % des PV du Titan.
+		for (var s : SUPPORT.entrySet()) DAMAGE.merge(s.getKey(), Math.min(max * 0.10f, s.getValue() * 2f), Float::sum);
+		SUPPORT.clear();
 		for (var e : DAMAGE.entrySet()) {
 			ServerPlayer p = l.getServer().getPlayerList().getPlayer(e.getKey());
 			if (p == null) continue;

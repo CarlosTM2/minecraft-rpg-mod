@@ -261,7 +261,11 @@ public final class Caster {
 	public void heal(LivingEntity t, float amount) {
 		if (Effects.has(t, Fx.HEAL_REDUCTION)) amount *= 0.8f;
 		if (p != null) amount *= com.carlostm2.rpgmod.rpg.Talents.heal(p);
+		float before = t.getHealth();
 		t.heal(amount);
+		// Soins utiles (pas l'excédent) donnés à un allié : comptent pour la part du Titan.
+		if (p != null && t != p && t instanceof net.minecraft.world.entity.player.Player)
+			com.carlostm2.rpgmod.event.WorldBoss.onSupport(p, t.getHealth() - before);
 	}
 
 	// ---------- Mouvements du lanceur ----------
