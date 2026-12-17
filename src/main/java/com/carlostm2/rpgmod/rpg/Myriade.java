@@ -55,6 +55,9 @@ public final class Myriade {
 	/** Formes choisies (noms de WeaponKind), 4 au maximum ; la première est la forme de base (Épée ou Katana). */
 	public static final AttachmentType<List<String>> FORMS = AttachmentRegistry.create(RpgMod.id("myriade_formes"),
 			b -> b.persistent(Codec.STRING.listOf()).initializer(ArrayList::new).copyOnDeath());
+	/** Élément gravé sur chaque forme (même ordre que FORMS ; "" = aucun). */
+	public static final AttachmentType<List<String>> FORM_ELEMENTS = AttachmentRegistry.create(RpgMod.id("myriade_runes"),
+			b -> b.persistent(Codec.STRING.listOf()).initializer(ArrayList::new).copyOnDeath());
 	public static final AttachmentType<Integer> SHARDS = AttachmentRegistry.create(RpgMod.id("myriade_eclats"),
 			b -> b.persistent(Codec.INT).initializer(() -> 0).copyOnDeath());
 	/** Éléments essayés avec un fragment (bits dans l'ordre de BASE). */
@@ -290,6 +293,7 @@ public final class Myriade {
 			StatEffects.apply(p);
 			com.carlostm2.rpgmod.spell.SpellEngine.autofill(p);
 		}
+		if (nu.size() == 4) offerRunes(p);
 		p.sendSystemMessage(Component.literal("Forme ajoutée : " + k.displayName + ". Accroupi + clic droit avec l'arme : forme suivante.")
 				.withStyle(ChatFormatting.GOLD));
 		offerForms(p);
@@ -306,10 +310,69 @@ public final class Myriade {
 		int next = (formIndex(st) + 1) % f.size();
 		p.setItemInHand(hand, weapon(p, f, next));
 		RpgAttachments.set(p, RpgAttachments.get(p).withClass(f.get(next).clazz.id));
+		RpgAttachments.setElement(p, runeOf(p, next));
 		StatEffects.apply(p);
 		com.carlostm2.rpgmod.spell.SpellEngine.autofill(p);
 		onFormUsed(p, next, now);
 		p.sendOverlayMessage(Component.literal("Forme : " + f.get(next).displayName).withStyle(ChatFormatting.LIGHT_PURPLE));
+	}
+
+	/** Rune d'élément : chaque forme porte son élément (coût : un fragment de cet élément). */
+	public static void offerRunes(ServerPlayer p) {
+		List<WeaponKind> f = forms(p);
+		p.sendSystemMessage(Component.literal("Grave un élément sur chaque forme (coûte 1 fragment de l'élément) :").withStyle(ChatFormatting.LIGHT_PURPLE));
+		for (int i = 0; i < f.size(); i++) {
+			net.minecraft.network.chat.MutableComponent line = Component.literal(" " + f.get(i).displayName + " (" + runeName(p, i) + ") : ").withStyle(ChatFormatting.YELLOW);
+			for (Element e : BASE) {
+				final int slot = i;
+				line.append(Component.literal("[" + e.displayName + "] ").withStyle(st -> st.withColor(ChatFormatting.AQUA)
+						.withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/rpg myriade rune " + slot + " " + e.name()))));
+			}
+			p.sendSystemMessage(line);
+		}
+	}
+
+	private static String runeName(Player p, int i) {
+		Element e = runeOf(p, i);
+		return e == null ? "sans élément" : e.displayName;
+	}
+
+	public static Element runeOf(Player p, int i) {
+		List<String> r = ((AttachmentTarget) p).getAttachedOrElse(FORM_ELEMENTS, List.of());
+		if (i < 0 || i >= r.size() || r.get(i).isEmpty()) return null;
+		try {
+			return Element.valueOf(r.get(i));
+		} catch (IllegalArgumentException e) {
+			return null;
+		}
+	}
+
+	public static void engrave(ServerPlayer p, int slot, String id) {
+		if (!is(p) || slot < 0 || slot >= forms(p).size()) return;
+		Element e;
+		try {
+			e = Element.valueOf(id);
+		} catch (IllegalArgumentException ex) {
+			return;
+		}
+		int fi = BASE.indexOf(e);
+		if (fi < 0) return;
+		if (!p.isCreative()) {
+			int found = -1;
+			for (int k = 0; k < p.getInventory().getContainerSize(); k++) if (p.getInventory().getItem(k).is(FRAGMENTS.get(fi))) found = k;
+			if (found < 0) {
+				p.sendSystemMessage(Component.literal("Il te faut un " + Component.translatable(FRAGMENTS.get(fi).getDescriptionId()).getString() + ".").withStyle(ChatFormatting.RED));
+				return;
+			}
+			p.getInventory().getItem(found).shrink(1);
+		}
+		List<String> r = new ArrayList<>(((AttachmentTarget) p).getAttachedOrElse(FORM_ELEMENTS, List.of()));
+		while (r.size() < forms(p).size()) r.add("");
+		r.set(slot, e.name());
+		((AttachmentTarget) p).setAttached(FORM_ELEMENTS, r);
+		ItemStack held = p.getMainHandItem();
+		if (formIndex(held) == slot) RpgAttachments.setElement(p, e);
+		p.sendSystemMessage(Component.literal(forms(p).get(slot).displayName + " : élément " + e.displayName + " gravé.").withStyle(ChatFormatting.GOLD));
 	}
 
 	/** Mille Techniques : bonus par forme différente (6 s), état Myriade si 4 formes en 15 s (recharge 30 s). */
@@ -321,10 +384,20 @@ public final class Myriade {
 			if (now - u <= 120) recent++;
 			if (now - u <= 300) window++;
 		}
-		Effects.apply(p, Fx.MILLE_TECHNIQUES, 120, 0.08 * recent, p);
+		int lv = RpgAttachments.get(p).level();
+		// Effets cachés de Shinra Tengen (non affichés) : ils s'éveillent avec les stades de l'arme.
+		boolean finalStage = lv >= 200;
+		Effects.apply(p, Fx.MILLE_TECHNIQUES, 120, (finalStage ? 0.12 : 0.08) * recent, p);
+		if (lv >= 100) p.heal(p.getMaxHealth() * 0.02f); // Stade II : chaque changement soigne un peu.
+		if (lv >= 160) { // Stade III : chaque changement libère une onde autour de toi.
+			for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(3),
+					x -> x != p && x instanceof net.minecraft.world.entity.monster.Enemy && x.isAlive()))
+				e.hurtServer(p.level(), p.damageSources().playerAttack(p), 4f + lv * 0.05f);
+			p.level().sendParticles(net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK, p.getX(), p.getY() + 1, p.getZ(), 6, 1.5, 0.2, 1.5, 0);
+		}
 		if (window >= 4 && now >= STATE_READY.getOrDefault(p.getUUID(), 0L)) {
 			STATE.add(p.getUUID());
-			STATE_READY.put(p.getUUID(), now + 600);
+			STATE_READY.put(p.getUUID(), now + (finalStage ? 400 : 600)); // Stade final : recharge 20 s au lieu de 30 s.
 			p.sendOverlayMessage(Component.literal("État Myriade : ton prochain sort n'a pas de recharge !").withStyle(ChatFormatting.GOLD));
 			p.level().sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 30, 0.5, 0.8, 0.5, 0.05);
 		}

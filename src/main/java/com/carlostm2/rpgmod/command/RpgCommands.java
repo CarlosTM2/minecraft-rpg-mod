@@ -209,7 +209,18 @@ public final class RpgCommands {
 							com.carlostm2.rpgmod.rpg.Ascension.status(ctx.getSource().getPlayerOrException());
 							return 1;
 						}))
-						.then(Commands.literal("myriade").then(Commands.literal("forme")
+						.then(Commands.literal("myriade").then(Commands.literal("rune")
+								.then(Commands.argument("forme", IntegerArgumentType.integer(0, 3))
+										.then(Commands.argument("element", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx -> {
+											com.carlostm2.rpgmod.rpg.Myriade.engrave(ctx.getSource().getPlayerOrException(),
+													IntegerArgumentType.getInteger(ctx, "forme"), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "element"));
+											return 1;
+										}))))
+								.then(Commands.literal("runes").executes(ctx -> {
+									com.carlostm2.rpgmod.rpg.Myriade.offerRunes(ctx.getSource().getPlayerOrException());
+									return 1;
+								}))
+								.then(Commands.literal("forme")
 								.then(Commands.argument("arme", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx -> {
 									com.carlostm2.rpgmod.rpg.Myriade.chooseForm(ctx.getSource().getPlayerOrException(),
 											com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "arme"));
