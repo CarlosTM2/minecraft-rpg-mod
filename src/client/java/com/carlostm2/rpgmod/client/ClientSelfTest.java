@@ -161,14 +161,14 @@ public final class ClientSelfTest {
 			case 8 -> {
 				mc.gui.setScreen(null);
 				com.carlostm2.rpgmod.client.hud.Toasts.handle(new com.carlostm2.rpgmod.net.UiPayload(
-						net.minecraft.network.chat.Component.literal("Quête « Myriade » : 2/4 Éclats de forme."), 0xFFAA00, java.util.List.of()));
+						net.minecraft.network.chat.Component.literal("Quête « Myriade » : 2/4 Éclats de forme."), 0xFFAA00, java.util.List.of()), false);
 				com.carlostm2.rpgmod.client.hud.Toasts.handle(new com.carlostm2.rpgmod.net.UiPayload(
-						net.minecraft.network.chat.Component.literal("Tu essaies l'élément Feu pendant 3 min."), 0x55FFFF, java.util.List.of()));
+						net.minecraft.network.chat.Component.literal("Tu essaies l'élément Feu pendant 3 min."), 0x55FFFF, java.util.List.of()), false);
 			}
 			case 9 -> com.carlostm2.rpgmod.client.hud.Toasts.handle(new com.carlostm2.rpgmod.net.UiPayload(
 					net.minecraft.network.chat.Component.literal("Forme de base : choisis l'arme de départ de Shinra Tengen."), 0xFFFF55,
 					java.util.List.of(new com.carlostm2.rpgmod.net.UiPayload.Option("Épée", "", "Guerrier : sorts et ultime de cette classe"),
-							new com.carlostm2.rpgmod.net.UiPayload.Option("Katana", "", "Guerrier : sorts et ultime de cette classe"))));
+							new com.carlostm2.rpgmod.net.UiPayload.Option("Katana", "", "Guerrier : sorts et ultime de cette classe"))), true);
 			case 11 -> shot(mc, "02_dialogue_et_notifications");
 			case 12 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.PERSONNAGE));
 			case 18 -> shot(mc, "02_menu_personnage");

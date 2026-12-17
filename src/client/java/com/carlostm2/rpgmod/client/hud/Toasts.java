@@ -29,17 +29,17 @@ public final class Toasts {
 	}
 
 	public static void init() {
-		ClientPlayNetworking.registerGlobalReceiver(UiPayload.TYPE, (payload, ctx) -> ctx.client().execute(() -> handle(payload)));
+		ClientPlayNetworking.registerGlobalReceiver(UiPayload.TYPE, (payload, ctx) -> ctx.client().execute(() -> handle(payload, !Boolean.getBoolean("rpgmod.clienttest"))));
 	}
 
-	public static void handle(UiPayload payload) {
+	public static void handle(UiPayload payload, boolean allowDialog) {
 		{
 			Minecraft mc = Minecraft.getInstance();
 			String plain = payload.text().getString();
 			HISTORY.add(0, payload.text());
 			if (HISTORY.size() > 50) HISTORY.remove(HISTORY.size() - 1);
 			// Choix à faire, ou texte long (dialogue) : fenêtre. Sinon : notification.
-			if (!payload.options().isEmpty() || plain.length() > 220) {
+			if (allowDialog && (!payload.options().isEmpty() || plain.length() > 220)) {
 				if (mc.gui.screen() == null || mc.gui.screen() instanceof com.carlostm2.rpgmod.client.screen.DialogScreen)
 					mc.gui.setScreen(new com.carlostm2.rpgmod.client.screen.DialogScreen(payload));
 				else com.carlostm2.rpgmod.client.screen.DialogScreen.later(payload);
