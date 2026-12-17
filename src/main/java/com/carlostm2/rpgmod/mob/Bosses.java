@@ -47,6 +47,10 @@ public final class Bosses {
 		private final ServerBossEvent bar;
 		protected int timerA = 80, timerB = 200;
 		protected boolean enraged;
+		/** Motifs communs : annonce (cercle rouge) avant chaque pouvoir, dernière phase, bond anti-fuite, onde de choc. */
+		private int warnA = -1, warnB = -1, farTicks, leapIn = -1, waveTimer = 240, waveR = -1, retarget = 160;
+		private boolean lastStand;
+		private Vec3 leapAt;
 
 		protected Boss(EntityType<? extends Zombie> type, Level level, BossEvent.BossBarColor color) {
 			super(type, level);
@@ -119,16 +123,104 @@ public final class Bosses {
 				sl().playSound(null, getX(), getY(), getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 2f, 0.5f);
 				sl().sendParticles(ParticleTypes.ANGRY_VILLAGER, getX(), getY() + 2, getZ(), 20, 1, 1, 1, 0);
 			}
+			if (!patternsAllowed()) return;
+			// Dernière phase (sous 25 %) : renforts, onde immédiate, rythme encore plus rapide.
+			if (!lastStand && getHealth() < getMaxHealth() * 0.25f) {
+				lastStand = true;
+				onLastStand();
+				waveTimer = 0;
+				for (ServerPlayer p : bar.getPlayers())
+					p.sendSystemMessage(Component.literal(getDisplayName().getString() + " jette ses dernières forces !").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+			}
 			LivingEntity t = getTarget();
 			if (t == null || !t.isAlive()) return;
-			int speed = enraged ? 2 : 1;
-			if ((timerA -= speed) <= 0) {
-				timerA = 100;
-				abilityA(t);
+			// Menace : toutes les 8 s, il se tourne vers le joueur proche qui lui a fait le plus de mal récemment.
+			if (--retarget <= 0) {
+				retarget = 160;
+				if (getLastHurtByMob() instanceof Player lh && lh.isAlive() && lh.distanceToSqr(this) < 24 * 24 && random.nextFloat() < 0.6f) {
+					setTarget(lh);
+					t = lh;
+				}
 			}
-			if ((timerB -= speed) <= 0) {
+			if (tickPatterns(t)) return;
+			int speed = lastStand ? 3 : enraged ? 2 : 1;
+			// Chaque pouvoir est annoncé 1 s avant (cercle rouge + son) : on peut le lire et l'éviter.
+			if (warnA < 0 && (timerA -= speed) <= 0) {
+				timerA = 100;
+				warnA = 20;
+				warn();
+			}
+			if (warnA >= 0 && --warnA < 0) abilityA(t);
+			else if (warnA >= 0 && warnA % 5 == 0) com.carlostm2.rpgmod.mob.Tactics.ring(sl(), position(), 3, com.carlostm2.rpgmod.mob.Tactics.WARN);
+			if (warnB < 0 && (timerB -= speed) <= 0) {
 				timerB = 260;
-				abilityB(t);
+				warnB = 25;
+				warn();
+			}
+			if (warnB >= 0 && --warnB < 0) abilityB(t);
+			else if (warnB >= 0 && warnB % 5 == 0) com.carlostm2.rpgmod.mob.Tactics.ring(sl(), position(), 5, com.carlostm2.rpgmod.mob.Tactics.WARN);
+		}
+
+		/** Faux quand le boss est neutralisé (ex. jumeau éclipsé) : aucun motif. */
+		protected boolean patternsAllowed() {
+			return true;
+		}
+
+		private void warn() {
+			sl().playSound(null, getX(), getY(), getZ(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, 1.5f, 0.6f);
+		}
+
+		/** Motifs communs à tous les boss. Vrai si un motif occupe ce tick. */
+		private boolean tickPatterns(LivingEntity t) {
+			// Onde de choc : un anneau grandit de 1 à 10 blocs ; ceux qui sont au sol dans l'anneau sont frappés (sauter pour l'éviter).
+			if (waveR >= 0) {
+				waveR++;
+				double r = 1 + waveR * 0.33;
+				com.carlostm2.rpgmod.mob.Tactics.ring(sl(), position(), r, ParticleTypes.CRIT);
+				for (Player p : playersAround(r + 1))
+					if (p.onGround() && Math.abs(Math.sqrt(p.distanceToSqr(this)) - r) < 0.9 && p.invulnerableTime == 0) hit(p, dmg(0.9f), 0.5, 0.5);
+				if (r >= 10) waveR = -1;
+			} else if (--waveTimer <= 0) {
+				waveTimer = lastStand ? 160 : enraged ? 240 : 320;
+				waveR = 0;
+				sl().playSound(null, getX(), getY(), getZ(), SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.HOSTILE, 1.5f, 0.8f);
+			}
+			// Bond anti-fuite : la cible reste loin (14+ blocs) 3 s → il bondit sur elle ; zone d'impact annoncée.
+			if (leapIn >= 0) {
+				com.carlostm2.rpgmod.mob.Tactics.ring(sl(), leapAt, 3, com.carlostm2.rpgmod.mob.Tactics.WARN);
+				if (--leapIn < 0) {
+					teleportTo(leapAt.x, leapAt.y, leapAt.z);
+					sl().sendParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 5, 1.5, 0.1, 1.5, 0);
+					sl().playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.2f, 0.7f);
+					for (Player p : playersAround(3)) hit(p, dmg(1.2f), 0.8, 0.6);
+				}
+				return true;
+			}
+			if (distanceToSqr(t) > 14 * 14) farTicks++;
+			else farTicks = 0;
+			if (farTicks > 60 && t.distanceToSqr(this) < 40 * 40) {
+				farTicks = 0;
+				leapIn = 20;
+				leapAt = t.position();
+				sl().playSound(null, getX(), getY(), getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 1.5f, 1.2f);
+				return true;
+			}
+			return false;
+		}
+
+		/** Dernière phase : par défaut, deux renforts du même type que les sbires du jeu. */
+		protected void onLastStand() {
+			for (int i = 0; i < 2; i++) {
+				var z = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(sl(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+				if (z == null) continue;
+				z.setPos(getX() + random.nextInt(5) - 2, getY(), getZ() + random.nextInt(5) - 2);
+				z.addTag("rpgmod_sbire");
+				int lvl = MobLevels.get(this);
+				MobLevels.apply(z, Math.max(1, lvl - 2));
+				z.setHealth(z.getMaxHealth());
+				z.setTarget(getTarget());
+				sl().addFreshEntity(z);
+				sl().sendParticles(ParticleTypes.LARGE_SMOKE, z.getX(), z.getY() + 0.5, z.getZ(), 10, 0.3, 0.4, 0.3, 0.02);
 			}
 		}
 
@@ -807,6 +899,11 @@ public final class Bosses {
 		public void remove(RemovalReason reason) {
 			LIVE.remove(this);
 			super.remove(reason);
+		}
+
+		@Override
+		protected boolean patternsAllowed() {
+			return !eclipsed;
 		}
 
 		public boolean eclipsed() {

@@ -173,6 +173,22 @@ public final class RpgCommands {
 									com.carlostm2.rpgmod.party.Parties.accept(ctx.getSource().getPlayerOrException());
 									return 1;
 								}))
+								.then(Commands.literal("pret").executes(ctx -> {
+									com.carlostm2.rpgmod.party.ReadyCheck.answer(ctx.getSource().getPlayerOrException(), true);
+									return 1;
+								}))
+								.then(Commands.literal("passe").executes(ctx -> {
+									com.carlostm2.rpgmod.party.ReadyCheck.answer(ctx.getSource().getPlayerOrException(), false);
+									return 1;
+								}))
+								.then(Commands.literal("lancer").executes(ctx -> {
+									com.carlostm2.rpgmod.party.ReadyCheck.launchNow(ctx.getSource().getPlayerOrException());
+									return 1;
+								}))
+								.then(Commands.literal("annuler").executes(ctx -> {
+									com.carlostm2.rpgmod.party.ReadyCheck.cancel(ctx.getSource().getPlayerOrException());
+									return 1;
+								}))
 								.then(Commands.literal("refuser").executes(ctx -> {
 									com.carlostm2.rpgmod.party.Parties.decline(ctx.getSource().getPlayerOrException());
 									return 1;

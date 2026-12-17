@@ -64,6 +64,12 @@ public final class Parties {
 		return Component.literal("[Groupe] ").withStyle(ChatFormatting.AQUA);
 	}
 
+	/** Membres du groupe (lui seul s'il n'a pas de groupe). */
+	public static List<UUID> memberIds(ServerPlayer p) {
+		Party party = BY_PLAYER.get(p.getUUID());
+		return party == null ? List.of(p.getUUID()) : List.copyOf(party.members);
+	}
+
 	private static void msg(ServerPlayer p, String s, ChatFormatting c) {
 		p.sendSystemMessage(tag().append(Component.literal(s).withStyle(c)));
 	}

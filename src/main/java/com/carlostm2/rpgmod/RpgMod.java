@@ -29,6 +29,7 @@ public class RpgMod implements ModInitializer {
 		com.carlostm2.rpgmod.item.Storage.init();
 		com.carlostm2.rpgmod.prof.Tools.init();
 		com.carlostm2.rpgmod.rpg.Myriade.init();
+		com.carlostm2.rpgmod.party.ReadyCheck.init();
 		com.carlostm2.rpgmod.item.Pets.init();
 		com.carlostm2.rpgmod.rpg.Talents.init();
 		com.carlostm2.rpgmod.event.WorldBoss.init();
@@ -60,6 +61,7 @@ public class RpgMod implements ModInitializer {
 		com.carlostm2.rpgmod.world.RpgDims.init();
 		com.carlostm2.rpgmod.world.Ruins.init();
 		com.carlostm2.rpgmod.mob.Champions.init();
+		com.carlostm2.rpgmod.mob.Tactics.init();
 		com.carlostm2.rpgmod.dungeon.Gates.init();
 		com.carlostm2.rpgmod.kingdom.Kingdoms.init();
 		com.carlostm2.rpgmod.event.WorldEvents.init();

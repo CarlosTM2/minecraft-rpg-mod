@@ -201,10 +201,20 @@ public final class Dungeons {
 	public static boolean startWithKey(ServerPlayer p, String id, net.minecraft.world.item.ItemStack key) {
 		Dungeon d = DEFS.get(id);
 		if (d == null || !start(p, d, null)) return false;
+		if (com.carlostm2.rpgmod.party.ReadyCheck.pending(p)) {
+			com.carlostm2.rpgmod.party.ReadyCheck.attachKey(p, key);
+			return true;
+		}
+		attachRefundKey(p, key);
+		return true;
+	}
+
+	/** La clé du départ est rendue si personne n'entre dans le donjon le plus récent. */
+	public static void attachRefundKey(ServerPlayer p, net.minecraft.world.item.ItemStack key) {
+		if (RUNNING.isEmpty()) return;
 		DungeonInstance inst = RUNNING.get(RUNNING.size() - 1);
 		inst.refundKey = key.copyWithCount(1);
 		inst.initiator = p.getUUID();
-		return true;
 	}
 
 	/** Lance une partie d'un donjon quelconque (aussi ceux des portails) ; {@code onWin} est appelé à la victoire. */
@@ -220,6 +230,15 @@ public final class Dungeons {
 		if (RpgAttachments.get(p).level() < d.level() - 5) {
 			p.sendOverlayMessage(Component.literal("Niveau " + (d.level() - 5) + " requis pour ce donjon.").withStyle(ChatFormatting.RED));
 			return false;
+		}
+		// En groupe : préparation (prêt / je passe) avant le vrai départ.
+		if (com.carlostm2.rpgmod.party.ReadyCheck.needed(p)) {
+			if (com.carlostm2.rpgmod.party.ReadyCheck.pending(p)) {
+				p.sendOverlayMessage(Component.literal("Une préparation est déjà en cours.").withStyle(ChatFormatting.RED));
+				return false;
+			}
+			com.carlostm2.rpgmod.party.ReadyCheck.begin(p, d, onWin);
+			return true;
 		}
 		if (com.carlostm2.rpgmod.raid.Raids.instanceOf(p) != null) {
 			p.sendOverlayMessage(Component.literal("Tu es déjà dans un raid.").withStyle(ChatFormatting.RED));
@@ -237,7 +256,7 @@ public final class Dungeons {
 			return false;
 		}
 		List<ServerPlayer> group = com.carlostm2.rpgmod.party.Parties.departing(p, d.level() - 5,
-				o -> instanceOf(o) == null && !PENDING.contains(o.getUUID()), d.name());
+				o -> instanceOf(o) == null && !PENDING.contains(o.getUUID()) && !com.carlostm2.rpgmod.party.ReadyCheck.declined(o), d.name());
 		for (ServerPlayer m : group) PENDING.add(m.getUUID());
 		BlockPos origin = new BlockPos(slot * 400, 64, 0);
 		DungeonInstance inst = new DungeonInstance(d, dim, origin);
