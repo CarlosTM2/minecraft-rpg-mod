@@ -274,6 +274,56 @@ public final class Quests {
 				2500000, 600000, () -> Equipment.createArmor(com.carlostm2.rpgmod.item.ArmorSet.SERAPHIN, 1, 195, ItemRarity.MYTHIQUE,
 						net.minecraft.util.RandomSource.create()), "Plastron du Séraphin (mythique)");
 
+		// ============================================================ Les Seuils (100 → 200) : du Plan élémentaire aux Abysses profondes
+		q("seuil_1", "Le premier Seuil", true, 8, 104, "main_13a", "Ysolde, Gardienne des Seuils",
+				"« Il existe des mondes sous le nôtre, et au-dessus. Le premier est le Plan élémentaire : des îles où le feu, la glace, "
+						+ "la terre et le ciel vivent séparés. Procure-toi un Orbe élémentaire chez le marchand, franchis le Seuil et "
+						+ "prouve que tu y survis. Rapporte-moi de la glacite : elle ne pousse que là-bas, ou très profond sous la neige. »",
+				"« Tu as froid aux mains et de la suie sur les joues : tu y es vraiment allé. Le Plan a un gardien. Il viendra à toi. »",
+				List.of(Quest.Objective.kill("Tuer des monstres du Plan élémentaire", 40, e -> e.entityTags().contains(com.carlostm2.rpgmod.world.PlanElementaire.MOB_TAG)
+								|| e.level().dimension() == com.carlostm2.rpgmod.world.PlanElementaire.DIM && e instanceof Enemy),
+						Quest.Objective.collect("Rapporter de la Glacite brute", 8, mat(Material.GLACITE_BRUTE))),
+				1200000, 300000, () -> new ItemStack(Materials.item(Material.CRISTAL_ELEMENTAIRE), 4), "4 Cristaux élémentaires");
+		q("seuil_2", "L'Avatar élémentaire", true, 8, 125, "seuil_1", "Ysolde, Gardienne des Seuils",
+				"« L'Avatar élémentaire prend la forme du monde où il apparaît. Il frappe par ondes : quand le sol s'anime sous ses pieds, "
+						+ "éloigne-toi. Abats-le, et je t'ouvrirai la porte suivante. »",
+				"« Le Plan est apaisé. Voici la Clé du crépuscule : elle ouvre un monde où le soleil ne s'est jamais levé. »",
+				List.of(Quest.Objective.kill("Vaincre l'Avatar élémentaire", 1,
+						e -> e.entityTags().contains("rpgmod_avatar") && e.level().dimension() == com.carlostm2.rpgmod.world.PlanElementaire.DIM)),
+				1600000, 400000, () -> new ItemStack(com.carlostm2.rpgmod.world.RoyaumeOmbres.CLE), "Clé du crépuscule");
+		q("seuil_3", "La nuit sans fin", true, 8, 152, "seuil_2", "Ysolde, Gardienne des Seuils",
+				"« Le Royaume des Ombres est une terre ordinaire à qui l'on a volé le ciel. Ses bêtes chassent dans le noir. "
+						+ "Survis à la forêt d'ébène, au marais des âmes et aux plaines de cendres. Rapporte de la spectrite. »",
+				"« Tes yeux se sont habitués au noir. C'est bon signe… et mauvais signe. Le Roi des Ombres t'a remarqué. »",
+				List.of(Quest.Objective.kill("Tuer des monstres du Royaume des Ombres", 40,
+								e -> e.level().dimension() == com.carlostm2.rpgmod.world.RoyaumeOmbres.DIM && e instanceof Enemy),
+						Quest.Objective.collect("Rapporter de la Spectrite", 6, mat(Material.SPECTRITE))),
+				2800000, 700000, () -> new ItemStack(Materials.item(Material.CRISTAL_DU_VIDE), 4), "4 Cristaux du vide");
+		q("seuil_4", "Le Roi des Ombres", true, 8, 170, "seuil_3", "Ysolde, Gardienne des Seuils",
+				"« Le Roi des Ombres éteint la lumière autour de lui et flétrit ceux qui restent. Quand l'encre coule au sol, "
+						+ "sors du cercle. Abats-le. »",
+				"« Le Royaume respire. Il reste un dernier Seuil, sous les Abysses. Prends ce Sceau : il brise le fond du monde. »",
+				List.of(Quest.Objective.kill("Vaincre le Roi des Ombres", 1,
+						e -> e.entityTags().contains("rpgmod_avatar") && e.level().dimension() == com.carlostm2.rpgmod.world.RoyaumeOmbres.DIM)),
+				3400000, 900000, () -> new ItemStack(com.carlostm2.rpgmod.world.AbyssesProfondes.CLE), "Sceau des profondeurs");
+		q("seuil_5", "Sous le monde", true, 8, 187, "seuil_4", "Ysolde, Gardienne des Seuils",
+				"« Les Abysses profondes n'ont pas de fond. Sculk, cristal, fournaise : tout y a faim. Descends, survis, "
+						+ "et rapporte l'ascendium, le métal qui pousse vers le haut. »",
+				"« Tu remontes encore. Peu en sont capables. Mais quelque chose, en bas, s'est réveillé à ton passage. »",
+				List.of(Quest.Objective.kill("Tuer des monstres des Abysses profondes", 40,
+								e -> e.level().dimension() == com.carlostm2.rpgmod.world.AbyssesProfondes.DIM && e instanceof Enemy),
+						Quest.Objective.collect("Rapporter de l'Ascendium", 4, mat(Material.ASCENDIUM))),
+				4500000, 1200000, () -> new ItemStack(Materials.item(Material.ETHERIUM), 4), "4 Éthérium");
+		q("seuil_6", "L'Engloutisseur", true, 8, 195, "seuil_5", "Ysolde, Gardienne des Seuils",
+				"« L'Engloutisseur dévore la lumière, la vie, et ceux qui s'approchent : son onde t'attire à lui. "
+						+ "Ne te laisse pas avaler. C'est le dernier Seuil. »",
+				"« Il n'y a plus de Seuil à garder. Tu as marché plus loin que quiconque. Porte ceci : c'est l'armure de ceux qui "
+						+ "sont remontés. »",
+				List.of(Quest.Objective.kill("Vaincre l'Engloutisseur", 1,
+						e -> e.entityTags().contains("rpgmod_avatar") && e.level().dimension() == com.carlostm2.rpgmod.world.AbyssesProfondes.DIM)),
+				6000000, 1500000, () -> Equipment.createArmor(com.carlostm2.rpgmod.item.ArmorSet.ASCENDANT, 1, 200, ItemRarity.MYTHIQUE,
+						net.minecraft.util.RandomSource.create()), "Pièce Ascendant de niveau 200 (mythique)");
+
 		// ============================================================ Quêtes secondaires
 		q("side_bois", "Du bois pour l'hiver", false, 0, 1, null, "Un bûcheron",
 				"« L'hiver sera rude et mes bras ne suivent plus. Ramène-moi du bois ancien, celui qui brûle longtemps. »",
