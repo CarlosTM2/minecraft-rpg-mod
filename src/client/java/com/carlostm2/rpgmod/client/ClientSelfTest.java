@@ -285,6 +285,7 @@ public final class ClientSelfTest {
 					// Petite estrade en hauteur, au calme, avec les blocs pratiques alignés devant le joueur.
 					var l = (net.minecraft.server.level.ServerLevel) sp.level();
 					var base = sp.blockPosition().above(30);
+					for (var e : l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(80))) e.discard();
 					for (int x = -5; x <= 5; x++)
 						for (int z = -2; z <= 7; z++) {
 							l.setBlockAndUpdate(base.offset(x, -1, z), (x + z) % 2 == 0 ? net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE.defaultBlockState()
@@ -300,7 +301,14 @@ public final class ClientSelfTest {
 					sp.teleportTo(l, base.getX() + 0.5, base.getY(), base.getZ() + 0.5, java.util.Set.of(), 0f, 28f, false);
 				});
 			}
-			case 91 -> com.carlostm2.rpgmod.client.hud.Toasts.clear();
+			case 91 -> {
+				com.carlostm2.rpgmod.client.hud.Toasts.clear();
+				mc.gui.getChat().clearMessages(false);
+				server(mc, sp -> {
+					for (var e : sp.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(80))) e.discard();
+					RpgMod.LOGGER.info("CLIENTTEST blocs : joueur en {} regard {} / {}", sp.blockPosition(), sp.getYRot(), sp.getXRot());
+				});
+			}
 			case 92 -> shot(mc, "11c_blocs_pratiques");
 			case 93 -> {
 				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
