@@ -83,6 +83,8 @@ public final class RpgBlocks {
 		WOODS.put(log, w);
 		WOOD_LIST.add(w);
 		((RpgLeavesBlock) leaves).log = log;
+		// Planches de la même essence (couleur tirée du cœur de la bûche).
+		block("planches_" + id, Block::new, BlockBehaviour.Properties.of().strength(2f, 3f).sound(SoundType.WOOD).ignitedByLava(), true);
 	}
 
 	public static void init() {

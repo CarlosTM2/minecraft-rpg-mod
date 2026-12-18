@@ -1013,5 +1013,9 @@
   "block.rpgmod.brique_royale": "Brique royale",
   "block.rpgmod.pilier_royal": "Pilier royal",
   "block.rpgmod.dalle_doree": "Dalle dorée",
-  "block.rpgmod.autel_des_runes": "Autel des runes"
+  "block.rpgmod.autel_des_runes": "Autel des runes",
+  "block.rpgmod.planches_argent": "Planches de bouleau d'argent",
+  "block.rpgmod.planches_sang": "Planches d'arbre de sang",
+  "block.rpgmod.planches_givre": "Planches de pin de givre",
+  "block.rpgmod.planches_celeste": "Planches d'arbre céleste"
 }

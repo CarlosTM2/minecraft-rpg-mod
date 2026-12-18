@@ -3,6 +3,10 @@
     "rpgmod:buche_argent",
     "rpgmod:buche_sang",
     "rpgmod:buche_givre",
-    "rpgmod:buche_celeste"
+    "rpgmod:buche_celeste",
+    "rpgmod:planches_argent",
+    "rpgmod:planches_sang",
+    "rpgmod:planches_givre",
+    "rpgmod:planches_celeste"
   ]
 }

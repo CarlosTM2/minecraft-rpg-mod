@@ -1013,5 +1013,9 @@
   "block.rpgmod.brique_royale": "Royal bricks",
   "block.rpgmod.pilier_royal": "Royal pillar",
   "block.rpgmod.dalle_doree": "Gilded tile",
-  "block.rpgmod.autel_des_runes": "Rune altar"
+  "block.rpgmod.autel_des_runes": "Rune altar",
+  "block.rpgmod.planches_argent": "Silver birch planks",
+  "block.rpgmod.planches_sang": "Bloodwood planks",
+  "block.rpgmod.planches_givre": "Frost pine planks",
+  "block.rpgmod.planches_celeste": "Celestial planks"
 }
