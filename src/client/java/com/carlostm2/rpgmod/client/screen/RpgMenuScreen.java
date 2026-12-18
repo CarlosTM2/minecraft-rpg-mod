@@ -205,7 +205,7 @@ public class RpgMenuScreen extends Screen {
 			btn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(it[2])));
 			addRenderableWidget(btn);
 		}
-		addRenderableWidget(Button.builder(Component.literal("✉ Notifications récentes (N)"), x -> minecraft.gui.setScreen(new HistoryScreen()))
+		addRenderableWidget(Button.builder(Component.literal("✉ Notifications récentes (O)"), x -> minecraft.gui.setScreen(new HistoryScreen()))
 				.bounds(left + 14, top + 30 + ((b.size() + 1) / 2) * 26 + 6, W - 28, 20).build());
 	}
 

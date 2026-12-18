@@ -42,7 +42,7 @@ public class RpgModClient implements ClientModInitializer {
 		});
 		statsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.rpgmod.stats", InputConstants.KEY_K, CATEGORY));
 		myriadeKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.rpgmod.myriade_ult", InputConstants.KEY_J, CATEGORY));
-		historyKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.rpgmod.notifications", InputConstants.KEY_N, CATEGORY));
+		historyKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.rpgmod.notifications", InputConstants.KEY_O, CATEGORY));
 		for (int i = 0; i < SPELL_KEYS.length; i++) {
 			String name = i == 5 ? "key.rpgmod.ultimate" : "key.rpgmod.spell" + (i + 1);
 			SPELL_KEYS[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping(name, DEFAULT_KEYS[i], CATEGORY));

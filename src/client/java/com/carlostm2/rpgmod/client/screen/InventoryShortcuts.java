@@ -62,7 +62,7 @@ public final class InventoryShortcuts {
 						{"☀ Du jour", "rpg quotidien", "Tes 3 quêtes du jour"},
 						{"★ Semaine", "rpg hebdo", "Défis de la semaine"},
 						{"✚ Effets", "rpg effets", "Bonus et effets actifs"},
-						{"✉ Messages", "!notifs", "Les 50 dernières notifications (touche N)"}};
+						{"✉ Messages", "!notifs", "Les 50 dernières notifications (touche O)"}};
 				for (String[] a : acts) {
 					Button b = Button.builder(Component.literal(a[0]), btn -> {
 						if (a[1].equals("!notifs")) mc.gui.setScreen(new HistoryScreen());
