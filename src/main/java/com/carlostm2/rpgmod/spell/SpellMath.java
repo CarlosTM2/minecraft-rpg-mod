@@ -56,6 +56,7 @@ public final class SpellMath {
 			case FAUCHEUR -> 1.1f;
 			case INVOCATEUR -> 1.0f;
 			case MECANICIEN -> 0.95f;
+			case SANS_CLASSE -> 1.0f;
 		};
 	}
 

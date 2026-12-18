@@ -16,7 +16,8 @@ public enum RpgClass {
 	LANCIER("lancier", "Lancier", "Lance, hallebarde. Allonge et charges.", 0xFFF1C40F, 2.0, 0.03, 0),
 	FAUCHEUR("faucheur", "Faucheur", "Faux. Mi-distance, âmes et exécutions.", 0xFF8E44AD, 2.0, 0.03, 0),
 	INVOCATEUR("invocateur", "Invocateur", "Orbe, totem. Esprits et totems.", 0xFF1ABC9C, 0.0, 0.0, 40),
-	MECANICIEN("mecanicien", "Mécanicien", "Pistolet à engrenages, clé-marteau. Tourelles et gadgets.", 0xFF7F8C8D, 2.0, 0.0, 10);
+	MECANICIEN("mecanicien", "Mécanicien", "Pistolet à engrenages, clé-marteau. Tourelles et gadgets.", 0xFF7F8C8D, 2.0, 0.0, 10),
+	SANS_CLASSE("sans_classe", "Sans-Classe", "Toutes les armes, aucun sort au départ : copie les sorts des classes dont tu maîtrises les armes.", 0xFFBDC3C7, 1.0, 0.02, 10);
 
 	public final String id;
 	public final String displayName;
@@ -49,6 +50,7 @@ public enum RpgClass {
 			{"Âmes", "Chaque ennemi tué donne une âme (10 max) : +2 % de dégâts par âme. Accroupi (Maj), certains sorts les consomment pour un effet plus fort."},
 			{"Esprits persistants", "Chaque ennemi tué ajoute 2 secondes à la durée de ses esprits."},
 			{"Recyclage", "Quand une tourelle disparaît, la recharge de son sort Tourelle diminue de 30 %."},
+			{"Touche-à-tout", "+10 % d'XP. Tuer 50 monstres avec les armes d'une classe la « maîtrise » : ses sorts (jusqu'au niveau 40) deviennent choisissables."}
 	};
 
 	RpgClass(String id, String displayName, String description, int color, double bonusHealth, double bonusDamage, int bonusMana) {

@@ -33,7 +33,7 @@ public class ClassSelectScreen extends Screen {
 	@Override
 	protected void init() {
 		RpgClass main = second ? main() : null;
-		RpgClass[] classes = java.util.Arrays.stream(RpgClass.values()).filter(c -> c != main).toArray(RpgClass[]::new);
+		RpgClass[] classes = java.util.Arrays.stream(RpgClass.values()).filter(c -> c != main && !(second && c == RpgClass.SANS_CLASSE)).toArray(RpgClass[]::new);
 		int bw = 100, bh = 20, gap = 6, cols = 2;
 		int startX = width / 2 - (cols * bw + gap) / 2;
 		int startY = 40;

@@ -32,6 +32,7 @@ public class RpgMod implements ModInitializer {
 		com.carlostm2.rpgmod.party.ReadyCheck.init();
 		com.carlostm2.rpgmod.net.Ui.init();
 		com.carlostm2.rpgmod.quest.QuestGivers.init();
+		com.carlostm2.rpgmod.rpg.SansClasse.init();
 		com.carlostm2.rpgmod.item.Pets.init();
 		com.carlostm2.rpgmod.rpg.Talents.init();
 		com.carlostm2.rpgmod.event.WorldBoss.init();

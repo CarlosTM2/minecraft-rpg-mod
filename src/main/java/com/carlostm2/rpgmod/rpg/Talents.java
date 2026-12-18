@@ -75,6 +75,7 @@ public final class Talents {
 			case FAUCHEUR -> new String[]{"Moisson", "Tu te soignes de 3 % des dégâts que tu infliges."};
 			case INVOCATEUR -> new String[]{"Lien spirituel", "Tes invocations font 20 % de dégâts en plus."};
 			case MECANICIEN -> new String[]{"Surrégime", "-10 % de recharge sur tous tes sorts."};
+			case SANS_CLASSE -> new String[]{"Polyvalence", "+5 % de dégâts par classe maîtrisée (max +25 %)."};
 		};
 	}
 
@@ -200,6 +201,10 @@ public final class Talents {
 		RpgClass c = RpgAttachments.get(p).clazz().orElse(null);
 		for (Talent t : tree(c)) if (t.kind() == k) return t;
 		return null;
+	}
+
+	public static boolean keystone(Player p, RpgClass c) {
+		return key(p, c);
 	}
 
 	private static boolean key(Player p, RpgClass c) {

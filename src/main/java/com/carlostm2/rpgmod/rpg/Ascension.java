@@ -24,6 +24,7 @@ public final class Ascension {
 	/** Appelé à chaque passage de niveau. */
 	public static void onLevelUp(ServerPlayer p, int from, int to) {
 		// Myriade n'a ni deuxième classe, ni Éveil, ni fusion : son arme passe au stade final au niveau 200.
+		if (RpgAttachments.get(p).clazz().orElse(null) == RpgClass.SANS_CLASSE) return;
 		if (Myriade.is(p)) {
 			if (from < AWAKEN_LEVEL && to >= AWAKEN_LEVEL)
 				com.carlostm2.rpgmod.net.Ui.say(p, net.minecraft.network.chat.Component.literal("Shinra Tengen atteint son stade final.")
@@ -37,7 +38,7 @@ public final class Ascension {
 
 	/** Message cliquable : la liste des classes possibles en deuxième classe. */
 	public static void offerSecondClass(ServerPlayer p) {
-		if (Myriade.is(p)) return;
+		if (Myriade.is(p) || RpgAttachments.get(p).clazz().orElse(null) == RpgClass.SANS_CLASSE) return;
 		RpgClass main = RpgAttachments.get(p).clazz().orElse(null);
 		if (main == null) return;
 		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ Niveau " + SECOND_CLASS_LEVEL + " : tu peux prendre une DEUXIÈME CLASSE ✦").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
@@ -59,7 +60,7 @@ public final class Ascension {
 
 	/** /rpg classe2 &lt;classe&gt; (ou « aucune »). */
 	public static void chooseSecond(ServerPlayer p, String id) {
-		if (Myriade.is(p)) return;
+		if (Myriade.is(p) || RpgAttachments.get(p).clazz().orElse(null) == RpgClass.SANS_CLASSE) return;
 		RpgData d = RpgAttachments.get(p);
 		RpgClass main = d.clazz().orElse(null);
 		if (main == null) return;
@@ -101,7 +102,7 @@ public final class Ascension {
 
 	/** Niveau 200 : Éveil (hybride) ou Maîtrise (classe unique). */
 	public static void awaken(ServerPlayer p) {
-		if (Myriade.is(p)) return;
+		if (Myriade.is(p) || RpgAttachments.get(p).clazz().orElse(null) == RpgClass.SANS_CLASSE) return;
 		if (!RpgAttachments.awakeningId(p).isEmpty()) return;
 		RpgData d = RpgAttachments.get(p);
 		RpgClass main = d.clazz().orElse(null);
@@ -158,7 +159,7 @@ public final class Ascension {
 	 * indique la suite ; quand tout est rempli, l'Éveil caché remplace son Éveil de base (même déjà éveillé).
 	 */
 	public static void checkHidden(ServerPlayer p) {
-		if (Myriade.is(p)) return;
+		if (Myriade.is(p) || RpgAttachments.get(p).clazz().orElse(null) == RpgClass.SANS_CLASSE) return;
 		var h = hiddenFor(p);
 		if (h.isEmpty()) return;
 		String cur = RpgAttachments.awakeningId(p);

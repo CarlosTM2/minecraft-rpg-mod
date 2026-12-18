@@ -60,9 +60,9 @@ public final class Crafting {
 			fail(p, "Plan verrouillé. Provenance : coffre du boss de la Mine abandonnée (donjon). Termine-la pour l'apprendre.");
 			return;
 		}
-		int cap = com.carlostm2.rpgmod.kingdom.CityProgress.unlocked(p.level().getServer());
+		int cap = com.carlostm2.rpgmod.kingdom.CityProgress.unlockedFor(p.level().getServer(), com.carlostm2.rpgmod.kingdom.Growth.Plot.ATELIER);
 		if (r.itemLevel() > cap) {
-			fail(p, "Les villes n'ont débloqué que les fabrications jusqu'au niveau " + cap + " : faites-les grandir (/rpg ville).");
+			fail(p, "Les ateliers des villes n'ont débloqué que les fabrications jusqu'au niveau " + cap + " : améliore l'atelier d'une ville.");
 			return;
 		}
 		if (!nearStation(p, r.profession())) {

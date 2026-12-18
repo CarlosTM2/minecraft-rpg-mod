@@ -148,7 +148,8 @@ public enum Material {
 
 	/** Emblème d'une classe (même ordre que {@link com.carlostm2.rpgmod.rpg.RpgClass}). */
 	public static Material emblem(com.carlostm2.rpgmod.rpg.RpgClass c) {
-		return valueOf("EMBLEME_" + c.name());
+		// Sans-Classe n'a pas d'emblème propre : celui du Guerrier sert de base.
+		return valueOf("EMBLEME_" + (c == com.carlostm2.rpgmod.rpg.RpgClass.SANS_CLASSE ? "GUERRIER" : c.name()));
 	}
 
 	Material(String id, String displayName, ItemRarity rarity, int level, String source) {

@@ -46,6 +46,7 @@ public final class SpellEngine {
 	public static boolean unlocked(Player p, Spell s) {
 		RpgData d = RpgAttachments.get(p);
 		if (com.carlostm2.rpgmod.rpg.Myriade.is(p)) return com.carlostm2.rpgmod.rpg.Myriade.spellAllowed(p, d, s);
+		if (d.clazz().orElse(null) == com.carlostm2.rpgmod.rpg.RpgClass.SANS_CLASSE) return com.carlostm2.rpgmod.rpg.SansClasse.allowed(p, d, s);
 		// Sorts d'Éveil caché : seulement pour leur porteur.
 		if (com.carlostm2.rpgmod.spell.kit.HiddenSpells.is(s.id())) return com.carlostm2.rpgmod.spell.kit.HiddenSpells.owns(p, s) && d.level() >= s.level();
 		if (unlocked(d, s)) return true;

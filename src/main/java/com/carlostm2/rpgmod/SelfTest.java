@@ -463,6 +463,7 @@ public final class SelfTest {
 				var zombie = com.carlostm2.rpgmod.rpg.ElementStats.mobElement(net.minecraft.world.entity.EntityTypes.ZOMBIE);
 				int utils = 0, perClass = Integer.MAX_VALUE;
 				for (var rc : com.carlostm2.rpgmod.rpg.RpgClass.values()) {
+					if (rc == com.carlostm2.rpgmod.rpg.RpgClass.SANS_CLASSE) continue;
 					int n = com.carlostm2.rpgmod.spell.kit.UtilitySpells.of(rc).size();
 					utils += n;
 					perClass = Math.min(perClass, n);
@@ -1269,7 +1270,7 @@ public final class SelfTest {
 			error("gisements", ex);
 		}
 
-		List<RpgClass> classes = List.of(RpgClass.values());
+		List<RpgClass> classes = java.util.Arrays.stream(RpgClass.values()).filter(c -> c != RpgClass.SANS_CLASSE).toList();
 		int step = 0;
 		for (RpgClass c : classes) {
 			Tasks.later(60 + step, () -> testClass(fp, level, base, c));

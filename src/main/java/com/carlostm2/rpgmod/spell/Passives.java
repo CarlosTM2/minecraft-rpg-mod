@@ -42,7 +42,10 @@ public final class Passives {
 		boolean melee = !spell && src.getDirectEntity() == p;
 
 		float mult = 1f + (float) (Effects.value(p, Fx.DAMAGE_BUFF) + Effects.value(p, Fx.DAMAGE_BUFF_2)
-				+ Effects.value(p, Fx.MILLE_TECHNIQUES));
+				+ Effects.value(p, Fx.MILLE_TECHNIQUES)
+				// Sans-Classe, talent Polyvalence : +5 % par classe maîtrisée (max +25 %).
+				+ (com.carlostm2.rpgmod.rpg.Talents.keystone(p, com.carlostm2.rpgmod.rpg.RpgClass.SANS_CLASSE)
+						? 0.05 * Math.min(5, com.carlostm2.rpgmod.rpg.SansClasse.masteredCount(p)) : 0));
 
 		if (c == RpgClass.FAUCHEUR) mult += 0.02f * SpellEngine.spells(p).resource();
 

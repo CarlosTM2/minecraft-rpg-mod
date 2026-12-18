@@ -265,9 +265,9 @@ public class RpgMenuScreen extends Screen {
 	private void initSpells(Player p, RpgData d) {
 		RpgClass c = d.clazz().orElse(null);
 		if (c == null) return;
-		boolean myr = com.carlostm2.rpgmod.rpg.Myriade.is(p);
+		boolean myr = com.carlostm2.rpgmod.rpg.Myriade.is(p) || c == RpgClass.SANS_CLASSE;
 		if (myr) {
-			if (myriadeView == null) myriadeView = c;
+			if (myriadeView == null) myriadeView = c == RpgClass.SANS_CLASSE ? RpgClass.GUERRIER : c;
 			c = myriadeView;
 			addRenderableWidget(Button.builder(Component.literal("◀ " + c.displayName + " ▶").withStyle(ChatFormatting.LIGHT_PURPLE), btn -> {
 				RpgClass[] all = RpgClass.values();

@@ -28,7 +28,8 @@ public final class Progression {
 	}
 
 	public static void addXp(ServerPlayer player, int amount) {
-		amount = Math.round(amount * com.carlostm2.rpgmod.social.Guilds.xpBonus(player));
+		amount = Math.round(amount * com.carlostm2.rpgmod.social.Guilds.xpBonus(player)
+				* (RpgAttachments.get(player).clazz().orElse(null) == RpgClass.SANS_CLASSE ? 1.1f : 1f));
 		RpgData d = RpgAttachments.get(player);
 		if (!d.hasClass() || amount <= 0 || d.level() >= MAX_LEVEL) return;
 

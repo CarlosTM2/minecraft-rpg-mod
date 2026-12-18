@@ -43,6 +43,7 @@ public final class Pantheon {
 			case FAUCHEUR -> Blocks.AMETHYST_BLOCK;
 			case INVOCATEUR -> Blocks.PRISMARINE_BRICKS;
 			case MECANICIEN -> Blocks.CHISELED_TUFF;
+			case SANS_CLASSE -> Blocks.POLISHED_ANDESITE;
 		};
 	}
 
@@ -78,7 +79,7 @@ public final class Pantheon {
 		var own = com.carlostm2.rpgmod.item.Materials.item(com.carlostm2.rpgmod.item.Material.emblem(c));
 		java.util.Set<net.minecraft.world.item.Item> others = new java.util.HashSet<>();
 		for (RpgClass o : RpgClass.values())
-			if (o != c) others.add(com.carlostm2.rpgmod.item.Materials.item(com.carlostm2.rpgmod.item.Material.emblem(o)));
+			if (o != c && o != RpgClass.SANS_CLASSE) others.add(com.carlostm2.rpgmod.item.Materials.item(com.carlostm2.rpgmod.item.Material.emblem(o)));
 		int have = 0;
 		for (int i = 0; i < inv.getContainerSize(); i++) if (others.contains(inv.getItem(i).getItem())) have += inv.getItem(i).getCount();
 		int gain = all ? have / 3 : Math.min(1, have / 3);

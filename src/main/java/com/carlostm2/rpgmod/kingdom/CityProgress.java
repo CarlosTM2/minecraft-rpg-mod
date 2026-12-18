@@ -84,6 +84,25 @@ public final class CityProgress {
 		return Math.max(minLevel(k) + 9, level(l, k));
 	}
 
+	/**
+	 * Plafond donné par un bâtiment : niveau 1 → début de tranche + 9, niveau 2 → milieu de tranche, niveau 3 → fin de
+	 * tranche ; jamais au-delà du niveau de la ville. (Atelier : fabrications ; étal : objets vendus.)
+	 */
+	public static int capFor(ServerLevel l, Kingdom k, Growth.Plot building) {
+		int bl = Upgrades.level(l, k, building);
+		int min = minLevel(k), max = maxLevel(k);
+		int byBuilding = bl <= 0 ? min + 4 : bl == 1 ? min + 9 : bl == 2 ? min + (max - min) / 2 : max;
+		return Math.max(min + 4, Math.min(cap(l, k), byBuilding));
+	}
+
+	/** Plafond du serveur pour un bâtiment : le meilleur parmi les villes bâties. */
+	public static int unlockedFor(net.minecraft.server.MinecraftServer s, Growth.Plot building) {
+		ServerLevel ow = s.overworld();
+		int best = 10;
+		for (Kingdom k : Kingdom.values()) if (Kingdoms.capital(ow, k) != null) best = Math.max(best, capFor(ow, k, building));
+		return best;
+	}
+
 	/** Niveau d'objets débloqué sur le serveur : le plus haut atteint par une ville bâtie. */
 	public static int unlocked(net.minecraft.server.MinecraftServer s) {
 		ServerLevel ow = s.overworld();
@@ -200,7 +219,8 @@ public final class CityProgress {
 	 * bâti n'est détruit. Quatre portes. Sylvaëlle n'a pas de rempart (les elfes vivent ouverts sur la forêt).
 	 */
 	public static void outerWall(ServerLevel l, Kingdom k, BlockPos c) {
-		if (k == Kingdom.SYLVAELLE) return;
+		// Villes sans rempart extérieur : Sylvaëlle (forêt ouverte) et Umbra (cité cachée dans l'ombre).
+		if (k == Kingdom.SYLVAELLE || k == Kingdom.UMBRA) return;
 		var built = new HashMap<>(((AttachmentTarget) l).getAttachedOrCreate(Kingdoms.BUILT));
 		if (built.getOrDefault("rempart_ext_" + k.id, false) || progress(l, k) < 0.5) return;
 		built.put("rempart_ext_" + k.id, true);
@@ -242,7 +262,9 @@ public final class CityProgress {
 		ServerLevel l = (ServerLevel) p.level();
 		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ " + k.name + " — " + status(l, k) + " (niveau " + level(l, k) + ", tranche " + minLevel(k) + "→" + maxLevel(k)
 				+ ", " + Math.round(progress(l, k) * 100) + " %)").withStyle(ChatFormatting.GOLD));
-		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("  Objets et fabrications débloqués jusqu'au niveau " + cap(l, k) + ".").withStyle(ChatFormatting.AQUA));
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("  Fabrications (atelier niv. " + Upgrades.level(l, k, Growth.Plot.ATELIER) + ") jusqu'au niveau "
+				+ capFor(l, k, Growth.Plot.ATELIER) + " · objets vendus (étal niv. " + Upgrades.level(l, k, Growth.Plot.ETAL) + ") jusqu'au niveau "
+				+ capFor(l, k, Growth.Plot.ETAL) + ".").withStyle(ChatFormatting.AQUA));
 		List<Need> o = order(l, k);
 		if (o.isEmpty()) com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("  Toutes les parcelles sont bâties : améliore-les auprès de leurs artisans.").withStyle(ChatFormatting.GRAY));
 		else {
