@@ -1252,6 +1252,13 @@ public final class SelfTest {
 			RpgMod.LOGGER.info("SELFTEST v3 : {} monstres créés sur 7, {} tailles sur 400, camp {}, archipel {}, île {}, temple {}",
 					made, big, camp, ar != null, isl, temple);
 			if (made != 7 || big < 20 || !camp || ar == null || isl == null) error("monstres v3 / archipel", new IllegalStateException());
+			var pe = level.getServer().getLevel(com.carlostm2.rpgmod.world.PlanElementaire.DIM);
+			BlockPos pi = pe == null ? null : com.carlostm2.rpgmod.world.Archipel.islandForTest(pe);
+			String floor = pi == null ? "" : pe.getBlockState(pi.below()).getBlock().toString();
+			boolean shrine = pi != null && com.carlostm2.rpgmod.world.PlanElementaire.shrine(pe, pi.getX(), pi.getZ(), level.getRandom());
+			RpgMod.LOGGER.info("SELFTEST plan élémentaire : chargé {}, île {} ({}), sanctuaire {}, sol {}", pe != null, pi,
+					pi == null ? "" : pe.getBiome(pi).unwrapKey().map(k -> k.identifier().toString()).orElse("?"), shrine, floor);
+			if (pe == null || pi == null) error("plan élémentaire", new IllegalStateException());
 			int beasts = 0;
 			for (var et : com.carlostm2.rpgmod.mob.Bestiary.all().values()) {
 				var m = et.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);

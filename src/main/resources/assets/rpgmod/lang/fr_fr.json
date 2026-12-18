@@ -1017,5 +1017,6 @@
   "block.rpgmod.planches_argent": "Planches de bouleau d'argent",
   "block.rpgmod.planches_sang": "Planches d'arbre de sang",
   "block.rpgmod.planches_givre": "Planches de pin de givre",
-  "block.rpgmod.planches_celeste": "Planches d'arbre céleste"
+  "block.rpgmod.planches_celeste": "Planches d'arbre céleste",
+  "item.rpgmod.orbe_elementaire": "Orbe élémentaire"
 }

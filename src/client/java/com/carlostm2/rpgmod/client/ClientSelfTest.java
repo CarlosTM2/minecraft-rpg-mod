@@ -452,7 +452,21 @@ public final class ClientSelfTest {
 				if (t >= 160 && t < 160 + SHOW) showStep(mc, t - 160);
 				int d0 = 160 + SHOW;
 				if (t >= d0 && t < d0 + DUNGEON_SHOTS.length * 260) dungeonStep(mc, t - d0);
-				int rEnd = d0 + DUNGEON_SHOTS.length * 260 + 5;
+				int pe = d0 + DUNGEON_SHOTS.length * 260 + 5;
+				// Le Plan élémentaire : on y entre, on laisse les îles se générer, puis une vue.
+				if (t == pe) {
+					mc.gui.setScreen(null);
+					mc.options.setCameraType(CameraType.FIRST_PERSON);
+					server(mc, sp -> {
+						com.carlostm2.rpgmod.world.PlanElementaire.enter(sp);
+						sp.setYRot(35f);
+						sp.setXRot(12f);
+						RpgMod.LOGGER.info("CLIENTTEST plan élémentaire : {} en {}", sp.level().dimension().identifier(), sp.blockPosition());
+					});
+				}
+				if (t == pe + 150) com.carlostm2.rpgmod.client.hud.Toasts.clear();
+				if (t == pe + 155) shot(mc, "17_plan_elementaire");
+				int rEnd = pe + 165;
 				if (t == rEnd) {
 					RpgMod.LOGGER.info("CLIENTTEST classe reçue : {}", RpgAttachments.get(mc.player).rpgClass());
 					RpgMod.LOGGER.info("CLIENTTEST FIN OK");

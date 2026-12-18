@@ -153,6 +153,8 @@ public final class Shop {
 				p -> com.carlostm2.rpgmod.card.Cards.pack(true), (p, r) -> com.carlostm2.rpgmod.card.Cards.pack(true)));
 		OFFERS.add(new Offer("boussole_celeste", "Boussole céleste", "Réutilisable. Ouvre le chemin de l'Archipel céleste (niveau " + com.carlostm2.rpgmod.world.Archipel.MIN_LEVEL + ").",
 				p -> 20000, p -> new ItemStack(com.carlostm2.rpgmod.world.Archipel.BOUSSOLE), (p, r) -> new ItemStack(com.carlostm2.rpgmod.world.Archipel.BOUSSOLE)));
+		OFFERS.add(new Offer("orbe_elementaire", "Orbe élémentaire", "Ouvre le passage vers le Plan élémentaire (niveau 100) : îles du feu, de la glace, de la terre et du ciel, monstres 100 à 150.",
+				p -> 120000, p -> new ItemStack(com.carlostm2.rpgmod.world.PlanElementaire.ORBE), (p, r) -> new ItemStack(com.carlostm2.rpgmod.world.PlanElementaire.ORBE)));
 		OFFERS.add(new Offer("pierre_element", "Pierre de réharmonisation", "Efface ton élément pour en choisir un autre.",
 				p -> 500, p -> new ItemStack(Economy.PIERRE_ELEMENT), (p, r) -> new ItemStack(Economy.PIERRE_ELEMENT)));
 		OFFERS.add(new Offer("sceau_renaissance", "Sceau de renaissance", "Change de classe en repartant au niveau 1 (tu gardes tes objets, quêtes, métiers et titres).",

@@ -1017,5 +1017,6 @@
   "block.rpgmod.planches_argent": "Silver birch planks",
   "block.rpgmod.planches_sang": "Bloodwood planks",
   "block.rpgmod.planches_givre": "Frost pine planks",
-  "block.rpgmod.planches_celeste": "Celestial planks"
+  "block.rpgmod.planches_celeste": "Celestial planks",
+  "item.rpgmod.orbe_elementaire": "Elemental orb"
 }

@@ -1,0 +1,41 @@
+{
+  "attributes": {
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {}
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/sky_color": "#b8c8ff",
+    "minecraft:visual/fog_color": "#eef0ff",
+    "minecraft:visual/water_fog_color": "#5a7aa0"
+  },
+  "carvers": [],
+  "downfall": 0.6,
+  "effects": {
+    "foliage_color": "#c0d0e0",
+    "grass_color": "#c0d0e0",
+    "water_color": "#5a7aa0"
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "rpgmod:pe_fulgurite",
+      "rpgmod:pe_spectrite"
+    ],
+    [],
+    [],
+    [
+      "rpgmod:arbres_celeste"
+    ],
+    []
+  ],
+  "has_precipitation": true,
+  "temperature": 0.5
+}

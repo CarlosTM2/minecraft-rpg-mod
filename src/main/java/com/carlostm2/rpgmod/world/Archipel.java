@@ -130,7 +130,7 @@ public final class Archipel {
 			p.sendOverlayMessage(Component.literal("L'Archipel céleste n'est pas chargé sur ce monde.").withStyle(ChatFormatting.RED));
 			return;
 		}
-		if (RpgDims.inInstance(p) || com.carlostm2.rpgmod.tower.Abysses.in(p.level())) {
+		if (RpgDims.inInstance(p) || com.carlostm2.rpgmod.tower.Abysses.in(p.level()) || PlanElementaire.in(p.level())) {
 			p.sendOverlayMessage(Component.literal("Impossible d'utiliser la boussole ici.").withStyle(ChatFormatting.RED));
 			return;
 		}

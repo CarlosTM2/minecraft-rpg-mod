@@ -1,0 +1,316 @@
+{
+ "debug_functions": [
+  {
+   "function": {
+    "type": "minecraft:add",
+    "left": {
+     "type": "minecraft:squeeze",
+     "input": {
+      "type": "minecraft:interpolated",
+      "cell_size_xz": 8,
+      "cell_size_y": 4,
+      "input": {
+       "type": "minecraft:mul",
+       "left": {
+        "type": "minecraft:blend_density",
+        "input": {
+         "type": "minecraft:lerp",
+         "alpha": {
+          "type": "minecraft:gradient",
+          "axis": "y",
+          "from_coordinate": 4,
+          "from_value": 0.0,
+          "to_coordinate": 32,
+          "to_value": 1.0
+         },
+         "first": -0.234375,
+         "second": {
+          "type": "minecraft:lerp",
+          "alpha": {
+           "type": "minecraft:gradient",
+           "axis": "y",
+           "from_coordinate": 184,
+           "from_value": 1.0,
+           "to_coordinate": 440,
+           "to_value": 0.0
+          },
+          "first": -23.4375,
+          "second": "minecraft:end/base_3d_noise"
+         }
+        }
+       },
+       "right": 0.64
+      }
+     }
+    },
+    "right": {
+     "type": "minecraft:beardifier"
+    }
+   },
+   "label": "N"
+  }
+ ],
+ "default_block": "minecraft:stone",
+ "default_fluid": "minecraft:water",
+ "disable_mob_generation": false,
+ "legacy_random_source": true,
+ "material_rule": {
+  "type": "minecraft:sequence",
+  "sequence": [
+   {
+    "type": "minecraft:condition",
+    "if_true": {
+     "type": "minecraft:biome",
+     "biome_is": [
+      "rpgmod:brasier_primordial"
+     ]
+    },
+    "then_run": {
+     "type": "minecraft:sequence",
+     "sequence": [
+      {
+       "type": "minecraft:condition",
+       "if_true": "minecraft:on_floor",
+       "then_run": {
+        "type": "minecraft:sequence",
+        "sequence": [
+         {
+          "type": "minecraft:condition",
+          "if_true": {
+           "type": "minecraft:noise_threshold",
+           "noise": "minecraft:surface",
+           "min_threshold": 0.15,
+           "max_threshold": 0.9
+          },
+          "then_run": {
+           "type": "minecraft:block",
+           "result_state": "minecraft:magma_block"
+          }
+         },
+         {
+          "type": "minecraft:block",
+          "result_state": "minecraft:blackstone"
+         }
+        ]
+       }
+      },
+      {
+       "type": "minecraft:condition",
+       "if_true": "minecraft:under_floor",
+       "then_run": {
+        "type": "minecraft:block",
+        "result_state": "minecraft:basalt"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "minecraft:condition",
+    "if_true": {
+     "type": "minecraft:biome",
+     "biome_is": [
+      "rpgmod:glacier_eternel"
+     ]
+    },
+    "then_run": {
+     "type": "minecraft:sequence",
+     "sequence": [
+      {
+       "type": "minecraft:condition",
+       "if_true": "minecraft:on_floor",
+       "then_run": {
+        "type": "minecraft:sequence",
+        "sequence": [
+         {
+          "type": "minecraft:condition",
+          "if_true": {
+           "type": "minecraft:noise_threshold",
+           "noise": "minecraft:surface",
+           "min_threshold": 0.15,
+           "max_threshold": 0.9
+          },
+          "then_run": {
+           "type": "minecraft:block",
+           "result_state": "minecraft:blue_ice"
+          }
+         },
+         {
+          "type": "minecraft:block",
+          "result_state": "minecraft:snow_block"
+         }
+        ]
+       }
+      },
+      {
+       "type": "minecraft:condition",
+       "if_true": "minecraft:under_floor",
+       "then_run": {
+        "type": "minecraft:block",
+        "result_state": "minecraft:packed_ice"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "minecraft:condition",
+    "if_true": {
+     "type": "minecraft:biome",
+     "biome_is": [
+      "rpgmod:foret_primordiale"
+     ]
+    },
+    "then_run": {
+     "type": "minecraft:sequence",
+     "sequence": [
+      {
+       "type": "minecraft:condition",
+       "if_true": "minecraft:on_floor",
+       "then_run": {
+        "type": "minecraft:sequence",
+        "sequence": [
+         {
+          "type": "minecraft:condition",
+          "if_true": {
+           "type": "minecraft:noise_threshold",
+           "noise": "minecraft:surface",
+           "min_threshold": 0.15,
+           "max_threshold": 0.9
+          },
+          "then_run": {
+           "type": "minecraft:block",
+           "result_state": "minecraft:podzol"
+          }
+         },
+         {
+          "type": "minecraft:block",
+          "result_state": "minecraft:moss_block"
+         }
+        ]
+       }
+      },
+      {
+       "type": "minecraft:condition",
+       "if_true": "minecraft:under_floor",
+       "then_run": {
+        "type": "minecraft:block",
+        "result_state": "minecraft:rooted_dirt"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "minecraft:condition",
+    "if_true": {
+     "type": "minecraft:biome",
+     "biome_is": [
+      "rpgmod:cieux_eternels"
+     ]
+    },
+    "then_run": {
+     "type": "minecraft:sequence",
+     "sequence": [
+      {
+       "type": "minecraft:condition",
+       "if_true": "minecraft:on_floor",
+       "then_run": {
+        "type": "minecraft:sequence",
+        "sequence": [
+         {
+          "type": "minecraft:condition",
+          "if_true": {
+           "type": "minecraft:noise_threshold",
+           "noise": "minecraft:surface",
+           "min_threshold": 0.15,
+           "max_threshold": 0.9
+          },
+          "then_run": {
+           "type": "minecraft:block",
+           "result_state": "minecraft:white_concrete_powder"
+          }
+         },
+         {
+          "type": "minecraft:block",
+          "result_state": "minecraft:calcite"
+         }
+        ]
+       }
+      },
+      {
+       "type": "minecraft:condition",
+       "if_true": "minecraft:under_floor",
+       "then_run": {
+        "type": "minecraft:block",
+        "result_state": "minecraft:smooth_quartz"
+       }
+      }
+     ]
+    }
+   },
+   "minecraft:overworld_floating_islands"
+  ]
+ },
+ "noise": {
+  "height": 256,
+  "min_y": 0
+ },
+ "noise_router": {
+  "chunk_surface_level": 0.0,
+  "continents": 0.0,
+  "depth": 0.0,
+  "erosion": 0.0,
+  "final_density": {
+   "type": "minecraft:add",
+   "left": {
+    "type": "minecraft:squeeze",
+    "input": {
+     "type": "minecraft:interpolated",
+     "cell_size_xz": 8,
+     "cell_size_y": 4,
+     "input": {
+      "type": "minecraft:mul",
+      "left": {
+       "type": "minecraft:blend_density",
+       "input": {
+        "type": "minecraft:lerp",
+        "alpha": {
+         "type": "minecraft:gradient",
+         "axis": "y",
+         "from_coordinate": 4,
+         "from_value": 0.0,
+         "to_coordinate": 32,
+         "to_value": 1.0
+        },
+        "first": -0.234375,
+        "second": {
+         "type": "minecraft:lerp",
+         "alpha": {
+          "type": "minecraft:gradient",
+          "axis": "y",
+          "from_coordinate": 184,
+          "from_value": 1.0,
+          "to_coordinate": 440,
+          "to_value": 0.0
+         },
+         "first": -23.4375,
+         "second": "minecraft:end/base_3d_noise"
+        }
+       }
+      },
+      "right": 0.64
+     }
+    }
+   },
+   "right": {
+    "type": "minecraft:beardifier"
+   }
+  },
+  "ridges": 0.0,
+  "temperature": 0.0,
+  "vegetation": 0.0
+ },
+ "sea_level": -64,
+ "spawn_target": []
+}

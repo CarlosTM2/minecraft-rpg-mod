@@ -1,0 +1,17 @@
+{
+  "type": "rpgmod:plan_elementaire",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "rpgmod:plan_elementaire",
+    "biome_source": {
+      "type": "minecraft:checkerboard",
+      "biomes": [
+        "rpgmod:brasier_primordial",
+        "rpgmod:glacier_eternel",
+        "rpgmod:foret_primordiale",
+        "rpgmod:cieux_eternels"
+      ],
+      "scale": 3
+    }
+  }
+}
