@@ -454,8 +454,8 @@ public final class ClientSelfTest {
 				if (t >= d0 && t < d0 + DUNGEON_SHOTS.length * 260) dungeonStep(mc, t - d0);
 				int pe = d0 + DUNGEON_SHOTS.length * 260 + 5;
 				// Le Plan élémentaire : on y entre, on laisse les îles se générer, puis une vue.
+				if (t >= pe && t < pe + 160 && mc.gui.screen() == null) mc.gui.setScreen(new HoldScreen());
 				if (t == pe) {
-					mc.gui.setScreen(null);
 					mc.options.setCameraType(CameraType.FIRST_PERSON);
 					server(mc, sp -> {
 						// Directement sur une île (le joueur sort tout juste d'un donjon).
