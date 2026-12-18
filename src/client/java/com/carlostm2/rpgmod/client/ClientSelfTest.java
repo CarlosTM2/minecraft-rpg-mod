@@ -303,7 +303,6 @@ public final class ClientSelfTest {
 			}
 			case 91 -> {
 				com.carlostm2.rpgmod.client.hud.Toasts.clear();
-				mc.gui.getChat().clearMessages(false);
 				server(mc, sp -> {
 					for (var e : sp.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(80))) e.discard();
 					RpgMod.LOGGER.info("CLIENTTEST blocs : joueur en {} regard {} / {}", sp.blockPosition(), sp.getYRot(), sp.getXRot());
