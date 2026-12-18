@@ -363,7 +363,7 @@ public final class Kingdoms {
 					"Les matériaux des monstres de ta zone font les meilleures pièces. Onglet Métiers du menu.",
 					"Une panoplie complète vaut mieux que dix pièces dépareillées.",
 					"Les champions lâchent plus que les autres. Méfie-toi des explosifs.").get(p.getRandom().nextInt(3))));
-			case "aubergiste" -> com.carlostm2.rpgmod.net.Ui.say(p, says(npc, rumor(p, k)));
+			case "aubergiste" -> com.carlostm2.rpgmod.quest.QuestGivers.open(p, npc, rumor(p, k));
 			case "garde" -> com.carlostm2.rpgmod.net.Ui.say(p, says(npc, "Circule, Éveillé. Et si tu vois un portail rouge, préviens tout le monde."));
 			case "banquier" -> com.carlostm2.rpgmod.net.Ui.say(p, says(npc, "Ton or est en sûreté chez nous. Clic droit : ton coffre. Accroupi : le coffre de guilde."));
 			default -> com.carlostm2.rpgmod.net.Ui.say(p, says(npc, List.of("Belle journée, n'est-ce pas ?", "On dit que les portails s'ouvrent plus souvent ces temps-ci.",
