@@ -87,7 +87,7 @@ public final class RoyaumeOmbres {
 
 	/** Pour les tests : une terre ferme près du centre (radeau de pierre noire si l'on ne trouve que de l'eau). */
 	public static BlockPos landForTest(ServerLevel l) {
-		BlockPos s = Archipel.island(l, 0, 0, 400);
+		BlockPos s = Archipel.island(l, 0, 0, 96);
 		if (s != null) return s;
 		BlockPos c = new BlockPos(0, 66, 0);
 		for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
@@ -129,7 +129,8 @@ public final class RoyaumeOmbres {
 			BlockPos c = BlockPos.of(saved);
 			if (!pl.getBlockState(c.below()).isAir() && pl.getBlockState(c).isAir() && pl.getBlockState(c.above()).isAir()) spot = c;
 		}
-		if (spot == null) spot = Archipel.island(pl, 0, 0, 400);
+		if (spot == null) spot = Archipel.island(pl, 0, 0, 96);
+		if (spot == null) spot = landForTest(pl);
 		if (spot == null) {
 			spot = new BlockPos(0, 120, 0);
 			for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) pl.setBlock(spot.offset(dx, -1, dz), Blocks.CRYING_OBSIDIAN.defaultBlockState(), 2);
