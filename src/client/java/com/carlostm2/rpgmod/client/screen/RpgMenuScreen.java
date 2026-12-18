@@ -192,8 +192,7 @@ public class RpgMenuScreen extends Screen {
 				new String[]{"⚔ Titan", "rpg titan", "Prochain Titan et ta participation"},
 				new String[]{"⇦ Quitter le donjon", "rpg quitter", "Sortir du donjon, du raid ou de la Tour"}));
 		if (com.carlostm2.rpgmod.rpg.Myriade.is(p)) {
-			b.add(new String[]{"✦ Formes de Myriade", "rpg myriade formes", "Choisir tes formes"});
-			b.add(new String[]{"✦ Runes d'élément", "rpg myriade runes", "Graver un élément sur chaque forme"});
+			b.add(new String[]{"✦ Shinra Tengen", "rpg myriade", "Formes, runes d'élément et stade de ton arme"});
 		}
 		int bw = (W - 40) / 2;
 		for (int i = 0; i < b.size(); i++) {

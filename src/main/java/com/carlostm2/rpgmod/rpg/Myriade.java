@@ -445,6 +445,23 @@ public final class Myriade {
 		p.sendOverlayMessage(Component.literal("Forme : " + f.get(next).displayName).withStyle(ChatFormatting.LIGHT_PURPLE));
 	}
 
+	/** Menu de Myriade (fenêtre) : formes, runes, état de l'arme, et boutons. */
+	public static void menu(ServerPlayer p) {
+		if (!is(p)) return;
+		List<WeaponKind> f = forms(p);
+		net.minecraft.network.chat.MutableComponent t = Component.literal("✦ " + WEAPON_NAME + "\n").withStyle(ChatFormatting.LIGHT_PURPLE);
+		int lv = RpgAttachments.get(p).level();
+		t.append(Component.literal((lv >= 200 ? "Stade final" : lv >= 160 ? "Stade III" : lv >= 100 ? "Stade II" : "Stade I") + "\n").withStyle(ChatFormatting.GOLD));
+		for (int i = 0; i < 4; i++)
+			t.append(Component.literal((i < f.size() ? "• " + f.get(i).displayName + " — " + runeName(p, i) : "• (forme libre)") + "\n")
+					.withStyle(i < f.size() ? ChatFormatting.WHITE : ChatFormatting.DARK_GRAY));
+		List<com.carlostm2.rpgmod.net.UiPayload.Option> o = new ArrayList<>();
+		if (f.size() < 4) o.add(new com.carlostm2.rpgmod.net.UiPayload.Option("Choisir une forme", "/rpg myriade formes", "Ajouter une forme (4 au total)"));
+		if (!f.isEmpty()) o.add(new com.carlostm2.rpgmod.net.UiPayload.Option("Graver des runes", "/rpg myriade runes", "Un élément par forme (1 fragment)"));
+		o.add(new com.carlostm2.rpgmod.net.UiPayload.Option("Fermer", "", ""));
+		com.carlostm2.rpgmod.net.Ui.dialog(p, t, o);
+	}
+
 	/** Rune d'élément : chaque forme porte son élément (coût : un fragment de cet élément). */
 	public static void offerRunes(ServerPlayer p) {
 		List<WeaponKind> f = forms(p);
