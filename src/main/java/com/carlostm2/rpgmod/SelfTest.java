@@ -1264,7 +1264,7 @@ public final class SelfTest {
 					pi == null ? "" : com.carlostm2.rpgmod.world.PlanElementaire.zoneOf(pe, pi));
 			if (pe == null || pi == null || pf * pw * pt * pa == 0) error("plan élémentaire", new IllegalStateException());
 			var ro = level.getServer().getLevel(com.carlostm2.rpgmod.world.RoyaumeOmbres.DIM);
-			BlockPos ri = ro == null ? null : com.carlostm2.rpgmod.world.Archipel.islandForTest(ro);
+			BlockPos ri = ro == null ? null : com.carlostm2.rpgmod.world.RoyaumeOmbres.landForTest(ro);
 			String rfloor = ri == null ? "" : ro.getBlockState(ri.below()).getBlock().toString();
 			boolean altar = ri != null && com.carlostm2.rpgmod.world.RoyaumeOmbres.shrine(ro, ri.getX(), ri.getZ(), level.getRandom());
 			int of = com.carlostm2.rpgmod.mob.Bestiary.pool("ombres_foret").size() * com.carlostm2.rpgmod.mob.Bestiary.pool("ombres_marais").size()

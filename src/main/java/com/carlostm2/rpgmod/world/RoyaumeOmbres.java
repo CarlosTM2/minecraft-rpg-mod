@@ -85,6 +85,18 @@ public final class RoyaumeOmbres {
 		});
 	}
 
+	/** Pour les tests : une terre ferme près du centre (radeau de pierre noire si l'on ne trouve que de l'eau). */
+	public static BlockPos landForTest(ServerLevel l) {
+		BlockPos s = Archipel.island(l, 0, 0, 400);
+		if (s != null) return s;
+		BlockPos c = new BlockPos(0, 66, 0);
+		for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+			l.setBlock(c.offset(dx, -1, dz), Blocks.POLISHED_BLACKSTONE.defaultBlockState(), 2);
+			for (int dy = 0; dy < 4; dy++) l.setBlock(c.offset(dx, dy, dz), Blocks.AIR.defaultBlockState(), 2);
+		}
+		return c;
+	}
+
 	public static boolean in(Level l) {
 		return l.dimension() == DIM;
 	}

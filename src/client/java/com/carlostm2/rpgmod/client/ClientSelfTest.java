@@ -498,7 +498,7 @@ public final class ClientSelfTest {
 				if (t == pe + 175) shot(mc, "17b_monstres_du_plan");
 				if (t == pe + 180) server(mc, sp -> {
 					var ro = sp.level().getServer().getLevel(com.carlostm2.rpgmod.world.RoyaumeOmbres.DIM);
-					var isl = ro == null ? null : com.carlostm2.rpgmod.world.Archipel.islandForTest(ro);
+					var isl = ro == null ? null : com.carlostm2.rpgmod.world.RoyaumeOmbres.landForTest(ro);
 					if (isl != null) com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(sp, ro, isl.getX() + 0.5, isl.getY() + 6, isl.getZ() + 0.5);
 					sp.setYRot(200f);
 					sp.setXRot(15f);
