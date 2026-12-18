@@ -278,7 +278,19 @@ public final class ClientSelfTest {
 				RpgMod.LOGGER.info("CLIENTTEST faille : {}", g.pos);
 			});
 			case 85 -> shot(mc, "11b_faille");
-			case 87 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.CARNET));
+			case 86 -> server(mc, sp -> {
+				// Les blocs pratiques posés devant la faille.
+				var l = (net.minecraft.server.level.ServerLevel) sp.level();
+				var base = sp.blockPosition();
+				l.setBlockAndUpdate(base.offset(-1, -2, 4), com.carlostm2.rpgmod.world.UtilityBlocks.ETABLI.defaultBlockState());
+				l.setBlockAndUpdate(base.offset(0, -2, 5), com.carlostm2.rpgmod.world.UtilityBlocks.PIERRE.defaultBlockState());
+				l.setBlockAndUpdate(base.offset(1, -2, 4), com.carlostm2.rpgmod.world.UtilityBlocks.COFFRE.defaultBlockState());
+				l.setBlockAndUpdate(base.offset(-2, -2, 5), com.carlostm2.rpgmod.world.RpgBlocks.ETABLI_DE_FORGEMAGIE.defaultBlockState());
+				sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Consumables.RETOUR));
+				sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Consumables.GROUPE));
+			});
+			case 89 -> shot(mc, "11c_blocs_pratiques");
+			case 90 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.CARNET));
 			case 94 -> shot(mc, "12_carnet");
 			case 95 -> {
 				mc.gui.setScreen(new HoldScreen());

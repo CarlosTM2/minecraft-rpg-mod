@@ -991,5 +991,10 @@
   "item.rpgmod.eclat_de_forme": "Shard of Form",
   "item.rpgmod.noyau_de_myriade": "Myriad Core",
   "key.rpgmod.myriade_ult": "Myriad ultimate (Thousand Strikes)",
-  "key.rpgmod.notifications": "Notification history"
+  "key.rpgmod.notifications": "Notification history",
+  "block.rpgmod.etabli_d_artisan": "Artisan workbench",
+  "block.rpgmod.pierre_de_voyage": "Waystone",
+  "block.rpgmod.coffre_de_guilde": "Guild chest",
+  "item.rpgmod.parchemin_de_retour": "Scroll of return",
+  "item.rpgmod.parchemin_de_groupe": "Party scroll"
 }

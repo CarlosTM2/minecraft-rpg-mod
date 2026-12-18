@@ -64,6 +64,12 @@ public final class Parties {
 		return Component.literal("[Groupe] ").withStyle(ChatFormatting.AQUA);
 	}
 
+	/** Chef du groupe du joueur (lui-même s'il n'a pas de groupe). */
+	public static UUID leaderOf(ServerPlayer p) {
+		Party party = BY_PLAYER.get(p.getUUID());
+		return party == null ? p.getUUID() : party.leader;
+	}
+
 	/** Membres du groupe (lui seul s'il n'a pas de groupe). */
 	public static List<UUID> memberIds(ServerPlayer p) {
 		Party party = BY_PLAYER.get(p.getUUID());

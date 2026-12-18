@@ -133,6 +133,11 @@ public final class Shop {
 				{Storage.MODULE_COLLECTE, "Module : Collecte", "Range seul dans le sac les objets déjà présents dedans (hors barre rapide).", 4000},
 				{Storage.MODULE_LIEN_D_AME, "Module : Lien d'âme", "Le sac reste avec toi à la mort.", 6000},
 				{Storage.MODULE_TRI, "Module : Tri", "Regroupe et trie le contenu à chaque fermeture.", 1500},
+				{Consumables.RETOUR, "Parchemin de retour", "Après 3 s immobile, ramène à la capitale la plus proche. Recharge 30 s.", 150},
+				{Consumables.GROUPE, "Parchemin de groupe", "Après 3 s immobile, téléporte auprès du chef de ton groupe.", 250},
+				{com.carlostm2.rpgmod.world.UtilityBlocks.ETABLI.asItem(), "Établi d'artisan", "À poser chez toi : ouvre l'onglet Métiers (fabrication).", 600},
+				{com.carlostm2.rpgmod.world.UtilityBlocks.PIERRE.asItem(), "Pierre de voyage", "Mène aux capitales déjà découvertes (50 cuivre le voyage).", 5000},
+				{com.carlostm2.rpgmod.world.UtilityBlocks.COFFRE.asItem(), "Coffre de guilde", "Ouvre le coffre commun de ta guilde.", 3000},
 				{Pets.OEUF_MYSTERE, "Œuf mystère", "Éclot en un familier au hasard (commun à légendaire) qui flotte à ton épaule et donne des caractéristiques.", 8000}}) {
 			Item it = (Item) c[0];
 			int price = (int) c[3];

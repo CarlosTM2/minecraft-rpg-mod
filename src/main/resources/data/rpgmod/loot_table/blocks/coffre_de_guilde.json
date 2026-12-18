@@ -1,0 +1,1 @@
+{"type": "minecraft:block", "pools": [{"condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "name": "rpgmod:coffre_de_guilde"}], "rolls": 1}], "random_sequence": "rpgmod:blocks/coffre_de_guilde"}

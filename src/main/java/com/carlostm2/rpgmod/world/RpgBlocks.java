@@ -59,7 +59,7 @@ public final class RpgBlocks {
 	private RpgBlocks() {
 	}
 
-	private static Block block(String id, java.util.function.Function<BlockBehaviour.Properties, Block> f, BlockBehaviour.Properties props, boolean item) {
+	static Block block(String id, java.util.function.Function<BlockBehaviour.Properties, Block> f, BlockBehaviour.Properties props, boolean item) {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, RpgMod.id(id));
 		Block b = Registry.register(BuiltInRegistries.BLOCK, key, f.apply(props.setId(key)));
 		if (item) {
