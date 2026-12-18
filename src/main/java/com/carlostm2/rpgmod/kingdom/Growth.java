@@ -427,7 +427,10 @@ public final class Growth {
 				boolean edge = Math.abs(a) == 4 || Math.abs(b) == 3;
 				for (int yy = 0; yy <= 3; yy++)
 					if (edge && !(b == -3 && Math.abs(a) <= 1 && yy <= 1) && !(Math.abs(b) == 3 && yy == 2 && Math.abs(a) == 2))
-						set(a, yy, b, (Math.abs(a) == 4 && Math.abs(b) == 3) ? log("y") : s.daub());
+					{
+						if (Math.abs(a) == 4 && Math.abs(b) == 3) set(a, yy, b, log("y"));
+						else set(a, yy, b, s.daub());
+					}
 				set(a, 4, b, s.planks());
 			}
 		for (int a = -5; a <= 5; a++) {
@@ -462,8 +465,11 @@ public final class Growth {
 				set(a, -1, b, s.floor());
 				boolean edge = Math.abs(a) == 4 || Math.abs(b) == 4;
 				for (int yy = 0; yy <= 4; yy++)
-					if (edge && !(b == -4 && a == 0 && yy <= 1)) set(a, yy, b, yy == 2 && !(Math.abs(a) == 4 && Math.abs(b) == 4) && (a == 0 || b == 0)
-							? Blocks.GLASS_PANE.defaultBlockState() : (Math.abs(a) == 4 && Math.abs(b) == 4) ? log("y") : s.daub());
+					if (edge && !(b == -4 && a == 0 && yy <= 1)) {
+						if (Math.abs(a) == 4 && Math.abs(b) == 4) set(a, yy, b, log("y"));
+						else if (yy == 2 && (a == 0 || b == 0)) set(a, yy, b, Blocks.GLASS_PANE);
+						else set(a, yy, b, s.daub());
+					}
 				set(a, 5, b, s.planks());
 			}
 		for (int a = -3; a <= 3; a++)
