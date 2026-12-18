@@ -1018,5 +1018,14 @@
   "block.rpgmod.planches_sang": "Planches d'arbre de sang",
   "block.rpgmod.planches_givre": "Planches de pin de givre",
   "block.rpgmod.planches_celeste": "Planches d'arbre céleste",
-  "item.rpgmod.orbe_elementaire": "Orbe élémentaire"
+  "item.rpgmod.orbe_elementaire": "Orbe élémentaire",
+  "entity.rpgmod.golem_de_magma": "Golem de magma",
+  "entity.rpgmod.salamandre_ardente": "Salamandre ardente",
+  "entity.rpgmod.sentinelle_de_givre": "Sentinelle de givre",
+  "entity.rpgmod.naiade_glaciale": "Naïade glaciale",
+  "entity.rpgmod.gardien_sylvestre": "Gardien sylvestre",
+  "entity.rpgmod.druide_corrompu": "Druide corrompu",
+  "entity.rpgmod.djinn_des_vents": "Djinn des vents",
+  "entity.rpgmod.harpie_celeste": "Harpie céleste",
+  "entity.rpgmod.avatar_elementaire": "Avatar élémentaire"
 }

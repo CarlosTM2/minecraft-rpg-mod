@@ -72,6 +72,17 @@ public final class PlanElementaire {
 			if (Math.floorMod(h, 29) == 0) SHRINES.add(new long[]{cp.x(), cp.z(), h, level.getGameTime()});
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> SHRINES.clear());
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTickCount() % 400 != 0) return;
+			ServerLevel pl = server.getLevel(DIM);
+			if (pl == null || pl.players().isEmpty()) return;
+			ServerLevel ow = server.overworld();
+			long next = com.carlostm2.rpgmod.event.WorldClock.next(ow, "avatar_elementaire", 40, 55);
+			if (ow.getGameTime() < next || com.carlostm2.rpgmod.event.WorldEvents.bossAlive()) return;
+			com.carlostm2.rpgmod.event.WorldClock.reschedule(ow, "avatar_elementaire", 40, 55);
+			ServerPlayer p = pl.players().get(pl.getRandom().nextInt(pl.players().size()));
+			spawnAvatar(pl, p.blockPosition());
+		});
 	}
 
 	public static boolean in(Level l) {
@@ -154,6 +165,67 @@ public final class PlanElementaire {
 		return pool;
 	}
 
+	/** Zone du bestiaire selon le biome : plan_feu, plan_eau, plan_terre ou plan_air. */
+	public static String zoneOf(ServerLevel l, BlockPos pos) {
+		return switch (l.getBiome(pos).unwrapKey().map(k -> k.identifier().getPath()).orElse("")) {
+			case "brasier_primordial" -> "plan_feu";
+			case "glacier_eternel" -> "plan_eau";
+			case "foret_primordiale" -> "plan_terre";
+			default -> "plan_air";
+		};
+	}
+
+	/** L'Avatar élémentaire : boss du Plan (niveau de zone + 8, 155 au plus), apparaît toutes les 40 à 55 minutes. */
+	public static Mob spawnAvatar(ServerLevel pl, BlockPos near) {
+		BlockPos spot = Archipel.island(pl, near.getX() + 20, near.getZ() + 20, 80);
+		if (spot == null) spot = near;
+		String z = zoneOf(pl, spot);
+		var own = com.carlostm2.rpgmod.mob.Bestiary.pool(z);
+		own.sort(java.util.Comparator.comparingDouble(t -> -com.carlostm2.rpgmod.mob.Bestiary.def(t).hp()));
+		EntityType<? extends Mob> type = own.isEmpty() ? Monsters.LICHE : own.get(0);
+		ChatFormatting c = switch (z) {
+			case "plan_feu" -> ChatFormatting.RED;
+			case "plan_eau" -> ChatFormatting.AQUA;
+			case "plan_terre" -> ChatFormatting.GREEN;
+			default -> ChatFormatting.WHITE;
+		};
+		Mob m = com.carlostm2.rpgmod.event.WorldEvents.spawnBossAt(pl, spot, type, Math.min(155, zoneLevel(spot) + 8),
+				Component.literal("✦ Avatar élémentaire").withStyle(c, ChatFormatting.BOLD), "BOSS DU PLAN ÉLÉMENTAIRE", 10.0);
+		if (m != null) {
+			m.addTag("rpgmod_avatar");
+			m.addTag("rpgmod_avatar_" + z);
+		}
+		return m;
+	}
+
+	private static void avatarWave(ServerLevel pl, Mob a, boolean telegraph) {
+		String z = a.entityTags().stream().filter(t -> t.startsWith("rpgmod_avatar_")).findFirst().orElse("rpgmod_avatar_plan_air").substring(14);
+		var particle = switch (z) {
+			case "plan_feu" -> net.minecraft.core.particles.ParticleTypes.FLAME;
+			case "plan_eau" -> net.minecraft.core.particles.ParticleTypes.SNOWFLAKE;
+			case "plan_terre" -> net.minecraft.core.particles.ParticleTypes.COMPOSTER;
+			default -> net.minecraft.core.particles.ParticleTypes.CLOUD;
+		};
+		if (telegraph) {
+			pl.sendParticles(particle, a.getX(), a.getY() + 0.3, a.getZ(), 60, 4, 0.2, 4, 0.02);
+			return;
+		}
+		pl.sendParticles(particle, a.getX(), a.getY() + 1, a.getZ(), 120, 6, 1, 6, 0.1);
+		for (ServerPlayer p : pl.getEntitiesOfClass(ServerPlayer.class, a.getBoundingBox().inflate(10))) {
+			if (p.isCreative() || p.isSpectator()) continue;
+			switch (z) {
+				case "plan_feu" -> p.igniteForSeconds(4);
+				case "plan_eau" -> p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 60, 2));
+				case "plan_terre" -> p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 80, 1));
+				default -> {
+					var d = p.position().subtract(a.position()).normalize();
+					p.push(d.x * 1.4, 0.7, d.z * 1.4);
+					p.needsSync = true;
+				}
+			}
+		}
+	}
+
 	private static void tick(MinecraftServer server) {
 		ServerLevel pl = server.getLevel(DIM);
 		if (pl == null) return;
@@ -175,6 +247,10 @@ public final class PlanElementaire {
 				}
 			}
 		}
+		// L'Avatar : une onde de son élément toutes les 5 s (annoncée 1 s avant).
+		if (server.getTickCount() % 100 == 80 || server.getTickCount() % 100 == 0)
+			for (Mob a : pl.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(-30_000_000, pl.getMinY(), -30_000_000, 30_000_000, 320, 30_000_000),
+					m -> m.entityTags().contains("rpgmod_avatar") && m.isAlive() && !pl.players().isEmpty())) avatarWave(pl, a, server.getTickCount() % 100 == 80);
 		if (pl.players().isEmpty() || server.getTickCount() % 40 != 0) return;
 		RandomSource r = pl.getRandom();
 		for (ServerPlayer p : pl.players()) {
@@ -192,7 +268,9 @@ public final class PlanElementaire {
 				int y = pl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 				BlockPos spot = new BlockPos(x, y, z);
 				if (y <= pl.getMinY() + 4 || !pl.getBlockState(spot.below()).isSolid() || Math.abs(y - p.getBlockY()) > 24) continue;
-				EntityType<? extends Mob> type = pool().get(r.nextInt(pool().size()));
+				// Deux fois sur trois, un monstre de l'élément du biome.
+				List<EntityType<? extends Mob>> own = com.carlostm2.rpgmod.mob.Bestiary.pool(zoneOf(pl, spot));
+				EntityType<? extends Mob> type = !own.isEmpty() && r.nextInt(3) > 0 ? own.get(r.nextInt(own.size())) : pool().get(r.nextInt(pool().size()));
 				Mob m = type.create(pl, EntitySpawnReason.NATURAL);
 				if (m == null) continue;
 				m.setPos(x + 0.5, y, z + 0.5);

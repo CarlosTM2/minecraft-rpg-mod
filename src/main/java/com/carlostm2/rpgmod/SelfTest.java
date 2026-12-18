@@ -1258,7 +1258,11 @@ public final class SelfTest {
 			boolean shrine = pi != null && com.carlostm2.rpgmod.world.PlanElementaire.shrine(pe, pi.getX(), pi.getZ(), level.getRandom());
 			RpgMod.LOGGER.info("SELFTEST plan élémentaire : chargé {}, île {} ({}), sanctuaire {}, sol {}", pe != null, pi,
 					pi == null ? "" : pe.getBiome(pi).unwrapKey().map(k -> k.identifier().toString()).orElse("?"), shrine, floor);
-			if (pe == null || pi == null) error("plan élémentaire", new IllegalStateException());
+			int pf = com.carlostm2.rpgmod.mob.Bestiary.pool("plan_feu").size(), pw = com.carlostm2.rpgmod.mob.Bestiary.pool("plan_eau").size(),
+					pt = com.carlostm2.rpgmod.mob.Bestiary.pool("plan_terre").size(), pa = com.carlostm2.rpgmod.mob.Bestiary.pool("plan_air").size();
+			RpgMod.LOGGER.info("SELFTEST plan élémentaire : monstres feu {} eau {} terre {} air {}, zone au centre {}", pf, pw, pt, pa,
+					pi == null ? "" : com.carlostm2.rpgmod.world.PlanElementaire.zoneOf(pe, pi));
+			if (pe == null || pi == null || pf * pw * pt * pa == 0) error("plan élémentaire", new IllegalStateException());
 			int beasts = 0;
 			for (var et : com.carlostm2.rpgmod.mob.Bestiary.all().values()) {
 				var m = et.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
