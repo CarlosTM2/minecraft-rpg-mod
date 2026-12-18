@@ -210,7 +210,7 @@ public final class RpgItems {
 			case FAUCHEUR -> new ItemStack[]{create(WeaponKind.FAUX, 1, ItemRarity.COMMUN, null)};
 			case INVOCATEUR -> new ItemStack[]{create(WeaponKind.ORBE, 1, ItemRarity.COMMUN, null)};
 			case MECANICIEN -> new ItemStack[]{create(WeaponKind.PISTOLET, 1, ItemRarity.COMMUN, null), create(WeaponKind.CLE_MARTEAU, 1, ItemRarity.COMMUN, null)};
-			case SANS_CLASSE -> new ItemStack[]{create(WeaponKind.EPEE, 1, ItemRarity.COMMUN, null), create(WeaponKind.BATON_DE_MAGE, 1, ItemRarity.COMMUN, null)};
+			case SANS_CLASSE -> new ItemStack[]{create(WeaponKind.EPEE, 1, ItemRarity.COMMUN, null), create(WeaponKind.BATON_MAGE, 1, ItemRarity.COMMUN, null)};
 		};
 	}
 }
