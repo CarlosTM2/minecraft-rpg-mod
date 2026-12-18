@@ -43,7 +43,8 @@ public final class Growth {
 
 	public enum Plot {
 		PUITS("un puits", 64), ETAL("un étal de marché", 64), ATELIER("un atelier", 64),
-		CHAMP("un champ", 76), ENCLOS("un enclos", 76), SCIERIE("une scierie", 88), MINE("une mine", 88);
+		CHAMP("un champ", 76), ENCLOS("un enclos", 76), SCIERIE("une scierie", 88), MINE("une mine", 88),
+		TAVERNE("une taverne", 64), BIBLIOTHEQUE("une bibliothèque", 76);
 
 		final String label;
 		final int radius;
@@ -55,8 +56,8 @@ public final class Growth {
 	}
 
 	/** Ordre de croissance ; les trois premières parcelles sont bâties avec le faubourg. */
-	static final Plot[] ORDER = {Plot.PUITS, Plot.ATELIER, Plot.CHAMP, Plot.ETAL, Plot.ENCLOS, Plot.SCIERIE, Plot.CHAMP, Plot.MINE,
-			Plot.ATELIER, Plot.ENCLOS, Plot.ETAL, Plot.CHAMP};
+	static final Plot[] ORDER = {Plot.PUITS, Plot.ATELIER, Plot.CHAMP, Plot.ETAL, Plot.TAVERNE, Plot.ENCLOS, Plot.SCIERIE, Plot.CHAMP,
+			Plot.MINE, Plot.BIBLIOTHEQUE, Plot.ATELIER, Plot.ENCLOS, Plot.ETAL, Plot.CHAMP};
 	static final String[] ZONE = {"Le Cœur", "Les Champs", "Les Confins"};
 
 	public static void init() {
@@ -325,6 +326,8 @@ public final class Growth {
 			case ENCLOS -> pen();
 			case SCIERIE -> sawmill();
 			case MINE -> mine();
+			case TAVERNE -> tavern();
+			case BIBLIOTHEQUE -> library();
 		}
 		path();
 		return true;
@@ -393,9 +396,10 @@ public final class Growth {
 		}
 	}
 
-	private void worker(int x, int z, net.minecraft.resources.ResourceKey<net.minecraft.world.entity.npc.villager.VillagerProfession> prof, String job) {
+	private net.minecraft.world.entity.npc.villager.Villager worker(int x, int z,
+			net.minecraft.resources.ResourceKey<net.minecraft.world.entity.npc.villager.VillagerProfession> prof, String job) {
 		var v = EntityTypes.VILLAGER.create(l, EntitySpawnReason.STRUCTURE);
-		if (v == null) return;
+		if (v == null) return null;
 		v.setPos(cx + x + 0.5, y, cz + z + 0.5);
 		v.setVillagerData(v.getVillagerData().withProfession(l.registryAccess(), prof));
 		v.setNoAi(true);
@@ -412,6 +416,69 @@ public final class Growth {
 			v.addTag(Upgrades.KINGDOM_TAG + k.id);
 		}
 		l.addFreshEntity(v);
+		return v;
+	}
+
+	/** Taverne : salle couverte, comptoir, tonneaux, tables ; l'aubergiste (bâtiment) et un conteur qui donne des quêtes. */
+	private void tavern() {
+		for (int a = -4; a <= 4; a++)
+			for (int b = -3; b <= 3; b++) {
+				set(a, -1, b, s.floor());
+				boolean edge = Math.abs(a) == 4 || Math.abs(b) == 3;
+				for (int yy = 0; yy <= 3; yy++)
+					if (edge && !(b == -3 && Math.abs(a) <= 1 && yy <= 1) && !(Math.abs(b) == 3 && yy == 2 && Math.abs(a) == 2))
+						set(a, yy, b, (Math.abs(a) == 4 && Math.abs(b) == 3) ? log("y") : s.daub());
+				set(a, 4, b, s.planks());
+			}
+		for (int a = -5; a <= 5; a++) {
+			set(a, 4, -4, stair(s.roofStairs(), Direction.SOUTH, false));
+			set(a, 4, 4, stair(s.roofStairs(), Direction.NORTH, false));
+			set(a, 5, -3, stair(s.roofStairs(), Direction.SOUTH, false));
+			set(a, 5, 3, stair(s.roofStairs(), Direction.NORTH, false));
+			for (int b = -2; b <= 2; b++) set(a, 5, b, s.planks());
+		}
+		for (int a = -3; a <= -1; a++) set(a, 0, 2, Interiors.prop(Blocks.SPRUCE_SLAB.defaultBlockState(), "type", "top"));
+		set(-3, 0, 1, Blocks.BARREL);
+		set(-3, 1, 2, Blocks.BARREL);
+		set(3, 0, 2, Blocks.BARREL);
+		for (int a : new int[]{1, 3}) {
+			set(a, 0, -1, s.fence());
+			set(a, 1, -1, Interiors.prop(Blocks.SPRUCE_PRESSURE_PLATE.defaultBlockState(), "powered", "false"));
+		}
+		set(0, 3, 0, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
+		set(2, 0, 2, Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.LIT, false));
+		worker(-2, 1, net.minecraft.world.entity.npc.villager.VillagerProfession.BUTCHER, "tavernier");
+		Plot keep = building;
+		building = null;
+		var teller = worker(2, 0, net.minecraft.world.entity.npc.villager.VillagerProfession.CARTOGRAPHER, "conteur");
+		building = keep;
+		if (teller != null) teller.addTag(com.carlostm2.rpgmod.quest.QuestGivers.TAG);
+	}
+
+	/** Bibliothèque : rayonnages, table d'enchantement, pupitre ; un bibliothécaire. */
+	private void library() {
+		for (int a = -4; a <= 4; a++)
+			for (int b = -4; b <= 4; b++) {
+				set(a, -1, b, s.floor());
+				boolean edge = Math.abs(a) == 4 || Math.abs(b) == 4;
+				for (int yy = 0; yy <= 4; yy++)
+					if (edge && !(b == -4 && a == 0 && yy <= 1)) set(a, yy, b, yy == 2 && !(Math.abs(a) == 4 && Math.abs(b) == 4) && (a == 0 || b == 0)
+							? Blocks.GLASS_PANE.defaultBlockState() : (Math.abs(a) == 4 && Math.abs(b) == 4) ? log("y") : s.daub());
+				set(a, 5, b, s.planks());
+			}
+		for (int a = -3; a <= 3; a++)
+			for (int yy = 0; yy <= 2; yy++) {
+				set(a, yy, 3, Blocks.BOOKSHELF);
+				if (Math.abs(a) >= 2) set(a, yy, -3, Blocks.BOOKSHELF);
+			}
+		for (int b = -2; b <= 2; b++) for (int yy = 0; yy <= 1; yy++) {
+			set(-3, yy, b, Blocks.BOOKSHELF);
+			set(3, yy, b, Blocks.BOOKSHELF);
+		}
+		set(0, 0, 0, Blocks.ENCHANTING_TABLE);
+		set(1, 0, 2, Blocks.LECTERN);
+		set(0, 4, 0, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
+		worker(-1, 1, net.minecraft.world.entity.npc.villager.VillagerProfession.LIBRARIAN, "bibliothécaire");
 	}
 
 	String name() {

@@ -67,6 +67,8 @@ public final class Upgrades {
 			case ENCLOS -> three ? List.of(new Cost(Items.LEAD, 4), new Cost(Items.HAY_BLOCK, 16)) : List.of(new Cost(Items.OAK_FENCE, 32));
 			case SCIERIE -> three ? List.of(new Cost(Items.OAK_LOG, 64), new Cost(Items.IRON_AXE, 1)) : List.of(new Cost(Items.OAK_LOG, 64));
 			case MINE -> three ? List.of(new Cost(Items.RAIL, 32), new Cost(Items.IRON_PICKAXE, 1)) : List.of(new Cost(Items.TORCH, 64));
+			case TAVERNE -> three ? List.of(new Cost(Items.BARREL, 16), new Cost(Items.HONEY_BOTTLE, 16)) : List.of(new Cost(Items.BARREL, 8));
+			case BIBLIOTHEQUE -> three ? List.of(new Cost(Items.BOOKSHELF, 32), new Cost(Items.LAPIS_LAZULI, 32)) : List.of(new Cost(Items.BOOK, 32));
 		};
 	}
 
@@ -81,6 +83,9 @@ public final class Upgrades {
 			case SCIERIE -> List.of(new ItemStack(Items.OAK_PLANKS, 32 * lvl));
 			case MINE -> lvl >= 3 ? List.of(new ItemStack(Items.COAL, 8 * lvl), new ItemStack(Items.IRON_INGOT, 2 * lvl), new ItemStack(Items.DIAMOND, 2))
 					: List.of(new ItemStack(Items.COAL, 8 * lvl), new ItemStack(Items.IRON_INGOT, 2 * lvl));
+			case TAVERNE -> List.of(new ItemStack(Items.COOKED_MUTTON, 8 * lvl), new ItemStack(Items.HONEY_BOTTLE, 2 * lvl));
+			case BIBLIOTHEQUE -> lvl >= 3 ? List.of(new ItemStack(Items.LAPIS_LAZULI, 8 * lvl), new ItemStack(Items.EXPERIENCE_BOTTLE, 4 * lvl),
+					new ItemStack(Items.BOOK, 4)) : List.of(new ItemStack(Items.LAPIS_LAZULI, 8 * lvl), new ItemStack(Items.EXPERIENCE_BOTTLE, 4 * lvl));
 		};
 	}
 
