@@ -458,7 +458,10 @@ public final class ClientSelfTest {
 					mc.gui.setScreen(null);
 					mc.options.setCameraType(CameraType.FIRST_PERSON);
 					server(mc, sp -> {
-						com.carlostm2.rpgmod.world.PlanElementaire.enter(sp);
+						// Directement sur une île (le joueur sort tout juste d'un donjon).
+						var pe0 = sp.level().getServer().getLevel(com.carlostm2.rpgmod.world.PlanElementaire.DIM);
+						var isl = pe0 == null ? null : com.carlostm2.rpgmod.world.Archipel.islandForTest(pe0);
+						if (isl != null) com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(sp, pe0, isl.getX() + 0.5, isl.getY(), isl.getZ() + 0.5);
 						sp.setYRot(35f);
 						sp.setXRot(12f);
 						RpgMod.LOGGER.info("CLIENTTEST plan élémentaire : {} en {}", sp.level().dimension().identifier(), sp.blockPosition());
