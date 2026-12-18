@@ -1027,5 +1027,12 @@
   "entity.rpgmod.druide_corrompu": "Druide corrompu",
   "entity.rpgmod.djinn_des_vents": "Djinn des vents",
   "entity.rpgmod.harpie_celeste": "Harpie céleste",
-  "entity.rpgmod.avatar_elementaire": "Avatar élémentaire"
+  "entity.rpgmod.avatar_elementaire": "Avatar élémentaire",
+  "entity.rpgmod.molosse_d_ombre": "Molosse d'ombre",
+  "entity.rpgmod.assassin_crepusculaire": "Assassin crépusculaire",
+  "entity.rpgmod.ame_dechiree": "Âme déchirée",
+  "entity.rpgmod.noye_des_marais": "Noyé des marais",
+  "entity.rpgmod.chevalier_cendreux": "Chevalier cendreux",
+  "entity.rpgmod.pretre_du_crepuscule": "Prêtre du crépuscule",
+  "item.rpgmod.cle_du_crepuscule": "Clé du crépuscule"
 }

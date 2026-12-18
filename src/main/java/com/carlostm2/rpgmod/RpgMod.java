@@ -35,6 +35,7 @@ public class RpgMod implements ModInitializer {
 		com.carlostm2.rpgmod.rpg.SansClasse.init();
 		com.carlostm2.rpgmod.world.UtilityBlocks.init();
 		com.carlostm2.rpgmod.world.PlanElementaire.init();
+		com.carlostm2.rpgmod.world.RoyaumeOmbres.init();
 		com.carlostm2.rpgmod.item.Consumables.init();
 		com.carlostm2.rpgmod.item.Pets.init();
 		com.carlostm2.rpgmod.rpg.Talents.init();

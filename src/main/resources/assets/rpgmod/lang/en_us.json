@@ -1027,5 +1027,12 @@
   "entity.rpgmod.druide_corrompu": "Corrupted druid",
   "entity.rpgmod.djinn_des_vents": "Wind djinn",
   "entity.rpgmod.harpie_celeste": "Celestial harpy",
-  "entity.rpgmod.avatar_elementaire": "Elemental avatar"
+  "entity.rpgmod.avatar_elementaire": "Elemental avatar",
+  "entity.rpgmod.molosse_d_ombre": "Shadow hound",
+  "entity.rpgmod.assassin_crepusculaire": "Twilight assassin",
+  "entity.rpgmod.ame_dechiree": "Torn soul",
+  "entity.rpgmod.noye_des_marais": "Marsh drowned",
+  "entity.rpgmod.chevalier_cendreux": "Ashen knight",
+  "entity.rpgmod.pretre_du_crepuscule": "Twilight priest",
+  "item.rpgmod.cle_du_crepuscule": "Twilight key"
 }

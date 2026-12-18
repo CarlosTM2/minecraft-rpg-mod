@@ -1,0 +1,16 @@
+{
+  "type": "rpgmod:royaume_des_ombres",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "rpgmod:royaume_des_ombres",
+    "biome_source": {
+      "type": "minecraft:checkerboard",
+      "biomes": [
+        "rpgmod:foret_d_ebene",
+        "rpgmod:marais_des_ames",
+        "rpgmod:plaines_de_cendres"
+      ],
+      "scale": 3
+    }
+  }
+}

@@ -153,6 +153,8 @@ public final class Shop {
 				p -> com.carlostm2.rpgmod.card.Cards.pack(true), (p, r) -> com.carlostm2.rpgmod.card.Cards.pack(true)));
 		OFFERS.add(new Offer("boussole_celeste", "Boussole céleste", "Réutilisable. Ouvre le chemin de l'Archipel céleste (niveau " + com.carlostm2.rpgmod.world.Archipel.MIN_LEVEL + ").",
 				p -> 20000, p -> new ItemStack(com.carlostm2.rpgmod.world.Archipel.BOUSSOLE), (p, r) -> new ItemStack(com.carlostm2.rpgmod.world.Archipel.BOUSSOLE)));
+		OFFERS.add(new Offer("cle_du_crepuscule", "Clé du crépuscule", "Ouvre le Royaume des Ombres (niveau 150) : forêt d'ébène, marais des âmes, plaines de cendres, monstres 150 à 185.",
+				p -> 300000, p -> new ItemStack(com.carlostm2.rpgmod.world.RoyaumeOmbres.CLE), (p, r) -> new ItemStack(com.carlostm2.rpgmod.world.RoyaumeOmbres.CLE)));
 		OFFERS.add(new Offer("orbe_elementaire", "Orbe élémentaire", "Ouvre le passage vers le Plan élémentaire (niveau 100) : îles du feu, de la glace, de la terre et du ciel, monstres 100 à 150.",
 				p -> 120000, p -> new ItemStack(com.carlostm2.rpgmod.world.PlanElementaire.ORBE), (p, r) -> new ItemStack(com.carlostm2.rpgmod.world.PlanElementaire.ORBE)));
 		OFFERS.add(new Offer("pierre_element", "Pierre de réharmonisation", "Efface ton élément pour en choisir un autre.",

@@ -454,7 +454,7 @@ public final class ClientSelfTest {
 				if (t >= d0 && t < d0 + DUNGEON_SHOTS.length * 260) dungeonStep(mc, t - d0);
 				int pe = d0 + DUNGEON_SHOTS.length * 260 + 5;
 				// Le Plan élémentaire : on y entre, on laisse les îles se générer, puis une vue.
-				if (t >= pe && t < pe + 180 && mc.gui.screen() == null) mc.gui.setScreen(new HoldScreen());
+				if (t >= pe && t < pe + 335 && mc.gui.screen() == null) mc.gui.setScreen(new HoldScreen());
 				if (t == pe) {
 					mc.options.setCameraType(CameraType.FIRST_PERSON);
 					server(mc, sp -> {
@@ -496,7 +496,17 @@ public final class ClientSelfTest {
 				});
 				if (t == pe + 172) com.carlostm2.rpgmod.client.hud.Toasts.clear();
 				if (t == pe + 175) shot(mc, "17b_monstres_du_plan");
-				int rEnd = pe + 185;
+				if (t == pe + 180) server(mc, sp -> {
+					var ro = sp.level().getServer().getLevel(com.carlostm2.rpgmod.world.RoyaumeOmbres.DIM);
+					var isl = ro == null ? null : com.carlostm2.rpgmod.world.Archipel.islandForTest(ro);
+					if (isl != null) com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(sp, ro, isl.getX() + 0.5, isl.getY() + 6, isl.getZ() + 0.5);
+					sp.setYRot(200f);
+					sp.setXRot(15f);
+					RpgMod.LOGGER.info("CLIENTTEST royaume des ombres : {} en {}", sp.level().dimension().identifier(), sp.blockPosition());
+				});
+				if (t == pe + 325) com.carlostm2.rpgmod.client.hud.Toasts.clear();
+				if (t == pe + 330) shot(mc, "17c_royaume_des_ombres");
+				int rEnd = pe + 340;
 				if (t == rEnd) {
 					RpgMod.LOGGER.info("CLIENTTEST classe reçue : {}", RpgAttachments.get(mc.player).rpgClass());
 					RpgMod.LOGGER.info("CLIENTTEST FIN OK");

@@ -1263,6 +1263,15 @@ public final class SelfTest {
 			RpgMod.LOGGER.info("SELFTEST plan élémentaire : monstres feu {} eau {} terre {} air {}, zone au centre {}", pf, pw, pt, pa,
 					pi == null ? "" : com.carlostm2.rpgmod.world.PlanElementaire.zoneOf(pe, pi));
 			if (pe == null || pi == null || pf * pw * pt * pa == 0) error("plan élémentaire", new IllegalStateException());
+			var ro = level.getServer().getLevel(com.carlostm2.rpgmod.world.RoyaumeOmbres.DIM);
+			BlockPos ri = ro == null ? null : com.carlostm2.rpgmod.world.Archipel.islandForTest(ro);
+			String rfloor = ri == null ? "" : ro.getBlockState(ri.below()).getBlock().toString();
+			boolean altar = ri != null && com.carlostm2.rpgmod.world.RoyaumeOmbres.shrine(ro, ri.getX(), ri.getZ(), level.getRandom());
+			int of = com.carlostm2.rpgmod.mob.Bestiary.pool("ombres_foret").size() * com.carlostm2.rpgmod.mob.Bestiary.pool("ombres_marais").size()
+					* com.carlostm2.rpgmod.mob.Bestiary.pool("ombres_cendres").size();
+			RpgMod.LOGGER.info("SELFTEST royaume des ombres : chargé {}, sol {} en {} ({}), autel {}, monstres {}", ro != null, rfloor, ri,
+					ri == null ? "" : com.carlostm2.rpgmod.world.RoyaumeOmbres.zoneOf(ro, ri), altar, of);
+			if (ro == null || ri == null || of == 0) error("royaume des ombres", new IllegalStateException());
 			int beasts = 0;
 			for (var et : com.carlostm2.rpgmod.mob.Bestiary.all().values()) {
 				var m = et.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);

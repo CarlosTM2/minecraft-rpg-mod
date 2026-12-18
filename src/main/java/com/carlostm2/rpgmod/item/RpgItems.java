@@ -106,6 +106,7 @@ public final class RpgItems {
 			for (Item m : LootBags.items()) out.accept(new ItemStack(m));
 			out.accept(new ItemStack(com.carlostm2.rpgmod.world.Archipel.BOUSSOLE));
 			out.accept(new ItemStack(com.carlostm2.rpgmod.world.PlanElementaire.ORBE));
+			out.accept(new ItemStack(com.carlostm2.rpgmod.world.RoyaumeOmbres.CLE));
 			for (Item c : Curios.ALL) out.accept(new ItemStack(c));
 			for (var rel : Relics.Relic.values()) out.accept(Relics.create(rel));
 			out.accept(com.carlostm2.rpgmod.card.Cards.pack(false));
