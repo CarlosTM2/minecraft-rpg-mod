@@ -170,7 +170,9 @@ public final class ClientSelfTest {
 					java.util.List.of(new com.carlostm2.rpgmod.net.UiPayload.Option("Épée", "", "Guerrier : sorts et ultime de cette classe"),
 							new com.carlostm2.rpgmod.net.UiPayload.Option("Katana", "", "Guerrier : sorts et ultime de cette classe"))), true);
 			case 11 -> shot(mc, "02_dialogue_et_notifications");
-			case 12 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.PERSONNAGE));
+			case 13 -> mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+			case 15 -> shot(mc, "02b_inventaire_menus");
+			case 16 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.PERSONNAGE));
 			case 18 -> shot(mc, "02_menu_personnage");
 			case 19 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.SORTS));
 			case 25 -> shot(mc, "03_menu_sorts");
