@@ -996,5 +996,22 @@
   "block.rpgmod.pierre_de_voyage": "Waystone",
   "block.rpgmod.coffre_de_guilde": "Guild chest",
   "item.rpgmod.parchemin_de_retour": "Scroll of return",
-  "item.rpgmod.parchemin_de_groupe": "Party scroll"
+  "item.rpgmod.parchemin_de_groupe": "Party scroll",
+  "block.rpgmod.minerai_de_glacite": "Glacite ore",
+  "block.rpgmod.minerai_de_titanite": "Titanite ore",
+  "block.rpgmod.minerai_de_spectrite": "Spectrite ore",
+  "block.rpgmod.minerai_de_fulgurite": "Fulgurite ore",
+  "block.rpgmod.minerai_d_ascendium": "Ascendium ore",
+  "item.rpgmod.mat_glacite_brute": "Raw glacite",
+  "item.rpgmod.mat_titanite_brute": "Raw titanite",
+  "item.rpgmod.mat_spectrite": "Spectrite",
+  "item.rpgmod.mat_fulgurite": "Fulgurite",
+  "item.rpgmod.mat_ascendium": "Ascendium",
+  "block.rpgmod.marbre_blanc": "White marble",
+  "block.rpgmod.marbre_noir": "Black marble",
+  "block.rpgmod.pierre_royale": "Royal stone",
+  "block.rpgmod.brique_royale": "Royal bricks",
+  "block.rpgmod.pilier_royal": "Royal pillar",
+  "block.rpgmod.dalle_doree": "Gilded tile",
+  "block.rpgmod.autel_des_runes": "Rune altar"
 }

@@ -996,5 +996,22 @@
   "block.rpgmod.pierre_de_voyage": "Pierre de voyage",
   "block.rpgmod.coffre_de_guilde": "Coffre de guilde",
   "item.rpgmod.parchemin_de_retour": "Parchemin de retour",
-  "item.rpgmod.parchemin_de_groupe": "Parchemin de groupe"
+  "item.rpgmod.parchemin_de_groupe": "Parchemin de groupe",
+  "block.rpgmod.minerai_de_glacite": "Minerai de glacite",
+  "block.rpgmod.minerai_de_titanite": "Minerai de titanite",
+  "block.rpgmod.minerai_de_spectrite": "Minerai de spectrite",
+  "block.rpgmod.minerai_de_fulgurite": "Minerai de fulgurite",
+  "block.rpgmod.minerai_d_ascendium": "Minerai d'ascendium",
+  "item.rpgmod.mat_glacite_brute": "Glacite brute",
+  "item.rpgmod.mat_titanite_brute": "Titanite brute",
+  "item.rpgmod.mat_spectrite": "Spectrite",
+  "item.rpgmod.mat_fulgurite": "Fulgurite",
+  "item.rpgmod.mat_ascendium": "Ascendium",
+  "block.rpgmod.marbre_blanc": "Marbre blanc",
+  "block.rpgmod.marbre_noir": "Marbre noir",
+  "block.rpgmod.pierre_royale": "Pierre royale",
+  "block.rpgmod.brique_royale": "Brique royale",
+  "block.rpgmod.pilier_royal": "Pilier royal",
+  "block.rpgmod.dalle_doree": "Dalle dorée",
+  "block.rpgmod.autel_des_runes": "Autel des runes"
 }

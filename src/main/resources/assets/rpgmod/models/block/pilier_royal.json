@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "rpgmod:block/pilier_royal_dessus",
+    "side": "rpgmod:block/pilier_royal"
+  }
+}

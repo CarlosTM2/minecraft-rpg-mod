@@ -6,6 +6,11 @@
     "rpgmod:minerai_de_pyrolithe",
     "rpgmod:minerai_de_sanguinite",
     "rpgmod:minerai_de_neantite",
-    "rpgmod:minerai_d_etherium"
+    "rpgmod:minerai_d_etherium",
+    "rpgmod:minerai_de_glacite",
+    "rpgmod:minerai_de_titanite",
+    "rpgmod:minerai_de_spectrite",
+    "rpgmod:minerai_de_fulgurite",
+    "rpgmod:minerai_d_ascendium"
   ]
 }

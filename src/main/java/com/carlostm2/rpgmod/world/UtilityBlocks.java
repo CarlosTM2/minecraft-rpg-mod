@@ -35,7 +35,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * capitale déjà visitée) et coffre de guilde.
  */
 public final class UtilityBlocks {
-	public static Block ETABLI, PIERRE, COFFRE;
+	public static Block ETABLI, PIERRE, COFFRE, AUTEL;
 	/** Côté client : ouvre l'onglet Métiers du menu (branché par le client). */
 	public static Runnable OPEN_CRAFT;
 	/** Capitales découvertes (passé à moins de 60 blocs de leur centre). */
@@ -94,6 +94,11 @@ public final class UtilityBlocks {
 					return true;
 				}, false),
 				BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.WOOD).noOcclusion(), true);
+		AUTEL = RpgBlocks.block("autel_des_runes", p -> new Shaped(p, Block.box(1, 0, 1, 15, 12, 15), (sp, pos) -> {
+					altarMenu(sp);
+					return true;
+				}, false),
+				BlockBehaviour.Properties.of().strength(5f, 9f).sound(SoundType.DEEPSLATE_BRICKS).lightLevel(s -> 9).noOcclusion(), true);
 		// Découverte des capitales : la pierre de voyage ne mène que là où l'on est déjà allé.
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
 			if (s.getTickCount() % 100 != 0) return;
@@ -118,9 +123,90 @@ public final class UtilityBlocks {
 							travel(ctx.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "ville"));
 							return 1;
 						}))));
+		net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((d, reg, env) -> d.register(
+				net.minecraft.commands.Commands.literal("autel").then(net.minecraft.commands.Commands
+						.argument("gravure", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx -> {
+							engrave(ctx.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "gravure"));
+							return 1;
+						}))));
 	}
 
 	public static final int TRAVEL_COST = 50;
+
+	/** Gravures de l'autel : ingrédients (matériaux) → rune. */
+	private record Engraving(String id, String label, com.carlostm2.rpgmod.item.Material out, java.util.Map<com.carlostm2.rpgmod.item.Material, Integer> in) {
+	}
+
+	private static final List<Engraving> ENGRAVINGS = List.of(
+			new Engraving("forgemagie", "Rune de forgemagie", com.carlostm2.rpgmod.item.Material.RUNE_DE_FORGEMAGIE,
+					java.util.Map.of(com.carlostm2.rpgmod.item.Material.ECLAT_RUNIQUE, 4)),
+			new Engraving("purification", "Rune de purification", com.carlostm2.rpgmod.item.Material.RUNE_DE_PURIFICATION,
+					java.util.Map.of(com.carlostm2.rpgmod.item.Material.RUNE_DE_FORGEMAGIE, 2, com.carlostm2.rpgmod.item.Material.FRAGMENT_D_AME, 4)),
+			new Engraving("exotique", "Rune exotique", com.carlostm2.rpgmod.item.Material.RUNE_EXOTIQUE,
+					java.util.Map.of(com.carlostm2.rpgmod.item.Material.RUNE_DE_FORGEMAGIE, 3, com.carlostm2.rpgmod.item.Material.RUNE_ANTIQUE, 1)));
+
+	private static int count(ServerPlayer p, net.minecraft.world.item.Item it) {
+		int n = 0;
+		var inv = p.getInventory();
+		for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(it)) n += inv.getItem(i).getCount();
+		return n;
+	}
+
+	private static void take(ServerPlayer p, net.minecraft.world.item.Item it, int n) {
+		var inv = p.getInventory();
+		for (int i = 0; i < inv.getContainerSize() && n > 0; i++) {
+			var st = inv.getItem(i);
+			if (!st.is(it)) continue;
+			int k = Math.min(n, st.getCount());
+			st.shrink(k);
+			n -= k;
+		}
+	}
+
+	private static String recipe(Engraving e) {
+		StringBuilder sb = new StringBuilder();
+		e.in().forEach((m, n) -> sb.append(sb.length() > 0 ? " + " : "").append(n).append(" ").append(m.displayName));
+		return sb.toString();
+	}
+
+	private static void altarMenu(ServerPlayer p) {
+		List<UiPayload.Option> o = new ArrayList<>();
+		for (Engraving e : ENGRAVINGS) {
+			boolean ok = e.in().entrySet().stream().allMatch(x -> count(p, com.carlostm2.rpgmod.item.Materials.item(x.getKey())) >= x.getValue());
+			o.add(new UiPayload.Option((ok ? "✦ " : "✗ ") + e.label(), "/autel " + e.id(), recipe(e)));
+		}
+		if (com.carlostm2.rpgmod.rpg.Myriade.is(p)) o.add(new UiPayload.Option("✦ Runes de Shinra Tengen", "/rpg myriade runes", "Changer l'élément d'une forme"));
+		o.add(new UiPayload.Option("Fermer", "", ""));
+		Ui.dialog(p, Component.literal("Autel des runes\n").withStyle(ChatFormatting.LIGHT_PURPLE)
+				.append(Component.literal("Grave des runes à partir de tes matériaux. Survole un choix pour voir la recette.").withStyle(ChatFormatting.GRAY)), o);
+	}
+
+	private static boolean near(ServerPlayer p, Block b) {
+		BlockPos at = p.blockPosition();
+		for (BlockPos q : BlockPos.betweenClosed(at.offset(-5, -2, -5), at.offset(5, 2, 5)))
+			if (p.level().getBlockState(q).is(b)) return true;
+		return false;
+	}
+
+	private static void engrave(ServerPlayer p, String id) {
+		Engraving e = ENGRAVINGS.stream().filter(x -> x.id().equals(id)).findFirst().orElse(null);
+		if (e == null) return;
+		if (!near(p, AUTEL)) {
+			p.sendOverlayMessage(Component.literal("Approche-toi d'un autel des runes.").withStyle(ChatFormatting.RED));
+			return;
+		}
+		for (var x : e.in().entrySet())
+			if (count(p, com.carlostm2.rpgmod.item.Materials.item(x.getKey())) < x.getValue()) {
+				p.sendOverlayMessage(Component.literal("Il manque : " + recipe(e)).withStyle(ChatFormatting.RED));
+				return;
+			}
+		e.in().forEach((m, n) -> take(p, com.carlostm2.rpgmod.item.Materials.item(m), n));
+		var out = new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Materials.item(e.out()));
+		if (!p.getInventory().add(out)) p.spawnAtLocation((ServerLevel) p.level(), out);
+		p.level().playSound(null, p.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1f, 1f);
+		((ServerLevel) p.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.ENCHANT, p.getX(), p.getY() + 1.5, p.getZ(), 40, 0.6, 0.6, 0.6, 0.5);
+		Ui.say(p, Component.literal("Gravé : " + e.label() + ".").withStyle(ChatFormatting.LIGHT_PURPLE));
+	}
 
 	private static void travelMenu(ServerPlayer p) {
 		List<UiPayload.Option> o = new ArrayList<>();

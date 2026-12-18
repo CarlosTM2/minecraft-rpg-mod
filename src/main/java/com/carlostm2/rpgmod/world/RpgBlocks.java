@@ -96,6 +96,15 @@ public final class RpgBlocks {
 		ore("minerai_de_sanguinite", Material.SANGUINITE, 82, 42, SoundType.SOUL_SOIL, 4f, 4);
 		ore("minerai_de_neantite", Material.NEANTITE_BRUTE, 92, 50, SoundType.STONE, 5f, 0);
 		ore("minerai_d_etherium", Material.ETHERIUM, 100, 60, SoundType.AMETHYST, 5.5f, 10);
+		ore("minerai_de_glacite", Material.GLACITE_BRUTE, 95, 55, SoundType.DEEPSLATE, 5f, 4);
+		ore("minerai_de_titanite", Material.TITANITE_BRUTE, 100, 70, SoundType.DEEPSLATE, 6f, 0);
+		ore("minerai_de_spectrite", Material.SPECTRITE, 100, 80, SoundType.AMETHYST, 5.5f, 7);
+		ore("minerai_de_fulgurite", Material.FULGURITE, 100, 90, SoundType.STONE, 5.5f, 9);
+		ore("minerai_d_ascendium", Material.ASCENDIUM, 100, 110, SoundType.AMETHYST, 6.5f, 12);
+		// Blocs de construction royaux (marbre, pierre et dalles dorées).
+		for (String id : new String[]{"marbre_blanc", "marbre_noir", "pierre_royale", "brique_royale", "dalle_doree"})
+			block(id, Block::new, BlockBehaviour.Properties.of().strength(2f, 6f).requiresCorrectToolForDrops().sound(SoundType.STONE), true);
+		block("pilier_royal", RotatedPillarBlock::new, BlockBehaviour.Properties.of().strength(2f, 6f).requiresCorrectToolForDrops().sound(SoundType.STONE), true);
 
 		block("lanterne_de_mineur", LanternShape::new, BlockBehaviour.Properties.of().strength(1f).lightLevel(s -> 15).sound(SoundType.LANTERN).noOcclusion(), true);
 		LANTERNE = BLOCK_ITEMS.get(BLOCK_ITEMS.size() - 1);
@@ -115,6 +124,12 @@ public final class RpgBlocks {
 		addFeature(BiomeSelectors.foundInTheNether(), GenerationStep.Decoration.UNDERGROUND_ORES, "sanguinite");
 		addFeature(BiomeSelectors.foundInTheEnd(), GenerationStep.Decoration.UNDERGROUND_ORES, "neantite");
 		addFeature(BiomeSelectors.foundInTheEnd(), GenerationStep.Decoration.UNDERGROUND_ORES, "etherium");
+		addFeature(BiomeSelectors.includeByKey(Biomes.SNOWY_PLAINS, Biomes.ICE_SPIKES, Biomes.SNOWY_TAIGA, Biomes.SNOWY_SLOPES, Biomes.FROZEN_PEAKS, Biomes.GROVE,
+				Biomes.JAGGED_PEAKS), GenerationStep.Decoration.UNDERGROUND_ORES, "glacite");
+		addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES, "titanite");
+		addFeature(BiomeSelectors.foundInTheEnd(), GenerationStep.Decoration.UNDERGROUND_ORES, "spectrite");
+		addFeature(BiomeSelectors.includeByKey(Biomes.JAGGED_PEAKS, Biomes.STONY_PEAKS, Biomes.FROZEN_PEAKS, Biomes.WINDSWEPT_HILLS), GenerationStep.Decoration.UNDERGROUND_ORES, "fulgurite");
+		addFeature(BiomeSelectors.foundInTheEnd(), GenerationStep.Decoration.UNDERGROUND_ORES, "ascendium");
 		addFeature(BiomeSelectors.includeByKey(Biomes.BIRCH_FOREST, Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.PLAINS, Biomes.MEADOW, Biomes.FOREST,
 				Biomes.FLOWER_FOREST), GenerationStep.Decoration.VEGETAL_DECORATION, "arbres_argent");
 		addFeature(BiomeSelectors.includeByKey(Biomes.DARK_FOREST, Biomes.SWAMP, Biomes.MANGROVE_SWAMP, Biomes.PALE_GARDEN),

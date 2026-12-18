@@ -292,6 +292,18 @@ public final class ClientSelfTest {
 									: net.minecraft.world.level.block.Blocks.DEEPSLATE_TILES.defaultBlockState());
 							for (int y = 0; y < 4; y++) l.setBlockAndUpdate(base.offset(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
 						}
+					// Sol en damier de marbre, mur du fond en blocs royaux et nouveaux minerais.
+					java.util.function.Function<String, net.minecraft.world.level.block.state.BlockState> B = id ->
+							net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(RpgMod.id(id)).defaultBlockState();
+					for (int x = -5; x <= 5; x++)
+						for (int z = -2; z <= 7; z++) l.setBlockAndUpdate(base.offset(x, -1, z), B.apply((x + z) % 2 == 0 ? "marbre_blanc" : "marbre_noir"));
+					String[] wall = {"pilier_royal", "brique_royale", "minerai_de_glacite", "pierre_royale", "minerai_de_titanite", "dalle_doree",
+							"minerai_de_spectrite", "pierre_royale", "minerai_de_fulgurite", "brique_royale", "pilier_royal"};
+					for (int x = -5; x <= 5; x++)
+						for (int y = 0; y < 3; y++)
+							l.setBlockAndUpdate(base.offset(-x, y, 7), B.apply(y == 1 || wall[x + 5].equals("pilier_royal") ? wall[x + 5] : (y == 2 ? "dalle_doree" : "brique_royale")));
+					l.setBlockAndUpdate(base.offset(0, 2, 7), B.apply("minerai_d_ascendium"));
+					l.setBlockAndUpdate(base.offset(-4, 0, 4), com.carlostm2.rpgmod.world.UtilityBlocks.AUTEL.defaultBlockState());
 					l.setBlockAndUpdate(base.offset(2, 0, 3), com.carlostm2.rpgmod.world.UtilityBlocks.ETABLI.defaultBlockState());
 					l.setBlockAndUpdate(base.offset(0, 0, 4), com.carlostm2.rpgmod.world.UtilityBlocks.PIERRE.defaultBlockState());
 					l.setBlockAndUpdate(base.offset(-2, 0, 3), com.carlostm2.rpgmod.world.UtilityBlocks.COFFRE.defaultBlockState());

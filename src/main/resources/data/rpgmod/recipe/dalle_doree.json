@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "rpgmod:marbre_noir",
+    "minecraft:gold_ingot"
+  ],
+  "result": {
+    "count": 4,
+    "id": "rpgmod:dalle_doree"
+  }
+}

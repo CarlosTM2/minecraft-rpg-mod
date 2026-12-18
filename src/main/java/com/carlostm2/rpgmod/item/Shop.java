@@ -137,6 +137,7 @@ public final class Shop {
 				{Consumables.GROUPE, "Parchemin de groupe", "Après 3 s immobile, téléporte auprès du chef de ton groupe.", 250},
 				{com.carlostm2.rpgmod.world.UtilityBlocks.ETABLI.asItem(), "Établi d'artisan", "À poser chez toi : ouvre l'onglet Métiers (fabrication).", 600},
 				{com.carlostm2.rpgmod.world.UtilityBlocks.PIERRE.asItem(), "Pierre de voyage", "Mène aux capitales déjà découvertes (50 cuivre le voyage).", 5000},
+				{com.carlostm2.rpgmod.world.UtilityBlocks.AUTEL.asItem(), "Autel des runes", "Grave des runes de forgemagie, de purification et exotiques à partir de matériaux.", 4000},
 				{com.carlostm2.rpgmod.world.UtilityBlocks.COFFRE.asItem(), "Coffre de guilde", "Ouvre le coffre commun de ta guilde.", 3000},
 				{Pets.OEUF_MYSTERE, "Œuf mystère", "Éclot en un familier au hasard (commun à légendaire) qui flotte à ton épaule et donne des caractéristiques.", 8000}}) {
 			Item it = (Item) c[0];
