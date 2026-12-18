@@ -454,7 +454,7 @@ public final class ClientSelfTest {
 				if (t >= d0 && t < d0 + DUNGEON_SHOTS.length * 260) dungeonStep(mc, t - d0);
 				int pe = d0 + DUNGEON_SHOTS.length * 260 + 5;
 				// Le Plan élémentaire : on y entre, on laisse les îles se générer, puis une vue.
-				if (t >= pe && t < pe + 160 && mc.gui.screen() == null) mc.gui.setScreen(new HoldScreen());
+				if (t >= pe && t < pe + 180 && mc.gui.screen() == null) mc.gui.setScreen(new HoldScreen());
 				if (t == pe) {
 					mc.options.setCameraType(CameraType.FIRST_PERSON);
 					server(mc, sp -> {
@@ -469,7 +469,34 @@ public final class ClientSelfTest {
 				}
 				if (t == pe + 150) com.carlostm2.rpgmod.client.hud.Toasts.clear();
 				if (t == pe + 155) shot(mc, "17_plan_elementaire");
-				int rEnd = pe + 165;
+				if (t == pe + 158) server(mc, sp -> {
+					// Les 8 monstres du Plan alignés devant le joueur, immobiles.
+					var l = (net.minecraft.server.level.ServerLevel) sp.level();
+					for (var e : l.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(40))) e.discard();
+					String[] ids = {"golem_de_magma", "salamandre_ardente", "sentinelle_de_givre", "naiade_glaciale", "gardien_sylvestre", "druide_corrompu",
+							"djinn_des_vents", "harpie_celeste"};
+					var base = sp.blockPosition();
+					for (int x = -6; x <= 6; x++) for (int z = 2; z <= 9; z++) {
+						l.setBlockAndUpdate(base.offset(x, -1, z), net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState());
+						for (int y = 0; y < 5; y++) l.setBlockAndUpdate(base.offset(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+					}
+					for (int i = 0; i < ids.length; i++) {
+						var et = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(RpgMod.id(ids[i]));
+						var m = (net.minecraft.world.entity.Mob) et.create(l, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+						if (m == null) continue;
+						boolean back = i % 2 == 1;
+						m.setPos(base.getX() + 0.5 + (i / 2 - 1.5) * 3.0 + (back ? 1.5 : 0), base.getY(), base.getZ() + (back ? 8.5 : 5.0));
+						m.setNoAi(true);
+						m.setNoGravity(true);
+						m.setYRot(180);
+						m.setYHeadRot(180);
+						l.addFreshEntity(m);
+					}
+					sp.teleportTo(l, base.getX() + 0.5, base.getY(), base.getZ() + 0.5, java.util.Set.of(), 0f, 10f, false);
+				});
+				if (t == pe + 172) com.carlostm2.rpgmod.client.hud.Toasts.clear();
+				if (t == pe + 175) shot(mc, "17b_monstres_du_plan");
+				int rEnd = pe + 185;
 				if (t == rEnd) {
 					RpgMod.LOGGER.info("CLIENTTEST classe reçue : {}", RpgAttachments.get(mc.player).rpgClass());
 					RpgMod.LOGGER.info("CLIENTTEST FIN OK");
