@@ -246,7 +246,7 @@ public final class Recipes {
 		setForge(ArmorSet.GLACIER, 98, List.of(ing(Material.GLACITE_BRUTE, 4), ing(Items.BLUE_ICE, 2), ing(Items.DIAMOND, 1)));
 		setForge(ArmorSet.TITAN, 140, List.of(ing(Material.TITANITE_BRUTE, 4), ing(Material.COEUR_DE_MAGMA, 2), ing(Items.NETHERITE_SCRAP, 1)));
 		setForge(ArmorSet.SPECTRE, 165, List.of(ing(Material.SPECTRITE, 4), ing(Material.ECAILLE_D_OMBRE, 2), ing(Items.PHANTOM_MEMBRANE, 2)));
-		setForge(ArmorSet.TONNERRE, 186, List.of(ing(Material.FULGURITE, 4), ing(Material.ECAILLE_D_OMBRE, 1), ing(Items.LIGHTNING_ROD, 1)));
+		setForge(ArmorSet.TONNERRE, 186, List.of(ing(Material.FULGURITE, 4), ing(Material.ECAILLE_D_OMBRE, 1), ing(Items.COPPER_INGOT, 4)));
 		setForge(ArmorSet.ASCENDANT, 197, List.of(ing(Material.ASCENDIUM, 3), ing(Material.ETHERIUM, 2), ing(Items.NETHER_STAR, 1)));
 		setForge(ArmorSet.ETHER, 180, List.of(ing(Material.ETHERIUM, 3), ing(Material.ECAILLE_D_OMBRE, 2), ing(Material.PETALE_D_ETHER, 1)));
 	}
