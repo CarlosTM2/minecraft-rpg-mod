@@ -105,7 +105,7 @@ public final class PlanElementaire {
 			p.sendOverlayMessage(Component.literal("Le Plan élémentaire n'est pas chargé sur ce monde.").withStyle(ChatFormatting.RED));
 			return;
 		}
-		if (RpgDims.inInstance(p) || Archipel.in(p.level()) || RoyaumeOmbres.in(p.level()) || com.carlostm2.rpgmod.tower.Abysses.in(p.level())) {
+		if (RpgDims.inInstance(p) || Archipel.in(p.level()) || RoyaumeOmbres.in(p.level()) || AbyssesProfondes.in(p.level()) || com.carlostm2.rpgmod.tower.Abysses.in(p.level())) {
 			p.sendOverlayMessage(Component.literal("L'orbe reste éteint ici.").withStyle(ChatFormatting.RED));
 			return;
 		}

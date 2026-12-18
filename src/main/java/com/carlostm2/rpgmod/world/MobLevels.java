@@ -171,6 +171,7 @@ public final class MobLevels {
 		if (level.dimension() == RpgDims.ARCHIPEL) return com.carlostm2.rpgmod.world.Archipel.zoneLevel(pos);
 		if (level.dimension() == PlanElementaire.DIM) return PlanElementaire.zoneLevel(pos);
 		if (level.dimension() == RoyaumeOmbres.DIM) return RoyaumeOmbres.zoneLevel(pos);
+		if (level.dimension() == AbyssesProfondes.DIM) return AbyssesProfondes.zoneLevel(pos);
 		int[] range = TIERS.get(level.getBiome(pos).unwrapKey().orElse(null));
 		if (range == null) {
 			if (level.dimension() == Level.NETHER) range = new int[]{100, 140};

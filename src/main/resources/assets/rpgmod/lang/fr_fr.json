@@ -1034,5 +1034,12 @@
   "entity.rpgmod.noye_des_marais": "Noyé des marais",
   "entity.rpgmod.chevalier_cendreux": "Chevalier cendreux",
   "entity.rpgmod.pretre_du_crepuscule": "Prêtre du crépuscule",
-  "item.rpgmod.cle_du_crepuscule": "Clé du crépuscule"
+  "item.rpgmod.cle_du_crepuscule": "Clé du crépuscule",
+  "entity.rpgmod.traqueur_du_sculk": "Traqueur du sculk",
+  "entity.rpgmod.sentinelle_du_gouffre": "Sentinelle du gouffre",
+  "entity.rpgmod.colosse_d_amethyste": "Colosse d'améthyste",
+  "entity.rpgmod.oracle_prismatique": "Oracle prismatique",
+  "entity.rpgmod.chevalier_de_la_fournaise": "Chevalier de la fournaise",
+  "entity.rpgmod.demon_des_profondeurs": "Démon des profondeurs",
+  "item.rpgmod.sceau_des_profondeurs": "Sceau des profondeurs"
 }

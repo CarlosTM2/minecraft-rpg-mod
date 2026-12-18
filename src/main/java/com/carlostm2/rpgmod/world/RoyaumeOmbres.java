@@ -105,7 +105,7 @@ public final class RoyaumeOmbres {
 			p.sendOverlayMessage(Component.literal("Le Royaume des Ombres n'est pas chargé sur ce monde.").withStyle(ChatFormatting.RED));
 			return;
 		}
-		if (RpgDims.inInstance(p) || Archipel.in(p.level()) || PlanElementaire.in(p.level()) || com.carlostm2.rpgmod.tower.Abysses.in(p.level())) {
+		if (RpgDims.inInstance(p) || Archipel.in(p.level()) || PlanElementaire.in(p.level()) || AbyssesProfondes.in(p.level()) || com.carlostm2.rpgmod.tower.Abysses.in(p.level())) {
 			p.sendOverlayMessage(Component.literal("La clé ne tourne pas ici.").withStyle(ChatFormatting.RED));
 			return;
 		}

@@ -1272,6 +1272,15 @@ public final class SelfTest {
 			RpgMod.LOGGER.info("SELFTEST royaume des ombres : chargé {}, sol {} en {} ({}), autel {}, monstres {}", ro != null, rfloor, ri,
 					ri == null ? "" : com.carlostm2.rpgmod.world.RoyaumeOmbres.zoneOf(ro, ri), altar, of);
 			if (ro == null || ri == null || of == 0) error("royaume des ombres", new IllegalStateException());
+			var ap = level.getServer().getLevel(com.carlostm2.rpgmod.world.AbyssesProfondes.DIM);
+			BlockPos ai = ap == null ? null : com.carlostm2.rpgmod.world.AbyssesProfondes.floorForTest(ap);
+			String afloor = ai == null ? "" : ap.getBlockState(ai.below()).getBlock().toString();
+			boolean reliq = ai != null && com.carlostm2.rpgmod.world.AbyssesProfondes.shrine(ap, ai.getX(), ai.getZ(), level.getRandom());
+			int am = com.carlostm2.rpgmod.mob.Bestiary.pool("profond_sculk").size() * com.carlostm2.rpgmod.mob.Bestiary.pool("profond_cristal").size()
+					* com.carlostm2.rpgmod.mob.Bestiary.pool("profond_fournaise").size();
+			RpgMod.LOGGER.info("SELFTEST abysses profondes : chargé {}, sol {} en {} ({}), reliquaire {}, monstres {}", ap != null, afloor, ai,
+					ai == null ? "" : com.carlostm2.rpgmod.world.AbyssesProfondes.zoneOf(ap, ai), reliq, am);
+			if (ap == null || ai == null || am == 0) error("abysses profondes", new IllegalStateException());
 			int beasts = 0;
 			for (var et : com.carlostm2.rpgmod.mob.Bestiary.all().values()) {
 				var m = et.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);

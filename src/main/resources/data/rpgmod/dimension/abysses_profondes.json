@@ -1,0 +1,16 @@
+{
+  "type": "rpgmod:abysses_profondes",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "rpgmod:abysses_profondes",
+    "biome_source": {
+      "type": "minecraft:checkerboard",
+      "biomes": [
+        "rpgmod:gouffre_de_sculk",
+        "rpgmod:cavernes_de_cristal",
+        "rpgmod:fournaise_abyssale"
+      ],
+      "scale": 3
+    }
+  }
+}

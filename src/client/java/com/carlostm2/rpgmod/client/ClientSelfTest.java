@@ -454,7 +454,7 @@ public final class ClientSelfTest {
 				if (t >= d0 && t < d0 + DUNGEON_SHOTS.length * 260) dungeonStep(mc, t - d0);
 				int pe = d0 + DUNGEON_SHOTS.length * 260 + 5;
 				// Le Plan élémentaire : on y entre, on laisse les îles se générer, puis une vue.
-				if (t >= pe && t < pe + 335 && mc.gui.screen() == null) mc.gui.setScreen(new HoldScreen());
+				if (t >= pe && t < pe + 465 && mc.gui.screen() == null) mc.gui.setScreen(new HoldScreen());
 				if (t == pe) {
 					mc.options.setCameraType(CameraType.FIRST_PERSON);
 					server(mc, sp -> {
@@ -506,7 +506,16 @@ public final class ClientSelfTest {
 				});
 				if (t == pe + 325) com.carlostm2.rpgmod.client.hud.Toasts.clear();
 				if (t == pe + 330) shot(mc, "17c_royaume_des_ombres");
-				int rEnd = pe + 340;
+				if (t == pe + 335) server(mc, sp -> {
+					var ap = sp.level().getServer().getLevel(com.carlostm2.rpgmod.world.AbyssesProfondes.DIM);
+					var f = ap == null ? null : com.carlostm2.rpgmod.world.AbyssesProfondes.floorForTest(ap);
+					if (f != null) com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(sp, ap, f.getX() + 0.5, f.getY(), f.getZ() + 0.5);
+					sp.setXRot(5f);
+					RpgMod.LOGGER.info("CLIENTTEST abysses profondes : {} en {}", sp.level().dimension().identifier(), sp.blockPosition());
+				});
+				if (t == pe + 455) com.carlostm2.rpgmod.client.hud.Toasts.clear();
+				if (t == pe + 460) shot(mc, "17d_abysses_profondes");
+				int rEnd = pe + 470;
 				if (t == rEnd) {
 					RpgMod.LOGGER.info("CLIENTTEST classe reçue : {}", RpgAttachments.get(mc.player).rpgClass());
 					RpgMod.LOGGER.info("CLIENTTEST FIN OK");
