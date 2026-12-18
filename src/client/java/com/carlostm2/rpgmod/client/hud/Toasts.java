@@ -40,6 +40,12 @@ public final class Toasts {
 	public static final List<Component> HISTORY = new ArrayList<>();
 	private static final int W = 210, LIFE = 6000;
 
+	/** Efface les notifications affichées (l'historique reste). */
+	public static void clear() {
+		LIVE.clear();
+		ACH.clear();
+	}
+
 	private Toasts() {
 	}
 

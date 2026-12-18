@@ -278,19 +278,34 @@ public final class ClientSelfTest {
 				RpgMod.LOGGER.info("CLIENTTEST faille : {}", g.pos);
 			});
 			case 85 -> shot(mc, "11b_faille");
-			case 86 -> server(mc, sp -> {
-				// Les blocs pratiques posés devant la faille.
-				var l = (net.minecraft.server.level.ServerLevel) sp.level();
-				var base = sp.blockPosition();
-				l.setBlockAndUpdate(base.offset(-1, -2, 4), com.carlostm2.rpgmod.world.UtilityBlocks.ETABLI.defaultBlockState());
-				l.setBlockAndUpdate(base.offset(0, -2, 5), com.carlostm2.rpgmod.world.UtilityBlocks.PIERRE.defaultBlockState());
-				l.setBlockAndUpdate(base.offset(1, -2, 4), com.carlostm2.rpgmod.world.UtilityBlocks.COFFRE.defaultBlockState());
-				l.setBlockAndUpdate(base.offset(-2, -2, 5), com.carlostm2.rpgmod.world.RpgBlocks.ETABLI_DE_FORGEMAGIE.defaultBlockState());
-				sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Consumables.RETOUR));
-				sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Consumables.GROUPE));
-			});
-			case 89 -> shot(mc, "11c_blocs_pratiques");
-			case 90 -> mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.CARNET));
+			case 86 -> {
+				com.carlostm2.rpgmod.client.hud.Toasts.clear();
+				mc.options.setCameraType(CameraType.FIRST_PERSON);
+				server(mc, sp -> {
+					// Petite estrade en hauteur, au calme, avec les blocs pratiques alignés devant le joueur.
+					var l = (net.minecraft.server.level.ServerLevel) sp.level();
+					var base = sp.blockPosition().above(30);
+					for (int x = -5; x <= 5; x++)
+						for (int z = -2; z <= 7; z++) {
+							l.setBlockAndUpdate(base.offset(x, -1, z), (x + z) % 2 == 0 ? net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE.defaultBlockState()
+									: net.minecraft.world.level.block.Blocks.DEEPSLATE_TILES.defaultBlockState());
+							for (int y = 0; y < 4; y++) l.setBlockAndUpdate(base.offset(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+						}
+					l.setBlockAndUpdate(base.offset(2, 0, 3), com.carlostm2.rpgmod.world.UtilityBlocks.ETABLI.defaultBlockState());
+					l.setBlockAndUpdate(base.offset(0, 0, 4), com.carlostm2.rpgmod.world.UtilityBlocks.PIERRE.defaultBlockState());
+					l.setBlockAndUpdate(base.offset(-2, 0, 3), com.carlostm2.rpgmod.world.UtilityBlocks.COFFRE.defaultBlockState());
+					l.setBlockAndUpdate(base.offset(4, 0, 4), com.carlostm2.rpgmod.world.RpgBlocks.ETABLI_DE_FORGEMAGIE.defaultBlockState());
+					sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Consumables.RETOUR));
+					sp.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new net.minecraft.world.item.ItemStack(com.carlostm2.rpgmod.item.Consumables.GROUPE));
+					sp.teleportTo(l, base.getX() + 0.5, base.getY(), base.getZ() + 0.5, java.util.Set.of(), 0f, 28f, false);
+				});
+			}
+			case 91 -> com.carlostm2.rpgmod.client.hud.Toasts.clear();
+			case 92 -> shot(mc, "11c_blocs_pratiques");
+			case 93 -> {
+				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+				mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.CARNET));
+			}
 			case 94 -> shot(mc, "12_carnet");
 			case 95 -> {
 				mc.gui.setScreen(new HoldScreen());
