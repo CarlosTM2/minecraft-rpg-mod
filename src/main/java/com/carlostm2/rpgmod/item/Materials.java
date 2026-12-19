@@ -192,6 +192,8 @@ public final class Materials {
 		if (mobLevel >= Material.ETOILE_DU_NEANT.level && r.nextDouble() < 0.0015 + luck / 20) drop(killer, victim, Material.ETOILE_DU_NEANT, 1);
 		if (mobLevel >= Material.ECLAT_PRIMORDIAL.level && r.nextDouble() < 0.06 + luck) drop(killer, victim, Material.ECLAT_PRIMORDIAL, 1);
 		if (mobLevel >= Material.RUNE_DE_FORGEMAGIE.level && r.nextDouble() < 0.02 + luck / 4) drop(killer, victim, Material.RUNE_DE_FORGEMAGIE, 1);
+		if (mobLevel >= Material.RUNE_PA.level && r.nextDouble() < 0.005 + luck / 10) drop(killer, victim, Material.RUNE_PA, 1);
+		if (mobLevel >= Material.RUNE_RA.level && r.nextDouble() < 0.002 + luck / 20) drop(killer, victim, Material.RUNE_RA, 1);
 		if (mobLevel >= 100 && victim.level().dimension() == net.minecraft.world.level.Level.NETHER && r.nextDouble() < 0.08 + luck) drop(killer, victim, Material.COEUR_DE_MAGMA, 1);
 		if (mobLevel >= 150 && victim.level().dimension() == net.minecraft.world.level.Level.END && r.nextDouble() < 0.07 + luck) drop(killer, victim, Material.ECAILLE_D_OMBRE, 1);
 		if (mobLevel >= Material.RUNE_EXOTIQUE.level && r.nextDouble() < 0.002 + luck / 20) drop(killer, victim, Material.RUNE_EXOTIQUE, 1);
@@ -222,7 +224,84 @@ public final class Materials {
 
 	// ------------------------------------------------------------------ récoltes
 
+	// ------------------------------------------------------------------ trouvailles par palier (métiers v3)
+
+	private interface Where {
+		/** Multiplicateur de chance (0 = pas ici). */
+		double at(BlockState s, ServerLevel l, BlockPos pos);
+	}
+
+	private record Find(Material m, Profession prof, int minLevel, double chance, Where where) {
+	}
+
+	private static boolean seuils(Level l) {
+		var d = l.dimension();
+		return d == com.carlostm2.rpgmod.world.PlanElementaire.DIM || d == com.carlostm2.rpgmod.world.RoyaumeOmbres.DIM
+				|| d == com.carlostm2.rpgmod.world.AbyssesProfondes.DIM;
+	}
+
+	private static boolean ripe(BlockState s) {
+		return s.getBlock() instanceof net.minecraft.world.level.block.CropBlock c && c.isMaxAge(s);
+	}
+
+	private static double is(BlockState s, net.minecraft.world.level.block.Block... bs) {
+		for (var b : bs) if (s.is(b)) return 1;
+		return 0;
+	}
+
+	private static final List<Find> FINDS = List.of(
+			new Find(Material.CHARBON_ARDENT, Profession.MINEUR, 1, 0.12, (s, l, q) -> is(s, Blocks.COAL_ORE, Blocks.DEEPSLATE_COAL_ORE)),
+			new Find(Material.CUIVRE_ROUGE, Profession.MINEUR, 1, 0.12, (s, l, q) -> is(s, Blocks.COPPER_ORE, Blocks.DEEPSLATE_COPPER_ORE)),
+			new Find(Material.QUARTZ_CHANTANT, Profession.MINEUR, 30, 0.08, (s, l, q) -> is(s, Blocks.NETHER_QUARTZ_ORE)),
+			new Find(Material.BOIS_DE_FRENE, Profession.BUCHERON, 3, 0.06, (s, l, q) -> is(s, Blocks.OAK_LOG, Blocks.BIRCH_LOG)),
+			new Find(Material.BOIS_D_EBENE, Profession.BUCHERON, 25, 0.05, (s, l, q) -> is(s, Blocks.DARK_OAK_LOG, Blocks.PALE_OAK_LOG)),
+			new Find(Material.BOIS_DE_JADE, Profession.BUCHERON, 38, 0.04, (s, l, q) -> is(s, Blocks.JUNGLE_LOG, Blocks.MANGROVE_LOG)),
+			new Find(Material.BOIS_DE_SANG, Profession.BUCHERON, 55, 0.05, (s, l, q) -> is(s, Blocks.CRIMSON_STEM, Blocks.WARPED_STEM)),
+			new Find(Material.BOIS_SPECTRAL, Profession.BUCHERON, 80, 0.012, (s, l, q) -> s.is(BlockTags.LOGS) ? (seuils(l) ? 4 : 1) : 0),
+			new Find(Material.COEUR_D_ARBRE_MONDE, Profession.BUCHERON, 100, 0.002, (s, l, q) -> s.is(BlockTags.LOGS) ? 1 : 0),
+			new Find(Material.POMME_DE_TERRE_VIOLETTE, Profession.FERMIER, 4, 0.08, (s, l, q) -> s.is(Blocks.POTATOES) && ripe(s) ? 1 : 0),
+			new Find(Material.CAROTTE_DES_FEES, Profession.FERMIER, 18, 0.04, (s, l, q) -> s.is(Blocks.CARROTS) && ripe(s) ? 1 : 0),
+			new Find(Material.BLE_D_ARGENT, Profession.FERMIER, 28, 0.05, (s, l, q) -> s.is(Blocks.WHEAT) && ripe(s) ? 1 : 0),
+			new Find(Material.CITROUILLE_LUNAIRE, Profession.FERMIER, 42, 0.06, (s, l, q) -> is(s, Blocks.PUMPKIN, Blocks.MELON) * (l.isDarkOutside() ? 1 : 0)),
+			new Find(Material.VERRUE_INFERNALE, Profession.FERMIER, 56, 0.05,
+					(s, l, q) -> s.is(Blocks.NETHER_WART) && s.getValue(net.minecraft.world.level.block.NetherWartBlock.AGE) >= 3 ? 1 : 0),
+			new Find(Material.BLE_CELESTE, Profession.FERMIER, 80, 0.01, (s, l, q) -> ripe(s) ? (seuils(l) ? 4 : 1) : 0),
+			new Find(Material.GRAIN_D_AMBROISIE, Profession.FERMIER, 100, 0.002, (s, l, q) -> ripe(s) ? 1 : 0),
+			new Find(Material.SAUGE_DES_COLLINES, Profession.HERBORISTE, 4, 0.05, (s, l, q) -> is(s, Blocks.SHORT_GRASS, Blocks.TALL_GRASS, Blocks.FERN, Blocks.LARGE_FERN)),
+			new Find(Material.MOUSSE_DES_CAVERNES, Profession.HERBORISTE, 18, 0.10,
+					(s, l, q) -> is(s, Blocks.MOSS_BLOCK, Blocks.MOSS_CARPET, Blocks.GLOW_LICHEN, Blocks.CAVE_VINES, Blocks.CAVE_VINES_PLANT, Blocks.HANGING_ROOTS)),
+			new Find(Material.ORCHIDEE_NOIRE, Profession.HERBORISTE, 28, 0.05, (s, l, q) -> s.is(BlockTags.FLOWERS) && l.isDarkOutside() ? 1 : 0),
+			new Find(Material.FLEUR_DE_SEUIL, Profession.HERBORISTE, 80, 0.01,
+					(s, l, q) -> s.is(BlockTags.FLOWERS) || is(s, Blocks.SHORT_GRASS, Blocks.TALL_GRASS, Blocks.FERN) > 0 ? (seuils(l) ? 5 : 1) : 0));
+
+	/** Trouvailles de palier en cassant un bloc : chance × (1 + niveau / 50 + outil). */
+	private static void finds(ServerLevel level, ServerPlayer p, BlockPos pos, BlockState state) {
+		if (!p.hasCorrectToolForDrops(state) && state.requiresCorrectToolForDrops()) return;
+		RandomSource r = p.getRandom();
+		for (Find f : FINDS) {
+			double w = f.where().at(state, level, pos);
+			if (w <= 0) continue;
+			int lv = Professions.level(p, f.prof());
+			if (lv < f.minLevel()) continue;
+			if (f.m() == Material.MOUSSE_DES_CAVERNES) Professions.addXp(p, Profession.HERBORISTE, 1);
+			if (r.nextDouble() < f.chance() * w * (1 + lv / 50.0 + com.carlostm2.rpgmod.prof.Tools.bonus(p, f.prof())))
+				gather(p, level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, f.m(), f.prof());
+		}
+	}
+
+	private static void fishFinds(ServerPlayer p, ServerLevel level, double x, double y, double z, int lv, double bonus) {
+		RandomSource r = p.getRandom();
+		boolean night = level.isDarkOutside(), rain = level.isRaining();
+		if (r.nextDouble() < 0.25 * bonus) gather(p, level, x, y, z, Material.GOUJON_ARGENTE, Profession.PECHEUR);
+		if (lv >= 20 && !night && r.nextDouble() < 0.06 * bonus) gather(p, level, x, y, z, Material.TRUITE_ARC_EN_CIEL, Profession.PECHEUR);
+		if (lv >= 45 && rain && r.nextDouble() < 0.08 * bonus) gather(p, level, x, y, z, Material.ESPADON_DES_TEMPETES, Profession.PECHEUR);
+		if (lv >= 65 && night && r.nextDouble() < 0.02 * bonus) gather(p, level, x, y, z, Material.TENTACULE_DE_KRAKEN, Profession.PECHEUR);
+		if (lv >= 80 && r.nextDouble() < 0.012 * bonus * (seuils(level) ? 4 : 1)) gather(p, level, x, y, z, Material.POISSON_SPECTRAL, Profession.PECHEUR);
+		if (lv >= 100 && r.nextDouble() < 0.003 * bonus) gather(p, level, x, y, z, Material.CARPE_DIVINE, Profession.PECHEUR);
+	}
+
 	private static void onBreak(ServerLevel level, ServerPlayer p, BlockPos pos, BlockState state) {
+		finds(level, p, pos, state);
 		RandomSource r = p.getRandom();
 		double x = pos.getX() + 0.5, y = pos.getY() + 0.5, z = pos.getZ() + 0.5;
 		var newOre = com.carlostm2.rpgmod.world.RpgBlocks.ORES.get(state.getBlock());
@@ -336,6 +415,7 @@ public final class Materials {
 		if (night && r.nextDouble() < 0.08 * bonus) gather(p, level, x, y, z, Material.POISSON_LUNE, Profession.PECHEUR);
 		if (r.nextDouble() < 0.03 * bonus) gather(p, level, x, y, z, Material.PERLE_DES_PROFONDEURS, Profession.PECHEUR);
 		if (lv >= 48 && r.nextDouble() < 0.02 * bonus) gather(p, level, x, y, z, Material.ANGUILLE_ABYSSALE, Profession.PECHEUR);
+		fishFinds(p, level, x, y, z, lv, bonus);
 		// Trésors : un peu d'argent, et très rarement un sifflet de monture.
 		if (r.nextDouble() < 0.04 * bonus) Economy.give(p, 50 + r.nextInt(30 + lv * 5));
 		if (lv >= 33 && r.nextDouble() < 0.0015 * bonus) {

@@ -119,7 +119,7 @@ public class ForgeScreen extends Screen {
 			forge.active = false;
 			return;
 		}
-		String aim = m == Material.RUNE_DE_FORGEMAGIE ? Forgemagie.target(target) : null;
+		String aim = Forgemagie.tier(m) >= 0 ? Forgemagie.target(target) : null;
 		for (var e : nat.entrySet()) {
 			int v = d.affixes().getOrDefault(e.getKey(), 0);
 			int lo = e.getValue()[0], hi = e.getValue()[1];
@@ -138,9 +138,9 @@ public class ForgeScreen extends Screen {
 		if (!hasRune) {
 			g.text(font, "Main droite : rune de forgemagie, exotique ou de purification.", left + 12, y, MUTED, false);
 			forge.active = false;
-		} else if (m == Material.RUNE_DE_FORGEMAGIE) {
-			float[] od = Forgemagie.odds(bench);
-			g.text(font, "Rune de forgemagie — vise la ligne marquée ▶", left + 12, y, GOLD, false);
+		} else if (Forgemagie.tier(m) >= 0) {
+			float[] od = Forgemagie.odds(bench, Forgemagie.tier(m));
+			g.text(font, m.displayName + " — vise la ligne marquée ▶", left + 12, y, GOLD, false);
 			g.text(font, "Réussite critique " + pct(od[0]) + " : au-delà du maximum (+10 %)", left + 12, y + 12, 0xFF7FE3FF, false);
 			g.text(font, "Réussite " + pct(od[1]) + " : la ligne monte vers son maximum", left + 12, y + 24, 0xFF7DCEA0, false);
 			g.text(font, "Échec " + pct(od[2]) + " : une autre ligne perd des points (le puits)", left + 12, y + 36, 0xFFE05A4A, false);

@@ -335,6 +335,9 @@ public final class SelfTest {
 			int cad = com.carlostm2.rpgmod.prof.Professions.cadence(fp, com.carlostm2.rpgmod.prof.Profession.MINEUR);
 			RpgMod.LOGGER.info("SELFTEST métiers : cadence {} maîtrise100 {}", cad, com.carlostm2.rpgmod.prof.Professions.mastery(100));
 			if (cad < 2 || com.carlostm2.rpgmod.prof.Professions.mastery(100) != 0.45) error("métiers", new IllegalStateException(cad + ""));
+			if (com.carlostm2.rpgmod.prof.Forgemagie.odds(true, 3)[0] != 1f || com.carlostm2.rpgmod.prof.Forgemagie.odds(false, 2)[2] < 0.05f
+					|| com.carlostm2.rpgmod.prof.Recipes.get("forge_maitre_193") == null || com.carlostm2.rpgmod.prof.Recipes.get("repas_ambroisie") == null)
+				error("métiers v3", new IllegalStateException("runes/recettes"));
 		} catch (RuntimeException e) {
 			error("métiers", e);
 		}

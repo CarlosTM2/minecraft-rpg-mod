@@ -160,6 +160,9 @@ public final class Recipes {
 		meals();
 		metals();
 		setForges();
+		mealsV3();
+		masterForges();
+		runes();
 		// Rune de purification : retire les malus élémentaires (Forgemagie).
 		add(new Recipe("rune_de_purification", Profession.JOAILLIER, "Rune de purification", 60, 40,
 				List.of(ing(Material.RUNE_DE_FORGEMAGIE, 3), ing(Material.CRISTAL_ELEMENTAIRE, 1)),
@@ -363,6 +366,103 @@ public final class Recipes {
 						fx(net.minecraft.world.effect.MobEffects.RESISTANCE, 0)),
 				"+30 % de dégâts, +60 % de mana, Régénération II, Vitesse I et Résistance I pendant 30 min",
 				List.of(ing(Material.PETALE_D_ETHER, 2), ing(Material.FRUIT_DU_VIDE, 2), ing(Material.ETHERIUM, 1), ing(Material.MIEL_ROYAL, 1)));
+	}
+
+	// ------------------------------------------------------------------ métiers v3
+
+	private static void mealsV3() {
+		meal("friture_de_goujons", "Friture de goujons", 4, 3, 3, 5, 0.5f, 8, 0.03f, 0, List.of(fx(net.minecraft.world.effect.MobEffects.SPEED, 0)),
+				"+3 % de dégâts et Vitesse I pendant 8 min", List.of(ing(Material.GOUJON_ARGENTE, 3), ing(Items.WHEAT, 1)));
+		meal("puree_violette", "Purée violette", 12, 9, 2, 8, 0.8f, 10, 0, 0, List.of(fx(net.minecraft.world.effect.MobEffects.REGENERATION, 0), fx(net.minecraft.world.effect.MobEffects.ABSORPTION, 0)),
+				"Régénération I et Absorption I pendant 10 min", List.of(ing(Material.POMME_DE_TERRE_VIOLETTE, 3), ing(Material.VIANDE_DE_BETE, 1)));
+		meal("tisane_de_sauge", "Tisane de sauge", 14, 10, 2, 4, 0.4f, 10, 0, 0.3f, List.of(fx(net.minecraft.world.effect.MobEffects.HASTE, 0)),
+				"+30 % de mana et Célérité I pendant 10 min", List.of(ing(Items.BOWL, 1), ing(Material.SAUGE_DES_COLLINES, 3)));
+		meal("truite_meuniere", "Truite meunière", 42, 30, 2, 10, 1f, 15, 0.12f, 0, List.of(fx(net.minecraft.world.effect.MobEffects.SPEED, 0)),
+				"+12 % de dégâts et Vitesse I pendant 15 min", List.of(ing(Material.TRUITE_ARC_EN_CIEL, 2), ing(Material.BLE_DORE, 2), ing(Material.CAROTTE_DES_FEES, 1)));
+		meal("pain_d_argent", "Pain d'argent", 60, 40, 3, 10, 1f, 15, 0.1f, 0, List.of(fx(net.minecraft.world.effect.MobEffects.ABSORPTION, 1)),
+				"+10 % de dégâts et Absorption II pendant 15 min", List.of(ing(Material.BLE_D_ARGENT, 3), ing(Material.MOUSSE_DES_CAVERNES, 1)));
+		meal("veloute_lunaire", "Velouté lunaire", 90, 50, 2, 12, 1.2f, 20, 0.18f, 0.3f, List.of(fx(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 0)),
+				"+18 % de dégâts, +30 % de mana et vision nocturne pendant 20 min",
+				List.of(ing(Items.BOWL, 1), ing(Material.CITROUILLE_LUNAIRE, 2), ing(Material.ORCHIDEE_NOIRE, 1)));
+		meal("steak_d_espadon", "Steak d'espadon", 98, 55, 2, 14, 1.2f, 20, 0.2f, 0, List.of(fx(net.minecraft.world.effect.MobEffects.STRENGTH, 0)),
+				"+20 % de dégâts et Force I pendant 20 min", List.of(ing(Material.ESPADON_DES_TEMPETES, 1), ing(Material.EPICE_SOLAIRE, 2), ing(Material.BOIS_DE_JADE, 1)));
+		meal("calamars_du_kraken", "Calamars du kraken", 134, 70, 2, 14, 1.2f, 25, 0.24f, 0.2f,
+				List.of(fx(net.minecraft.world.effect.MobEffects.WATER_BREATHING, 0), fx(net.minecraft.world.effect.MobEffects.RESISTANCE, 0)),
+				"+24 % de dégâts, +20 % de mana, respiration aquatique et Résistance I pendant 25 min",
+				List.of(ing(Material.TENTACULE_DE_KRAKEN, 2), ing(Material.VERRUE_INFERNALE, 1), ing(Material.EPICE_SOLAIRE, 2)));
+		meal("pain_celeste", "Pain céleste", 166, 85, 2, 16, 1.4f, 30, 0.27f, 0.4f, List.of(fx(net.minecraft.world.effect.MobEffects.REGENERATION, 0), fx(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 0)),
+				"+27 % de dégâts, +40 % de mana, Régénération I et chute lente pendant 30 min",
+				List.of(ing(Material.BLE_CELESTE, 3), ing(Material.FLEUR_DE_SEUIL, 1), ing(Material.POISSON_SPECTRAL, 1)));
+		meal("ambroisie", "Ambroisie", 197, 100, 1, 20, 2f, 40, 0.35f, 0.7f,
+				List.of(fx(net.minecraft.world.effect.MobEffects.REGENERATION, 1), fx(net.minecraft.world.effect.MobEffects.RESISTANCE, 0), fx(net.minecraft.world.effect.MobEffects.SPEED, 0)),
+				"+35 % de dégâts, +70 % de mana, Régénération II, Résistance I et Vitesse I pendant 40 min",
+				List.of(ing(Material.GRAIN_D_AMBROISIE, 2), ing(Material.CARPE_DIVINE, 1), ing(Material.PETALE_D_ETHER, 1), ing(Material.COEUR_D_ARBRE_MONDE, 1)));
+	}
+
+	/** Matériaux de récolte de chaque palier pour les recettes « de maître » (minerai, bois). */
+	private static Object[] gathered(int i) {
+		return switch (i) {
+			case 0 -> new Object[]{Material.CHARBON_ARDENT, Material.BOIS_DE_FRENE};
+			case 1 -> new Object[]{Material.CUIVRE_ROUGE, Material.BOIS_DE_FRENE};
+			case 2 -> new Object[]{Material.ORICHALQUE_BRUT, Material.SEVE_DOREE};
+			case 3 -> new Object[]{Material.ADAMANTITE_BRUTE, Material.BOIS_D_EBENE};
+			case 4 -> new Object[]{Material.QUARTZ_CHANTANT, Material.BOIS_D_EBENE};
+			case 5 -> new Object[]{Material.INFERNITE_BRUTE, Material.BOIS_DE_JADE};
+			case 6 -> new Object[]{Material.ASTRALITE_BRUTE, Material.BOIS_DE_JADE};
+			case 7 -> new Object[]{Material.PYROLITHE_BRUTE, Material.BOIS_DE_SANG};
+			case 8 -> new Object[]{Material.SANGUINITE, Material.BOIS_DE_SANG};
+			case 9 -> new Object[]{Material.NEANTITE_BRUTE, Material.BOIS_SPECTRAL};
+			case 10 -> new Object[]{Material.SPECTRITE, Material.BOIS_SPECTRAL};
+			default -> new Object[]{Material.ASCENDIUM, Material.COEUR_D_ARBRE_MONDE};
+		};
+	}
+
+	/** Recettes de maître : plus chères, mais rareté minimale garantie (Rare, Épique puis Légendaire). */
+	private static void masterForges() {
+		for (int i = 0; i < TIERS.length; i++) {
+			int L = TIERS[i];
+			int maxL = i + 1 < TIERS.length ? TIERS[i + 1] - 1 : com.carlostm2.rpgmod.rpg.Progression.MAX_LEVEL;
+			int prof = Math.min(100, L / 2 + 10), ti = i;
+			ItemRarity min = i <= 2 ? ItemRarity.RARE : i <= 6 ? ItemRarity.EPIQUE : ItemRarity.LEGENDAIRE;
+			String tag = " de maître (" + min.displayName.toLowerCase() + " min.)";
+			Object[] t = tier(i), g = gathered(i);
+			add(new Recipe("forge_maitre_" + L, Profession.FORGERON, "Arme niv. " + L + "-" + maxL + tag, L, prof,
+					List.of(ing(t[0], 4), ing(t[1], 4), ing(g[0], 3), ing(g[1], 2)),
+					p -> RpgItems.create(classWeapon(p), L, min, null),
+					(p, r) -> { int lv = band(r, L, maxL); return RpgItems.create(classWeapon(p), lv, atLeast(roll(r, lv, p, Profession.FORGERON), min), r); }));
+			add(new Recipe("armure_maitre_" + L, Profession.ARMURIER, "Armure niv. " + L + "-" + maxL + tag, L, prof,
+					List.of(ing(t[0], 5), ing(t[2], 3), ing(g[0], 3), ing(g[1], 2)),
+					p -> new ItemStack(Equipment.armor(previewSet(L), 2)),
+					(p, r) -> {
+						int lv = band(r, L, maxL);
+						ArmorSet set = setFor(lv, r);
+						List<Integer> pcs = set.armorPieces();
+						return Equipment.createArmor(set, pcs.get(r.nextInt(pcs.size())), lv, atLeast(roll(r, lv, p, Profession.ARMURIER), min), r); }));
+			add(new Recipe("bijou_maitre_" + L, Profession.JOAILLIER, "Bijou niv. " + L + "-" + maxL + tag, L, prof,
+					List.of(ing(Items.GOLD_INGOT, 3), ing(t[3], 1), ing(g[0], 2), ing(g[1], 1)),
+					p -> new ItemStack(Equipment.allJewels().get((ti * 2 + 1) % Equipment.allJewels().size())),
+					(p, r) -> {
+						List<Item> jewels = Equipment.allJewels();
+						int lv = band(r, L, maxL);
+						return Equipment.createJewel(jewels.get(r.nextInt(jewels.size())), lv, atLeast(roll(r, lv, p, Profession.JOAILLIER), min), r); }));
+		}
+	}
+
+	private static void runeRecipe(String id, String name, int L, int prof, Material out, List<Recipe.Ingredient> ings) {
+		add(new Recipe(id, Profession.JOAILLIER, name, L, prof, ings,
+				p -> new ItemStack(com.carlostm2.rpgmod.item.Materials.item(out)), (p, r) -> new ItemStack(com.carlostm2.rpgmod.item.Materials.item(out))));
+	}
+
+	/** Forgemagie : les runes se fabriquent aussi, de la rune simple à la transcendance. */
+	private static void runes() {
+		runeRecipe("rune_de_forgemagie_fabriquee", "Rune de forgemagie", 30, 20, Material.RUNE_DE_FORGEMAGIE,
+				List.of(ing(Material.FRAGMENT_D_AME, 3), ing(Material.CUIVRE_ROUGE, 3), ing(Material.MOUSSE_DES_CAVERNES, 1)));
+		runeRecipe("rune_pa", "Rune de forgemagie Pa", 90, 45, Material.RUNE_PA,
+				List.of(ing(Material.RUNE_DE_FORGEMAGIE, 3), ing(Material.QUARTZ_CHANTANT, 3), ing(Material.GEMME_BRUTE, 1)));
+		runeRecipe("rune_ra", "Rune de forgemagie Ra", 150, 75, Material.RUNE_RA,
+				List.of(ing(Material.RUNE_PA, 3), ing(Material.BOIS_SPECTRAL, 2), ing(Material.NEANTITE_BRUTE, 1)));
+		runeRecipe("rune_de_transcendance", "Rune de transcendance", 195, 100, Material.RUNE_DE_TRANSCENDANCE,
+				List.of(ing(Material.RUNE_RA, 3), ing(Material.ASCENDIUM, 1), ing(Material.COEUR_D_ARBRE_MONDE, 1), ing(Material.GRAIN_D_AMBROISIE, 1)));
 	}
 
 	public static final List<Item> MEALS = new ArrayList<>();

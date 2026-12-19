@@ -44,6 +44,19 @@ public final class Forgemagie {
 		return bench ? new float[]{0.25f, 0.55f, 0.20f} : new float[]{0.20f, 0.50f, 0.30f};
 	}
 
+	/** Palier d'une rune de jets : 0 simple, 1 Pa, 2 Ra, 3 transcendance ; -1 si ce n'en est pas une. */
+	public static int tier(Material m) {
+		return m == Material.RUNE_DE_FORGEMAGIE ? 0 : m == Material.RUNE_PA ? 1 : m == Material.RUNE_RA ? 2 : m == Material.RUNE_DE_TRANSCENDANCE ? 3 : -1;
+	}
+
+	/** Chances selon le palier : Pa et Ra déplacent l'échec vers la réussite critique ; la transcendance est toujours critique. */
+	public static float[] odds(boolean bench, int tier) {
+		float[] o = odds(bench);
+		if (tier >= 3) return new float[]{1f, 0f, 0f};
+		float shift = tier == 2 ? Math.min(o[2] - 0.05f, 0.18f) : tier == 1 ? 0.08f : 0f;
+		return new float[]{o[0] + shift, o[1], o[2] - shift};
+	}
+
 	/** Chance d'une rune exotique. */
 	public static float exoticOdds(boolean bench) {
 		return bench ? 0.32f : 0.25f;
@@ -90,7 +103,7 @@ public final class Forgemagie {
 			sp.sendOverlayMessage(Component.literal("Cet objet n'a aucun malus à purifier.").withStyle(ChatFormatting.GRAY));
 			return;
 		}
-		String res = m == Material.RUNE_DE_FORGEMAGIE ? rune(target, sp.getRandom(), bench)
+		String res = tier(m) >= 0 ? rune(target, sp.getRandom(), bench, tier(m))
 				: m == Material.RUNE_DE_PURIFICATION ? purify(target, sp.getRandom(), bench) : exotic(target, sp.getRandom(), bench);
 		if (res == null) {
 			sp.sendOverlayMessage(Component.literal("Tiens l'équipement à forgemager en main gauche.").withStyle(ChatFormatting.GRAY));
@@ -137,6 +150,10 @@ public final class Forgemagie {
 	}
 
 	public static String rune(ItemStack st, RandomSource r, boolean bench) {
+		return rune(st, r, bench, 0);
+	}
+
+	public static String rune(ItemStack st, RandomSource r, boolean bench, int tier) {
 		Map<String, int[]> nat = ItemProfiles.natural(st);
 		RpgItemData d = st.get(RpgItems.DATA);
 		if (nat.isEmpty() || d == null) return null;
@@ -155,7 +172,7 @@ public final class Forgemagie {
 		int cur = aff.getOrDefault(low, 0);
 		float roll = r.nextFloat();
 		String msg;
-		float[] od = odds(bench);
+		float[] od = odds(bench, tier);
 		if (roll < od[0]) {
 			int over = rg[1] + Math.max(1, rg[1] / 10);
 			int nv = Math.max(cur, over);
@@ -182,7 +199,7 @@ public final class Forgemagie {
 	}
 
 	public static boolean isRune(Material m) {
-		return m == Material.RUNE_DE_FORGEMAGIE || m == Material.RUNE_EXOTIQUE || m == Material.RUNE_DE_PURIFICATION;
+		return tier(m) >= 0 || m == Material.RUNE_EXOTIQUE || m == Material.RUNE_DE_PURIFICATION;
 	}
 
 	/** Chances de la rune de purification {malus effacé, malus réduit de moitié, échec}. */
