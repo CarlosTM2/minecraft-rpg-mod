@@ -247,6 +247,12 @@ public final class RpgCommands {
 									com.carlostm2.rpgmod.rpg.Myriade.offerRunes(ctx.getSource().getPlayerOrException());
 									return 1;
 								}))
+								.then(Commands.literal("ultime")
+										.then(Commands.argument("id", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx -> {
+											com.carlostm2.rpgmod.rpg.Myriade.chooseUltimate(ctx.getSource().getPlayerOrException(),
+													com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "id"));
+											return 1;
+										})))
 								.then(Commands.literal("forme")
 								.then(Commands.argument("arme", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx -> {
 									com.carlostm2.rpgmod.rpg.Myriade.chooseForm(ctx.getSource().getPlayerOrException(),

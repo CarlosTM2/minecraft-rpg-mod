@@ -53,6 +53,9 @@ public final class Myriade {
 	public static final AttachmentType<Integer> STAGE = AttachmentRegistry.create(RpgMod.id("myriade_quete"),
 			b -> b.persistent(Codec.INT).initializer(() -> 0).copyOnDeath());
 	/** Formes choisies (noms de WeaponKind), 4 au maximum ; la première est la forme de base (Épée ou Katana). */
+	/** Ultime choisi : mille_coups (défaut), enso ou eclat. */
+	public static final AttachmentType<String> ULT_CHOICE = AttachmentRegistry.create(RpgMod.id("myriade_ultime"),
+			b -> b.persistent(com.mojang.serialization.Codec.STRING).copyOnDeath());
 	public static final AttachmentType<List<String>> FORMS = AttachmentRegistry.create(RpgMod.id("myriade_formes"),
 			b -> b.persistent(Codec.STRING.listOf()).initializer(ArrayList::new).copyOnDeath());
 	/** Élément gravé sur chaque forme (même ordre que FORMS ; "" = aucun). */
@@ -458,6 +461,10 @@ public final class Myriade {
 		List<com.carlostm2.rpgmod.net.UiPayload.Option> o = new ArrayList<>();
 		if (f.size() < 4) o.add(new com.carlostm2.rpgmod.net.UiPayload.Option("Choisir une forme", "/rpg myriade formes", "Ajouter une forme (4 au total)"));
 		if (!f.isEmpty()) o.add(new com.carlostm2.rpgmod.net.UiPayload.Option("Graver des runes", "/rpg myriade runes", "Un élément par forme (1 fragment)"));
+		String cur = ((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) p).getAttachedOrElse(ULT_CHOICE, "mille_coups");
+		for (String[] u : new String[][]{{"mille_coups", "Mille Coups", "Des dizaines d'entailles sur une cible, puis un coup géant"},
+				{"enso", "Ensō", "Un cercle parfait : tout autour de toi (7 blocs), ralentit"}, {"eclat", "Éclat originel", "Un trait de lumière de 24 blocs qui traverse tout"}})
+			o.add(new com.carlostm2.rpgmod.net.UiPayload.Option((u[0].equals(cur) ? "✦ " : "Ultime : ") + u[1], "/rpg myriade ultime " + u[0], u[2]));
 		o.add(new com.carlostm2.rpgmod.net.UiPayload.Option("Fermer", "", ""));
 		com.carlostm2.rpgmod.net.Ui.dialog(p, t, o);
 	}
@@ -597,19 +604,77 @@ public final class Myriade {
 					return com.carlostm2.rpgmod.spell.Spell.Result.CAST;
 				});
 		com.carlostm2.rpgmod.spell.kit.HiddenSpells.EXCLUDED.add(MILLE_COUPS.id());
+		// Ensō : un cercle parfait tracé d'un seul geste, tout autour de toi.
+		ENSO = com.carlostm2.rpgmod.spell.Spells.add(RpgClass.GUERRIER, 999, "myriade_enso", "Ensō", 0, 120, 40, false,
+				"Un seul geste trace un cercle parfait : tout ce qui est à 7 blocs est tranché et ralenti.", c -> {
+					var es = c.enemiesAround(c.center(c.p), 7);
+					if (es.isEmpty()) return com.carlostm2.rpgmod.spell.Spell.Result.FAIL;
+					float mult = consumeState(c.p) ? 1.5f : 1f;
+					var mid = c.center(c.p);
+					for (int i = 0; i < 48; i++) {
+						double a = Math.PI * 2 * i / 48;
+						c.burst(net.minecraft.core.particles.ParticleTypes.END_ROD, mid.add(Math.cos(a) * 6, 0, Math.sin(a) * 6), 2, 0.05, 0.01);
+					}
+					c.sound(net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.6f);
+					com.carlostm2.rpgmod.spell.Tasks.later(6, () -> {
+						for (var t : es) {
+							if (!t.isAlive()) continue;
+							c.damage(t, 1.1f * mult);
+							t.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 60, 2));
+							c.burst(net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK, c.center(t), 2, 0.2, 0);
+						}
+						c.soundAt(mid, net.minecraft.sounds.SoundEvents.TRIDENT_THUNDER.value(), 0.8f, 1.8f);
+					});
+					return com.carlostm2.rpgmod.spell.Spell.Result.CAST;
+				});
+		// Éclat originel : la lame se déploie en un trait de lumière qui traverse tout devant toi.
+		ECLAT = com.carlostm2.rpgmod.spell.Spells.add(RpgClass.GUERRIER, 999, "myriade_eclat", "Éclat originel", 0, 120, 40, false,
+				"La lame devient un trait de lumière de 24 blocs : tout ce qu'il traverse est frappé, le premier deux fois plus fort.", c -> {
+					var es = new java.util.ArrayList<>(c.enemiesInFront(24, 0.85));
+					if (es.isEmpty()) return com.carlostm2.rpgmod.spell.Spell.Result.FAIL;
+					float mult = consumeState(c.p) ? 1.5f : 1f;
+					var from = c.p.getEyePosition();
+					var to = from.add(c.p.getLookAngle().scale(24));
+					c.line(net.minecraft.core.particles.ParticleTypes.END_ROD, from, to, 0.25);
+					c.line(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, from, to, 0.5);
+					c.sound(net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE, 1f, 1.6f);
+					es.sort(java.util.Comparator.comparingDouble(t -> t.distanceToSqr(c.p)));
+					for (int i = 0; i < es.size(); i++) if (es.get(i).isAlive()) c.damage(es.get(i), (i == 0 ? 1.8f : 0.9f) * mult);
+					return com.carlostm2.rpgmod.spell.Spell.Result.CAST;
+				});
+		com.carlostm2.rpgmod.spell.kit.HiddenSpells.EXCLUDED.add(ENSO.id());
+		com.carlostm2.rpgmod.spell.kit.HiddenSpells.EXCLUDED.add(ECLAT.id());
+	}
+
+	public static com.carlostm2.rpgmod.spell.Spell ENSO, ECLAT;
+
+	public static com.carlostm2.rpgmod.spell.Spell chosenUltimate(ServerPlayer p) {
+		return switch (((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) p).getAttachedOrElse(ULT_CHOICE, "mille_coups")) {
+			case "enso" -> ENSO;
+			case "eclat" -> ECLAT;
+			default -> MILLE_COUPS;
+		};
+	}
+
+	/** Change d'ultime (hors recharge). */
+	public static void chooseUltimate(ServerPlayer p, String id) {
+		if (!is(p) || !(id.equals("mille_coups") || id.equals("enso") || id.equals("eclat"))) return;
+		((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) p).setAttached(ULT_CHOICE, id);
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Ultime de Shinra Tengen : " + chosenUltimate(p).name() + ".").withStyle(ChatFormatting.LIGHT_PURPLE));
 	}
 
 	public static void ultimate(ServerPlayer p) {
-		if (!is(p) || MILLE_COUPS == null || forms(p).isEmpty()) return;
+		var ult = chosenUltimate(p);
+		if (!is(p) || ult == null || forms(p).isEmpty()) return;
 		long now = p.level().getGameTime();
 		long ready = ULT_READY.getOrDefault(p.getUUID(), 0L);
 		if (now < ready) {
-			p.sendOverlayMessage(Component.literal("Mille Coups : encore " + (ready - now) / 20 + " s").withStyle(ChatFormatting.GRAY));
+			p.sendOverlayMessage(Component.literal(ult.name() + " : encore " + (ready - now) / 20 + " s").withStyle(ChatFormatting.GRAY));
 			return;
 		}
-		if (MILLE_COUPS.action().cast(new com.carlostm2.rpgmod.spell.Caster(p, MILLE_COUPS)) == com.carlostm2.rpgmod.spell.Spell.Result.CAST) {
+		if (ult.action().cast(new com.carlostm2.rpgmod.spell.Caster(p, ult)) == com.carlostm2.rpgmod.spell.Spell.Result.CAST) {
 			ULT_READY.put(p.getUUID(), now + ULT_COOLDOWN);
-			p.sendOverlayMessage(Component.literal("Mille Coups !").withStyle(ChatFormatting.LIGHT_PURPLE));
+			p.sendOverlayMessage(Component.literal(ult.name() + " !").withStyle(ChatFormatting.LIGHT_PURPLE));
 		} else p.sendOverlayMessage(Component.literal("Aucune cible.").withStyle(ChatFormatting.GRAY));
 	}
 
