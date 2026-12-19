@@ -265,7 +265,7 @@ public final class Mounts {
 			if (jump != null) jump.setBaseValue(k.jump);
 		} else {
 			// Monture volante (ghast joyeux) : un harnais, et une vitesse de vol réglée.
-			h.setItemSlot(EquipmentSlot.BODY, new ItemStack(Items.LIGHT_BLUE_HARNESS));
+			h.setItemSlot(EquipmentSlot.BODY, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse("minecraft:light_blue_harness"))));
 			var fly = h.getAttribute(Attributes.FLYING_SPEED);
 			if (fly != null) fly.setBaseValue(k.speed);
 			h.setPos(p.getX(), p.getY() + 0.5, p.getZ());
