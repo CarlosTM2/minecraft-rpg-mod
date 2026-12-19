@@ -62,7 +62,7 @@ public final class Recipes {
 
 	private static void add(Recipe r) {
 		// Métiers sur 200 : les seuils de recette (pensés sur 100) sont doublés.
-		r = new Recipe(r.id(), r.profession(), r.name(), r.itemLevel(), Math.max(1, Math.min(Profession.MAX_LEVEL, r.professionLevel() * 2)),
+		r = new Recipe(r.id(), r.profession(), r.name(), r.itemLevel(), r.professionLevel() <= 1 ? 1 : Math.min(Profession.MAX_LEVEL, r.professionLevel() * 2),
 				r.ingredients(), r.preview(), r.result());
 		ALL.put(r.id(), r);
 	}
