@@ -628,7 +628,7 @@ public final class Myriade {
 					return com.carlostm2.rpgmod.spell.Spell.Result.CAST;
 				});
 		// Éclat originel : la lame se déploie en un trait de lumière qui traverse tout devant toi.
-		ECLAT = com.carlostm2.rpgmod.spell.Spells.add(RpgClass.GUERRIER, 999, "myriade_eclat", "Éclat originel", 0, 120, 40, false,
+		ECLAT_ORIGINEL = com.carlostm2.rpgmod.spell.Spells.add(RpgClass.GUERRIER, 999, "myriade_eclat", "Éclat originel", 0, 120, 40, false,
 				"La lame devient un trait de lumière de 24 blocs : tout ce qu'il traverse est frappé, le premier deux fois plus fort.", c -> {
 					var es = new java.util.ArrayList<>(c.enemiesInFront(24, 0.85));
 					if (es.isEmpty()) return com.carlostm2.rpgmod.spell.Spell.Result.FAIL;
@@ -643,15 +643,15 @@ public final class Myriade {
 					return com.carlostm2.rpgmod.spell.Spell.Result.CAST;
 				});
 		com.carlostm2.rpgmod.spell.kit.HiddenSpells.EXCLUDED.add(ENSO.id());
-		com.carlostm2.rpgmod.spell.kit.HiddenSpells.EXCLUDED.add(ECLAT.id());
+		com.carlostm2.rpgmod.spell.kit.HiddenSpells.EXCLUDED.add(ECLAT_ORIGINEL.id());
 	}
 
-	public static com.carlostm2.rpgmod.spell.Spell ENSO, ECLAT;
+	public static com.carlostm2.rpgmod.spell.Spell ENSO, ECLAT_ORIGINEL;
 
 	public static com.carlostm2.rpgmod.spell.Spell chosenUltimate(ServerPlayer p) {
 		return switch (((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) p).getAttachedOrElse(ULT_CHOICE, "mille_coups")) {
 			case "enso" -> ENSO;
-			case "eclat" -> ECLAT;
+			case "eclat" -> ECLAT_ORIGINEL;
 			default -> MILLE_COUPS;
 		};
 	}
