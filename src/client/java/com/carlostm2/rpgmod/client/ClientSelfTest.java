@@ -520,7 +520,7 @@ public final class ClientSelfTest {
 				if (t >= d0 && t < d0 + DUNGEON_SHOTS.length * 260) dungeonStep(mc, t - d0);
 				int pe = d0 + DUNGEON_SHOTS.length * 260 + 5;
 				// Le Plan élémentaire : on y entre, on laisse les îles se générer, puis une vue.
-				if (t >= pe && t < pe + 465 && mc.gui.screen() == null) mc.gui.setScreen(new HoldScreen());
+				if (t >= pe && t < pe + 478 && mc.gui.screen() == null) mc.gui.setScreen(new HoldScreen());
 				if (t == pe) {
 					mc.options.setCameraType(CameraType.FIRST_PERSON);
 					server(mc, sp -> {
@@ -584,7 +584,21 @@ public final class ClientSelfTest {
 				});
 				if (t == pe + 455) com.carlostm2.rpgmod.client.hud.Toasts.clear();
 				if (t == pe + 460) shot(mc, "17d_abysses_profondes");
-				int rEnd = pe + 470;
+				// HUD de Myriade : le joueur devient Myriade le temps d'une capture (deux formes, ultime en recharge).
+				if (t == pe + 462) server(mc, sp -> {
+					var at = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) sp;
+					at.setAttached(com.carlostm2.rpgmod.rpg.Myriade.IS, true);
+					at.setAttached(com.carlostm2.rpgmod.rpg.Myriade.FORMS, java.util.List.of("EPEE", "LANCE"));
+					at.setAttached(com.carlostm2.rpgmod.rpg.Myriade.ULT_CHOICE, "enso");
+					at.setAttached(com.carlostm2.rpgmod.rpg.Myriade.ULT_AT, sp.level().getGameTime() + 20 * 47);
+					sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, com.carlostm2.rpgmod.rpg.Myriade.weapon(sp,
+							com.carlostm2.rpgmod.rpg.Myriade.forms(sp), 1));
+					sp.removeEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
+				});
+				if (t == pe + 470) com.carlostm2.rpgmod.client.hud.Toasts.clear();
+				if (t == pe + 474) shot(mc, "18_hud_myriade");
+				if (t == pe + 476) server(mc, sp -> ((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) sp).setAttached(com.carlostm2.rpgmod.rpg.Myriade.IS, false));
+				int rEnd = pe + 480;
 				if (t == rEnd) {
 					RpgMod.LOGGER.info("CLIENTTEST classe reçue : {}", RpgAttachments.get(mc.player).rpgClass());
 					RpgMod.LOGGER.info("CLIENTTEST FIN OK");
