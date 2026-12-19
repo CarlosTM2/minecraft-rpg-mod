@@ -990,7 +990,7 @@
   "item.rpgmod.fragment_ombre": "Fragment élémentaire : Ombre",
   "item.rpgmod.eclat_de_forme": "Éclat de forme",
   "item.rpgmod.noyau_de_myriade": "Noyau de Myriade",
-  "key.rpgmod.myriade_ult": "Ultime de Myriade (Mille Coups)",
+  "key.rpgmod.myriade_ult": "Ultime de Myriade",
   "key.rpgmod.notifications": "Historique des notifications",
   "block.rpgmod.etabli_d_artisan": "Établi d'artisan",
   "block.rpgmod.pierre_de_voyage": "Pierre de voyage",
@@ -1044,5 +1044,7 @@
   "item.rpgmod.sceau_des_profondeurs": "Sceau des profondeurs",
   "item.rpgmod.boussole_de_quete": "Boussole de quête",
   "item.rpgmod.sifflet_ghast_celeste": "Sifflet : Ghast céleste",
-  "item.rpgmod.sceau_raid_trone_des_seuils": "Sceau de raid : Le Trône des Seuils"
+  "item.rpgmod.sceau_raid_trone_des_seuils": "Sceau de raid : Le Trône des Seuils",
+  "key.rpgmod.myriade_form": "Myriade : forme suivante de l'arme",
+  "key.rpgmod.myriade_ult_choice": "Myriade : changer d'ultime"
 }

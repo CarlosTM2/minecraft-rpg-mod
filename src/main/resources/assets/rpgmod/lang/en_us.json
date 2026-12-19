@@ -990,7 +990,7 @@
   "item.rpgmod.fragment_ombre": "Elemental Fragment: Shadow",
   "item.rpgmod.eclat_de_forme": "Shard of Form",
   "item.rpgmod.noyau_de_myriade": "Myriad Core",
-  "key.rpgmod.myriade_ult": "Myriad ultimate (Thousand Strikes)",
+  "key.rpgmod.myriade_ult": "Myriad ultimate",
   "key.rpgmod.notifications": "Notification history",
   "block.rpgmod.etabli_d_artisan": "Artisan workbench",
   "block.rpgmod.pierre_de_voyage": "Waystone",
@@ -1044,5 +1044,7 @@
   "item.rpgmod.sceau_des_profondeurs": "Seal of the depths",
   "item.rpgmod.boussole_de_quete": "Quest compass",
   "item.rpgmod.sifflet_ghast_celeste": "Whistle: Celestial ghast",
-  "item.rpgmod.sceau_raid_trone_des_seuils": "Raid seal: The Throne of Thresholds"
+  "item.rpgmod.sceau_raid_trone_des_seuils": "Raid seal: The Throne of Thresholds",
+  "key.rpgmod.myriade_form": "Myriad: next weapon form",
+  "key.rpgmod.myriade_ult_choice": "Myriad: switch ultimate"
 }

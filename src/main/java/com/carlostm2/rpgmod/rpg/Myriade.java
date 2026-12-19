@@ -430,6 +430,30 @@ public final class Myriade {
 		offerForms(p);
 	}
 
+	/** Touche « forme suivante » : Shinra Tengen doit être en main (main principale ou secondaire). */
+	public static void switchFormKey(ServerPlayer p) {
+		if (!is(p)) return;
+		for (var hand : net.minecraft.world.InteractionHand.values())
+			if (formIndex(p.getItemInHand(hand)) >= 0) {
+				switchForm(p, hand);
+				return;
+			}
+		p.sendOverlayMessage(Component.literal("Prends " + WEAPON_NAME + " en main pour changer de forme.").withStyle(ChatFormatting.GRAY));
+	}
+
+	/** Touche « ultime suivant » : Mille Coups → Ensō → Éclat originel. */
+	public static void cycleUltimate(ServerPlayer p) {
+		if (!is(p)) return;
+		String cur = ((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) p).getAttachedOrElse(ULT_CHOICE, "mille_coups");
+		String next = switch (cur) {
+			case "mille_coups" -> "enso";
+			case "enso" -> "eclat";
+			default -> "mille_coups";
+		};
+		((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) p).setAttached(ULT_CHOICE, next);
+		p.sendOverlayMessage(Component.literal("Ultime : " + chosenUltimate(p).name()).withStyle(ChatFormatting.LIGHT_PURPLE));
+	}
+
 	private static void switchForm(ServerPlayer p, net.minecraft.world.InteractionHand hand) {
 		if (!is(p)) return;
 		long now = p.level().getGameTime();

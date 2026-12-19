@@ -155,6 +155,8 @@ public final class RpgNetwork {
 			case "talent_reset" -> com.carlostm2.rpgmod.rpg.Talents.reset(p);
 			case "myriade_refuse" -> com.carlostm2.rpgmod.rpg.Myriade.refuse(p);
 			case "myriade_ult" -> com.carlostm2.rpgmod.rpg.Myriade.ultimate(p);
+			case "myriade_forme" -> com.carlostm2.rpgmod.rpg.Myriade.switchFormKey(p);
+			case "myriade_ult_suivant" -> com.carlostm2.rpgmod.rpg.Myriade.cycleUltimate(p);
 			case "trier_inventaire" -> com.carlostm2.rpgmod.item.InventorySort.sort(p);
 			case "pret" -> com.carlostm2.rpgmod.party.ReadyCheck.answer(p, true);
 			case "passe" -> com.carlostm2.rpgmod.party.ReadyCheck.answer(p, false);
