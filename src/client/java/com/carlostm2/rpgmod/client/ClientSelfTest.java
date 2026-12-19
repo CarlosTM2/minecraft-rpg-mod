@@ -47,7 +47,6 @@ public final class ClientSelfTest {
 
 	public static void init() {
 		if (!Boolean.getBoolean("rpgmod.clienttest")) return;
-		ClientTickEvents.END_CLIENT_TICK.register(ClientSelfTest::renameGuiShots);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			if (mc.player == null || mc.level == null) return;
 			ticks++;
@@ -73,34 +72,6 @@ public final class ClientSelfTest {
 	}
 
 	private static boolean grabLogged;
-	private static final java.util.ArrayDeque<String> GUI_NAMES = new java.util.ArrayDeque<>();
-	private static java.util.Set<String> GUI_KNOWN;
-
-	private static java.util.Set<String> listShots(Minecraft mc) {
-		java.util.Set<String> out = new java.util.HashSet<>();
-		java.io.File[] fs = new java.io.File(mc.gameDirectory, "screenshots").listFiles();
-		if (fs != null) for (java.io.File f : fs) out.add(f.getName());
-		return out;
-	}
-
-	/** Recopie les captures standard sous leur nom, dans l'ordre où elles apparaissent sur le disque. */
-	private static void renameGuiShots(Minecraft mc) {
-		if (GUI_NAMES.isEmpty() || GUI_KNOWN == null) return;
-		java.io.File dir = new java.io.File(mc.gameDirectory, "screenshots");
-		java.io.File[] fs = dir.listFiles((d, n) -> n.startsWith("20") && n.endsWith(".png") && !GUI_KNOWN.contains(n));
-		if (fs == null || fs.length == 0) return;
-		java.util.Arrays.sort(fs, java.util.Comparator.comparingLong(java.io.File::lastModified).thenComparing(java.io.File::getName));
-		for (java.io.File f : fs) {
-			GUI_KNOWN.add(f.getName());
-			String n = GUI_NAMES.pollFirst();
-			if (n == null) break;
-			try {
-				java.nio.file.Files.copy(f.toPath(), new java.io.File(dir, n + ".png").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-			} catch (java.io.IOException ex) {
-				RpgMod.LOGGER.warn("CLIENTTEST copie de capture impossible : {}", ex.toString());
-			}
-		}
-	}
 
 	/** Cherche une cible de rendu dans les champs de o, puis un niveau plus bas (moteur de rendu, fenêtre…). */
 	private static Object findTarget(Object o, int depth) throws IllegalAccessException {
@@ -166,12 +137,7 @@ public final class ClientSelfTest {
 		// Fichier nommé d'après la capture : plus de collisions quand deux captures tombent dans la même seconde.
 		// Les écrans (menus) se composent à part : capture standard pour eux, capture nommée pour le monde.
 		boolean gui = mc.gui.screen() != null && !(mc.gui.screen() instanceof HoldScreen);
-		if (gui || !namedGrab(mc, name + ".png")) {
-			// Capture standard (nom horodaté) : on la recopiera sous son nom dès qu'elle apparaît sur le disque.
-			if (GUI_KNOWN == null) GUI_KNOWN = listShots(mc);
-			GUI_NAMES.addLast(name);
-			Screenshot.grab(mc, false);
-		}
+		if (gui || !namedGrab(mc, name + ".png")) Screenshot.grab(mc, false);
 		RpgMod.LOGGER.info("CLIENTTEST capture {} (écran : {})", name, mc.gui.screen() == null ? "aucun" : mc.gui.screen().getClass().getSimpleName());
 		if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> cs) {
 			var a = (com.carlostm2.rpgmod.mixin.ContainerScreenAccessor) cs;
