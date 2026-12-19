@@ -95,12 +95,24 @@ public final class Crafting {
 			}
 		}
 		ItemStack out = r.result().make(p, p.getRandom());
+		// Chef-d'œuvre (maîtrise / 2) : toutes les lignes de l'objet +15 %.
+		boolean masterwork = false;
+		RpgItemData md = out.get(RpgItems.DATA);
+		if (md != null && !md.affixes().isEmpty() && p.getRandom().nextDouble() < Professions.mastery(p, r.profession()) / 2) {
+			java.util.Map<String, Integer> boosted = new java.util.HashMap<>();
+			md.affixes().forEach((k, v) -> boosted.put(k, v > 0 ? (int) Math.ceil(v * 1.15) : v));
+			out.set(RpgItems.DATA, new RpgItemData(md.rarity(), md.level(), boosted, md.set()));
+			out.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, out.getHoverName().copy().append(Component.literal(" ✦").withStyle(ChatFormatting.GOLD)));
+			masterwork = true;
+			com.carlostm2.rpgmod.title.Titles.count(p, "chefs_d_oeuvre", 1);
+		}
 		Component name = out.getHoverName();
 		if (!inv.add(out) && !out.isEmpty()) p.spawnAtLocation(p.level(), out);
 		Professions.addXp(p, r.profession(), 25 + r.itemLevel() * 3);
 		com.carlostm2.rpgmod.title.Titles.count(p, "crafts", 1);
 		RpgItemData data = out.get(RpgItems.DATA);
 		ItemRarity rarity = data == null ? null : data.rarityEnum();
+		if (masterwork) com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✦ Chef-d'œuvre ! Toutes les lignes +15 %.").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Fabriqué : ").withStyle(ChatFormatting.GRAY).append(name)
 				.append(rarity == null ? Component.empty() : Component.literal(" (" + rarity.displayName + ")").withStyle(s -> s.withColor(rarity.color))));
 		p.level().playSound(null, p.blockPosition(), r.profession() == Profession.ALCHIMISTE

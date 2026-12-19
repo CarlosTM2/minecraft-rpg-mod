@@ -353,6 +353,11 @@ public final class Materials {
 
 	private static void gather(ServerPlayer p, ServerLevel level, double x, double y, double z, Material m, Profession prof) {
 		spawn(level, x, y, z, m, 1);
+		// Maîtrise du métier : chance de récolte double.
+		if (level.getRandom().nextDouble() < Professions.mastery(p, prof)) {
+			spawn(level, x, y, z, m, 1);
+			p.sendOverlayMessage(Component.literal("Récolte double ! (maîtrise " + prof.displayName + ")").withStyle(ChatFormatting.GREEN));
+		}
 		Professions.addXp(p, prof, 8 + m.rarity.ordinal() * 12);
 		com.carlostm2.rpgmod.title.Titles.count(p, "recoltes", 1);
 		announce(p, m);

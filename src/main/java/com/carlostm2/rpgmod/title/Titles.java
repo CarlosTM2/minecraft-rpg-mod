@@ -207,6 +207,14 @@ public final class Titles {
 				p -> com.carlostm2.rpgmod.quest.Quests.data(p).isDone("seuil_6"));
 		t("fleau_des_seuils", "Fléau des Seuils", M, true, "Vaincre 30 fois les boss des mondes (Avatar, Roi des Ombres, Engloutisseur)",
 				b(Stat.FORCE, 7, Stat.VITALITE, 7, Stat.CHANCE, 7), p -> c(p, "boss_seuils") >= 30);
+		t("maitre_artisan", "Maître artisan", L, false, "Atteindre le niveau 100 dans un métier d'artisanat", b(Stat.INTELLIGENCE, 5, Stat.SAGESSE, 5),
+				p -> { for (var pr : com.carlostm2.rpgmod.prof.Profession.values()) if (pr.crafting && com.carlostm2.rpgmod.prof.Professions.level(p, pr) >= 100) return true; return false; });
+		t("grand_recolteur", "Grand récolteur", L, false, "Atteindre le niveau 100 dans un métier de récolte", b(Stat.VITALITE, 5, Stat.CHANCE, 5),
+				p -> { for (var pr : com.carlostm2.rpgmod.prof.Profession.values()) if (!pr.crafting && com.carlostm2.rpgmod.prof.Professions.level(p, pr) >= 100) return true; return false; });
+		t("touche_a_tout", "Touche-à-tout", M, false, "Atteindre le niveau 50 dans les 10 métiers", b(Stat.FORCE, 4, Stat.AGILITE, 4, Stat.INTELLIGENCE, 4, Stat.VITALITE, 4, Stat.SAGESSE, 4, Stat.CHANCE, 4),
+				p -> { for (var pr : com.carlostm2.rpgmod.prof.Profession.values()) if (com.carlostm2.rpgmod.prof.Professions.level(p, pr) < 50) return false; return true; });
+		t("orfevre_des_chefs_d_oeuvre", "Orfèvre des chefs-d'œuvre", E, true, "Fabriquer 25 chefs-d'œuvre", b(Stat.CHANCE, 6),
+				p -> c(p, "chefs_d_oeuvre") >= 25);
 		t("briseur_du_neant", "Briseur du Néant", M, true, "Vaincre 5 fois le Héraut du Néant", b(Stat.FORCE, 6, Stat.INTELLIGENCE, 6),
 				p -> c(p, "heraut") >= 5);
 		t("inarretable", "Inarrêtable", M, true, "Vaincre 5000 monstres", b(Stat.VITALITE, 8), p -> c(p, "kills") >= 5000);

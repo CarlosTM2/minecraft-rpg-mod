@@ -98,7 +98,8 @@ final class ProfessionsTab {
 			int y = top + 46;
 			g.textWithWordWrap(font, Component.literal("Métier de récolte : il monte en niveau en récoltant. Plus il est haut, plus "
 					+ "tu trouves de matériaux rares" + (selected == Profession.PECHEUR ? " (et de beaux poissons)." : ".")), x + 6, y, x2 - x - 12, 0xFFD5D0C4);
-			g.text(font, "Comment : " + selected.hint + ".", x + 6, y + 40, 0xFF7DCEA0, false);
+			g.text(font, "Comment : " + selected.hint + ".", x + 6, y + 30, 0xFF7DCEA0, false);
+			g.text(font, Professions.masteryText(selected, Professions.level(p, selected)), x + 6, y + 41, 0xFFC39BD3, false);
 			g.text(font, "Matériaux :", x + 6, y + 58, 0xFFD4AC0D, false);
 			int k = 0;
 			for (com.carlostm2.rpgmod.item.Material m : com.carlostm2.rpgmod.item.Material.values()) {
@@ -179,6 +180,7 @@ final class ProfessionsTab {
 			if (b.isHovered()) {
 				g.setComponentTooltipForNextFrame(font, List.of(Component.literal(pr.displayName + " — niveau " + lvl).withStyle(ChatFormatting.GOLD),
 						Component.literal(pr.hint).withStyle(ChatFormatting.GRAY),
+						Component.literal(Professions.masteryText(pr, lvl)).withStyle(ChatFormatting.LIGHT_PURPLE),
 						Component.literal(data.progress(pr) + " / " + Profession.xpToNext(lvl) + " XP").withStyle(ChatFormatting.DARK_GRAY)), mx, my);
 			}
 		}
