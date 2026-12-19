@@ -77,10 +77,6 @@ public final class Titles {
 		return data(p).counter(key);
 	}
 
-	public static int counter(ServerPlayer p, String key) {
-		return c(p, key);
-	}
-
 	private static int c(ServerPlayer p, String key) {
 		return data(p).counter(key);
 	}
