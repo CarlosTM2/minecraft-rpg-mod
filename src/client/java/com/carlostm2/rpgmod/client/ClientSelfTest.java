@@ -504,6 +504,7 @@ public final class ClientSelfTest {
 					if (isl != null) com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(sp, ro, isl.getX() + 0.5, isl.getY() + 6, isl.getZ() + 0.5);
 					sp.setYRot(200f);
 					sp.setXRot(15f);
+					sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 20 * 60, 0, false, false));
 					RpgMod.LOGGER.info("CLIENTTEST royaume des ombres : {} en {}", sp.level().dimension().identifier(), sp.blockPosition());
 				});
 				if (t == pe + 325) com.carlostm2.rpgmod.client.hud.Toasts.clear();
@@ -513,6 +514,7 @@ public final class ClientSelfTest {
 					var f = ap == null ? null : com.carlostm2.rpgmod.world.AbyssesProfondes.floorForTest(ap);
 					if (f != null) com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(sp, ap, f.getX() + 0.5, f.getY(), f.getZ() + 0.5);
 					sp.setXRot(5f);
+					sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 20 * 60, 0, false, false));
 					RpgMod.LOGGER.info("CLIENTTEST abysses profondes : {} en {}", sp.level().dimension().identifier(), sp.blockPosition());
 				});
 				if (t == pe + 455) com.carlostm2.rpgmod.client.hud.Toasts.clear();
