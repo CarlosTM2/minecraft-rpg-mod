@@ -80,6 +80,13 @@ public class RpgModClient implements ClientModInitializer {
 
 		com.carlostm2.rpgmod.client.hud.HudConfig.load();
 		com.carlostm2.rpgmod.client.screen.InventoryShortcuts.init();
+		// Le tutoriel vanilla (« Move with W, A, S and D ») cachait le suivi des quêtes : le mod a son propre guide.
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			if (mc.options != null && mc.options.tutorialStep != net.minecraft.client.tutorial.TutorialSteps.NONE) {
+				mc.options.tutorialStep = net.minecraft.client.tutorial.TutorialSteps.NONE;
+				mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
+			}
+		});
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			com.carlostm2.rpgmod.client.screen.DialogScreen.tick(mc);
 			while (statsKey.consumeClick()) {

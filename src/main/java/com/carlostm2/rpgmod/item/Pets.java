@@ -54,7 +54,13 @@ public final class Pets {
 		GRENOUILLE("grenouille", "Grenouille des marais", ItemRarity.RARE, () -> EntityTypes.FROG, false, "#c08040", "#70a040", Stat.FORCE, 5, null, 0, "Saut amélioré permanent."),
 		ABEILLE("abeille", "Abeille dorée", ItemRarity.EPIQUE, () -> EntityTypes.BEE, true, "#f0c030", "#2a2a2a", Stat.VITALITE, 4, Stat.CHANCE, 3, "Régénère 1 PV toutes les 4 s (2 au niveau 10+)."),
 		AXOLOTL("axolotl", "Axolotl", ItemRarity.EPIQUE, () -> EntityTypes.AXOLOTL, true, "#f0a0c0", "#d04080", Stat.VITALITE, 7, null, 0, "Respiration aquatique, et régénération sous l'eau."),
-		ESPRIT("esprit", "Esprit lumineux", ItemRarity.LEGENDAIRE, () -> EntityTypes.ALLAY, false, "#60d0ff", "#e0ffff", Stat.SAGESSE, 6, Stat.INTELLIGENCE, 5, "Régénère 1 % du mana max par seconde (+0,1 % par niveau).");
+		ESPRIT("esprit", "Esprit lumineux", ItemRarity.LEGENDAIRE, () -> EntityTypes.ALLAY, false, "#60d0ff", "#e0ffff", Stat.SAGESSE, 6, Stat.INTELLIGENCE, 5, "Régénère 1 % du mana max par seconde (+0,1 % par niveau)."),
+		CHAUVE_SOURIS("chauve_souris", "Chauve-souris de l'ombre", ItemRarity.LEGENDAIRE, () -> EntityTypes.BAT, false, "#3a2a4a", "#a070c0", Stat.AGILITE, 7, Stat.CHANCE, 4,
+				"Vision nocturne permanente (idéale dans le Royaume des Ombres et les cavernes)."),
+		TORTUE("tortue", "Tortue ancienne", ItemRarity.LEGENDAIRE, () -> EntityTypes.TURTLE, true, "#4a8a40", "#c0a060", Stat.VITALITE, 9, null, 0,
+				"Sous 30 % de PV : Résistance I (Résistance II au niveau 20+)."),
+		DRAGONNET("dragonnet", "Dragonnet de braise", ItemRarity.MYTHIQUE, () -> EntityTypes.VEX, false, "#c03010", "#f0c040", Stat.FORCE, 8, Stat.INTELLIGENCE, 6,
+				"Immunité au feu et à la lave, et +10 % de vitesse de déplacement.");
 
 		public final String id, name, shell, spots, ability;
 		public final ItemRarity rarity;
@@ -274,6 +280,15 @@ public final class Pets {
 			case AXOLOTL -> {
 				p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WATER_BREATHING, 60, 0, false, false, true));
 				if (p.isInWater() && p.getHealth() < p.getMaxHealth()) p.heal(1f);
+			}
+			case CHAUVE_SOURIS -> p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 300, 0, false, false, true));
+			case TORTUE -> {
+				if (p.getHealth() < p.getMaxHealth() * 0.3f)
+					p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 40, lvl >= 20 ? 1 : 0, false, false, true));
+			}
+			case DRAGONNET -> {
+				p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 60, 0, false, false, true));
+				p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SPEED, 60, 0, false, false, true));
 			}
 			case ESPRIT -> {
 				var d = com.carlostm2.rpgmod.rpg.RpgAttachments.get(p);

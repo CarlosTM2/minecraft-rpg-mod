@@ -1046,5 +1046,8 @@
   "item.rpgmod.sifflet_ghast_celeste": "Sifflet : Ghast céleste",
   "item.rpgmod.sceau_raid_trone_des_seuils": "Sceau de raid : Le Trône des Seuils",
   "key.rpgmod.myriade_form": "Myriade : forme suivante de l'arme",
-  "key.rpgmod.myriade_ult_choice": "Myriade : changer d'ultime"
+  "key.rpgmod.myriade_ult_choice": "Myriade : changer d'ultime",
+  "item.rpgmod.familier_chauve_souris": "Œuf de familier : Chauve-souris de l'ombre",
+  "item.rpgmod.familier_tortue": "Œuf de familier : Tortue ancienne",
+  "item.rpgmod.familier_dragonnet": "Œuf de familier : Dragonnet de braise"
 }
