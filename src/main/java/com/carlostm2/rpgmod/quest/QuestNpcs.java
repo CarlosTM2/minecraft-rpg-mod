@@ -65,7 +65,7 @@ public final class QuestNpcs {
 		if (!l.getBlockState(at).isAir() || l.getBlockState(at.below()).isAir()) at = spot;
 		v.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
 		v.setNoAi(true);
-		v.setInvulnerable(true);
+		v.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, -1, 4, false, false));
 		v.setSilent(true);
 		v.setPersistenceRequired();
 		v.addTag(QuestGivers.TAG);
