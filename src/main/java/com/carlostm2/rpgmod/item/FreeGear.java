@@ -218,6 +218,8 @@ public final class FreeGear {
 		u("trophee_raid_eclipse_du_neant", "Couronne de l'Éclipse", L, 100, 0, b(Stat.INTELLIGENCE, 18, Stat.FORCE, 10, Element.OMBRE, 18), "Elle fait de l'ombre au soleil.");
 		u("trophee_raid_sanctuaire_des_elements", "Anneau des Six Éléments", M, 150, 5, b(Stat.SAGESSE, 25, Stat.CHANCE, 14, Element.LUMIERE, 23), "Six pierres, six voix, un seul accord.");
 		u("trophee_raid_crepuscule", "Ailes du Crépuscule", M, 190, 1, b(Stat.AGILITE, 31, Stat.SAGESSE, 17, Element.LUMIERE, 27), "La dernière lumière du monde, repliée dans le dos.");
+		u("trophee_raid_trone_des_seuils", "Couronne des Seuils", M, 200, 0, b(Stat.FORCE, 22, Stat.INTELLIGENCE, 22, Stat.AGILITE, 22, Stat.VITALITE, 22,
+				Stat.SAGESSE, 22, Stat.CHANCE, 22), "Le trône est resté vide. La couronne, elle, t'a choisi.");
 		u("trophee_monde_tempetes", "Couronne des tempêtes", L, 82, 0, b(Stat.AGILITE, 16, Stat.INTELLIGENCE, 9, Element.FOUDRE, 20),
 				"Des éclairs dansent entre ses pointes.");
 		u("trophee_monde_devoreur", "Gueule du Dévoreur", L, 100, 4, b(Stat.FORCE, 18, Stat.VITALITE, 10, Element.OMBRE, 20, res(Element.OMBRE), 10),

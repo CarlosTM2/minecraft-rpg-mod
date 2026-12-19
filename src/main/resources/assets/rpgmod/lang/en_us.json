@@ -1043,5 +1043,6 @@
   "entity.rpgmod.demon_des_profondeurs": "Deep demon",
   "item.rpgmod.sceau_des_profondeurs": "Seal of the depths",
   "item.rpgmod.boussole_de_quete": "Quest compass",
-  "item.rpgmod.sifflet_ghast_celeste": "Whistle: Celestial ghast"
+  "item.rpgmod.sifflet_ghast_celeste": "Whistle: Celestial ghast",
+  "item.rpgmod.sceau_raid_trone_des_seuils": "Raid seal: The Throne of Thresholds"
 }

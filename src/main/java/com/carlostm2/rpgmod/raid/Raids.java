@@ -58,6 +58,12 @@ public final class Raids {
 	/** Variante hebdomadaire du Cœur gelé : le Blizzard (sceau à part). */
 	public static final String BLIZZARD = "coeur_gele#blizzard";
 
+	/** Créature du bestiaire (rpgmod:id). */
+	@SuppressWarnings("unchecked")
+	private static Supplier<EntityType<? extends Mob>> seuil(String id) {
+		return () -> (EntityType<? extends Mob>) BuiltInRegistries.ENTITY_TYPE.getValue(RpgMod.id(id));
+	}
+
 	public static void init() {
 		def(new Raid("assaut_des_fletris", "L'Assaut des Flétris", 40, 5,
 				new Raid.Arena(Blocks.MUD_BRICKS, Blocks.PACKED_MUD, Blocks.DEEPSLATE_BRICKS, Blocks.SOUL_LANTERN, 0x6B8E23),
@@ -85,6 +91,14 @@ public final class Raids {
 				mobs(() -> Monsters.CHEVALIER_DECHU, () -> Monsters.LICHE, () -> Monsters.CULTISTE_DU_NEANT, () -> Monsters.SPECTRE_DE_GIVRE),
 				mobs(() -> Monsters.ROI_DU_CREPUSCULE, () -> Monsters.DAME_DE_LA_NUIT), Arrays.asList(null, null),
 				"Au sommet de la Citadelle, le jour et la nuit règnent ensemble. Abattez-les ensemble : l'un ne tombe jamais seul."));
+		// Raid final (200) : les trois boss des Seuils, réveillés ensemble.
+		def(new Raid("trone_des_seuils", "Le Trône des Seuils", 200, 9,
+				new Raid.Arena(Blocks.CRYING_OBSIDIAN, Blocks.AMETHYST_BLOCK, Blocks.REINFORCED_DEEPSLATE, Blocks.OCHRE_FROGLIGHT, 0xC9A0FF),
+				mobs(seuil("golem_de_magma"), seuil("djinn_des_vents"), seuil("assassin_crepusculaire"), seuil("ame_dechiree"),
+						seuil("traqueur_du_sculk"), seuil("chevalier_de_la_fournaise")),
+				mobs(seuil("gardien_sylvestre"), seuil("chevalier_cendreux"), seuil("colosse_d_amethyste")),
+				Arrays.asList("L'Avatar déchaîné", "Le Roi des Ombres déchu", "L'Engloutisseur affamé"),
+				"Au-delà du dernier Seuil, un trône vide. Les trois gardiens que vous avez abattus s'y relèvent, ensemble, pour la dernière fois."));
 		ResourceKey<Item> bk = ResourceKey.create(Registries.ITEM, RpgMod.id("sceau_raid_coeur_gele_blizzard"));
 		KEYS.put(BLIZZARD, Registry.register(BuiltInRegistries.ITEM, bk, new RaidKeyItem(new Item.Properties().setId(bk).stacksTo(16)
 				.component(DataComponents.TOOLTIP_STYLE, ItemRarity.MYTHIQUE.tooltipStyle()), BLIZZARD)));

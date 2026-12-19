@@ -214,6 +214,11 @@ public final class UtilityBlocks {
 		for (Kingdom k : Kingdom.values())
 			if (v.contains(k.id) && Kingdoms.capital(p.level().getServer().overworld(), k) != null)
 				o.add(new UiPayload.Option(k.name, "/voyage " + k.id, "Voyage vers la capitale (" + com.carlostm2.rpgmod.item.Economy.format(TRAVEL_COST) + ")"));
+		// Les mondes déjà découverts (Plan élémentaire, Royaume des Ombres, Abysses profondes).
+		String[][] worlds = {{"plan_elementaire", "Plan élémentaire"}, {"royaume_des_ombres", "Royaume des Ombres"}, {"abysses_profondes", "Abysses profondes"}};
+		for (String[] w : worlds)
+			if (com.carlostm2.rpgmod.event.Discoveries.known(p, w[0]))
+				o.add(new UiPayload.Option("✦ " + w[1], "/voyage " + w[0], "Vers l'arrivée de ce monde (" + com.carlostm2.rpgmod.item.Economy.format(TRAVEL_COST * 10) + ")"));
 		Component text = Component.literal("Pierre de voyage\n").withStyle(ChatFormatting.AQUA)
 				.append(Component.literal(o.isEmpty() ? "Aucune capitale découverte : approche-toi d'une capitale pour l'ajouter." :
 						"Choisis une capitale déjà visitée.").withStyle(ChatFormatting.GRAY));
@@ -222,6 +227,21 @@ public final class UtilityBlocks {
 	}
 
 	private static void travel(ServerPlayer p, String id) {
+		if (id.equals("plan_elementaire") || id.equals("royaume_des_ombres") || id.equals("abysses_profondes")) {
+			if (!com.carlostm2.rpgmod.event.Discoveries.known(p, id) || !near(p, PIERRE)) return;
+			if (com.carlostm2.rpgmod.item.Economy.purse(p) < TRAVEL_COST * 10) {
+				p.sendOverlayMessage(Component.literal("Il faut " + com.carlostm2.rpgmod.item.Economy.format(TRAVEL_COST * 10) + ".").withStyle(ChatFormatting.RED));
+				return;
+			}
+			var before = p.level();
+			switch (id) {
+				case "plan_elementaire" -> PlanElementaire.enter(p);
+				case "royaume_des_ombres" -> RoyaumeOmbres.enter(p);
+				default -> AbyssesProfondes.enter(p);
+			}
+			if (p.level() != before) com.carlostm2.rpgmod.item.Economy.setPurse(p, com.carlostm2.rpgmod.item.Economy.purse(p) - TRAVEL_COST * 10);
+			return;
+		}
 		Kingdom k = null;
 		for (Kingdom x : Kingdom.values()) if (x.id.equals(id)) k = x;
 		if (k == null || !((AttachmentTarget) p).getAttachedOrElse(VISITED, List.of()).contains(id)) return;
