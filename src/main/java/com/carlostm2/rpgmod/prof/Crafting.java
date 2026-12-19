@@ -108,7 +108,14 @@ public final class Crafting {
 		}
 		Component name = out.getHoverName();
 		if (!inv.add(out) && !out.isEmpty()) p.spawnAtLocation(p.level(), out);
-		Professions.addXp(p, r.profession(), 25 + r.itemLevel() * 3);
+		// Première fabrication d'une recette : XP ×3 (découverte).
+		boolean first = com.carlostm2.rpgmod.title.Titles.counter(p, "recette_" + r.id()) == 0;
+		com.carlostm2.rpgmod.title.Titles.count(p, "recette_" + r.id(), 1);
+		if (first) {
+			com.carlostm2.rpgmod.title.Titles.count(p, "recettes_decouvertes", 1);
+			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✎ Nouvelle recette maîtrisée : " + r.name() + " (XP ×3).").withStyle(ChatFormatting.AQUA));
+		}
+		Professions.addXp(p, r.profession(), (25 + r.itemLevel() * 3) * (first ? 3 : 1));
 		com.carlostm2.rpgmod.title.Titles.count(p, "crafts", 1);
 		RpgItemData data = out.get(RpgItems.DATA);
 		ItemRarity rarity = data == null ? null : data.rarityEnum();

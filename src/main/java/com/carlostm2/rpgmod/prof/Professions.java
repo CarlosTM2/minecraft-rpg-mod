@@ -52,7 +52,39 @@ public final class Professions {
 				: "Maîtrise " + pct + " % : chance de récolte double " + pct + " %";
 	}
 
+	/** Cadence de récolte : chaque récolte enchaînée (moins de 8 s d'écart) ajoute +5 % d'XP, jusqu'à +50 %. */
+	private static final java.util.Map<java.util.UUID, long[]> CADENCE = new java.util.concurrent.ConcurrentHashMap<>();
+	public static final int CADENCE_MAX = 10;
+
+	public static int cadence(ServerPlayer p, Profession prof) {
+		long[] c = CADENCE.get(p.getUUID());
+		return c == null || c[2] != prof.ordinal() || p.level().getGameTime() - c[0] > 160 ? 0 : (int) c[1];
+	}
+
+	private static int bumpCadence(ServerPlayer p, Profession prof) {
+		int n = Math.min(CADENCE_MAX, cadence(p, prof) + 1);
+		CADENCE.put(p.getUUID(), new long[] {p.level().getGameTime(), n, prof.ordinal()});
+		return n;
+	}
+
 	public static void addXp(ServerPlayer p, Profession prof, int amount) {
+		if (!prof.crafting && amount > 0 && amount < 1000) {
+			int n = bumpCadence(p, prof);
+			amount = (int) Math.round(amount * (1 + 0.05 * (n - 1)));
+			if (n >= 3 && n % 3 == 0)
+				p.sendOverlayMessage(Component.literal("Cadence ×" + n + " : +" + (n - 1) * 5 + " % XP de " + prof.displayName).withStyle(ChatFormatting.AQUA));
+			// Trouvaille : petite chance de déterrer un trésor (pièces + XP), qui monte avec le niveau.
+			int lvl = level(p, prof);
+			if (p.getRandom().nextDouble() < 0.004 + lvl * 0.00006) {
+				int coins = 30 + lvl * lvl / 2;
+				com.carlostm2.rpgmod.item.Economy.give(p, coins);
+				amount += 40 + lvl * 2;
+				com.carlostm2.rpgmod.title.Titles.count(p, "trouvailles", 1);
+				com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✧ Trouvaille ! En " + (prof == Profession.PECHEUR ? "pêchant" : "récoltant")
+						+ ", tu déterres un petit trésor (" + coins + " cuivre, XP bonus).").withStyle(ChatFormatting.YELLOW));
+				p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.PLAYERS, 1f, 1.4f);
+			}
+		}
 		ProfessionData before = get(p);
 		int was = before.level(prof);
 		ProfessionData after = before.plus(prof, amount);

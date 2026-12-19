@@ -328,6 +328,16 @@ public final class SelfTest {
 			error("boss Nether/End", e);
 		}
 
+		// Métiers : maîtrise et cadence de récolte.
+		try {
+			com.carlostm2.rpgmod.prof.Professions.addXp(fp, com.carlostm2.rpgmod.prof.Profession.MINEUR, 1);
+			com.carlostm2.rpgmod.prof.Professions.addXp(fp, com.carlostm2.rpgmod.prof.Profession.MINEUR, 1);
+			int cad = com.carlostm2.rpgmod.prof.Professions.cadence(fp, com.carlostm2.rpgmod.prof.Profession.MINEUR);
+			RpgMod.LOGGER.info("SELFTEST métiers : cadence {} maîtrise100 {}", cad, com.carlostm2.rpgmod.prof.Professions.mastery(100));
+			if (cad < 2 || com.carlostm2.rpgmod.prof.Professions.mastery(100) != 0.45) error("métiers", new IllegalStateException(cad + ""));
+		} catch (RuntimeException e) {
+			error("métiers", e);
+		}
 		// Reliques : chacune se crée et s'équipe dans l'emplacement Relique.
 		try {
 			var saved = com.carlostm2.rpgmod.rpg.RpgAttachments.get(fp);
