@@ -73,6 +73,28 @@ public final class ClientSelfTest {
 
 	private static boolean grabLogged;
 
+	/** Cherche une cible de rendu dans les champs de o, puis un niveau plus bas (moteur de rendu, fenêtre…). */
+	private static Object findTarget(Object o, int depth) throws IllegalAccessException {
+		if (o == null) return null;
+		for (Class<?> k = o.getClass(); k != null && k != Object.class; k = k.getSuperclass())
+			for (var f : k.getDeclaredFields()) {
+				if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) || f.getType().isPrimitive()) continue;
+				try {
+					f.setAccessible(true);
+				} catch (RuntimeException ex) {
+					continue;
+				}
+				Object v = f.get(o);
+				if (v == null) continue;
+				if (isTarget(v.getClass())) return v;
+				if (depth == 0 && v.getClass().getName().startsWith("net.minecraft.client")) {
+					Object w = findTarget(v, 1);
+					if (w != null) return w;
+				}
+			}
+		return null;
+	}
+
 	private static boolean isTarget(Class<?> c) {
 		for (Class<?> k = c; k != null; k = k.getSuperclass()) if (k.getSimpleName().contains("RenderTarget")) return true;
 		return false;
@@ -87,12 +109,7 @@ public final class ClientSelfTest {
 					target = m.invoke(mc);
 					break;
 				}
-			if (target == null) for (var f : Minecraft.class.getDeclaredFields())
-				if (isTarget(f.getType())) {
-					f.setAccessible(true);
-					target = f.get(mc);
-					break;
-				}
+			if (target == null) target = findTarget(mc, 0);
 			if (!grabLogged) {
 				grabLogged = true;
 				StringBuilder sb = new StringBuilder();
