@@ -1177,6 +1177,12 @@ public final class SelfTest {
 			int uniques = com.carlostm2.rpgmod.item.FreeGear.uniques().size();
 			RpgMod.LOGGER.info("SELFTEST objets uniques : {}", uniques);
 			if (uniques < 60) error("uniques", new IllegalStateException());
+			int tp = com.carlostm2.rpgmod.item.BossTrophies.of(com.carlostm2.rpgmod.world.PlanElementaire.DIM).size(),
+					to = com.carlostm2.rpgmod.item.BossTrophies.of(com.carlostm2.rpgmod.world.RoyaumeOmbres.DIM).size(),
+					ta = com.carlostm2.rpgmod.item.BossTrophies.of(com.carlostm2.rpgmod.world.AbyssesProfondes.DIM).size();
+			ItemStack crown = com.carlostm2.rpgmod.item.FreeGear.unique(com.carlostm2.rpgmod.item.FreeGear.byId("trophee_ombres_couronne"));
+			RpgMod.LOGGER.info("SELFTEST trophées de boss : plan {} ombres {} abysses {}, couronne {}", tp, to, ta, crown.getHoverName().getString());
+			if (tp != 4 || to != 4 || ta != 4 || crown.isEmpty()) error("trophées de boss", new IllegalStateException());
 		} catch (RuntimeException ex) {
 			error("métiers v2", ex);
 		}

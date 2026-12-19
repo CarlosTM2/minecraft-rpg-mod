@@ -199,6 +199,25 @@ public final class FreeGear {
 				"Portée par les rois du temps où le Cœur battait encore.");
 		u("anneau_du_neant", "Anneau du Néant", M, 94, 5, b(Stat.INTELLIGENCE, 20, Element.OMBRE, 30, res(Element.LUMIERE), -20),
 				"Il murmure. Il promet. Il ment.");
+		// Trophées des boss des nouveaux mondes (lâchés seulement par eux).
+		u("trophee_plan_coeur", "Cœur des Quatre Éléments", M, 150, 4, b(Stat.FORCE, 14, Stat.INTELLIGENCE, 14, Stat.CHANCE, 14, Stat.AGILITE, 14,
+				Element.FEU, 10, Element.EAU, 10, Element.TERRE, 10, Element.VENT, 10), "Il bat quatre fois, jamais au même rythme.");
+		u("trophee_plan_couronne", "Couronne de l'Avatar", L, 140, 0, b(Stat.VITALITE, 20, Stat.SAGESSE, 14, res(Element.FEU), 15, res(Element.EAU), 15),
+				"Elle change de couleur selon le temps qu'il fait.");
+		u("trophee_plan_bottes", "Bottes des Courants d'air", L, 135, 3, b(Stat.AGILITE, 24, Element.VENT, 25), "On ne les entend jamais arriver.");
+		u("trophee_plan_anneau", "Anneau de magma figé", L, 145, 5, b(Stat.INTELLIGENCE, 22, Element.FEU, 25, res(Element.EAU), -15),
+				"Une goutte de lave qui a oublié de couler.");
+		u("trophee_ombres_couronne", "Couronne du Roi des Ombres", M, 185, 0, b(Stat.VITALITE, 26, Stat.FORCE, 18, Element.OMBRE, 30, res(Element.LUMIERE), -20),
+				"Elle ne reflète aucune lumière. Même pas la tienne.");
+		u("trophee_ombres_plastron", "Plastron de la nuit sans fin", L, 175, 1, b(Stat.VITALITE, 30, res(Element.OMBRE), 20), "Doublé de ténèbres, cousu d'étoiles mortes.");
+		u("trophee_ombres_anneau", "Anneau du crépuscule", L, 178, 5, b(Stat.CHANCE, 24, Stat.SAGESSE, 16, Element.OMBRE, 20), "L'heure entre chien et loup, pour toujours.");
+		u("trophee_ombres_bracelet", "Bracelet des âmes", L, 172, 6, b(Stat.SAGESSE, 24, Element.LUMIERE, 20), "On y entend des voix qui remercient.");
+		u("trophee_abysses_machoire", "Mâchoire de l'Engloutisseur", M, 200, 4, b(Stat.FORCE, 30, Stat.VITALITE, 30, Element.OMBRE, 25, Element.FEU, 25),
+				"Elle claque encore, parfois, la nuit.");
+		u("trophee_abysses_jambieres", "Jambières des profondeurs", L, 195, 2, b(Stat.VITALITE, 32, Stat.AGILITE, 16, res(Element.FEU), 20),
+				"Taillées dans la peau d'une chose qui ne remonte jamais.");
+		u("trophee_abysses_anneau", "Anneau d'améthyste vivante", L, 197, 5, b(Stat.INTELLIGENCE, 30, Element.LUMIERE, 25), "Il pousse. Lentement. Vers ton doigt.");
+		u("trophee_abysses_bracelet", "Bracelet de sculk", L, 196, 6, b(Stat.AGILITE, 26, Element.OMBRE, 25, res(Element.OMBRE), 15), "Il écoute ton pouls.");
 	}
 
 	/** Objet unique non royal, de rareté au moins {@code min}, proche de ce niveau (sans tirage de rareté), ou vide. */
