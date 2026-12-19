@@ -55,7 +55,11 @@ public final class Myriade {
 	/** Formes choisies (noms de WeaponKind), 4 au maximum ; la première est la forme de base (Épée ou Katana). */
 	/** Ultime choisi : mille_coups (défaut), enso ou eclat. */
 	public static final AttachmentType<String> ULT_CHOICE = AttachmentRegistry.create(RpgMod.id("myriade_ultime"),
-			b -> b.persistent(com.mojang.serialization.Codec.STRING).copyOnDeath());
+			b -> b.persistent(com.mojang.serialization.Codec.STRING).copyOnDeath()
+					.syncWith(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8, AttachmentSyncPredicate.targetOnly()));
+	/** Moment (temps du monde) où l'ultime sera prêt : affiché par le HUD de Myriade. */
+	public static final AttachmentType<Long> ULT_AT = AttachmentRegistry.create(RpgMod.id("myriade_ultime_pret"),
+			b -> b.initializer(() -> 0L).syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.targetOnly()));
 	public static final AttachmentType<List<String>> FORMS = AttachmentRegistry.create(RpgMod.id("myriade_formes"),
 			b -> b.persistent(Codec.STRING.listOf()).initializer(ArrayList::new).copyOnDeath());
 	/** Élément gravé sur chaque forme (même ordre que FORMS ; "" = aucun). */
@@ -698,6 +702,7 @@ public final class Myriade {
 		}
 		if (ult.action().cast(new com.carlostm2.rpgmod.spell.Caster(p, ult)) == com.carlostm2.rpgmod.spell.Spell.Result.CAST) {
 			ULT_READY.put(p.getUUID(), now + ULT_COOLDOWN);
+			((AttachmentTarget) p).setAttached(ULT_AT, now + ULT_COOLDOWN);
 			p.sendOverlayMessage(Component.literal(ult.name() + " !").withStyle(ChatFormatting.LIGHT_PURPLE));
 		} else p.sendOverlayMessage(Component.literal("Aucune cible.").withStyle(ChatFormatting.GRAY));
 	}

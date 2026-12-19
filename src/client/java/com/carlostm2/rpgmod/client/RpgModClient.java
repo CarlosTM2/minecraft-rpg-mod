@@ -62,6 +62,7 @@ public class RpgModClient implements ClientModInitializer {
 		HudElementRegistry.addLast(RpgMod.id("hud"), RpgHud::extract);
 		HudElementRegistry.addLast(RpgMod.id("spells"), SpellHud::extract);
 		HudElementRegistry.addLast(RpgMod.id("target"), com.carlostm2.rpgmod.client.hud.TargetHud::extract);
+		HudElementRegistry.addLast(RpgMod.id("myriade"), com.carlostm2.rpgmod.client.hud.MyriadeHud::extract);
 		HudElementRegistry.addLast(RpgMod.id("quests"), com.carlostm2.rpgmod.client.hud.QuestTracker::extract);
 		HudElementRegistry.addLast(RpgMod.id("machine_a_sous"), com.carlostm2.rpgmod.client.hud.SlotMachineHud::extract);
 		HudElementRegistry.addLast(RpgMod.id("notifications"), com.carlostm2.rpgmod.client.hud.Toasts::extract);
