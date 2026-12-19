@@ -37,6 +37,7 @@ public final class BossTrophies {
 					? List.of("trophee_monde_tempetes") : List.of();
 			if (pool.isEmpty()) return;
 			for (ServerPlayer p : l.getEntitiesOfClass(ServerPlayer.class, e.getBoundingBox().inflate(40))) {
+				if (tags.contains("rpgmod_avatar")) com.carlostm2.rpgmod.title.Titles.count(p, "boss_seuils", 1);
 				if (l.getRandom().nextDouble() >= CHANCE) continue;
 				ItemStack st = FreeGear.unique(FreeGear.byId(pool.get(l.getRandom().nextInt(pool.size()))));
 				Component name = st.getHoverName();

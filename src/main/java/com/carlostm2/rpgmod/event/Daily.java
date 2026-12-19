@@ -51,7 +51,8 @@ public final class Daily {
 		PRIME("prime", "Remplir %d prime de royaume", 1, 1),
 		COFFRE("coffre", "Ouvrir %d coffres de bâtiments", 2, 3),
 		RECOLTE("recolte", "Récolter %d ressources de métier (minerai, bois, herbes, poissons, cultures)", 40, 80),
-		ARTISAN("artisan", "Fabriquer %d objets à un établi de métier", 3, 6);
+		ARTISAN("artisan", "Fabriquer %d objets à un établi de métier", 3, 6),
+		MONDE("monde", "Abattre %d monstres dans un monde des Seuils (Plan, Ombres, Abysses profondes)", 20, 40);
 
 		public final String id, label;
 		public final int min, max;
@@ -87,6 +88,9 @@ public final class Daily {
 			progress(p, Task.TUER, 1);
 			if (MobLevels.get(m) >= RpgAttachments.get(p).level()) progress(p, Task.FORTS, 1);
 			if (Champions.is(m)) progress(p, Task.CHAMPION, 1);
+			var dim = m.level().dimension();
+			if (dim == com.carlostm2.rpgmod.world.PlanElementaire.DIM || dim == com.carlostm2.rpgmod.world.RoyaumeOmbres.DIM
+					|| dim == com.carlostm2.rpgmod.world.AbyssesProfondes.DIM) progress(p, Task.MONDE, 1);
 		});
 	}
 
@@ -111,6 +115,8 @@ public final class Daily {
 		// Toujours une tâche de chasse, puis deux autres.
 		// Toujours une tâche de métier (récolte ou artisanat), puis une autre au hasard.
 		pool.remove(Task.TUER);
+		// La tâche des mondes ne sort que pour ceux qui ont franchi le premier Seuil.
+		if (!com.carlostm2.rpgmod.event.Discoveries.known(p, "plan_elementaire")) pool.remove(Task.MONDE);
 		Task job = r.nextBoolean() ? Task.RECOLTE : Task.ARTISAN;
 		pool.remove(Task.RECOLTE);
 		pool.remove(Task.ARTISAN);

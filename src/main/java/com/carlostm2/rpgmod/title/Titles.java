@@ -205,6 +205,8 @@ public final class Titles {
 		t("revenu_des_profondeurs", "Revenu des profondeurs", M, false, "Vaincre l'Engloutisseur (dernier Seuil)",
 				b(Stat.FORCE, 8, Stat.AGILITE, 8, Stat.INTELLIGENCE, 8, Stat.VITALITE, 8, Stat.SAGESSE, 8, Stat.CHANCE, 8),
 				p -> com.carlostm2.rpgmod.quest.Quests.data(p).isDone("seuil_6"));
+		t("fleau_des_seuils", "Fléau des Seuils", M, true, "Vaincre 30 fois les boss des mondes (Avatar, Roi des Ombres, Engloutisseur)",
+				b(Stat.FORCE, 7, Stat.VITALITE, 7, Stat.CHANCE, 7), p -> c(p, "boss_seuils") >= 30);
 		t("briseur_du_neant", "Briseur du Néant", M, true, "Vaincre 5 fois le Héraut du Néant", b(Stat.FORCE, 6, Stat.INTELLIGENCE, 6),
 				p -> c(p, "heraut") >= 5);
 		t("inarretable", "Inarrêtable", M, true, "Vaincre 5000 monstres", b(Stat.VITALITE, 8), p -> c(p, "kills") >= 5000);
