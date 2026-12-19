@@ -56,6 +56,9 @@ public class RpgModClient implements ClientModInitializer {
 		HudElementRegistry.removeElement(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.HEALTH_BAR);
 		HudElementRegistry.removeElement(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.FOOD_BAR);
 		HudElementRegistry.removeElement(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.ARMOR_BAR);
+		// Le nom de l'objet en main passe au-dessus de la barre de sorts.
+		HudElementRegistry.removeElement(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.HELD_ITEM_TOOLTIP);
+		HudElementRegistry.addLast(RpgMod.id("nom_en_main"), com.carlostm2.rpgmod.client.hud.HeldNameHud::extract);
 		HudElementRegistry.removeElement(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.EXPERIENCE_LEVEL);
 		HudElementRegistry.attachElementBefore(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.INFO_BAR, RpgMod.id("xp_sync"), RpgHud::syncXp);
 		HudElementRegistry.attachElementAfter(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.INFO_BAR, RpgMod.id("bars"), RpgHud::extractBars);
