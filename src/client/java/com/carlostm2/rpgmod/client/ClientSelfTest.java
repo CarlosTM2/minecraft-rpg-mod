@@ -71,15 +71,34 @@ public final class ClientSelfTest {
 		RpgMod.LOGGER.info("CLIENTTEST armure {} portée (classe {})", set, RpgAttachments.get(sp).rpgClass());
 	}
 
+	private static boolean grabLogged;
+
+	private static boolean isTarget(Class<?> c) {
+		for (Class<?> k = c; k != null; k = k.getSuperclass()) if (k.getSimpleName().contains("RenderTarget")) return true;
+		return false;
+	}
+
 	/** Capture nommée par réflexion (l'accès à la cible de rendu change selon les versions) ; false si indisponible. */
 	private static boolean namedGrab(Minecraft mc, String file) {
 		try {
 			Object target = null;
 			for (var m : Minecraft.class.getMethods())
-				if (m.getParameterCount() == 0 && m.getReturnType().getSimpleName().equals("RenderTarget")) {
+				if (m.getParameterCount() == 0 && isTarget(m.getReturnType())) {
 					target = m.invoke(mc);
 					break;
 				}
+			if (target == null) for (var f : Minecraft.class.getDeclaredFields())
+				if (isTarget(f.getType())) {
+					f.setAccessible(true);
+					target = f.get(mc);
+					break;
+				}
+			if (!grabLogged) {
+				grabLogged = true;
+				StringBuilder sb = new StringBuilder();
+				for (var m : Screenshot.class.getMethods()) if (m.getName().equals("grab")) sb.append(java.util.Arrays.toString(m.getParameterTypes())).append(' ');
+				RpgMod.LOGGER.info("CLIENTTEST capture nommée : cible {} ; grab {}", target == null ? "introuvable" : target.getClass().getName(), sb);
+			}
 			if (target == null) return false;
 			for (var m : Screenshot.class.getMethods()) {
 				var t = m.getParameterTypes();
