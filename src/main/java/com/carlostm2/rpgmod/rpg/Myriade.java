@@ -425,7 +425,7 @@ public final class Myriade {
 			com.carlostm2.rpgmod.spell.SpellEngine.autofill(p);
 		}
 		if (nu.size() == 4) offerRunes(p);
-		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Forme ajoutée : " + k.displayName + ". Accroupi + clic droit avec l'arme : forme suivante.")
+		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Forme ajoutée : " + k.displayName + ". Touche Y (ou accroupi + clic droit avec l'arme) : forme suivante ; touche U : changer d'ultime.")
 				.withStyle(ChatFormatting.GOLD));
 		offerForms(p);
 	}
