@@ -87,7 +87,7 @@ public final class RoyaumeOmbres {
 
 	/** Pour les tests : une terre ferme près du centre (radeau de pierre noire si l'on ne trouve que de l'eau). */
 	public static BlockPos landForTest(ServerLevel l) {
-		BlockPos s = Archipel.island(l, 0, 0, 32);
+		BlockPos s = Archipel.island(l, 0, 0, 8);
 		if (s != null) return s;
 		BlockPos c = new BlockPos(0, 66, 0);
 		for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {

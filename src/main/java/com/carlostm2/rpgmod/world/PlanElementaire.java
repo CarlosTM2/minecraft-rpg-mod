@@ -87,7 +87,7 @@ public final class PlanElementaire {
 
 	/** Pour les tests : une île près du centre (recherche courte : générer les îles coûte cher). */
 	public static BlockPos landForTest(ServerLevel l) {
-		BlockPos s = Archipel.island(l, 0, 0, 64);
+		BlockPos s = Archipel.island(l, 0, 0, 8);
 		if (s != null) return s;
 		BlockPos c = new BlockPos(0, 120, 0);
 		for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) l.setBlock(c.offset(dx, -1, dz), Blocks.CRYING_OBSIDIAN.defaultBlockState(), 2);
