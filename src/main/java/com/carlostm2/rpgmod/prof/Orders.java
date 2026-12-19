@@ -68,7 +68,7 @@ public final class Orders {
 	}
 
 	static long day(ServerPlayer p) {
-		return p.level().getServer().overworld().getDayTime() / 24000L;
+		return java.time.LocalDate.now(java.time.ZoneId.of("Europe/Paris")).toEpochDay();
 	}
 
 	private static int doneToday(ServerPlayer p) {
