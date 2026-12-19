@@ -1094,5 +1094,19 @@
   "item.rpgmod.repas_steak_d_espadon": "Steak d'espadon",
   "item.rpgmod.repas_calamars_du_kraken": "Calamars du kraken",
   "item.rpgmod.repas_pain_celeste": "Pain céleste",
-  "item.rpgmod.repas_ambroisie": "Ambroisie"
+  "item.rpgmod.repas_ambroisie": "Ambroisie",
+  "item.rpgmod.tonique_de_sauge": "Tonique de sauge",
+  "item.rpgmod.potion_mana_des_cavernes": "Potion de mana des cavernes",
+  "item.rpgmod.elixir_de_l_orchidee": "Élixir de l'orchidée",
+  "item.rpgmod.potion_soin_lunaire": "Potion de soin lunaire",
+  "item.rpgmod.elixir_des_tempetes": "Élixir des tempêtes",
+  "item.rpgmod.elixir_de_force_infernal": "Élixir de force infernal",
+  "item.rpgmod.elixir_de_rempart": "Élixir de rempart",
+  "item.rpgmod.potion_soin_celeste": "Potion de soin céleste",
+  "item.rpgmod.potion_mana_celeste": "Potion de mana céleste",
+  "item.rpgmod.panacee_divine": "Panacée divine",
+  "item.rpgmod.pioche_de_mineur_primordial": "Pioche de mineur primordiale",
+  "item.rpgmod.hache_de_bucheron_primordial": "Hache de bûcheron primordiale",
+  "item.rpgmod.faucille_primordial": "Faucille primordiale",
+  "item.rpgmod.canne_a_peche_primordial": "Canne à pêche primordiale"
 }

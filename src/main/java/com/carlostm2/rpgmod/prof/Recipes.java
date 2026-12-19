@@ -163,6 +163,8 @@ public final class Recipes {
 		mealsV3();
 		masterForges();
 		runes();
+		potionsV3();
+		primordialTools();
 		// Rune de purification : retire les malus élémentaires (Forgemagie).
 		add(new Recipe("rune_de_purification", Profession.JOAILLIER, "Rune de purification", 60, 40,
 				List.of(ing(Material.RUNE_DE_FORGEMAGIE, 3), ing(Material.CRISTAL_ELEMENTAIRE, 1)),
@@ -463,6 +465,52 @@ public final class Recipes {
 				List.of(ing(Material.RUNE_PA, 3), ing(Material.BOIS_SPECTRAL, 2), ing(Material.NEANTITE_BRUTE, 1)));
 		runeRecipe("rune_de_transcendance", "Rune de transcendance", 195, 100, Material.RUNE_DE_TRANSCENDANCE,
 				List.of(ing(Material.RUNE_RA, 3), ing(Material.ASCENDIUM, 1), ing(Material.COEUR_D_ARBRE_MONDE, 1), ing(Material.GRAIN_D_AMBROISIE, 1)));
+	}
+
+	/** Alchimiste : potions des nouveaux ingrédients, du niveau 8 au niveau 198 (ajoutées à la fin de POTIONS). */
+	private static void potionsV3() {
+		potion("tonique_de_sauge", "Tonique de sauge", RpgPotionItem.Kind.REGEN, 0f, "Régénération I pendant 30 secondes", 8, 5, 2,
+				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.SAUGE_DES_COLLINES, 3)));
+		potion("potion_mana_des_cavernes", "Potion de mana des cavernes", RpgPotionItem.Kind.MANA, 0.6f, "Rend 60 % du mana max", 40, 22, 2,
+				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.MOUSSE_DES_CAVERNES, 2), ing(Material.CHAMPIGNON_LUMINEUX, 1)));
+		potion("elixir_de_l_orchidee", "Élixir de l'orchidée", RpgPotionItem.Kind.CHANCE, 1f, "Plus de butin pendant 5 minutes", 56, 30, 2,
+				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.ORCHIDEE_NOIRE, 2), ing(Material.FLEUR_DE_LUNE, 1)));
+		potion("potion_soin_lunaire", "Potion de soin lunaire", RpgPotionItem.Kind.SOIN, 0.75f, "Rend 75 % des PV max", 92, 48, 2,
+				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.CITROUILLE_LUNAIRE, 1), ing(Material.HERBE_MEDICINALE, 4)));
+		potion("elixir_des_tempetes", "Élixir des tempêtes", RpgPotionItem.Kind.VITESSE, 1f, "Vitesse II pendant 3 minutes", 100, 52, 2,
+				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.ESPADON_DES_TEMPETES, 1), ing(Material.PLUME_CELESTE, 1)));
+		potion("elixir_de_force_infernal", "Élixir de force infernal", RpgPotionItem.Kind.FORCE, 0.3f, "+30 % de dégâts pendant 3 minutes", 120, 58, 1,
+				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.VERRUE_INFERNALE, 2), ing(Material.BOIS_DE_SANG, 1)));
+		potion("elixir_de_rempart", "Élixir de rempart", RpgPotionItem.Kind.PROTECTION, 1f, "Résistance II pendant 3 minutes", 140, 70, 1,
+				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.TENTACULE_DE_KRAKEN, 1), ing(Material.QUARTZ_CHANTANT, 2)));
+		potion("potion_soin_celeste", "Potion de soin céleste", RpgPotionItem.Kind.SOIN, 1f, "Rend tous les PV", 165, 85, 2,
+				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.FLEUR_DE_SEUIL, 1), ing(Material.BLE_CELESTE, 1)));
+		potion("potion_mana_celeste", "Potion de mana céleste", RpgPotionItem.Kind.MANA, 1f, "Rend tout le mana", 168, 86, 2,
+				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.POISSON_SPECTRAL, 1), ing(Material.FLEUR_DE_SEUIL, 1)));
+		potion("panacee_divine", "Panacée divine", RpgPotionItem.Kind.SOIN, 1f, "Rend tous les PV (x3)", 198, 100, 3,
+				List.of(ing(Items.GLASS_BOTTLE, 1), ing(Material.GRAIN_D_AMBROISIE, 1), ing(Material.CARPE_DIVINE, 1), ing(Material.PETALE_D_ETHER, 1)));
+	}
+
+	/** Outils primordiaux (bonus de récolte +140 %) : forgés à partir de l'outil divin. */
+	private static void primordialTools() {
+		Object[][] extra = {
+				{Profession.MINEUR, Material.ASCENDIUM, 2, Material.CHARBON_ARDENT, 8},
+				{Profession.BUCHERON, Material.COEUR_D_ARBRE_MONDE, 1, Material.BOIS_SPECTRAL, 4},
+				{Profession.FERMIER, Material.GRAIN_D_AMBROISIE, 1, Material.BLE_CELESTE, 4},
+				{Profession.PECHEUR, Material.CARPE_DIVINE, 1, Material.POISSON_SPECTRAL, 3}};
+		for (Object[] e : extra) {
+			Profession pr = (Profession) e[0];
+			Item divin = null, prim = null;
+			for (var t : Tools.ALL)
+				if (t.prof() == pr) {
+					if (t.tier() == Tools.Tier.DIVIN) divin = t.item();
+					if (t.tier() == Tools.Tier.PRIMORDIAL) prim = t.item();
+				}
+			Item out = prim;
+			add(new Recipe("outil_primordial_" + pr.name().toLowerCase(), Profession.FORGERON, "Outil primordial de " + pr.displayName.toLowerCase(), 190, 95,
+					List.of(ing(divin, 1), ing(Items.NETHERITE_INGOT, 2), ing(e[1], (Integer) e[2]), ing(e[3], (Integer) e[4])),
+					p -> new ItemStack(out), (p, r) -> new ItemStack(out)));
+		}
 	}
 
 	public static final List<Item> MEALS = new ArrayList<>();

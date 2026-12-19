@@ -1094,5 +1094,19 @@
   "item.rpgmod.repas_steak_d_espadon": "Swordfish steak",
   "item.rpgmod.repas_calamars_du_kraken": "Kraken calamari",
   "item.rpgmod.repas_pain_celeste": "Celestial bread",
-  "item.rpgmod.repas_ambroisie": "Ambrosia"
+  "item.rpgmod.repas_ambroisie": "Ambrosia",
+  "item.rpgmod.tonique_de_sauge": "Sage tonic",
+  "item.rpgmod.potion_mana_des_cavernes": "Cave mana potion",
+  "item.rpgmod.elixir_de_l_orchidee": "Orchid elixir",
+  "item.rpgmod.potion_soin_lunaire": "Lunar healing potion",
+  "item.rpgmod.elixir_des_tempetes": "Storm elixir",
+  "item.rpgmod.elixir_de_force_infernal": "Infernal strength elixir",
+  "item.rpgmod.elixir_de_rempart": "Bulwark elixir",
+  "item.rpgmod.potion_soin_celeste": "Celestial healing potion",
+  "item.rpgmod.potion_mana_celeste": "Celestial mana potion",
+  "item.rpgmod.panacee_divine": "Divine panacea",
+  "item.rpgmod.pioche_de_mineur_primordial": "Primordial miner pickaxe",
+  "item.rpgmod.hache_de_bucheron_primordial": "Primordial lumberjack axe",
+  "item.rpgmod.faucille_primordial": "Primordial sickle",
+  "item.rpgmod.canne_a_peche_primordial": "Primordial fishing rod"
 }

@@ -53,7 +53,7 @@ public final class Shop {
 		int lv = com.carlostm2.rpgmod.rpg.RpgAttachments.get(p).level();
 		com.carlostm2.rpgmod.prof.Tools.Tool best = null;
 		for (var t : com.carlostm2.rpgmod.prof.Tools.ALL)
-			if (t.prof() == prof && (best == null || t.tier().level <= lv && t.tier().level > best.tier().level)) best = t;
+			if (t.prof() == prof && t.tier() != com.carlostm2.rpgmod.prof.Tools.Tier.PRIMORDIAL && (best == null || t.tier().level <= lv && t.tier().level > best.tier().level)) best = t;
 		return best;
 	}
 

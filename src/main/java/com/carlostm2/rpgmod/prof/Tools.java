@@ -23,7 +23,9 @@ public final class Tools {
 	public enum Tier {
 		FER("", " de fer", 1, 10, ToolMaterial.IRON), MITHRIL("_mithril", " en mithril", 20, 25, ToolMaterial.IRON),
 		OBSIDIENNE("_obsidienne", " d'obsidienne", 40, 40, ToolMaterial.DIAMOND), DRACONIQUE("_draconique", " draconique", 70, 60, ToolMaterial.DIAMOND),
-		CELESTE("_celeste", " céleste", 110, 85, ToolMaterial.NETHERITE), DIVIN("_divin", " divin", 160, 110, ToolMaterial.NETHERITE);
+		CELESTE("_celeste", " céleste", 110, 85, ToolMaterial.NETHERITE), DIVIN("_divin", " divin", 160, 110, ToolMaterial.NETHERITE),
+		// Palier ultime : seulement forgé (Forgeron 95), pas vendu.
+		PRIMORDIAL("_primordial", " primordial", 190, 140, ToolMaterial.NETHERITE);
 
 		public final String suffix, name;
 		public final int level, bonus;
