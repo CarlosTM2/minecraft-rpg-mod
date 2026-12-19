@@ -40,6 +40,14 @@ public final class ItemTooltips {
 
 	public static void init() {
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+			var tool = com.carlostm2.rpgmod.prof.Tools.of(stack);
+			if (tool != null) {
+				lines.add(Math.min(1, lines.size()), Component.literal("Outil de " + tool.prof().displayName.toLowerCase() + " — niveau " + tool.tier().level)
+						.withStyle(net.minecraft.ChatFormatting.GOLD));
+				lines.add(Math.min(2, lines.size()), Component.literal(tool.prof().crafting
+						? "Dans l'inventaire : XP +" + tool.tier().bonus / 2 + " %, chef-d'œuvre +" + String.format("%.1f", tool.tier().bonus * 0.08) + " %"
+						: "En main : +" + tool.tier().bonus + " % de matériaux de métier").withStyle(net.minecraft.ChatFormatting.GRAY));
+			}
 			if (stack.getItem() instanceof com.carlostm2.rpgmod.dungeon.DungeonKeyItem key) {
 				var dom = com.carlostm2.rpgmod.dungeon.Dungeons.dominant(key.dungeon);
 				if (dom != null) {

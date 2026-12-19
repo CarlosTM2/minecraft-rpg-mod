@@ -353,7 +353,7 @@ public final class Materials {
 		// Nouveaux ingrédients : baies, varech, plantes du Nether et de l'End.
 		{
 			int hl = Professions.level(p, Profession.HERBORISTE);
-			double hb = 1 + hl / 50.0;
+			double hb = 1 + hl / 50.0 + com.carlostm2.rpgmod.prof.Tools.bonus(p, Profession.HERBORISTE);
 			Material got = null;
 			double chance = 0;
 			if (state.is(Blocks.SWEET_BERRY_BUSH)) { got = Material.BAIE_SAUVAGE; chance = 0.3; }
@@ -369,7 +369,7 @@ public final class Materials {
 			}
 		}
 		if (herb || shroom) {
-			double bonus = 1 + Professions.level(p, Profession.HERBORISTE) / 50.0;
+			double bonus = 1 + Professions.level(p, Profession.HERBORISTE) / 50.0 + com.carlostm2.rpgmod.prof.Tools.bonus(p, Profession.HERBORISTE);
 			Professions.addXp(p, Profession.HERBORISTE, 1);
 			if (herb && r.nextDouble() < 0.06 * bonus) gather(p, level, x, y, z, Material.HERBE_MEDICINALE, Profession.HERBORISTE);
 			if (state.is(BlockTags.FLOWERS) && r.nextDouble() < 0.03 * bonus) gather(p, level, x, y, z, Material.FLEUR_DE_LUNE, Profession.HERBORISTE);

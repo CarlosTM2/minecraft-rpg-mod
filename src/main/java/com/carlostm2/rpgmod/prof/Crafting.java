@@ -98,7 +98,7 @@ public final class Crafting {
 		// Chef-d'œuvre (maîtrise / 2) : toutes les lignes de l'objet +15 %.
 		boolean masterwork = false;
 		RpgItemData md = out.get(RpgItems.DATA);
-		if (md != null && !md.affixes().isEmpty() && p.getRandom().nextDouble() < Professions.mastery(p, r.profession()) / 2) {
+		if (md != null && !md.affixes().isEmpty() && p.getRandom().nextDouble() < Professions.mastery(p, r.profession()) / 2 + Tools.craftBonus(p, r.profession()) * 0.08) {
 			java.util.Map<String, Integer> boosted = new java.util.HashMap<>();
 			md.affixes().forEach((k, v) -> boosted.put(k, v > 0 ? (int) Math.ceil(v * 1.15) : v));
 			out.set(RpgItems.DATA, new RpgItemData(md.rarity(), md.level(), boosted, md.set()));
@@ -115,7 +115,7 @@ public final class Crafting {
 			com.carlostm2.rpgmod.title.Titles.count(p, "recettes_decouvertes", 1);
 			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("✎ Nouvelle recette maîtrisée : " + r.name() + " (XP ×3).").withStyle(ChatFormatting.AQUA));
 		}
-		Professions.addXp(p, r.profession(), (25 + r.itemLevel() * 3) * (first ? 3 : 1));
+		Professions.addXp(p, r.profession(), (int) Math.round((25 + r.itemLevel() * 3) * (first ? 3 : 1) * (1 + Tools.craftBonus(p, r.profession()) / 2)));
 		com.carlostm2.rpgmod.title.Titles.count(p, "crafts", 1);
 		RpgItemData data = out.get(RpgItems.DATA);
 		ItemRarity rarity = data == null ? null : data.rarityEnum();

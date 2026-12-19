@@ -497,7 +497,13 @@ public final class Recipes {
 				{Profession.MINEUR, Material.ASCENDIUM, 2, Material.CHARBON_ARDENT, 8},
 				{Profession.BUCHERON, Material.COEUR_D_ARBRE_MONDE, 1, Material.BOIS_SPECTRAL, 4},
 				{Profession.FERMIER, Material.GRAIN_D_AMBROISIE, 1, Material.BLE_CELESTE, 4},
-				{Profession.PECHEUR, Material.CARPE_DIVINE, 1, Material.POISSON_SPECTRAL, 3}};
+				{Profession.PECHEUR, Material.CARPE_DIVINE, 1, Material.POISSON_SPECTRAL, 3},
+				{Profession.HERBORISTE, Material.PETALE_D_ETHER, 1, Material.FLEUR_DE_SEUIL, 4},
+				{Profession.FORGERON, Material.ASCENDIUM, 2, Material.TITANITE_BRUTE, 3},
+				{Profession.ARMURIER, Material.ASCENDIUM, 1, Material.SPECTRITE, 3},
+				{Profession.JOAILLIER, Material.ETHERIUM, 1, Material.QUARTZ_CHANTANT, 6},
+				{Profession.ALCHIMISTE, Material.PETALE_D_ETHER, 2, Material.FLEUR_DE_SEUIL, 3},
+				{Profession.CUISINIER, Material.GRAIN_D_AMBROISIE, 1, Material.CARPE_DIVINE, 1}};
 		for (Object[] e : extra) {
 			Profession pr = (Profession) e[0];
 			Item divin = null, prim = null;

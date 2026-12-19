@@ -575,7 +575,7 @@ public final class SelfTest {
 				boolean nouveauxSets = com.carlostm2.rpgmod.item.ItemProfiles.of(com.carlostm2.rpgmod.item.ArmorSet.TONNERRE) != null
 						&& com.carlostm2.rpgmod.item.Jewel.Gem.JASPE.stat == com.carlostm2.rpgmod.rpg.Stat.DEXTERITE;
 				RpgMod.LOGGER.info("SELFTEST nouveaux objets : {} outils de métier, panoplies et jaspe {}", nouveauxOutils, nouveauxSets);
-				if (nouveauxOutils != 24 || !nouveauxSets) RpgMod.LOGGER.error("SELFTEST ERREUR nouveaux objets");
+				if (nouveauxOutils != 63 || !nouveauxSets) RpgMod.LOGGER.error("SELFTEST ERREUR nouveaux objets");
 				{
 					var myT = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) fp;
 					var myW = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) level.getServer().overworld();

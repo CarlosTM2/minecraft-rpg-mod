@@ -59,7 +59,31 @@ public final class Tools {
 			ALL.add(new Tool(reg("hache_de_bucheron" + t.suffix, p -> new Item(p.tool(t.material, net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE, 5, -3.0f, 0))), Profession.BUCHERON, t));
 			ALL.add(new Tool(reg("faucille" + t.suffix, p -> new Item(p.tool(t.material, net.minecraft.tags.BlockTags.MINEABLE_WITH_HOE, -2, -1.0f, 0))), Profession.FERMIER, t));
 			ALL.add(new Tool(reg("canne_a_peche" + t.suffix, p -> new FishingRodItem(p.durability(64 + t.ordinal() * 200))), Profession.PECHEUR, t));
+			// Herboriste : serpe tenue en main. Artisans : outil gardé dans l'inventaire pendant la fabrication.
+			ALL.add(new Tool(reg("serpe_d_herboriste" + t.suffix, p -> new Item(p.tool(t.material, net.minecraft.tags.BlockTags.MINEABLE_WITH_HOE, -1, -1.5f, 0))), Profession.HERBORISTE, t));
+			ALL.add(new Tool(reg("marteau_de_forgeron" + t.suffix, p -> new Item(p.stacksTo(1))), Profession.FORGERON, t));
+			ALL.add(new Tool(reg("tenailles_d_armurier" + t.suffix, p -> new Item(p.stacksTo(1))), Profession.ARMURIER, t));
+			ALL.add(new Tool(reg("loupe_de_joaillier" + t.suffix, p -> new Item(p.stacksTo(1))), Profession.JOAILLIER, t));
+			ALL.add(new Tool(reg("alambic_d_alchimiste" + t.suffix, p -> new Item(p.stacksTo(1))), Profession.ALCHIMISTE, t));
+			ALL.add(new Tool(reg("couteau_de_cuisinier" + t.suffix, p -> new Item(p.stacksTo(1))), Profession.CUISINIER, t));
 		}
+	}
+
+	public static Tool of(ItemStack st) {
+		for (Tool t : ALL) if (st.is(t.item)) return t;
+		return null;
+	}
+
+	/** Bonus d'artisan : le meilleur outil du métier présent dans l'inventaire (au niveau du joueur). */
+	public static double craftBonus(Player p, Profession prof) {
+		int lv = RpgAttachments.get(p).level();
+		double best = 0;
+		var inv = p.getInventory();
+		for (int i = 0; i < inv.getContainerSize(); i++) {
+			Tool t = of(inv.getItem(i));
+			if (t != null && t.prof == prof && lv >= t.tier.level) best = Math.max(best, t.tier.bonus / 100.0);
+		}
+		return best;
 	}
 
 	/** Bonus (en fraction) de l'outil de métier tenu en main, si le joueur a son niveau. */

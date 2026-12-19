@@ -75,10 +75,10 @@ public final class Shop {
 		simple("fer", "Lingot de fer", Items.IRON_INGOT, 3, 60);
 		simple("or", "Lingot d'or", Items.GOLD_INGOT, 2, 150);
 		// Outils de métier : on reçoit le meilleur palier accessible à son niveau (prix selon le palier).
-		for (com.carlostm2.rpgmod.prof.Profession prof : new com.carlostm2.rpgmod.prof.Profession[]{com.carlostm2.rpgmod.prof.Profession.MINEUR,
-				com.carlostm2.rpgmod.prof.Profession.BUCHERON, com.carlostm2.rpgmod.prof.Profession.FERMIER, com.carlostm2.rpgmod.prof.Profession.PECHEUR}) {
+		for (com.carlostm2.rpgmod.prof.Profession prof : com.carlostm2.rpgmod.prof.Profession.values()) {
 			OFFERS.add(new Offer("outil_" + prof.name().toLowerCase(), "Outil de " + prof.displayName.toLowerCase(),
-					"Meilleur palier pour ton niveau : plus de matériaux de métier récoltés.", p -> toolPrice(toolFor(p, prof).tier()),
+					prof.crafting ? "Meilleur palier pour ton niveau : à garder dans l'inventaire, plus d'XP et de chefs-d'œuvre."
+							: "Meilleur palier pour ton niveau : plus de matériaux de métier récoltés.", p -> toolPrice(toolFor(p, prof).tier()),
 					p -> new ItemStack(toolFor(p, prof).item()), (p, r) -> new ItemStack(toolFor(p, prof).item())));
 		}
 		String[] bosses = {"Sceau : Roi des goules", "Sceau : Colosse de la forêt", "Sceau : Yéti alpha", "Sceau : Roi ogre"};
