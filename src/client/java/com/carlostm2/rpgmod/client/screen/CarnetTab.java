@@ -17,12 +17,18 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /** Onglet Carnet : lieux découverts, carnet de chasse (espèces du mod abattues), défis de la semaine. */
-final class CarnetTab {
+public final class CarnetTab {
 	private static int section, page;
+
+	/** Ouvre directement une section (0 Lieux, 1 Chasse, 2 Semaine, 3 Guide, 4 Mondes). */
+	public static void showSection(int s) {
+		section = s;
+		page = 0;
+	}
 	private static final int PER_PAGE = 36;
 
 	void init(int left, int top, int w, Consumer<Button> add, Runnable rebuild) {
-		String[] names = {"Lieux", "Chasse", "Semaine", "Guide"};
+		String[] names = {"Lieux", "Chasse", "Semaine", "Guide", "Mondes"};
 		for (int i = 0; i < names.length; i++) {
 			final int k = i;
 			add.accept(Button.builder(Component.literal(names[i]), b -> {
@@ -120,6 +126,29 @@ final class CarnetTab {
 					if (k > 0) g.text(font, "×" + k, x + 96, y, k >= 100 ? 0xFFF4D03F : 0xFF9A9384, false);
 				}
 				g.text(font, "Page " + (page + 1) + "/" + Math.max(1, (all.size() + PER_PAGE - 1) / PER_PAGE), left + w - 110, top + h - 20, 0xFF9A9384, false);
+			}
+			case 4 -> {
+				int lvl = com.carlostm2.rpgmod.rpg.RpgAttachments.get(p).level();
+				s.panelPublic(g, left + 8, top + 48, left + w - 8, top + h - 8, "Atlas des mondes — ta progression jusqu'au niveau 200");
+				String[][] W = {
+						{"1", "Monde et royaumes", "1-58", "Partout", "Seigneurs de zone, Titan des Éléments"},
+						{"58", "Archipel céleste", "58-82", "Boussole céleste (marchand)", "Le Seigneur des tempêtes"},
+						{"90", "Abysses", "90-100", "Après la Tour", "Le Dévoreur des Abysses"},
+						{"100", "Plan élémentaire", "100-150", "Orbe élémentaire (120 000)", "Avatar élémentaire"},
+						{"150", "Royaume des Ombres", "150-185", "Clé du crépuscule (quête Seuil 2)", "Roi des Ombres"},
+						{"185", "Abysses profondes", "185-200", "Sceau des profondeurs (quête Seuil 4)", "L'Engloutisseur"}};
+				int y = top + 64;
+				for (String[] z : W) {
+					boolean open = lvl >= Integer.parseInt(z[0]);
+					int c = open ? 0xFFEDE6D6 : 0xFF6B6455;
+					g.text(font, (open ? "◆ " : "◇ ") + z[1], left + 18, y, open ? 0xFFF4D03F : 0xFF6B6455, false);
+					g.text(font, "niv. " + z[2], left + 170, y, c, false);
+					g.text(font, "Boss : " + z[4], left + 230, y, c, false);
+					g.text(font, "Entrée : " + z[3], left + 30, y + 11, open ? 0xFF9A9384 : 0xFF6B6455, false);
+					y += 25;
+				}
+				g.text(font, "Quêtes « Les Seuils » (dès le niveau 104) : chaque boss vaincu donne la clé du monde suivant.",
+						left + 18, top + h - 22, 0xFF9A9384, false);
 			}
 			case 3 -> {
 				String[] pg = GUIDE[Math.min(page, GUIDE.length - 1)];

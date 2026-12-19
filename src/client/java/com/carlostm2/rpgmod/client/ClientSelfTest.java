@@ -323,6 +323,7 @@ public final class ClientSelfTest {
 			case 92 -> shot(mc, "11c_blocs_pratiques");
 			case 93 -> {
 				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+				com.carlostm2.rpgmod.client.screen.CarnetTab.showSection(4);
 				mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.CARNET));
 			}
 			case 94 -> shot(mc, "12_carnet");

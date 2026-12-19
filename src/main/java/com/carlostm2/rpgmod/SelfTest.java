@@ -218,8 +218,9 @@ public final class SelfTest {
 				for (int k = 2; k <= L; k++) pts += com.carlostm2.rpgmod.rpg.Progression.pointsForLevel(k);
 				com.carlostm2.rpgmod.rpg.RpgAttachments.set(fp, com.carlostm2.rpgmod.rpg.RpgData.DEFAULT.withClass("guerrier").withProgress(L, 0, 0)
 						.withStat(com.carlostm2.rpgmod.rpg.Stat.FORCE, pts * 2 / 5).withStat(com.carlostm2.rpgmod.rpg.Stat.VITALITE, pts * 2 / 5));
-				var set = L >= 193 ? com.carlostm2.rpgmod.item.ArmorSet.SERAPHIN : L >= 174 ? com.carlostm2.rpgmod.item.ArmorSet.ECLIPSE
-						: L >= 153 ? com.carlostm2.rpgmod.item.ArmorSet.CHRONOS : com.carlostm2.rpgmod.item.ArmorSet.EVEIL;
+				// Panoplies Force/Vitalité d'un guerrier (Titan 140, Spectre 165, Séraphin 193) : mesure cohérente d'un palier à l'autre.
+				var set = L >= 193 ? com.carlostm2.rpgmod.item.ArmorSet.SERAPHIN : L >= 165 ? com.carlostm2.rpgmod.item.ArmorSet.SPECTRE
+						: com.carlostm2.rpgmod.item.ArmorSet.TITAN;
 				for (int i = 0; i < 4; i++)
 					fp.setItemSlot(com.carlostm2.rpgmod.item.Equipment.ARMOR_SLOTS[i], com.carlostm2.rpgmod.item.Equipment.createArmor(set, i, L, ItemRarity.EPIQUE, rnd));
 				fp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, RpgItems.create(WeaponKind.EPEE, L, ItemRarity.EPIQUE, rnd));
