@@ -463,6 +463,7 @@ public final class ClientSelfTest {
 						var pe0 = sp.level().getServer().getLevel(com.carlostm2.rpgmod.world.PlanElementaire.DIM);
 						var isl = pe0 == null ? null : com.carlostm2.rpgmod.world.Archipel.islandForTest(pe0);
 						if (isl != null) com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(sp, pe0, isl.getX() + 0.5, isl.getY(), isl.getZ() + 0.5);
+						if (isl != null) com.carlostm2.rpgmod.quest.QuestNpcs.ensureYsolde(pe0, isl.offset(1, 0, 3));
 						sp.setYRot(35f);
 						sp.setXRot(12f);
 						RpgMod.LOGGER.info("CLIENTTEST plan élémentaire : {} en {}", sp.level().dimension().identifier(), sp.blockPosition());
