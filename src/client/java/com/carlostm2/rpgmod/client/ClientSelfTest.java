@@ -820,7 +820,7 @@ public final class ClientSelfTest {
 	/** Donjon, salle (-1 = épreuve 0, -2 = épreuve 1). */
 	private static final Object[][] DUNGEON_SHOTS = {
 			{"crypte_des_marais", 202}, {"crypte_des_marais", 100}, {"crypte_des_marais", 1}, {"crypte_des_marais", -1}, {"tombeau_des_sables", 2}, {"tombeau_des_sables", -2},
-			{"glacier_hurlant", 1}, {"caverne_de_cristal", 2}, {"citadelle_du_neant", 5}, {"ruines_de_la_jungle", -1}, {"mine_abandonnee", 1}};
+			{"glacier_hurlant", 1}, {"caverne_de_cristal", 2}, {"citadelle_du_neant", 5}, {"ruines_de_la_jungle", -1}, {"mine_abandonnee", 1}, {"sanctuaire_des_quatre_vents", 1}};
 
 	/** Toutes les 50 ticks : (re)lance le donjon si besoin, place la caméra, puis capture. */
 	private static void dungeonStep(Minecraft mc, int t) {

@@ -221,6 +221,11 @@ public final class AbyssesProfondes {
 		if (m != null) {
 			m.addTag("rpgmod_avatar");
 			m.addTag("rpgmod_avatar_" + z);
+			com.carlostm2.rpgmod.rpg.RpgAttachments.setAura(m, switch (zoneOf(pl, spot)) {
+					case "profond_cristal" -> com.carlostm2.rpgmod.rpg.Element.LUMIERE;
+					case "profond_fournaise" -> com.carlostm2.rpgmod.rpg.Element.FEU;
+					default -> com.carlostm2.rpgmod.rpg.Element.OMBRE;
+				});
 		}
 		return m;
 	}
@@ -294,6 +299,12 @@ public final class AbyssesProfondes {
 				((AttachmentTarget) m).setAttached(MobLevels.LEVEL, lvl);
 				MobLevels.apply(m, lvl);
 				m.addTag(MOB_TAG);
+				// Aura de l'élément du biome : +40 % de résistance à lui, -30 % contre l'élément qui le bat.
+				com.carlostm2.rpgmod.rpg.RpgAttachments.setAura(m, switch (zoneOf(pl, spot)) {
+					case "profond_cristal" -> com.carlostm2.rpgmod.rpg.Element.LUMIERE;
+					case "profond_fournaise" -> com.carlostm2.rpgmod.rpg.Element.FEU;
+					default -> com.carlostm2.rpgmod.rpg.Element.OMBRE;
+				});
 				com.carlostm2.rpgmod.mob.Sizes.roll(m, lvl, r);
 				m.setHealth(m.getMaxHealth());
 				pl.addFreshEntity(m);

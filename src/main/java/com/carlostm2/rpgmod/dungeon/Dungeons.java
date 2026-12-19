@@ -48,6 +48,13 @@ public final class Dungeons {
 	private Dungeons() {
 	}
 
+	/** Créature du bestiaire (enregistrée dans le registre des entités sous rpgmod:id). */
+	@SuppressWarnings("unchecked")
+	private static java.util.function.Supplier<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> bestiary(String id) {
+		return () -> (net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+				.getValue(com.carlostm2.rpgmod.RpgMod.id(id));
+	}
+
 	@SafeVarargs
 	private static List<Supplier<EntityType<? extends Mob>>> mobs(Supplier<EntityType<? extends Mob>>... m) {
 		return List.of(m);
@@ -121,6 +128,22 @@ public final class Dungeons {
 				4, mobs(() -> EntityTypes.DROWNED, () -> Monsters.GOULE_DES_MARAIS, () -> Monsters.SPECTRE_DE_GIVRE),
 				() -> Monsters.ROI_DES_GOULES, "Le Prêtre noyé",
 				"L'eau s'est retirée, mais l'odeur de la mer est restée. Les statues ont toutes les yeux ouverts."));
+		// ---------------- Donjons des Seuils (100 → 200), peuplés des créatures des nouveaux mondes
+		def(new Dungeon("sanctuaire_des_quatre_vents", "Sanctuaire des Quatre Vents", 125, false,
+				new Dungeon.Theme(Blocks.SMOOTH_QUARTZ, Blocks.CHISELED_QUARTZ_BLOCK, Blocks.CALCITE, Blocks.QUARTZ_BRICKS, Blocks.END_ROD, Blocks.AMETHYST_CLUSTER, 0xC9A0FF),
+				5, mobs(bestiary("salamandre_ardente"), bestiary("sentinelle_de_givre"), bestiary("druide_corrompu"), bestiary("harpie_celeste")),
+				bestiary("djinn_des_vents"), "Zéphyr, le Djinn des Quatre Vents",
+				"Quatre autels, quatre souffles : le feu, la glace, la terre et le ciel. Au centre, le vent s'est fait chair."));
+		def(new Dungeon("cathedrale_du_crepuscule", "Cathédrale du Crépuscule", 168, false,
+				new Dungeon.Theme(Blocks.DEEPSLATE_TILES, Blocks.CRYING_OBSIDIAN, Blocks.POLISHED_BLACKSTONE, Blocks.DEEPSLATE_BRICKS, Blocks.SOUL_LANTERN, Blocks.SCULK_VEIN, 0x4A2A6A),
+				5, mobs(bestiary("molosse_d_ombre"), bestiary("assassin_crepusculaire"), bestiary("ame_dechiree"), bestiary("pretre_du_crepuscule")),
+				bestiary("chevalier_cendreux"), "Le Grand Inquisiteur cendreux",
+				"Les vitraux sont noirs. On chante encore, quelque part, une messe pour un soleil mort."));
+		def(new Dungeon("coeur_de_l_abime", "Cœur de l'Abîme", 195, false,
+				new Dungeon.Theme(Blocks.SCULK, Blocks.REINFORCED_DEEPSLATE, Blocks.DEEPSLATE_TILES, Blocks.SCULK, Blocks.OCHRE_FROGLIGHT, Blocks.SCULK_SENSOR, 0x0B3A44),
+				6, mobs(bestiary("traqueur_du_sculk"), bestiary("sentinelle_du_gouffre"), bestiary("oracle_prismatique"), bestiary("demon_des_profondeurs")),
+				bestiary("colosse_d_amethyste"), "Le Colosse au cœur battant",
+				"Le sol palpite. Chaque pas résonne jusqu'au centre, où quelque chose d'énorme écoute."));
 
 		ServerTickEvents.END_SERVER_TICK.register(Dungeons::tick);
 		// Le wagon de la mine ne se casse pas et ne se monte pas.

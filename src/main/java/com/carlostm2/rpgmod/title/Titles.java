@@ -198,6 +198,13 @@ public final class Titles {
 		// Mythiques
 		t("legende", "Légende vivante", M, false, "Atteindre le niveau 100",
 				b(Stat.FORCE, 5, Stat.AGILITE, 5, Stat.INTELLIGENCE, 5, Stat.VITALITE, 5, Stat.SAGESSE, 5, Stat.CHANCE, 5), p -> lvl(p) >= 100);
+		t("passe_seuil", "Passe-Seuil", L, false, "Vaincre l'Avatar élémentaire (quêtes « Les Seuils »)", b(Stat.SAGESSE, 4, Stat.VITALITE, 4),
+				p -> com.carlostm2.rpgmod.quest.Quests.data(p).isDone("seuil_2"));
+		t("lumiere_des_ombres", "Lumière des Ombres", M, false, "Vaincre le Roi des Ombres (quêtes « Les Seuils »)", b(Stat.SAGESSE, 6, Stat.FORCE, 4, Stat.INTELLIGENCE, 4),
+				p -> com.carlostm2.rpgmod.quest.Quests.data(p).isDone("seuil_4"));
+		t("revenu_des_profondeurs", "Revenu des profondeurs", M, false, "Vaincre l'Engloutisseur (dernier Seuil)",
+				b(Stat.FORCE, 8, Stat.AGILITE, 8, Stat.INTELLIGENCE, 8, Stat.VITALITE, 8, Stat.SAGESSE, 8, Stat.CHANCE, 8),
+				p -> com.carlostm2.rpgmod.quest.Quests.data(p).isDone("seuil_6"));
 		t("briseur_du_neant", "Briseur du Néant", M, true, "Vaincre 5 fois le Héraut du Néant", b(Stat.FORCE, 6, Stat.INTELLIGENCE, 6),
 				p -> c(p, "heraut") >= 5);
 		t("inarretable", "Inarrêtable", M, true, "Vaincre 5000 monstres", b(Stat.VITALITE, 8), p -> c(p, "kills") >= 5000);

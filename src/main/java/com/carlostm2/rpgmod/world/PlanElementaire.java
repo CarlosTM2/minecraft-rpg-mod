@@ -195,6 +195,12 @@ public final class PlanElementaire {
 		if (m != null) {
 			m.addTag("rpgmod_avatar");
 			m.addTag("rpgmod_avatar_" + z);
+			com.carlostm2.rpgmod.rpg.RpgAttachments.setAura(m, switch (zoneOf(pl, spot)) {
+					case "plan_feu" -> com.carlostm2.rpgmod.rpg.Element.FEU;
+					case "plan_eau" -> com.carlostm2.rpgmod.rpg.Element.EAU;
+					case "plan_terre" -> com.carlostm2.rpgmod.rpg.Element.TERRE;
+					default -> com.carlostm2.rpgmod.rpg.Element.VENT;
+				});
 		}
 		return m;
 	}
@@ -279,6 +285,13 @@ public final class PlanElementaire {
 				((AttachmentTarget) m).setAttached(MobLevels.LEVEL, lvl);
 				MobLevels.apply(m, lvl);
 				m.addTag(MOB_TAG);
+				// Aura de l'élément du biome : +40 % de résistance à lui, -30 % contre l'élément qui le bat.
+				com.carlostm2.rpgmod.rpg.RpgAttachments.setAura(m, switch (zoneOf(pl, spot)) {
+					case "plan_feu" -> com.carlostm2.rpgmod.rpg.Element.FEU;
+					case "plan_eau" -> com.carlostm2.rpgmod.rpg.Element.EAU;
+					case "plan_terre" -> com.carlostm2.rpgmod.rpg.Element.TERRE;
+					default -> com.carlostm2.rpgmod.rpg.Element.VENT;
+				});
 				com.carlostm2.rpgmod.mob.Sizes.roll(m, lvl, r);
 				m.setHealth(m.getMaxHealth());
 				pl.addFreshEntity(m);
