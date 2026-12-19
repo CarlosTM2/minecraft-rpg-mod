@@ -145,13 +145,13 @@ public final class RpgBlocks {
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, be) -> {
 			if (!(player instanceof ServerPlayer p) || p.isCreative()) return true;
 			Ore o = ORES.get(state.getBlock());
-			if (o != null && Professions.level(p, Profession.MINEUR) < o.level()) {
-				p.sendOverlayMessage(Component.literal("Il faut Mineur niveau " + o.level() + " pour extraire ce minerai.").withStyle(ChatFormatting.RED));
+			if (o != null && Professions.level100(p, Profession.MINEUR) < o.level()) {
+				p.sendOverlayMessage(Component.literal("Il faut Mineur niveau " + o.level() * 2 + " pour extraire ce minerai.").withStyle(ChatFormatting.RED));
 				return false;
 			}
 			Wood w = WOODS.get(state.getBlock());
-			if (w != null && Professions.level(p, Profession.BUCHERON) < w.level()) {
-				p.sendOverlayMessage(Component.literal("Il faut Bûcheron niveau " + w.level() + " pour couper " + w.name() + ".").withStyle(ChatFormatting.RED));
+			if (w != null && Professions.level100(p, Profession.BUCHERON) < w.level()) {
+				p.sendOverlayMessage(Component.literal("Il faut Bûcheron niveau " + w.level() * 2 + " pour couper " + w.name() + ".").withStyle(ChatFormatting.RED));
 				return false;
 			}
 			return true;

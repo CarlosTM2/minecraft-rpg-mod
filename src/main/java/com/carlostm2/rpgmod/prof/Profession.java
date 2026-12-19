@@ -16,7 +16,7 @@ public enum Profession {
 	ALCHIMISTE("alchimiste", "Alchimiste", true, Blocks.BREWING_STAND, "Potions — près d'un alambic"),
 	CUISINIER("cuisinier", "Cuisinier", true, Blocks.SMOKER, "Repas — près d'un fumoir");
 
-	public static final int MAX_LEVEL = 100;
+	public static final int MAX_LEVEL = 200;
 
 	public final String id;
 	public final String displayName;
@@ -39,6 +39,7 @@ public enum Profession {
 
 	/** XP nécessaire pour passer du niveau {@code level} au suivant. */
 	public static int xpToNext(int level) {
-		return 40 + 12 * level;
+		// 200 niveaux, bien plus rapides que le personnage : le niveau 2N demande l'XP de l'ancien niveau N (sur 100).
+		return 20 + 3 * level;
 	}
 }

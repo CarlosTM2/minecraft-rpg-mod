@@ -163,7 +163,7 @@ public final class Myriade {
 	/** Conditions du bouton caché : niveau 50+, sans élément, Forgeron 30, 7 fragments essayés, Myriade libre. */
 	public static boolean eligible(ServerPlayer p) {
 		return !is(p) && stage(p) == 0 && owner(p).isEmpty() && RpgAttachments.get(p).level() >= Element.UNLOCK_LEVEL
-				&& (RpgAttachments.element(p).isEmpty() || ((AttachmentTarget) p).getAttachedOrElse(TRIAL, 0L) > 0) && Professions.level(p, Profession.FORGERON) >= FORGERON_LEVEL && tested(p) >= BASE.size();
+				&& (RpgAttachments.element(p).isEmpty() || ((AttachmentTarget) p).getAttachedOrElse(TRIAL, 0L) > 0) && Professions.level100(p, Profession.FORGERON) >= FORGERON_LEVEL && tested(p) >= BASE.size();
 	}
 
 	/** Termine l'essai d'élément quand il expire (ou tout de suite si {@code now}). */

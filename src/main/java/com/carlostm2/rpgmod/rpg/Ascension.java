@@ -203,9 +203,9 @@ public final class Ascension {
 					(p, t) -> (is(p, RpgClass.FAUCHEUR, Element.OMBRE) || is(p, RpgClass.FAUCHEUR, Element.FEU)) && c(t, "ames_nether") >= 666,
 					"Apôtre d'Hadès : moissonne 666 âmes dans le Nether."),
 			new Quest(Awakening.FORGEUR_D_AUTOMATES, p -> RpgAttachments.get(p).clazz().orElse(null) == RpgClass.MECANICIEN,
-					(p, t) -> com.carlostm2.rpgmod.prof.Professions.level(p, com.carlostm2.rpgmod.prof.Profession.FORGERON) >= 60
+					(p, t) -> com.carlostm2.rpgmod.prof.Professions.level100(p, com.carlostm2.rpgmod.prof.Profession.FORGERON) >= 60
 							&& RpgAttachments.secondClass(p).orElse(null) == RpgClass.GARDIEN,
-					"Forgeur d'automates : deviens Forgeron niveau 60 et prends le Gardien en deuxième classe (blindage du mécha)."));
+					"Forgeur d'automates : deviens Forgeron niveau 120 et prends le Gardien en deuxième classe (blindage du mécha)."));
 
 	/** Premier indice d'une quête cachée (après le choix de la deuxième classe ou de l'élément). */
 	public static void hint(ServerPlayer p) {

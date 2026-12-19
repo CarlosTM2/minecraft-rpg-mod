@@ -281,7 +281,7 @@ public final class Materials {
 		for (Find f : FINDS) {
 			double w = f.where().at(state, level, pos);
 			if (w <= 0) continue;
-			int lv = Professions.level(p, f.prof());
+			int lv = Professions.level100(p, f.prof());
 			if (lv < f.minLevel()) continue;
 			if (f.m() == Material.MOUSSE_DES_CAVERNES) Professions.addXp(p, Profession.HERBORISTE, 1);
 			if (r.nextDouble() < f.chance() * w * (1 + lv / 50.0 + com.carlostm2.rpgmod.prof.Tools.bonus(p, f.prof())))
@@ -307,7 +307,7 @@ public final class Materials {
 		var newOre = com.carlostm2.rpgmod.world.RpgBlocks.ORES.get(state.getBlock());
 		if (newOre != null) {
 			if (!p.hasCorrectToolForDrops(state)) return;
-			int lv = Professions.level(p, Profession.MINEUR);
+			int lv = Professions.level100(p, Profession.MINEUR);
 			Professions.addXp(p, Profession.MINEUR, newOre.xp());
 			// Toujours au moins un morceau ; plus le Mineur est expérimenté, plus il en tire.
 			int n = 1 + (r.nextDouble() < (lv - newOre.level()) / 60.0 ? 1 : 0);
@@ -320,22 +320,22 @@ public final class Materials {
 		var newWood = com.carlostm2.rpgmod.world.RpgBlocks.WOODS.get(state.getBlock());
 		if (newWood != null) {
 			Professions.addXp(p, Profession.BUCHERON, newWood.xp());
-			double bonus = 1 + Professions.level(p, Profession.BUCHERON) / 50.0 + com.carlostm2.rpgmod.prof.Tools.bonus(p, Profession.BUCHERON);
+			double bonus = 1 + Professions.level100(p, Profession.BUCHERON) / 50.0 + com.carlostm2.rpgmod.prof.Tools.bonus(p, Profession.BUCHERON);
 			if (r.nextDouble() < 0.04 * bonus) gather(p, level, x, y, z, Material.SEVE_DOREE, Profession.BUCHERON);
 			if (r.nextDouble() < 0.03 * bonus) gather(p, level, x, y, z, Material.RESINE_AMBREE, Profession.BUCHERON);
 			return;
 		}
 		if (state.is(BlockTags.LOGS)) {
-			double bonus = 1 + Professions.level(p, Profession.BUCHERON) / 50.0 + com.carlostm2.rpgmod.prof.Tools.bonus(p, Profession.BUCHERON);
+			double bonus = 1 + Professions.level100(p, Profession.BUCHERON) / 50.0 + com.carlostm2.rpgmod.prof.Tools.bonus(p, Profession.BUCHERON);
 			Professions.addXp(p, Profession.BUCHERON, 3);
 			if (r.nextDouble() < 0.06 * bonus) gather(p, level, x, y, z, Material.BOIS_ANCIEN, Profession.BUCHERON);
 			if (r.nextDouble() < 0.01 * bonus) gather(p, level, x, y, z, Material.SEVE_DOREE, Profession.BUCHERON);
-			if (Professions.level(p, Profession.BUCHERON) >= 18 && r.nextDouble() < 0.012 * bonus) gather(p, level, x, y, z, Material.RESINE_AMBREE, Profession.BUCHERON);
+			if (Professions.level100(p, Profession.BUCHERON) >= 18 && r.nextDouble() < 0.012 * bonus) gather(p, level, x, y, z, Material.RESINE_AMBREE, Profession.BUCHERON);
 			return;
 		}
 		boolean ore = ORES.contains(state.getBlock());
 		if (ore || state.is(Blocks.OBSIDIAN)) {
-			double bonus = 1 + Professions.level(p, Profession.MINEUR) / 50.0;
+			double bonus = 1 + Professions.level100(p, Profession.MINEUR) / 50.0;
 			Professions.addXp(p, Profession.MINEUR, ore ? 6 : 4);
 			if ((state.is(Blocks.IRON_ORE) || state.is(Blocks.DEEPSLATE_IRON_ORE)) && r.nextDouble() < 0.10 * bonus) gather(p, level, x, y, z, Material.MINERAI_DE_MITHRIL, Profession.MINEUR);
 			if ((state.is(Blocks.OBSIDIAN) || (ore && pos.getY() < 0)) && r.nextDouble() < 0.08 * bonus)
@@ -343,7 +343,7 @@ public final class Materials {
 			if (GEM_ORES.contains(state.getBlock())
 					&& r.nextDouble() < 0.12 * bonus) gather(p, level, x, y, z, Material.GEMME_BRUTE, Profession.MINEUR);
 			if (ore && r.nextDouble() < 0.004 * bonus) gather(p, level, x, y, z, Material.CRISTAL_DRACONIQUE, Profession.MINEUR);
-			if (ore && pos.getY() < -20 && Professions.level(p, Profession.MINEUR) >= 38 && r.nextDouble() < 0.02 * bonus)
+			if (ore && pos.getY() < -20 && Professions.level100(p, Profession.MINEUR) >= 38 && r.nextDouble() < 0.02 * bonus)
 				gather(p, level, x, y, z, Material.PEPITE_D_ASTRITE, Profession.MINEUR);
 			return;
 		}
@@ -352,7 +352,7 @@ public final class Materials {
 		boolean shroom = state.is(Blocks.RED_MUSHROOM) || state.is(Blocks.BROWN_MUSHROOM) || state.is(Blocks.GLOW_LICHEN);
 		// Nouveaux ingrédients : baies, varech, plantes du Nether et de l'End.
 		{
-			int hl = Professions.level(p, Profession.HERBORISTE);
+			int hl = Professions.level100(p, Profession.HERBORISTE);
 			double hb = 1 + hl / 50.0 + com.carlostm2.rpgmod.prof.Tools.bonus(p, Profession.HERBORISTE);
 			Material got = null;
 			double chance = 0;
@@ -369,12 +369,12 @@ public final class Materials {
 			}
 		}
 		if (herb || shroom) {
-			double bonus = 1 + Professions.level(p, Profession.HERBORISTE) / 50.0 + com.carlostm2.rpgmod.prof.Tools.bonus(p, Profession.HERBORISTE);
+			double bonus = 1 + Professions.level100(p, Profession.HERBORISTE) / 50.0 + com.carlostm2.rpgmod.prof.Tools.bonus(p, Profession.HERBORISTE);
 			Professions.addXp(p, Profession.HERBORISTE, 1);
 			if (herb && r.nextDouble() < 0.06 * bonus) gather(p, level, x, y, z, Material.HERBE_MEDICINALE, Profession.HERBORISTE);
 			if (state.is(BlockTags.FLOWERS) && r.nextDouble() < 0.03 * bonus) gather(p, level, x, y, z, Material.FLEUR_DE_LUNE, Profession.HERBORISTE);
 			if (shroom && r.nextDouble() < 0.25 * bonus) gather(p, level, x, y, z, Material.CHAMPIGNON_LUMINEUX, Profession.HERBORISTE);
-			if (state.is(BlockTags.FLOWERS) && pos.getY() > 110 && Professions.level(p, Profession.HERBORISTE) >= 42 && r.nextDouble() < 0.05 * bonus)
+			if (state.is(BlockTags.FLOWERS) && pos.getY() > 110 && Professions.level100(p, Profession.HERBORISTE) >= 42 && r.nextDouble() < 0.05 * bonus)
 				gather(p, level, x, y, z, Material.LOTUS_DES_CIMES, Profession.HERBORISTE);
 			return;
 		}
@@ -383,7 +383,7 @@ public final class Materials {
 		boolean wart = state.is(Blocks.NETHER_WART) && state.getValue(net.minecraft.world.level.block.NetherWartBlock.AGE) >= 3;
 		boolean melon = state.is(Blocks.MELON) || state.is(Blocks.PUMPKIN);
 		if (crop || wart || melon) {
-			int lv = Professions.level(p, Profession.FERMIER);
+			int lv = Professions.level100(p, Profession.FERMIER);
 			double bonus = 1 + lv / 50.0 + com.carlostm2.rpgmod.prof.Tools.bonus(p, Profession.FERMIER);
 			Professions.addXp(p, Profession.FERMIER, melon ? 3 : 2);
 			if (r.nextDouble() < 0.10 * bonus) gather(p, level, x, y, z, Material.BLE_DORE, Profession.FERMIER);
@@ -406,7 +406,7 @@ public final class Materials {
 	public static void onFish(ServerPlayer p, double x, double y, double z) {
 		if (!(p.level() instanceof ServerLevel level)) return;
 		RandomSource r = p.getRandom();
-		int lv = Professions.level(p, Profession.PECHEUR);
+		int lv = Professions.level100(p, Profession.PECHEUR);
 		double bonus = 1 + lv / 50.0 + (p.hasEffect(net.minecraft.world.effect.MobEffects.LUCK) ? 0.3 : 0) + com.carlostm2.rpgmod.prof.Tools.bonus(p, Profession.PECHEUR);
 		Professions.addXp(p, Profession.PECHEUR, 6);
 		com.carlostm2.rpgmod.title.Titles.count(p, "poissons", 1);

@@ -61,6 +61,9 @@ public final class Recipes {
 	}
 
 	private static void add(Recipe r) {
+		// Métiers sur 200 : les seuils de recette (pensés sur 100) sont doublés.
+		r = new Recipe(r.id(), r.profession(), r.name(), r.itemLevel(), Math.max(1, Math.min(Profession.MAX_LEVEL, r.professionLevel() * 2)),
+				r.ingredients(), r.preview(), r.result());
 		ALL.put(r.id(), r);
 	}
 
@@ -82,7 +85,7 @@ public final class Recipes {
 	}
 
 	static ItemRarity roll(net.minecraft.util.RandomSource r, int level, Player p, Profession prof) {
-		return Loot.rollRarity(r, level, Professions.level(p, prof) * 4.0);
+		return Loot.rollRarity(r, level, Professions.level100(p, prof) * 4.0);
 	}
 
 	private static ArmorSet setFor(int level, net.minecraft.util.RandomSource r) {

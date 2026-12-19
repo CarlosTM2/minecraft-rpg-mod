@@ -29,16 +29,21 @@ public final class Professions {
 		return ((AttachmentTarget) p).getAttachedOrCreate(DATA);
 	}
 
+	/** Niveau ramené sur 100 : sert aux anciens seuils et formules de récolte (niv. 200 → 100). */
+	public static int level100(Player p, Profession prof) {
+		return (level(p, prof) + 1) / 2;
+	}
+
 	public static int level(Player p, Profession prof) {
 		return get(p).level(prof);
 	}
 
-	/** Paliers de maîtrise : 25, 50, 75, 100. */
-	public static final int[] MASTERY = {25, 50, 75, 100};
+	/** Paliers de maîtrise : 50, 100, 150, 200. */
+	public static final int[] MASTERY = {50, 100, 150, 200};
 
 	/** Bonus de maîtrise (fraction) : 0, 10, 20, 30, puis 45 % au niveau 100. */
 	public static double mastery(int level) {
-		return level >= 100 ? 0.45 : level >= 75 ? 0.30 : level >= 50 ? 0.20 : level >= 25 ? 0.10 : 0;
+		return level >= 200 ? 0.45 : level >= 150 ? 0.30 : level >= 100 ? 0.20 : level >= 50 ? 0.10 : 0;
 	}
 
 	public static double mastery(Player p, Profession prof) {
@@ -48,7 +53,7 @@ public final class Professions {
 	/** Ce que donne la maîtrise d'un métier, en une phrase. */
 	public static String masteryText(Profession prof, int level) {
 		int pct = (int) Math.round(mastery(level) * 100);
-		if (pct == 0) return "Maîtrise : aucune (premier palier au niveau 25)";
+		if (pct == 0) return "Maîtrise : aucune (premier palier au niveau 50)";
 		return prof.crafting ? "Maîtrise " + pct + " % : chance de chef-d'œuvre " + pct / 2 + " % (lignes +15 %)"
 				: "Maîtrise " + pct + " % : chance de récolte double " + pct + " %";
 	}
@@ -75,7 +80,7 @@ public final class Professions {
 			if (n >= 3 && n % 3 == 0)
 				p.sendOverlayMessage(Component.literal("Cadence ×" + n + " : +" + (n - 1) * 5 + " % XP de " + prof.displayName).withStyle(ChatFormatting.AQUA));
 			// Trouvaille : petite chance de déterrer un trésor (pièces + XP), qui monte avec le niveau.
-			int lvl = level(p, prof);
+			int lvl = level100(p, prof);
 			if (p.getRandom().nextDouble() < 0.004 + lvl * 0.00006) {
 				int coins = 30 + lvl * lvl / 2;
 				com.carlostm2.rpgmod.item.Economy.give(p, coins);

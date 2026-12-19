@@ -69,7 +69,7 @@ public enum Awakening {
 	ARTILLEUR(RpgClass.MECANICIEN, "Artilleur", "Tourelles lourdes.", 6, 0.14, 20, 0, false, "", Element.TERRE, Element.FEU),
 	MITRAILLEUR(RpgClass.MECANICIEN, "Mitrailleur", "Tourelles rapides.", 4, 0.12, 20, 0.04, false, "", Element.FOUDRE, Element.VENT),
 	ARTIFICIER(RpgClass.MECANICIEN, "Artificier", "Explosifs (sans casser les blocs).", 4, 0.16, 20, 0.02, false, "", Element.EAU, Element.LUMIERE, Element.OMBRE),
-	FORGEUR_D_AUTOMATES(RpgClass.MECANICIEN, "Forgeur d'automates", "Pilote un mini-mécha pendant son ultime.", 14, 0.16, 30, 0, true, "Forgeron niveau 60 + Gardien en deuxième classe");
+	FORGEUR_D_AUTOMATES(RpgClass.MECANICIEN, "Forgeur d'automates", "Pilote un mini-mécha pendant son ultime.", 14, 0.16, 30, 0, true, "Forgeron niveau 120 + Gardien en deuxième classe");
 
 	public final RpgClass clazz;
 	public final String displayName, description, condition;

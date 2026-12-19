@@ -87,7 +87,7 @@ public final class Titles {
 
 	private static int maxProfession(ServerPlayer p) {
 		int m = 0;
-		for (Profession pr : Profession.values()) m = Math.max(m, Professions.level(p, pr));
+		for (Profession pr : Profession.values()) m = Math.max(m, Professions.level100(p, pr));
 		return m;
 	}
 
@@ -132,7 +132,7 @@ public final class Titles {
 		// Épiques
 		t("veteran", "Vétéran", E, false, "Atteindre le niveau 50", b(Stat.VITALITE, 3, Stat.FORCE, 1), p -> lvl(p) >= 50);
 		t("tueur_de_boss", "Tueur de boss", E, false, "Vaincre 5 boss", b(Stat.FORCE, 3), p -> c(p, "boss") >= 5);
-		t("maitre_artisan", "Maître artisan", E, false, "Atteindre le niveau 50 dans un métier", b(Stat.SAGESSE, 3), p -> maxProfession(p) >= 50);
+		t("maitre_artisan", "Maître artisan", E, false, "Atteindre le niveau 100 dans un métier", b(Stat.SAGESSE, 3), p -> maxProfession(p) >= 50);
 		t("elementaliste", "Élémentaliste", E, false, "Choisir son élément", b(Stat.INTELLIGENCE, 3), p -> RpgAttachments.element(p).isPresent());
 		t("survivant", "Survivant", E, true, "Survivre à un coup avec moins de 5 % de PV", b(Stat.VITALITE, 3), p -> c(p, "survie") >= 1);
 		t("chasseur_de_champions", "Chasseur de champions", E, false, "Vaincre 10 champions", b(Stat.CHANCE, 3), p -> c(p, "champions") >= 10);
@@ -207,12 +207,12 @@ public final class Titles {
 				p -> com.carlostm2.rpgmod.quest.Quests.data(p).isDone("seuil_6"));
 		t("fleau_des_seuils", "Fléau des Seuils", M, true, "Vaincre 30 fois les boss des mondes (Avatar, Roi des Ombres, Engloutisseur)",
 				b(Stat.FORCE, 7, Stat.VITALITE, 7, Stat.CHANCE, 7), p -> c(p, "boss_seuils") >= 30);
-		t("maitre_artisan", "Maître artisan", L, false, "Atteindre le niveau 100 dans un métier d'artisanat", b(Stat.INTELLIGENCE, 5, Stat.SAGESSE, 5),
-				p -> { for (var pr : com.carlostm2.rpgmod.prof.Profession.values()) if (pr.crafting && com.carlostm2.rpgmod.prof.Professions.level(p, pr) >= 100) return true; return false; });
-		t("grand_recolteur", "Grand récolteur", L, false, "Atteindre le niveau 100 dans un métier de récolte", b(Stat.VITALITE, 5, Stat.CHANCE, 5),
-				p -> { for (var pr : com.carlostm2.rpgmod.prof.Profession.values()) if (!pr.crafting && com.carlostm2.rpgmod.prof.Professions.level(p, pr) >= 100) return true; return false; });
-		t("touche_a_tout", "Touche-à-tout", M, false, "Atteindre le niveau 50 dans les 10 métiers", b(Stat.FORCE, 4, Stat.AGILITE, 4, Stat.INTELLIGENCE, 4, Stat.VITALITE, 4, Stat.SAGESSE, 4, Stat.CHANCE, 4),
-				p -> { for (var pr : com.carlostm2.rpgmod.prof.Profession.values()) if (com.carlostm2.rpgmod.prof.Professions.level(p, pr) < 50) return false; return true; });
+		t("grand_maitre_artisan", "Grand maître artisan", L, false, "Atteindre le niveau 200 dans un métier d'artisanat", b(Stat.INTELLIGENCE, 5, Stat.SAGESSE, 5),
+				p -> { for (var pr : com.carlostm2.rpgmod.prof.Profession.values()) if (pr.crafting && com.carlostm2.rpgmod.prof.Professions.level100(p, pr) >= 100) return true; return false; });
+		t("grand_recolteur", "Grand récolteur", L, false, "Atteindre le niveau 200 dans un métier de récolte", b(Stat.VITALITE, 5, Stat.CHANCE, 5),
+				p -> { for (var pr : com.carlostm2.rpgmod.prof.Profession.values()) if (!pr.crafting && com.carlostm2.rpgmod.prof.Professions.level100(p, pr) >= 100) return true; return false; });
+		t("touche_a_tout", "Touche-à-tout", M, false, "Atteindre le niveau 100 dans les 10 métiers", b(Stat.FORCE, 4, Stat.AGILITE, 4, Stat.INTELLIGENCE, 4, Stat.VITALITE, 4, Stat.SAGESSE, 4, Stat.CHANCE, 4),
+				p -> { for (var pr : com.carlostm2.rpgmod.prof.Profession.values()) if (com.carlostm2.rpgmod.prof.Professions.level100(p, pr) < 50) return false; return true; });
 		t("orfevre_des_chefs_d_oeuvre", "Orfèvre des chefs-d'œuvre", E, true, "Fabriquer 25 chefs-d'œuvre", b(Stat.CHANCE, 6),
 				p -> c(p, "chefs_d_oeuvre") >= 25);
 		t("fournisseur_du_royaume", "Fournisseur du royaume", E, true, "Livrer 30 commandes de métier aux villageois", b(Stat.CHANCE, 5, Stat.SAGESSE, 5),

@@ -90,7 +90,7 @@ public final class Orders {
 		Material[] wanted = WANTED.get(prof);
 		if (wanted != null) {
 			List<Material> ok = new ArrayList<>();
-			for (Material m : wanted) if (m.level / 2 <= pl + 5) ok.add(m);
+			for (Material m : wanted) if (m.level <= pl + 10) ok.add(m);
 			Material m = ok.get(Math.max(0, ok.size() - 1 - r.nextInt(Math.min(3, ok.size()))));
 			int n = switch (m.rarity) {
 				case COMMUN -> 8 + r.nextInt(9);
@@ -114,7 +114,7 @@ public final class Orders {
 			}
 		}
 		// Forgeron, Armurier, Joaillier : un équipement rare ou mieux, proche de son niveau de métier.
-		int L = Math.max(1, Math.min(200, pl * 2 - r.nextInt(10)));
+		int L = Math.max(1, Math.min(200, pl - r.nextInt(10)));
 		String kind = prof == Profession.FORGERON ? "arme" : prof == Profession.ARMURIER ? "pièce d'armure" : "bijou";
 		return new Order(prof, null, kind + " rare ou mieux de niveau " + L + "+", 1, L, (int) (300 + L * L * 1.2), 120 + L * 5);
 	}
