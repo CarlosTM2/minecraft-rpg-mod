@@ -161,6 +161,7 @@ public final class AbyssesProfondes {
 			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("La descente vers les Abysses profondes a échoué, réessaie.").withStyle(ChatFormatting.RED));
 			return;
 		}
+		com.carlostm2.rpgmod.event.Discoveries.discover(p, "abysses_profondes");
 		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Le sceau se brise : tu tombes sous le monde. Te voici dans les Abysses profondes.").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD));
 		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Gouffre de sculk, cavernes de cristal, fournaise abyssale. Réutilise le sceau pour remonter.")
 				.withStyle(ChatFormatting.GRAY));

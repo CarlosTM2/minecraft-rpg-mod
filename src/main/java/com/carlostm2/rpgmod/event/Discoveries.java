@@ -47,6 +47,9 @@ public final class Discoveries {
 		NAMES.put("phare", "Le Phare des Brumes");
 		NAMES.put("ponton", "Le Ponton du Lac");
 		NAMES.put("duels", "Le Cercle des Duellistes");
+		NAMES.put("plan_elementaire", "Le Plan élémentaire");
+		NAMES.put("royaume_des_ombres", "Le Royaume des Ombres");
+		NAMES.put("abysses_profondes", "Les Abysses profondes");
 		for (var k : com.carlostm2.rpgmod.kingdom.Kingdom.values()) {
 			if (k == com.carlostm2.rpgmod.kingdom.Kingdom.ALDORIA) continue;
 			NAMES.put("capitale_" + k.id, k.name + ", capitale des " + k.people);

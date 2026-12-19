@@ -129,6 +129,7 @@ public final class PlanElementaire {
 			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Le passage vers le Plan élémentaire a échoué, réessaie.").withStyle(ChatFormatting.RED));
 			return;
 		}
+		com.carlostm2.rpgmod.event.Discoveries.discover(p, "plan_elementaire");
 		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("L'orbe se brise en lumière : te voici dans le Plan élémentaire.").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
 		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Feu, glace, terre et ciel s'y partagent les îles. Réutilise l'orbe pour rentrer ; tomber dans le vide te ramène aussi.")
 				.withStyle(ChatFormatting.GRAY));

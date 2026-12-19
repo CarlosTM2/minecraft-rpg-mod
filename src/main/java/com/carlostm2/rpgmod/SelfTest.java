@@ -1165,6 +1165,14 @@ public final class SelfTest {
 			if (!ready || spd < 0.28 || (!riding && !(fp instanceof net.fabricmc.fabric.api.entity.FakePlayer))) error("monture", new IllegalStateException());
 			com.carlostm2.rpgmod.mount.Mounts.dismiss(fp, false);
 			if (com.carlostm2.rpgmod.mount.Mounts.active(fp) != null || fp.isPassenger()) error("monture renvoyée", new IllegalStateException());
+			// Monture volante : ghast joyeux harnaché.
+			RpgAttachments.set(fp, saved.withProgress(120, 0, saved.points()));
+			String whyG = com.carlostm2.rpgmod.mount.Mounts.use(fp, com.carlostm2.rpgmod.mount.Mounts.Kind.GHAST_CELESTE);
+			net.minecraft.world.entity.Entity g = com.carlostm2.rpgmod.mount.Mounts.active(fp);
+			boolean harness = g instanceof LivingEntity lg && !lg.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.BODY).isEmpty();
+			RpgMod.LOGGER.info("SELFTEST monture volante : {} ({}) harnais={}", g == null ? "aucune" : g.getType().toShortString(), whyG, harness);
+			if (g == null || !harness) error("monture volante", new IllegalStateException());
+			com.carlostm2.rpgmod.mount.Mounts.dismiss(fp, false);
 			RpgAttachments.set(fp, saved);
 			int uniques = com.carlostm2.rpgmod.item.FreeGear.uniques().size();
 			RpgMod.LOGGER.info("SELFTEST objets uniques : {}", uniques);

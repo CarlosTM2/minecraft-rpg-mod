@@ -142,6 +142,7 @@ public final class RoyaumeOmbres {
 			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Le passage vers le Royaume des Ombres a échoué, réessaie.").withStyle(ChatFormatting.RED));
 			return;
 		}
+		com.carlostm2.rpgmod.event.Discoveries.discover(p, "royaume_des_ombres");
 		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("La clé tourne dans le vide : la nuit t'avale. Te voici dans le Royaume des Ombres.").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD));
 		com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Forêt d'ébène, marais des âmes, plaines de cendres. Réutilise la clé pour rentrer.")
 				.withStyle(ChatFormatting.GRAY));
