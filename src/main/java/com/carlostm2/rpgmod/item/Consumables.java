@@ -24,7 +24,10 @@ import net.minecraft.world.level.Level;
  * (vers le chef). Les potions existent déjà côté alchimie.
  */
 public final class Consumables {
-	public static Item RETOUR, GROUPE;
+	public static Item RETOUR, GROUPE, FOYER;
+	/** Point de foyer du joueur : "dimension|x|y|z". */
+	public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<String> HOME = net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(
+			RpgMod.id("foyer"), b -> b.persistent(com.mojang.serialization.Codec.STRING).copyOnDeath());
 
 	private Consumables() {
 	}
@@ -64,6 +67,36 @@ public final class Consumables {
 	public static void init() {
 		RETOUR = reg("parchemin_de_retour", Consumables::goHome, 20 * 30, 16);
 		GROUPE = reg("parchemin_de_groupe", Consumables::goLeader, 20 * 30, 16);
+		// Pierre de foyer : réutilisable. Accroupi : fixer le foyer ici ; sinon : y retourner (3 s immobile), recharge 10 min.
+		ResourceKey<Item> fk = ResourceKey.create(Registries.ITEM, RpgMod.id("pierre_de_foyer"));
+		FOYER = Registry.register(BuiltInRegistries.ITEM, fk, new Item(new Item.Properties().setId(fk).stacksTo(1)) {
+			@Override
+			public InteractionResult use(Level level, Player player, InteractionHand hand) {
+				if (level.isClientSide() || !(player instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
+				ItemStack st = player.getItemInHand(hand);
+				var at = (net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) sp;
+				if (sp.isShiftKeyDown()) {
+					if (com.carlostm2.rpgmod.world.RpgDims.inInstance(sp)) {
+						sp.sendOverlayMessage(Component.literal("Impossible de fixer ton foyer ici.").withStyle(ChatFormatting.RED));
+						return InteractionResult.SUCCESS;
+					}
+					at.setAttached(HOME, sp.level().dimension().identifier() + "|" + sp.getX() + "|" + sp.getY() + "|" + sp.getZ());
+					sp.sendOverlayMessage(Component.literal("Foyer fixé ici.").withStyle(ChatFormatting.GOLD));
+					return InteractionResult.SUCCESS;
+				}
+				String h = at.getAttached(HOME);
+				if (h == null) {
+					sp.sendOverlayMessage(Component.literal("Pas de foyer : accroupi + clic droit pour le fixer.").withStyle(ChatFormatting.GRAY));
+					return InteractionResult.SUCCESS;
+				}
+				String[] f = h.split("\\|");
+				ServerLevel dest = sp.level().getServer().getLevel(ResourceKey.create(Registries.DIMENSION, net.minecraft.resources.Identifier.parse(f[0])));
+				if (dest == null) return InteractionResult.SUCCESS;
+				double x = Double.parseDouble(f[1]), y = Double.parseDouble(f[2]), z = Double.parseDouble(f[3]);
+				if (channel(sp, () -> com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(sp, dest, x, y, z))) sp.getCooldowns().addCooldown(st, 20 * 600);
+				return InteractionResult.SUCCESS;
+			}
+		});
 	}
 
 	private static void fx(ServerPlayer p, net.minecraft.core.particles.ParticleOptions o, net.minecraft.sounds.SoundEvent s) {

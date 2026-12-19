@@ -134,6 +134,7 @@ public final class Shop {
 				{Storage.MODULE_LIEN_D_AME, "Module : Lien d'âme", "Le sac reste avec toi à la mort.", 6000},
 				{Storage.MODULE_TRI, "Module : Tri", "Regroupe et trie le contenu à chaque fermeture.", 1500},
 				{com.carlostm2.rpgmod.quest.QuestNpcs.BOUSSOLE, "Boussole de quête", "Clic droit : l'aiguille pointe vers le donneur de quêtes le plus proche (crieur, aubergiste, Ysolde).", 300},
+				{Consumables.FOYER, "Pierre de foyer", "Réutilisable. Accroupi + clic droit : fixer ton foyer ; clic droit : y retourner (3 s immobile, recharge 10 min).", 2000},
 				{Consumables.RETOUR, "Parchemin de retour", "Après 3 s immobile, ramène à la capitale la plus proche. Recharge 30 s.", 150},
 				{Consumables.GROUPE, "Parchemin de groupe", "Après 3 s immobile, téléporte auprès du chef de ton groupe.", 250},
 				{com.carlostm2.rpgmod.world.UtilityBlocks.ETABLI.asItem(), "Établi d'artisan", "À poser chez toi : ouvre l'onglet Métiers (fabrication).", 600},
