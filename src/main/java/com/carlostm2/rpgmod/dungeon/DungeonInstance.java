@@ -898,6 +898,10 @@ public final class DungeonInstance {
 			// Trophée unique du donjon (1 chance sur 5).
 			var trophy = com.carlostm2.rpgmod.item.FreeGear.byId("trophee_donjon_" + def.id());
 			if (trophy != null && r.nextFloat() < 0.2f) chest.add(com.carlostm2.rpgmod.item.FreeGear.unique(trophy));
+			if (r.nextFloat() < 0.125f) {
+				ItemStack uw = com.carlostm2.rpgmod.item.UniqueWeapons.random(lvl, r);
+				if (!uw.isEmpty()) chest.add(uw);
+			}
 			com.carlostm2.rpgmod.mount.Mounts.bonusDrop(p, lvl, 0.04, chest);
 			LootBags.addTo(chest, r.nextFloat() < 0.2f ? LootBags.Tier.COFFRET : LootBags.Tier.SAC);
 			com.carlostm2.rpgmod.item.SlotMachine.play(p, "Trésor : " + def.name(), chest);

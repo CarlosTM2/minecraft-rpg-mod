@@ -52,6 +52,14 @@ public final class Loot {
 				return;
 			}
 		}
+		// Arme unique hors panoplie : très rare, proche du niveau du monstre.
+		if (r.nextDouble() < 0.0012 * (1 + luck / 100)) {
+			ItemStack uw = UniqueWeapons.random(mobLevel, r);
+			if (!uw.isEmpty()) {
+				drop(killer, victim, uw, ItemRarity.LEGENDAIRE);
+				return;
+			}
+		}
 		ItemStack card = com.carlostm2.rpgmod.card.Cards.rollDrop(victim.getType(), victim instanceof com.carlostm2.rpgmod.mob.Bosses.Boss, luck, r);
 		if (!card.isEmpty()) drop(killer, victim, card, ItemRarity.RARE);
 		if (r.nextDouble() < 0.0025 * (1 + luck / 150)) drop(killer, victim, com.carlostm2.rpgmod.card.Cards.pack(false), ItemRarity.RARE);

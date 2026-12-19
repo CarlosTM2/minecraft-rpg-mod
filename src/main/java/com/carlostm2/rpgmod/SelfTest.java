@@ -1189,6 +1189,14 @@ public final class SelfTest {
 			for (String rid : new String[]{"assaut_des_fletris", "coeur_gele", "eclipse_du_neant", "sanctuaire_des_elements", "crepuscule", "trone_des_seuils"})
 				if (com.carlostm2.rpgmod.item.FreeGear.byId("trophee_raid_" + rid) == null) miss++;
 			RpgMod.LOGGER.info("SELFTEST trophées de donjon et de raid manquants : {}", miss);
+			int uwOk = 0;
+			for (var uw : com.carlostm2.rpgmod.item.UniqueWeapons.all()) {
+				ItemStack st = com.carlostm2.rpgmod.item.UniqueWeapons.create(uw, level.getRandom());
+				var d = st.get(com.carlostm2.rpgmod.item.RpgItems.DATA);
+				if (!st.isEmpty() && d != null && d.level() == uw.level()) uwOk++;
+			}
+			RpgMod.LOGGER.info("SELFTEST armes uniques : {}/{}", uwOk, com.carlostm2.rpgmod.item.UniqueWeapons.all().size());
+			if (uwOk != com.carlostm2.rpgmod.item.UniqueWeapons.all().size()) error("armes uniques", new IllegalStateException());
 			if (miss != 0) error("trophées de donjon", new IllegalStateException());
 		} catch (RuntimeException ex) {
 			error("métiers v2", ex);
