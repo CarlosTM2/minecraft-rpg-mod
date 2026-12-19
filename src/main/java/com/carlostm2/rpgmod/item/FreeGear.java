@@ -199,6 +199,31 @@ public final class FreeGear {
 				"Portée par les rois du temps où le Cœur battait encore.");
 		u("anneau_du_neant", "Anneau du Néant", M, 94, 5, b(Stat.INTELLIGENCE, 20, Element.OMBRE, 30, res(Element.LUMIERE), -20),
 				"Il murmure. Il promet. Il ment.");
+		// v3 : uniques du niveau 96 au niveau 200, toutes raretés (hors trophées).
+		u("casque_du_veilleur_d_ether", "Casque du veilleur d'éther", R, 96, 0, b(Stat.SAGESSE, 14, Stat.VITALITE, 8, Element.LUMIERE, 14), "Il voit les étoiles même sous terre.");
+		u("anneau_de_cendre_tiede", "Anneau de cendre tiède", E, 100, 5, b(Stat.INTELLIGENCE, 18, Stat.CHANCE, 10, Element.FEU, 18), "Ce qui reste d'un feu qui ne voulait pas mourir.");
+		u("bottes_du_marcheur_d_iles", "Bottes du marcheur d'îles", R, 104, 3, b(Stat.AGILITE, 15, Stat.VITALITE, 8, Element.VENT, 15), "Un pas, une île. Un autre, le vide.");
+		u("plastron_de_basalte", "Plastron de basalte vivant", E, 110, 1, b(Stat.VITALITE, 19, Stat.FORCE, 11, Element.TERRE, 19), "Il se fissure, puis se referme.");
+		u("collier_du_givre_chantant", "Collier du givre chantant", L, 116, 4, b(Stat.SAGESSE, 24, Stat.INTELLIGENCE, 14, Element.EAU, 24), "On l'entend fredonner quand il gèle.");
+		u("bracelet_de_la_tempete_captive", "Bracelet de la tempête captive", E, 122, 6, b(Stat.AGILITE, 21, Stat.CHANCE, 12, Element.FOUDRE, 20), "Une tempête entière, enroulée autour d'un poignet.");
+		u("jambieres_du_pelerin", "Jambières du pèlerin des Seuils", R, 128, 2, b(Stat.VITALITE, 18, Stat.SAGESSE, 10, Element.LUMIERE, 17), "Usées par mille chemins, solides pour mille autres.");
+		u("heaume_des_quatre_souffles", "Heaume des quatre souffles", L, 134, 0, b(Stat.FORCE, 27, Stat.VITALITE, 15, Element.VENT, 26), "Quatre visières, quatre regards.");
+		u("anneau_du_brasier_dormant", "Anneau du brasier dormant", E, 140, 5, b(Stat.INTELLIGENCE, 24, Stat.FORCE, 13, Element.FEU, 22), "Ne le réveille pas.");
+		u("bottes_de_la_nuit_douce", "Bottes de la nuit douce", R, 146, 3, b(Stat.AGILITE, 20, Stat.CHANCE, 11, Element.OMBRE, 18), "Elles ne font aucun bruit. Même pas pour toi.");
+		u("collier_des_lanternes_d_ames", "Collier des lanternes d'âmes", L, 152, 4, b(Stat.SAGESSE, 30, Stat.VITALITE, 17, Element.LUMIERE, 28), "Chaque perle éclaire un nom oublié.");
+		u("plastron_du_chevalier_d_ebene", "Plastron du chevalier d'ébène", E, 158, 1, b(Stat.VITALITE, 26, Stat.FORCE, 15, Element.OMBRE, 24), "Taillé dans un arbre qui n'a jamais vu le soleil.");
+		u("bracelet_du_marais", "Bracelet des eaux mortes", R, 163, 6, b(Stat.CHANCE, 21, Stat.VITALITE, 12, Element.EAU, 19), "Il sent la vase. Et les secrets.");
+		u("anneau_de_l_eclipse_lente", "Anneau de l'éclipse lente", M, 168, 5, b(Stat.INTELLIGENCE, 40, Stat.SAGESSE, 22, Element.OMBRE, 36), "Une éclipse qui dure depuis cent ans.");
+		u("casque_des_cendres_froides", "Casque des cendres froides", L, 172, 0, b(Stat.FORCE, 34, Stat.AGILITE, 19, Element.FEU, 30), "La cendre ne brûle plus. Elle se souvient.");
+		u("jambieres_de_la_garde_noire", "Jambières de la garde noire", E, 176, 2, b(Stat.VITALITE, 29, Stat.AGILITE, 16, Element.OMBRE, 26), "Elles n'ont jamais reculé.");
+		u("collier_de_la_premiere_aube", "Collier de la première aube", M, 181, 4, b(Stat.SAGESSE, 43, Stat.CHANCE, 24, Element.LUMIERE, 38), "La seule lumière qui soit entrée dans le Royaume.");
+		u("bottes_du_gouffre", "Bottes du gouffre", R, 186, 3, b(Stat.AGILITE, 24, Stat.VITALITE, 14, Element.TERRE, 21), "Elles connaissent le fond, et le chemin du retour.");
+		u("bracelet_de_cristal_chantant", "Bracelet de cristal chantant", L, 189, 6, b(Stat.INTELLIGENCE, 37, Stat.SAGESSE, 21, Element.LUMIERE, 32), "Il chante une note que seul ton cœur entend.");
+		u("plastron_de_la_fournaise", "Plastron de la fournaise", E, 192, 1, b(Stat.FORCE, 31, Stat.VITALITE, 17, Element.FEU, 27), "Forgé dans la chaleur d'un monde sans soleil.");
+		u("anneau_du_sculk_muet", "Anneau du sculk muet", L, 194, 5, b(Stat.AGILITE, 37, Stat.CHANCE, 21, Element.OMBRE, 33), "Il écoute. Il n'oublie rien.");
+		u("heaume_du_dernier_seuil", "Heaume du dernier Seuil", M, 198, 0, b(Stat.VITALITE, 46, Stat.FORCE, 26, Element.TERRE, 40), "Ceux qui l'ont porté sont tous revenus.");
+		u("collier_des_trois_mondes", "Collier des trois mondes", M, 200, 4, b(Stat.INTELLIGENCE, 46, Stat.AGILITE, 26, Element.FOUDRE, 41), "Un éclat de feu, d'ombre et d'abîme.");
+		u("jambieres_du_vagabond", "Jambières du vagabond éternel", C, 99, 2, b(Stat.VITALITE, 11, Stat.AGILITE, 6, Element.VENT, 11), "Rapiécées cent fois, jamais remplacées.");
 		// Trophées de donjon et de raid, du niveau 12 au niveau 195 (lâchés dans le coffre de fin).
 		u("trophee_donjon_mine_abandonnee", "Bottes de soie de la Reine tisseuse", R, 12, 3, b(Stat.AGILITE, 6, Stat.CHANCE, 3, Element.TERRE, 9), "Légères comme une toile, solides comme un serment.");
 		u("trophee_donjon_crypte_des_marais", "Couronne du Roi des goules", R, 18, 0, b(Stat.VITALITE, 7, Stat.FORCE, 3, Element.OMBRE, 10), "Elle pulse encore d'une lueur noire.");
