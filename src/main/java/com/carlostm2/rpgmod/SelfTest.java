@@ -1183,6 +1183,13 @@ public final class SelfTest {
 			ItemStack crown = com.carlostm2.rpgmod.item.FreeGear.unique(com.carlostm2.rpgmod.item.FreeGear.byId("trophee_ombres_couronne"));
 			RpgMod.LOGGER.info("SELFTEST trophées de boss : plan {} ombres {} abysses {}, couronne {}", tp, to, ta, crown.getHoverName().getString());
 			if (tp != 4 || to != 4 || ta != 4 || crown.isEmpty()) error("trophées de boss", new IllegalStateException());
+			int miss = 0;
+			for (var d : com.carlostm2.rpgmod.dungeon.Dungeons.all())
+				if (!d.id().startsWith("portail") && com.carlostm2.rpgmod.item.FreeGear.byId("trophee_donjon_" + d.id()) == null) miss++;
+			for (String rid : new String[]{"assaut_des_fletris", "coeur_gele", "eclipse_du_neant", "sanctuaire_des_elements", "crepuscule"})
+				if (com.carlostm2.rpgmod.item.FreeGear.byId("trophee_raid_" + rid) == null) miss++;
+			RpgMod.LOGGER.info("SELFTEST trophées de donjon et de raid manquants : {}", miss);
+			if (miss != 0) error("trophées de donjon", new IllegalStateException());
 		} catch (RuntimeException ex) {
 			error("métiers v2", ex);
 		}

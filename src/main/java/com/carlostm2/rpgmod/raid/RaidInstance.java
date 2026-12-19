@@ -511,6 +511,9 @@ public final class RaidInstance {
 				} else prize = RpgItems.create(com.carlostm2.rpgmod.prof.Recipes.classWeapon(p), lvl, rarity, r);
 				chest.add(prize);
 			}
+			// Trophée unique du raid (35 %).
+			var trophy = com.carlostm2.rpgmod.item.FreeGear.byId("trophee_raid_" + def.id());
+			if (trophy != null && r.nextFloat() < 0.35f) chest.add(com.carlostm2.rpgmod.item.FreeGear.unique(trophy));
 			com.carlostm2.rpgmod.mount.Mounts.bonusDrop(p, lvl, 0.12, chest);
 			com.carlostm2.rpgmod.item.LootBags.addTo(chest, r.nextFloat() < 0.1f ? com.carlostm2.rpgmod.item.LootBags.Tier.RELIQUAIRE : com.carlostm2.rpgmod.item.LootBags.Tier.COFFRET);
 			com.carlostm2.rpgmod.item.SlotMachine.play(p, "Trésor du raid : " + def.name(), chest);

@@ -28,8 +28,13 @@ public final class BossTrophies {
 
 	public static void init() {
 		ServerLivingEntityEvents.AFTER_DEATH.register((e, src) -> {
-			if (!(e.level() instanceof ServerLevel l) || !e.entityTags().contains("rpgmod_avatar")) return;
-			List<String> pool = of(l.dimension());
+			if (!(e.level() instanceof ServerLevel l)) return;
+			var tags = e.entityTags();
+			List<String> pool = tags.contains("rpgmod_avatar") ? of(l.dimension())
+					: tags.contains(com.carlostm2.rpgmod.event.WorldBoss.TAG) ? List.of("trophee_monde_titan")
+					: tags.contains("rpgmod_devoreur") ? List.of("trophee_monde_devoreur")
+					: tags.contains(com.carlostm2.rpgmod.event.WorldEvents.WORLD_BOSS_TAG) && l.dimension() == com.carlostm2.rpgmod.world.RpgDims.ARCHIPEL
+					? List.of("trophee_monde_tempetes") : List.of();
 			if (pool.isEmpty()) return;
 			for (ServerPlayer p : l.getEntitiesOfClass(ServerPlayer.class, e.getBoundingBox().inflate(40))) {
 				if (l.getRandom().nextDouble() >= CHANCE) continue;

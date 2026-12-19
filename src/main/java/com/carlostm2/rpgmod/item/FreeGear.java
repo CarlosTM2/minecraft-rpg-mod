@@ -199,6 +199,31 @@ public final class FreeGear {
 				"Portée par les rois du temps où le Cœur battait encore.");
 		u("anneau_du_neant", "Anneau du Néant", M, 94, 5, b(Stat.INTELLIGENCE, 20, Element.OMBRE, 30, res(Element.LUMIERE), -20),
 				"Il murmure. Il promet. Il ment.");
+		// Trophées de donjon et de raid, du niveau 12 au niveau 195 (lâchés dans le coffre de fin).
+		u("trophee_donjon_mine_abandonnee", "Bottes de soie de la Reine tisseuse", R, 12, 3, b(Stat.AGILITE, 6, Stat.CHANCE, 3, Element.TERRE, 9), "Légères comme une toile, solides comme un serment.");
+		u("trophee_donjon_crypte_des_marais", "Couronne du Roi des goules", R, 18, 0, b(Stat.VITALITE, 7, Stat.FORCE, 3, Element.OMBRE, 10), "Elle pulse encore d'une lueur noire.");
+		u("trophee_donjon_repaire_des_brigands", "Bandeau de Varek le Borgne", R, 28, 0, b(Stat.AGILITE, 8, Stat.CHANCE, 4, Element.VENT, 11), "Il ne cache plus rien. Il voit tout.");
+		u("trophee_donjon_ruines_de_la_jungle", "Griffe du Rôdeur alpha", E, 45, 6, b(Stat.AGILITE, 10, Stat.FORCE, 6, Element.TERRE, 12), "Elle se referme toute seule sur le poignet.");
+		u("trophee_donjon_racines_de_l_ancien", "Écorce du Colosse", E, 46, 1, b(Stat.VITALITE, 10, Stat.FORCE, 6, Element.TERRE, 13), "Elle repousse quand on l'entaille.");
+		u("trophee_donjon_caverne_de_cristal", "Prisme du Spectre de cristal", E, 62, 5, b(Stat.SAGESSE, 13, Stat.INTELLIGENCE, 7, Element.LUMIERE, 14), "Il chante quand on le tourne vers le soleil.");
+		u("trophee_donjon_tombeau_des_sables", "Scarabée du Gardien des sables", E, 66, 4, b(Stat.INTELLIGENCE, 13, Stat.SAGESSE, 7, Element.FEU, 15), "Le serment est rompu. Le scarabée, lui, se souvient.");
+		u("trophee_donjon_temple_englouti", "Étole du Prêtre noyé", E, 76, 4, b(Stat.SAGESSE, 15, Stat.VITALITE, 8, Element.EAU, 16), "Toujours humide. Toujours salée.");
+		u("trophee_donjon_glacier_hurlant", "Croc du Yéti alpha", E, 86, 6, b(Stat.FORCE, 16, Stat.AGILITE, 9, Element.EAU, 17), "Il givre le cuir qu'il touche.");
+		u("trophee_donjon_citadelle_du_neant", "Sceau du Héraut du Néant", L, 98, 5, b(Stat.INTELLIGENCE, 18, Stat.CHANCE, 10, Element.OMBRE, 18), "Il murmure ton nom, mais plus doucement qu'avant.");
+		u("trophee_donjon_sanctuaire_des_quatre_vents", "Sandales de Zéphyr", L, 125, 3, b(Stat.AGILITE, 22, Stat.CHANCE, 12, Element.VENT, 20), "Elles ne touchent jamais tout à fait le sol.");
+		u("trophee_donjon_cathedrale_du_crepuscule", "Mitre de l'Inquisiteur cendreux", M, 168, 0, b(Stat.SAGESSE, 28, Stat.VITALITE, 15, Element.LUMIERE, 25), "Elle sent l'encens froid et la cendre.");
+		u("trophee_donjon_coeur_de_l_abime", "Cuirasse au cœur battant", M, 195, 1, b(Stat.VITALITE, 31, Stat.FORCE, 18, Element.TERRE, 28), "Elle bat contre ta poitrine. Pas au même rythme.");
+		u("trophee_raid_assaut_des_fletris", "Bannière des Flétris", E, 40, 4, b(Stat.FORCE, 10, Stat.VITALITE, 5, Element.OMBRE, 12), "Les morts l'ont portée. Les vivants la gardent.");
+		u("trophee_raid_coeur_gele", "Cœur de givre éternel", E, 75, 4, b(Stat.INTELLIGENCE, 15, Stat.SAGESSE, 8, Element.EAU, 16), "Il ne fond pas, même dans la main.");
+		u("trophee_raid_eclipse_du_neant", "Couronne de l'Éclipse", L, 100, 0, b(Stat.INTELLIGENCE, 18, Stat.FORCE, 10, Element.OMBRE, 18), "Elle fait de l'ombre au soleil.");
+		u("trophee_raid_sanctuaire_des_elements", "Anneau des Six Éléments", M, 150, 5, b(Stat.SAGESSE, 25, Stat.CHANCE, 14, Element.LUMIERE, 23), "Six pierres, six voix, un seul accord.");
+		u("trophee_raid_crepuscule", "Ailes du Crépuscule", M, 190, 1, b(Stat.AGILITE, 31, Stat.SAGESSE, 17, Element.LUMIERE, 27), "La dernière lumière du monde, repliée dans le dos.");
+		u("trophee_monde_tempetes", "Couronne des tempêtes", L, 82, 0, b(Stat.AGILITE, 16, Stat.INTELLIGENCE, 9, Element.FOUDRE, 20),
+				"Des éclairs dansent entre ses pointes.");
+		u("trophee_monde_devoreur", "Gueule du Dévoreur", L, 100, 4, b(Stat.FORCE, 18, Stat.VITALITE, 10, Element.OMBRE, 20, res(Element.OMBRE), 10),
+				"Elle a mordu la Tour. La Tour a perdu.");
+		u("trophee_monde_titan", "Cœur du Titan des Éléments", M, 150, 1, b(Stat.VITALITE, 26, Stat.FORCE, 16, res(Element.FEU), 10, res(Element.EAU), 10,
+				res(Element.TERRE), 10, res(Element.VENT), 10), "Six éléments battent dans ce plastron. Aucun ne cède.");
 		// Trophées des boss des nouveaux mondes (lâchés seulement par eux).
 		u("trophee_plan_coeur", "Cœur des Quatre Éléments", M, 150, 4, b(Stat.FORCE, 14, Stat.INTELLIGENCE, 14, Stat.CHANCE, 14, Stat.AGILITE, 14,
 				Element.FEU, 10, Element.EAU, 10, Element.TERRE, 10, Element.VENT, 10), "Il bat quatre fois, jamais au même rythme.");
