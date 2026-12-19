@@ -85,6 +85,15 @@ public final class PlanElementaire {
 		});
 	}
 
+	/** Pour les tests : une île près du centre (recherche courte : générer les îles coûte cher). */
+	public static BlockPos landForTest(ServerLevel l) {
+		BlockPos s = Archipel.island(l, 0, 0, 64);
+		if (s != null) return s;
+		BlockPos c = new BlockPos(0, 120, 0);
+		for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) l.setBlock(c.offset(dx, -1, dz), Blocks.CRYING_OBSIDIAN.defaultBlockState(), 2);
+		return c;
+	}
+
 	public static boolean in(Level l) {
 		return l.dimension() == DIM;
 	}
@@ -117,7 +126,7 @@ public final class PlanElementaire {
 			BlockPos c = BlockPos.of(saved);
 			if (!pl.getBlockState(c.below()).isAir() && pl.getBlockState(c).isAir() && pl.getBlockState(c.above()).isAir()) spot = c;
 		}
-		if (spot == null) spot = Archipel.island(pl, 0, 0, 400);
+		if (spot == null) spot = Archipel.island(pl, 0, 0, 96);
 		if (spot == null) {
 			spot = new BlockPos(0, 120, 0);
 			for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) pl.setBlock(spot.offset(dx, -1, dz), Blocks.CRYING_OBSIDIAN.defaultBlockState(), 2);

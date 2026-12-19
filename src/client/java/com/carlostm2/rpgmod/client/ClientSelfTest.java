@@ -524,7 +524,7 @@ public final class ClientSelfTest {
 					server(mc, sp -> {
 						// Directement sur une île (le joueur sort tout juste d'un donjon).
 						var pe0 = sp.level().getServer().getLevel(com.carlostm2.rpgmod.world.PlanElementaire.DIM);
-						var isl = pe0 == null ? null : com.carlostm2.rpgmod.world.Archipel.islandForTest(pe0);
+						var isl = pe0 == null ? null : com.carlostm2.rpgmod.world.PlanElementaire.landForTest(pe0);
 						if (isl != null) com.carlostm2.rpgmod.dungeon.DungeonInstance.tp(sp, pe0, isl.getX() + 0.5, isl.getY(), isl.getZ() + 0.5);
 						if (isl != null) com.carlostm2.rpgmod.quest.QuestNpcs.ensureYsolde(pe0, isl.offset(1, 0, 3));
 						sp.setYRot(35f);

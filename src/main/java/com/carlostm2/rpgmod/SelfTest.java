@@ -1275,7 +1275,7 @@ public final class SelfTest {
 					made, big, camp, ar != null, isl, temple);
 			if (made != 7 || big < 20 || !camp || ar == null || isl == null) error("monstres v3 / archipel", new IllegalStateException());
 			var pe = level.getServer().getLevel(com.carlostm2.rpgmod.world.PlanElementaire.DIM);
-			BlockPos pi = pe == null ? null : com.carlostm2.rpgmod.world.Archipel.islandForTest(pe);
+			BlockPos pi = pe == null ? null : com.carlostm2.rpgmod.world.PlanElementaire.landForTest(pe);
 			String floor = pi == null ? "" : pe.getBlockState(pi.below()).getBlock().toString();
 			boolean shrine = pi != null && com.carlostm2.rpgmod.world.PlanElementaire.shrine(pe, pi.getX(), pi.getZ(), level.getRandom());
 			RpgMod.LOGGER.info("SELFTEST plan élémentaire : chargé {}, île {} ({}), sanctuaire {}, sol {}", pe != null, pi,
