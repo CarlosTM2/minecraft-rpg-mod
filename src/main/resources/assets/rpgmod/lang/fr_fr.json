@@ -1041,5 +1041,6 @@
   "entity.rpgmod.oracle_prismatique": "Oracle prismatique",
   "entity.rpgmod.chevalier_de_la_fournaise": "Chevalier de la fournaise",
   "entity.rpgmod.demon_des_profondeurs": "Démon des profondeurs",
-  "item.rpgmod.sceau_des_profondeurs": "Sceau des profondeurs"
+  "item.rpgmod.sceau_des_profondeurs": "Sceau des profondeurs",
+  "item.rpgmod.boussole_de_quete": "Boussole de quête"
 }

@@ -136,6 +136,7 @@ public final class RoyaumeOmbres {
 			for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) pl.setBlock(spot.offset(dx, -1, dz), Blocks.CRYING_OBSIDIAN.defaultBlockState(), 2);
 		}
 		w.setAttached(LANDING, spot.asLong());
+		com.carlostm2.rpgmod.quest.QuestNpcs.ensureYsolde(pl, spot);
 		DungeonInstance.tp(p, pl, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
 		if (p.level() != pl) {
 			com.carlostm2.rpgmod.net.Ui.say(p, Component.literal("Le passage vers le Royaume des Ombres a échoué, réessaie.").withStyle(ChatFormatting.RED));
