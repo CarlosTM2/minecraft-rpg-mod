@@ -22,6 +22,7 @@ public final class Professions {
 
 	public static void init() {
 		Recipes.init();
+		Orders.init();
 	}
 
 	public static ProfessionData get(Player p) {

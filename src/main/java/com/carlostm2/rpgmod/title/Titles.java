@@ -215,6 +215,8 @@ public final class Titles {
 				p -> { for (var pr : com.carlostm2.rpgmod.prof.Profession.values()) if (com.carlostm2.rpgmod.prof.Professions.level(p, pr) < 50) return false; return true; });
 		t("orfevre_des_chefs_d_oeuvre", "Orfèvre des chefs-d'œuvre", E, true, "Fabriquer 25 chefs-d'œuvre", b(Stat.CHANCE, 6),
 				p -> c(p, "chefs_d_oeuvre") >= 25);
+		t("fournisseur_du_royaume", "Fournisseur du royaume", E, true, "Livrer 30 commandes de métier aux villageois", b(Stat.CHANCE, 5, Stat.SAGESSE, 5),
+				p -> c(p, "commandes") >= 30);
 		t("chercheur_de_tresors", "Chercheur de trésors", E, true, "Faire 25 trouvailles en récoltant", b(Stat.CHANCE, 8),
 				p -> c(p, "trouvailles") >= 25);
 		t("encyclopedie_vivante", "Encyclopédie vivante", E, false, "Fabriquer 60 recettes différentes", b(Stat.INTELLIGENCE, 6, Stat.SAGESSE, 4),

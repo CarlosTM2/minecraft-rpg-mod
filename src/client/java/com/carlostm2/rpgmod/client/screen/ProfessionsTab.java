@@ -181,6 +181,7 @@ final class ProfessionsTab {
 				g.setComponentTooltipForNextFrame(font, List.of(Component.literal(pr.displayName + " — niveau " + lvl).withStyle(ChatFormatting.GOLD),
 						Component.literal(pr.hint).withStyle(ChatFormatting.GRAY),
 						Component.literal(Professions.masteryText(pr, lvl)).withStyle(ChatFormatting.LIGHT_PURPLE),
+						Component.literal("Commandes du jour : accroupi + clic droit sur un villageois de ce métier").withStyle(ChatFormatting.YELLOW),
 						Component.literal(data.progress(pr) + " / " + Profession.xpToNext(lvl) + " XP").withStyle(ChatFormatting.DARK_GRAY)), mx, my);
 			}
 		}
