@@ -135,7 +135,9 @@ public final class ClientSelfTest {
 
 	private static void shot(Minecraft mc, String name) {
 		// Fichier nommé d'après la capture : plus de collisions quand deux captures tombent dans la même seconde.
-		if (!namedGrab(mc, name + ".png")) Screenshot.grab(mc, false);
+		// Les écrans (menus) se composent à part : capture standard pour eux, capture nommée pour le monde.
+		boolean gui = mc.gui.screen() != null && !(mc.gui.screen() instanceof HoldScreen);
+		if (gui || !namedGrab(mc, name + ".png")) Screenshot.grab(mc, false);
 		RpgMod.LOGGER.info("CLIENTTEST capture {} (écran : {})", name, mc.gui.screen() == null ? "aucun" : mc.gui.screen().getClass().getSimpleName());
 		if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> cs) {
 			var a = (com.carlostm2.rpgmod.mixin.ContainerScreenAccessor) cs;
@@ -383,8 +385,8 @@ public final class ClientSelfTest {
 					RpgMod.LOGGER.info("CLIENTTEST blocs : joueur en {} regard {} / {}", sp.blockPosition(), sp.getYRot(), sp.getXRot());
 				});
 			}
-			case 92 -> shot(mc, "11c_blocs_pratiques");
 			case 93 -> {
+				shot(mc, "11c_blocs_pratiques");
 				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 				com.carlostm2.rpgmod.client.screen.CarnetTab.showSection(4);
 				mc.gui.setScreen(new RpgMenuScreen(RpgMenuScreen.Tab.CARNET));
