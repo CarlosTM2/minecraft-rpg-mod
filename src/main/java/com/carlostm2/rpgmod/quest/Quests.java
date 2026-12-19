@@ -283,7 +283,8 @@ public final class Quests {
 				List.of(Quest.Objective.kill("Tuer des monstres du Plan élémentaire", 40, e -> e.entityTags().contains(com.carlostm2.rpgmod.world.PlanElementaire.MOB_TAG)
 								|| e.level().dimension() == com.carlostm2.rpgmod.world.PlanElementaire.DIM && e instanceof Enemy),
 						Quest.Objective.collect("Rapporter de la Glacite brute", 8, mat(Material.GLACITE_BRUTE))),
-				1200000, 300000, () -> new ItemStack(Materials.item(Material.CRISTAL_ELEMENTAIRE), 4), "4 Cristaux élémentaires");
+				1200000, 300000, () -> com.carlostm2.rpgmod.mount.Mounts.whistle(com.carlostm2.rpgmod.mount.Mounts.Kind.GHAST_CELESTE),
+				"Sifflet : Ghast céleste (monture volante)");
 		q("seuil_2", "L'Avatar élémentaire", true, 8, 125, "seuil_1", "Ysolde, Gardienne des Seuils",
 				"« L'Avatar élémentaire prend la forme du monde où il apparaît. Il frappe par ondes : quand le sol s'anime sous ses pieds, "
 						+ "éloigne-toi. Abats-le, et je t'ouvrirai la porte suivante. »",

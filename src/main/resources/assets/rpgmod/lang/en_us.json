@@ -1042,5 +1042,6 @@
   "entity.rpgmod.chevalier_de_la_fournaise": "Furnace knight",
   "entity.rpgmod.demon_des_profondeurs": "Deep demon",
   "item.rpgmod.sceau_des_profondeurs": "Seal of the depths",
-  "item.rpgmod.boussole_de_quete": "Quest compass"
+  "item.rpgmod.boussole_de_quete": "Quest compass",
+  "item.rpgmod.sifflet_ghast_celeste": "Whistle: Celestial ghast"
 }

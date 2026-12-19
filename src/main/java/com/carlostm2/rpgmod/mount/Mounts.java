@@ -66,7 +66,9 @@ public final class Mounts {
 		DESTRIER_ROYAL("destrier_royal", "Destrier royal", ItemRarity.LEGENDAIRE, 67, EntityTypes.HORSE, 0.35, 1.0, 60, ParticleTypes.END_ROD,
 				"Né dans les écuries du palais. Il laisse une traînée de lumière."),
 		MONTURE_SPECTRALE("monture_spectrale", "Monture spectrale", ItemRarity.MYTHIQUE, 88, EntityTypes.SKELETON_HORSE, 0.39, 1.15, 55, ParticleTypes.SOUL_FIRE_FLAME,
-				"Revenue des Abysses. Ses sabots ne touchent pas tout à fait le sol.");
+				"Revenue des Abysses. Ses sabots ne touchent pas tout à fait le sol."),
+		GHAST_CELESTE("ghast_celeste", "Ghast céleste", ItemRarity.MYTHIQUE, 100, EntityTypes.HAPPY_GHAST, 0.09, 0, 120, ParticleTypes.CLOUD,
+				"Une monture qui vole : idéale entre les îles du Plan élémentaire. Regarde où tu veux aller.");
 
 		public final String id;
 		public final String displayName;
@@ -250,16 +252,24 @@ public final class Mounts {
 		}
 		if (p.isPassenger()) p.stopRiding();
 		ServerLevel level = (ServerLevel) p.level();
-		if (!(k.type.create(level, EntitySpawnReason.MOB_SUMMONED) instanceof AbstractHorse h)) return "type";
+		if (!(k.type.create(level, EntitySpawnReason.MOB_SUMMONED) instanceof net.minecraft.world.entity.Mob h)) return "type";
 		h.setPos(p.getX(), p.getY(), p.getZ());
 		h.setYRot(p.getYRot());
-		h.setTamed(true);
-		h.setOwner(p);
-		h.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
-		var speed = h.getAttribute(Attributes.MOVEMENT_SPEED);
-		if (speed != null) speed.setBaseValue(k.speed);
-		var jump = h.getAttribute(Attributes.JUMP_STRENGTH);
-		if (jump != null) jump.setBaseValue(k.jump);
+		if (h instanceof AbstractHorse horse) {
+			horse.setTamed(true);
+			horse.setOwner(p);
+			horse.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
+			var speed = horse.getAttribute(Attributes.MOVEMENT_SPEED);
+			if (speed != null) speed.setBaseValue(k.speed);
+			var jump = horse.getAttribute(Attributes.JUMP_STRENGTH);
+			if (jump != null) jump.setBaseValue(k.jump);
+		} else {
+			// Monture volante (ghast joyeux) : un harnais, et une vitesse de vol réglée.
+			h.setItemSlot(EquipmentSlot.BODY, new ItemStack(Items.LIGHT_BLUE_HARNESS));
+			var fly = h.getAttribute(Attributes.FLYING_SPEED);
+			if (fly != null) fly.setBaseValue(k.speed);
+			h.setPos(p.getX(), p.getY() + 0.5, p.getZ());
+		}
 		var hp = h.getAttribute(Attributes.MAX_HEALTH);
 		if (hp != null) hp.setBaseValue(k.health);
 		h.setHealth((float) k.health);
