@@ -86,7 +86,7 @@ public final class ClientSelfTest {
 				}
 				Object v = f.get(o);
 				if (v == null) continue;
-				if (isTarget(v.getClass())) return v;
+				if (isTarget(v.getClass()) && f.getName().toLowerCase(java.util.Locale.ROOT).contains("main")) return v;
 				if (depth == 0 && v.getClass().getName().startsWith("net.minecraft.client")) {
 					Object w = findTarget(v, 1);
 					if (w != null) return w;
@@ -105,7 +105,7 @@ public final class ClientSelfTest {
 		try {
 			Object target = null;
 			for (var m : Minecraft.class.getMethods())
-				if (m.getParameterCount() == 0 && isTarget(m.getReturnType())) {
+				if (m.getParameterCount() == 0 && isTarget(m.getReturnType()) && m.getName().toLowerCase(java.util.Locale.ROOT).contains("main")) {
 					target = m.invoke(mc);
 					break;
 				}
