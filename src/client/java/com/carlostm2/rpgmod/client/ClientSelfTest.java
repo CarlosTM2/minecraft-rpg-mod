@@ -71,10 +71,35 @@ public final class ClientSelfTest {
 		RpgMod.LOGGER.info("CLIENTTEST armure {} portée (classe {})", set, RpgAttachments.get(sp).rpgClass());
 	}
 
+	/** Capture nommée par réflexion (l'accès à la cible de rendu change selon les versions) ; false si indisponible. */
+	private static boolean namedGrab(Minecraft mc, String file) {
+		try {
+			Object target = null;
+			for (var m : Minecraft.class.getMethods())
+				if (m.getParameterCount() == 0 && m.getReturnType().getSimpleName().equals("RenderTarget")) {
+					target = m.invoke(mc);
+					break;
+				}
+			if (target == null) return false;
+			for (var m : Screenshot.class.getMethods()) {
+				var t = m.getParameterTypes();
+				if (!m.getName().equals("grab") || t.length < 4 || t[0] != java.io.File.class || t[1] != String.class || !t[2].isInstance(target)) continue;
+				java.util.function.Consumer<Object> done = c -> {
+				};
+				if (t.length == 4) m.invoke(null, mc.gameDirectory, file, target, done);
+				else if (t.length == 5 && t[3] == int.class) m.invoke(null, mc.gameDirectory, file, target, 1, done);
+				else continue;
+				return true;
+			}
+		} catch (ReflectiveOperationException | RuntimeException ex) {
+			RpgMod.LOGGER.warn("CLIENTTEST capture nommée impossible : {}", ex.toString());
+		}
+		return false;
+	}
+
 	private static void shot(Minecraft mc, String name) {
 		// Fichier nommé d'après la capture : plus de collisions quand deux captures tombent dans la même seconde.
-		Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), 1, c -> {
-		});
+		if (!namedGrab(mc, name + ".png")) Screenshot.grab(mc, false);
 		RpgMod.LOGGER.info("CLIENTTEST capture {} (écran : {})", name, mc.gui.screen() == null ? "aucun" : mc.gui.screen().getClass().getSimpleName());
 		if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> cs) {
 			var a = (com.carlostm2.rpgmod.mixin.ContainerScreenAccessor) cs;
