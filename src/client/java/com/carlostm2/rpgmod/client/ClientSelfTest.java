@@ -72,7 +72,9 @@ public final class ClientSelfTest {
 	}
 
 	private static void shot(Minecraft mc, String name) {
-		Screenshot.grab(mc, false);
+		// Fichier nommé d'après la capture : plus de collisions quand deux captures tombent dans la même seconde.
+		Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), 1, c -> {
+		});
 		RpgMod.LOGGER.info("CLIENTTEST capture {} (écran : {})", name, mc.gui.screen() == null ? "aucun" : mc.gui.screen().getClass().getSimpleName());
 		if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> cs) {
 			var a = (com.carlostm2.rpgmod.mixin.ContainerScreenAccessor) cs;

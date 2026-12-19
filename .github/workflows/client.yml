@@ -67,13 +67,8 @@ jobs:
           mkdir -p /tmp/shots
           D=$(find . -type d -name screenshots | grep -v HeadlessMC | head -1); echo "dossier: $D"
           i=0; for f in $(ls "$D"/*.png 2>/dev/null | sort); do i=$((i+1)); cp "$f" /tmp/shots/$(printf "%02d" $i).png; done
-          # Copies nommées : chaque « CLIENTTEST capture NOM » est associé à la capture enregistrée juste après.
-          LOG=$(find . ~/.minecraft -name latest.log 2>/dev/null | head -1)
-          if [ -n "$LOG" ] && [ -n "$D" ]; then
-            grep -oE "CLIENTTEST capture [^ ]+|Saved screenshot as [^ ]+\.png" "$LOG" | awk '
-              /^CLIENTTEST/ { q[t++] = $3; next }
-              { if (h < t) { print q[h++] " " $4 } }' | while read n f; do cp "$D/$f" "/tmp/shots/$n.png" 2>/dev/null || true; done
-          fi
+          # Les captures du test portent déjà leur nom : on les publie aussi telles quelles.
+          for f in "$D"/*.png; do b=$(basename "$f"); case "$b" in 20[0-9][0-9]-*) ;; *) cp "$f" "/tmp/shots/$b";; esac; done
           ls -la /tmp/shots
           if ls /tmp/shots/*.png >/dev/null 2>&1; then
             cd /tmp/shots
