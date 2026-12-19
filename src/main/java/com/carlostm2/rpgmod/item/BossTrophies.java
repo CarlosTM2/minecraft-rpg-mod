@@ -35,6 +35,17 @@ public final class BossTrophies {
 					: tags.contains("rpgmod_devoreur") ? List.of("trophee_monde_devoreur")
 					: tags.contains(com.carlostm2.rpgmod.event.WorldEvents.WORLD_BOSS_TAG) && l.dimension() == com.carlostm2.rpgmod.world.RpgDims.ARCHIPEL
 					? List.of("trophee_monde_tempetes") : List.of();
+			// Reliques des boss des mondes (8 %), au sol à la mort.
+			if (tags.contains("rpgmod_avatar")) {
+				var rel = l.dimension() == com.carlostm2.rpgmod.world.PlanElementaire.DIM ? Relics.Relic.ESSENCE_PRIMORDIALE
+						: l.dimension() == com.carlostm2.rpgmod.world.RoyaumeOmbres.DIM ? Relics.Relic.LARME_DU_ROI_DES_OMBRES
+						: l.dimension() == com.carlostm2.rpgmod.world.AbyssesProfondes.DIM ? Relics.Relic.COEUR_DE_L_ENGLOUTISSEUR : null;
+				if (rel != null && l.getRandom().nextFloat() < rel.chance) {
+					var it = new net.minecraft.world.entity.item.ItemEntity(l, e.getX(), e.getY() + 1, e.getZ(), Relics.create(rel));
+					it.setGlowingTag(true);
+					l.addFreshEntity(it);
+				}
+			}
 			if (pool.isEmpty()) return;
 			for (ServerPlayer p : l.getEntitiesOfClass(ServerPlayer.class, e.getBoundingBox().inflate(40))) {
 				if (tags.contains("rpgmod_avatar")) com.carlostm2.rpgmod.title.Titles.count(p, "boss_seuils", 1);

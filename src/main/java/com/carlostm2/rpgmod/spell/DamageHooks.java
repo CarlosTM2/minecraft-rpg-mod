@@ -216,6 +216,8 @@ public final class DamageHooks {
 			if (src.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) && com.carlostm2.rpgmod.item.Relics.has(vp, com.carlostm2.rpgmod.item.Relics.Relic.BRAISE_ETERNELLE)) return 0;
 			if (com.carlostm2.rpgmod.item.Relics.has(vp, com.carlostm2.rpgmod.item.Relics.Relic.ECAILLE_DU_DRAGON)) out *= 0.85f;
 			if (com.carlostm2.rpgmod.item.Relics.has(vp, com.carlostm2.rpgmod.item.Relics.Relic.COEUR_DU_COLOSSE)) out *= 0.90f;
+			if (com.carlostm2.rpgmod.item.Relics.has(vp, com.carlostm2.rpgmod.item.Relics.Relic.COEUR_DE_L_ENGLOUTISSEUR)) out *= 0.88f;
+			if (src.is(net.minecraft.world.damagesource.DamageTypes.FALL) && com.carlostm2.rpgmod.item.Relics.has(vp, com.carlostm2.rpgmod.item.Relics.Relic.PLUME_DES_CIEUX)) out *= 0.5f;
 			if (out > 0 && vp.getHealth() - out < vp.getMaxHealth() * 0.3f && com.carlostm2.rpgmod.item.Relics.has(vp, com.carlostm2.rpgmod.item.Relics.Relic.COEUR_DU_CREPUSCULE)) {
 				long now = level.getGameTime();
 				Long last = RELIC_HEAL.get(vp.getUUID());

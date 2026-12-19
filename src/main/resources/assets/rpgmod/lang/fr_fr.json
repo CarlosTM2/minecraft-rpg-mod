@@ -1050,5 +1050,10 @@
   "item.rpgmod.familier_chauve_souris": "Œuf de familier : Chauve-souris de l'ombre",
   "item.rpgmod.familier_tortue": "Œuf de familier : Tortue ancienne",
   "item.rpgmod.familier_dragonnet": "Œuf de familier : Dragonnet de braise",
-  "item.rpgmod.pierre_de_foyer": "Pierre de foyer"
+  "item.rpgmod.pierre_de_foyer": "Pierre de foyer",
+  "item.rpgmod.relique_dent_de_goule": "Relique : Dent de goule",
+  "item.rpgmod.relique_plume_des_cieux": "Relique : Plume des cieux",
+  "item.rpgmod.relique_essence_primordiale": "Relique : Essence primordiale",
+  "item.rpgmod.relique_larme_du_roi_des_ombres": "Relique : Larme du Roi des Ombres",
+  "item.rpgmod.relique_coeur_de_l_engloutisseur": "Relique : Cœur de l'Engloutisseur"
 }

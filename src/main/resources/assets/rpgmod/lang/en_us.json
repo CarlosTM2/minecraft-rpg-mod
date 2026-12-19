@@ -1050,5 +1050,10 @@
   "item.rpgmod.familier_chauve_souris": "Pet egg: Shadow bat",
   "item.rpgmod.familier_tortue": "Pet egg: Ancient turtle",
   "item.rpgmod.familier_dragonnet": "Pet egg: Ember whelp",
-  "item.rpgmod.pierre_de_foyer": "Hearthstone"
+  "item.rpgmod.pierre_de_foyer": "Hearthstone",
+  "item.rpgmod.relique_dent_de_goule": "Relic: Ghoul fang",
+  "item.rpgmod.relique_plume_des_cieux": "Relic: Sky feather",
+  "item.rpgmod.relique_essence_primordiale": "Relic: Primordial essence",
+  "item.rpgmod.relique_larme_du_roi_des_ombres": "Relic: Shadow King tear",
+  "item.rpgmod.relique_coeur_de_l_engloutisseur": "Relic: Devourer heart"
 }

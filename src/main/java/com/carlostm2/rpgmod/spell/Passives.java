@@ -75,6 +75,10 @@ public final class Passives {
 			victim.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 40, 1), p);
 		if (com.carlostm2.rpgmod.item.Relics.has(p, com.carlostm2.rpgmod.item.Relics.Relic.AMULETTE_DES_DUNES))
 			p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SPEED, 60, 0, false, false, true));
+		if (com.carlostm2.rpgmod.item.Relics.has(p, com.carlostm2.rpgmod.item.Relics.Relic.DENT_DE_GOULE)) p.heal(1f);
+		if (com.carlostm2.rpgmod.item.Relics.has(p, com.carlostm2.rpgmod.item.Relics.Relic.COEUR_DE_L_ENGLOUTISSEUR)) p.heal(2f);
+		if (com.carlostm2.rpgmod.item.Relics.has(p, com.carlostm2.rpgmod.item.Relics.Relic.LARME_DU_ROI_DES_OMBRES))
+			victim.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.BLINDNESS, 20, 0), p);
 		if (victim instanceof com.carlostm2.rpgmod.mob.Bosses.Boss && com.carlostm2.rpgmod.item.Relics.has(p, com.carlostm2.rpgmod.item.Relics.Relic.OEIL_DE_L_ARCHONTE)) mult += 0.20f;
 
 		if (melee && Effects.has(p, Fx.POISON_BLADES)) {

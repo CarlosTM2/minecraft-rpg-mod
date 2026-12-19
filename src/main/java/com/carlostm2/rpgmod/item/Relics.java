@@ -51,7 +51,15 @@ public final class Relics {
 		CROC_DU_YETI("croc_du_yeti", "Croc du Yéti", 80, 0.08f, "Tes coups ralentissent la cible pendant 2 s.",
 				() -> com.carlostm2.rpgmod.mob.Monsters.YETI_ALPHA),
 		AMULETTE_DES_DUNES("amulette_des_dunes", "Amulette des dunes", 70, 0.08f, "Chaque coup te donne Vitesse I pendant 3 s.",
-				() -> com.carlostm2.rpgmod.mob.Monsters.GARDIEN_DES_SABLES);
+				() -> com.carlostm2.rpgmod.mob.Monsters.GARDIEN_DES_SABLES),
+		DENT_DE_GOULE("dent_de_goule", "Dent de goule", 18, 0.10f, "Chaque coup te soigne d'1 PV.",
+				() -> com.carlostm2.rpgmod.mob.Monsters.ROI_DES_GOULES),
+		PLUME_DES_CIEUX("plume_des_cieux", "Plume des cieux", 82, 0.10f, "Tu subis moitié moins de dégâts de chute.",
+				() -> com.carlostm2.rpgmod.mob.Monsters.SEIGNEUR_DES_TEMPETES),
+		ESSENCE_PRIMORDIALE("essence_primordiale", "Essence primordiale", 150, 0.08f, "Tes sorts infligent 12 % de dégâts en plus (Avatar élémentaire).", () -> null),
+		LARME_DU_ROI_DES_OMBRES("larme_du_roi_des_ombres", "Larme du Roi des Ombres", 185, 0.08f, "Tes coups aveuglent la cible 1 s (Roi des Ombres).", () -> null),
+		COEUR_DE_L_ENGLOUTISSEUR("coeur_de_l_engloutisseur", "Cœur de l'Engloutisseur", 200, 0.08f,
+				"Tu subis 12 % de dégâts en moins, et chaque coup te soigne de 2 PV (Engloutisseur).", () -> null);
 
 		public final String id, name, power;
 		public final int level;
@@ -117,6 +125,26 @@ public final class Relics {
 					m.put("AGILITE", s);
 					m.put(ItemProfiles.PROSPECTION, 20);
 				}
+				case DENT_DE_GOULE -> {
+					m.put("VITALITE", s);
+					m.put("FORCE", s / 2);
+				}
+				case PLUME_DES_CIEUX -> {
+					m.put("AGILITE", s);
+					m.put(com.carlostm2.rpgmod.rpg.ElementStats.dmgKey(com.carlostm2.rpgmod.rpg.Element.FOUDRE), 15);
+				}
+				case ESSENCE_PRIMORDIALE -> {
+					m.put("INTELLIGENCE", s);
+					m.put("SAGESSE", s / 2);
+				}
+				case LARME_DU_ROI_DES_OMBRES -> {
+					m.put("CHANCE", s);
+					m.put(com.carlostm2.rpgmod.rpg.ElementStats.dmgKey(com.carlostm2.rpgmod.rpg.Element.OMBRE), 20);
+				}
+				case COEUR_DE_L_ENGLOUTISSEUR -> {
+					m.put("VITALITE", s + 10);
+					m.put("FORCE", s);
+				}
 				case COEUR_DU_CREPUSCULE -> {
 					m.put("VITALITE", s + 10);
 					m.put("FORCE", s / 2);
@@ -173,7 +201,7 @@ public final class Relics {
 	/** Butin de boss : chance de relique. */
 	public static void maybeDrop(EntityType<?> boss, RandomSource r, java.util.function.Consumer<ItemStack> drop) {
 		for (Relic rel : Relic.values())
-			if (rel.boss.get() == boss || (rel == Relic.COEUR_DU_CREPUSCULE && boss == com.carlostm2.rpgmod.mob.Monsters.DAME_DE_LA_NUIT))
+			if ((boss != null && rel.boss.get() == boss) || (rel == Relic.COEUR_DU_CREPUSCULE && boss == com.carlostm2.rpgmod.mob.Monsters.DAME_DE_LA_NUIT))
 				if (r.nextFloat() < rel.chance) drop.accept(create(rel));
 	}
 }
